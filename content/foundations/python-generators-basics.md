@@ -14,6 +14,49 @@ operationSteps:
     note: "状態を保ったまま、止まる"
   - label: "メモリを節約できる"
     note: "大きなデータを、すべて作らず、順に処理できる"
+visual:
+  kind: trace
+  question: "next を呼ぶたびに、関数のどこまで進んで止まる?"
+  language: python
+  code: |
+    def count_up(n):
+        i = 0
+        while i < n:
+            yield i
+            i += 1
+
+    gen = count_up(3)
+    print(next(gen))
+    print(next(gen))
+  vars:
+    - { id: gen, label: "gen" }
+    - { id: n, label: "n(gen の中)" }
+    - { id: i, label: "i(gen の中)" }
+  panes: [vars, stack, output]
+  steps:
+    - short: "yield"
+      line: 4
+      stack: [{ fn: "<module>" }]
+      verdict: "return の代わりに yield がある関数は、ジェネレータ関数になる"
+    - short: "作る"
+      line: 7
+      set: { gen: "<generator>" }
+      verdict: "呼んでも、本体(2 行目)はまだ 1 行も動かない"
+    - short: "next 1"
+      line: 4
+      set: { n: "3", i: "0" }
+      stack: [{ fn: "count_up", note: "yield で停止中" }, { fn: "<module>", note: "8 行目の next" }]
+      output: "0"
+      verdict: "next で本体が動き、yield i で 0 を渡して止まる"
+    - short: "next 2"
+      line: 4
+      set: { i: "1" }
+      output: "1"
+      verdict: "続きは 5 行目から。i を覚えたまま再開し、次の yield で 1 を渡す"
+    - short: "省メモリ"
+      stack: [{ fn: "<module>" }]
+      verdict: "○ 値は要求されたときに 1 つずつ作る。全部をリストにしないので、メモリを使わない"
+  summary: "ジェネレータは yield の位置で状態を保ったまま止まり、next のたびに次の値まで進む。"
 ---
 
 ## 概要

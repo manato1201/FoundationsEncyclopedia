@@ -1,0 +1,133 @@
+.wrap {
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.root {
+  display: block;
+  width: 100%;
+  max-width: 36rem;
+  height: auto;
+  margin: 0 auto;
+  overflow: visible;
+}
+
+.viewTag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  fill: var(--color-text-muted);
+}
+
+.uvBox {
+  fill: none;
+  stroke: var(--vz-panel-line);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+/* 面: 地の色で塗り(奥の線を隠す)、凡例・選択のときはトーンの淡い塗り */
+.face {
+  fill: color-mix(in srgb, var(--vz-panel) 88%, var(--color-text));
+  fill-opacity: 0.92;
+  stroke: none;
+  transition: opacity var(--dur-enter) var(--ease-out);
+}
+.face[data-on] {
+  fill: color-mix(in srgb, var(--t-ink) 38%, var(--vz-panel));
+  fill-opacity: 1;
+}
+.face[data-new] {
+  animation: mesh-in var(--dur-enter) var(--ease-out) both;
+}
+
+.edge {
+  stroke: var(--color-text);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+.edge[data-sel] {
+  stroke: var(--vz-amber-ink);
+  stroke-width: 3.5;
+}
+.edge[data-seam] {
+  stroke: var(--vz-pink-ink);
+  stroke-width: 3;
+  stroke-dasharray: 6 3;
+}
+
+.vert circle {
+  fill: var(--color-text);
+}
+.vert[data-sel] circle {
+  fill: var(--vz-amber-ink);
+  stroke: var(--vz-panel);
+  stroke-width: 1.5;
+}
+.vert[data-new] {
+  animation: mesh-in var(--dur-enter) var(--ease-out) both;
+}
+.vertLabel {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--color-text-muted);
+}
+
+@keyframes mesh-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.legend {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  padding: 0;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.keySel,
+.keySeam {
+  display: inline-block;
+  width: 1.4rem;
+  height: 0;
+  border-top: 3px solid var(--vz-amber-ink);
+}
+.keySeam {
+  border-top: 3px dashed var(--vz-pink-ink);
+}
+
+/* 3D の枠(Mesh3D) */
+.stage3d {
+  position: relative;
+  width: 100%;
+  max-width: 36rem;
+  aspect-ratio: 44 / 30;
+  margin: 0 auto;
+  border: 1px solid var(--vz-panel-line);
+  touch-action: none;
+}
+.stage3d canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+.hint {
+  position: absolute;
+  left: 8px;
+  bottom: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}

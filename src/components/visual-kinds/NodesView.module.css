@@ -1,0 +1,114 @@
+/* 狭い画面では図を縮めすぎず(文字が読める幅を保ち)、枠の中で横にスクロールする */
+.scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.root {
+  display: block;
+  width: 100%;
+  min-width: 36rem;
+  max-width: 48rem;
+  height: auto;
+  margin: 0 auto;
+  overflow: visible;
+}
+
+/* 線: つながっていない間は透明。流れている線は凡例の色の太線 */
+.edge {
+  transition: opacity var(--dur-enter) var(--ease-out);
+}
+.edge[data-hidden] {
+  opacity: 0;
+}
+.edge path {
+  fill: none;
+  stroke: var(--color-text-muted);
+  stroke-width: 2;
+  stroke-opacity: 0.8;
+}
+.edge[data-flow] path {
+  stroke: var(--t-ink);
+  stroke-width: 3.5;
+  stroke-opacity: 1;
+  stroke-dasharray: var(--t-dash);
+}
+.dot {
+  fill: var(--t-ink);
+}
+.edgeLabel {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--color-text-muted);
+  text-anchor: middle;
+}
+
+/* ノード: 製図の箱(見出しの帯+ポート)。現れるときは opacity と scale */
+.node {
+  transition: opacity var(--dur-enter) var(--ease-out);
+}
+.node[data-hidden] {
+  opacity: 0;
+}
+.body {
+  fill: var(--vz-panel);
+  stroke: var(--t-ink);
+  stroke-width: 1.5;
+  stroke-dasharray: var(--t-dash);
+}
+.node[data-on] .body {
+  fill: var(--t);
+  stroke-width: 2.5;
+}
+.head {
+  fill: color-mix(in srgb, var(--t-ink) 22%, var(--vz-panel));
+}
+.title {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: var(--color-text);
+}
+.tag {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  fill: var(--color-text-muted);
+}
+.state {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--t-ink);
+  text-anchor: end;
+}
+.port {
+  fill: var(--vz-panel);
+  stroke: var(--t-ink);
+  stroke-width: 1.5;
+}
+.port[data-out] {
+  fill: var(--t-ink);
+}
+.portLabel {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--color-text);
+}
+.value {
+  font-weight: 700;
+  fill: var(--vz-amber-ink);
+}
+
+/* いまの段のノード: 外側の破線の枠 */
+.ring {
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+  opacity: 0;
+  transition: opacity var(--dur-enter) var(--ease-out);
+}
+.node[data-focus] .ring {
+  opacity: 1;
+}

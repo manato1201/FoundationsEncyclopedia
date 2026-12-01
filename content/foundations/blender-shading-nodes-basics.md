@@ -13,6 +13,39 @@ operationSteps:
     note: 最終的にレンダリングされる出口のノードへつなぐ
   - label: プレビューで見た目を確認する
     note: ビューポート上でリアルタイムに結果を確認しながら調整する
+visual:
+  kind: nodes
+  question: "画像の色は、どのノードを通って面に届く?"
+  legend:
+    - { key: done, label: "描画に使われる", tone: green, mark: "✓" }
+  nodes:
+    - { id: tex, label: "Image Texture", col: 0, tag: "TEXTURE", tone: amber, outputs: [Color, Alpha] }
+    - { id: bsdf, label: "Principled BSDF", col: 1, tag: "SHADER", tone: green, inputs: [Base Color, Roughness, Normal], outputs: [BSDF] }
+    - { id: out, label: "Material Output", col: 2, tag: "OUTPUT", tone: pink, inputs: [Surface, Volume, Displacement] }
+  edges:
+    - { id: e1, from: "tex.Color", to: "bsdf.Base Color" }
+    - { id: e2, from: "bsdf.BSDF", to: "out.Surface" }
+  steps:
+    - short: "Image Texture"
+      show: [tex]
+      verdict: "画像を読み込み、色(Color)を出力するノード"
+    - short: "BSDF へ"
+      show: [bsdf]
+      connect: [e1]
+      flow: [e1]
+      values: { "bsdf.Roughness": "0.5" }
+      verdict: "画像の色が Base Color に入る。つないでいない入力(粗さなど)は欄の値のまま"
+    - short: "Output へ"
+      show: [out]
+      connect: [e2]
+      flow: [e2]
+      verdict: "BSDF を Material Output の Surface へつなぐと、面の見た目になる"
+    - short: "確認"
+      flow: [e1, e2]
+      state: { tex: done, bsdf: done, out: done }
+      focus: [out]
+      verdict: "○ Material Output までつながった経路だけが描画に効く"
+  summary: "テクスチャ → シェーダー(BSDF) → 出力 の順に、左から右へ値が流れる。"
 ---
 
 ## 概要

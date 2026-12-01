@@ -14,6 +14,37 @@ operationSteps:
     note: "親から見た値はlocalPosition、世界での値はpositionで扱う"
   - label: "スクリプトから操作する"
     note: "SetParentなどで、親子関係を変える。そのとき、位置を保つかを指定する"
+visual:
+  kind: tree
+  mode: tree
+  question: "親を動かすと、子の値はどう見える?"
+  valueLabel: "位置の値"
+  items:
+    - { id: player, label: "Player", tag: "GameObject" }
+    - { id: weapon, label: "Weapon", tag: "GameObject" }
+  steps:
+    - short: "Transform"
+      values: { player: "(0, 0, 0)", weapon: "(2, 0, 0)" }
+      verdict: "どのオブジェクトにも、位置・回転・スケール(Transform)がある"
+    - short: "親子にする"
+      parent: { weapon: player }
+      values: { weapon: "ローカル (2, 0, 0)" }
+      focus: [weapon]
+      verdict: "Weapon を Player の下へ。Inspector の値は、親から見た値(ローカル)になる"
+    - short: "親を動かす"
+      values: { player: "(5, 0, 0)", weapon: "ローカル (2, 0, 0)" }
+      focus: [player, weapon]
+      verdict: "親を X=5 へ動かすと、子も一緒に動く。ローカルの値は変わらない"
+    - short: "local と world"
+      values: { weapon: "localPosition (2, 0, 0) / position (7, 0, 0)" }
+      focus: [weapon]
+      verdict: "親から見た値は localPosition、世界での値は position"
+    - short: "SetParent"
+      parent: { weapon: null }
+      values: { weapon: "position (7, 0, 0)" }
+      focus: [weapon]
+      verdict: "SetParent(null, true) なら世界での位置を保ったまま親子を外す"
+  summary: "子の値は親から見た相対の値。世界での位置は親の位置と合わせて決まる。"
 ---
 
 ## 概要

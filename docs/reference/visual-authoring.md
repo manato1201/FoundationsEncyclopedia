@@ -1,11 +1,11 @@
 # 章の図(`visual:`)の書き方
 
-章の frontmatter に `visual:` を書くと、その章の中身を 6 つの型のどれかで、手順に合わせて動く図にする。
+章の frontmatter に `visual:` を書くと、その章の中身を 11 の型(zones・tiers・compare・grid・sequence・graph と、2026-12-01 に足した trace・nodes・timeline・mesh・tree)のどれかで、手順に合わせて動く図にする。
 書いていない章は「手順トラック」(手順の一覧を段として見せる)になる。
 
 - データの形(正): [`src/lib/visual/schema.ts`](../../src/lib/visual/schema.ts)(型と `validateVisual`)
 - 検証: `npm run verify:visuals`(全章+[`tests/visual-fixtures/`](../../tests/visual-fixtures/) の自己テスト)
-- 見本の章: `git-staging-area-basics`(zones)・`cpu-memory-basics`(tiers)・`cpu-gpu-npu`(compare)・`https-tls-basics`(sequence)。grid と graph はフィクスチャ `ok-grid.md`・`ok-graph.md`
+- 見本の章: `git-staging-area-basics`(zones)・`cpu-memory-basics`(tiers)・`cpu-gpu-npu`(compare)・`https-tls-basics`(sequence)。grid と graph はフィクスチャ `ok-grid.md`・`ok-graph.md`。新しい 5 型の見本は各節の末尾
 - 開発サーバーで `/dev/visuals` を開くと、フィクスチャを実際の枠で見られる(本番では 404)
 
 ## 共通の約束
@@ -155,6 +155,90 @@ visual:
 - **まだ存在しないもの**(rebase で作り直す前のコミット・まだ作っていないコレクションなど)は、ノード・エッジに `hidden: true` を付ける。状態(`nodes` / `edges`)が付く段で現れる。隠れたノードにつながるエッジも隠れる。
 - 縦の行が近いノード同士(横にも重なる位置)は、図が自動で縦に伸びて重ならないようにする。
 - 390px では図全体が縮むので、文字は 10px 前後になる。1 行に並べるノードは 5 個程度まで。
+
+## trace — コードの実行(言語の章)
+
+左にコード(30 行まで)、右に変数・スタック・出力。段ごとに `line` の行が光り(▶)、その段で `set` した変数に「← 変わった」が付く。
+
+| 項目 | 引き継ぐ | 意味 |
+| --- | --- | --- |
+| `line` | しない | いま実行している行(1 始まり) |
+| `set` | する | 変数 id → 値の**文字列**。`null` で消す(スコープを抜けた・ムーブした) |
+| `stack` | する(書いた段で置き換え) | `[{ fn, note }]`。上が今の関数 |
+| `output` | 足していく | この段で出力に足す行(`
+` で複数行) |
+
+- `panes`: `[vars, stack, output]` から選ぶ(既定は vars、出力のある段があれば output も)。
+- **値は実際に動かして確かめる**(Python・Rust・JS など手元で動く言語は、コードを実行して変数の推移と出力を照合してから書く)。
+- 例: `content/foundations/python-generators-basics.md`・`rust-borrowing-basics.md`
+
+## nodes — ノードのつなぎ方(シェーダー・Geometry Nodes・Blueprint・Animator など)
+
+左から右へ `col` の列に並べたノード(見出し+入力ポート(左)・出力ポート(右))と、出力 → 入力の線。
+
+| 項目 | 引き継ぐ | 意味 |
+| --- | --- | --- |
+| `show` | 足していく | 見せるノード。最初の段で省くと全部 |
+| `connect` / `disconnect` | する | つなぐ線・外す線。どの段にも `connect` がなければ最初から全部つながる |
+| `flow` | しない | 値が流れる線(太線+点が流れる) |
+| `state` | する | ノード → 凡例キー |
+| `values` | する | `"ノード.ポート"` → ポートの横の値 |
+| `focus` | しない | 強調するノード |
+
+- 線は `{ id, from: "ノード.出力ポート", to: "ノード.入力ポート" }`。向きの逆・無いポート・まだ `show` していないノードへの `connect` は検証で落ちる。
+- ノードは 12 個まで、列は 0〜5。`tag`(「SHADER」など)は箱の上に出る。
+- 例: `blender-shading-nodes-basics.md`・`unreal-blueprint-basics.md`
+
+## timeline — キーフレーム・再生位置・区間・イベント
+
+横軸が時間(`duration`・`unit`・`tick`)。トラックの行にキー(◆)、`curve: true` の行は値のカーブ(`range` 必須)。
+
+| 項目 | 引き継ぐ | 意味 |
+| --- | --- | --- |
+| `keys` | する(書いたトラックだけ置き換え) | トラック → `[{ t, v, label }]`(t の小さい順) |
+| `playhead` | する | 再生位置 |
+| `interp` | する | トラック → `linear`・`step`・`ease`(既定 linear) |
+| `reveal` | 足していく | `hidden: true` の区間・イベントを見せる |
+| `focus` | しない | 強調する区間・イベント・トラック |
+
+- カーブは**書いたキーと補間だけ**から描く(途中の値を作らない)。Blender の既定(ベジェ)は `ease` で近似する。
+- 区間 `spans` は帯、イベント `events` は縦線。`track` を省くと下の共通の行に出る。
+- 例: `blender-keyframe-animation-basics.md`・`unity-coroutines-basics.md`
+
+## mesh — 頂点・辺・面(モデリング・UV)
+
+`verts`(id → [x, y, z]、y が上)と `faces`(id → 頂点の並び)。辺は面から自動で作る。
+
+| 項目 | 引き継ぐ | 意味 |
+| --- | --- | --- |
+| `add` | する | `{ verts, faces, uv }`。`uv` は既存の頂点の UV の置き換えにも使える |
+| `remove` | する | `{ faces, verts }`(面を先に消す。使われている頂点は消せない) |
+| `move` | する | 頂点 → 新しい位置 |
+| `select` | する(`{}` で外す) | `{ verts, edges, faces }` |
+| `state` | する | 面 → 凡例キー |
+| `view` | する | `iso`・`front`・`top`・`uv`・`3d` |
+| `seams` | 足していく | UV の切れ目 `[[a, b], …]` |
+
+- **`callout` に「+4 面」「6 面」「+2 頂点」「12 辺」と書くと、検証が実際の数と照合する**(合わなければ失敗)。
+- `view: 3d` は three.js(その章でだけ読み込む)。形や向きが中身にかかわる章だけに使う。カードの縮小コマと WebGL なしでは等角投影の線画になる。
+- UV の展開図は頂点ごとに 1 つの UV なので、切れ目で分かれる頂点は**同じ位置の頂点を 2 つ**(`a` と `a2`)作る。
+- 例: `blender-extrude-inset-bevel-basics.md`(3D)・`blender-uv-unwrapping-basics.md`(UV)
+
+## tree — 親子の木(mode: tree)/積み順(mode: stack)
+
+`items: [{ id, label, parent?, note?, tag?, hidden? }]`(14 個まで)。
+
+| 項目 | 引き継ぐ | 意味 |
+| --- | --- | --- |
+| `parent` | する | 項目 → 新しい親(`null` で一番上)。輪になると検証で落ちる |
+| `order` | する | stack の並び(全項目を 1 回ずつ) |
+| `enabled` | する | 無効は薄く・取り消し線 |
+| `state` / `values` | する | 凡例キー / 値の欄(`valueLabel` が見出し) |
+| `reveal` | 足していく | `hidden: true` の項目を見せる |
+| `run` / `loop` / `focus` | しない | 実行の番号 / ↻ / 強調 |
+| `result` | する | stack の結果の一言 |
+
+- 例: `unity-lifecycle-methods.md`(stack)・`unity-transform-hierarchy-basics.md`(tree)
 
 ## よくある誤り(検証のエラー文)
 

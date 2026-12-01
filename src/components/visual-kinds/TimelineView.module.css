@@ -1,0 +1,130 @@
+/* 狭い画面では図を縮めすぎず(文字が読める幅を保ち)、枠の中で横にスクロールする */
+.scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.root {
+  display: block;
+  width: 100%;
+  min-width: 32rem;
+  max-width: 46rem;
+  height: auto;
+  margin: 0 auto;
+  overflow: visible;
+  font-family: var(--font-mono);
+}
+
+.grid {
+  stroke: var(--vz-panel-line);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+.axis {
+  stroke: var(--color-text-muted);
+  stroke-width: 1.5;
+}
+.tickLabel,
+.unit {
+  font-size: 11px;
+  fill: var(--color-text-muted);
+  text-anchor: middle;
+}
+.unit {
+  text-anchor: end;
+}
+
+.rowBg {
+  fill: none;
+  stroke: var(--vz-panel-line);
+  stroke-width: 1;
+}
+.track[data-focus] .rowBg {
+  stroke: var(--t-ink);
+  stroke-width: 2;
+}
+.trackLabel {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--color-text);
+  text-anchor: end;
+}
+.rangeLabel {
+  font-size: 10px;
+  fill: var(--color-text-muted);
+  text-anchor: end;
+}
+.interp {
+  font-size: 10.5px;
+  fill: var(--t-ink);
+  text-anchor: end;
+}
+
+.curve {
+  fill: none;
+  stroke: var(--t-ink);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+/* キーフレーム ◆ */
+.key rect {
+  fill: var(--t-ink);
+  stroke: var(--vz-panel);
+  stroke-width: 1.5;
+}
+.key {
+  transition: transform var(--dur-enter) var(--ease-out);
+}
+.keyLabel {
+  font-size: 10.5px;
+  fill: var(--color-text);
+}
+
+/* 区間: 模様の帯 */
+.span rect {
+  fill: var(--t);
+  stroke: var(--t-ink);
+  stroke-width: 1.5;
+  stroke-dasharray: var(--t-dash);
+}
+.span[data-focus] rect {
+  stroke-width: 3;
+}
+.span text {
+  font-size: 11px;
+  fill: var(--color-text);
+}
+
+/* イベント: 縦線+旗 */
+.event line {
+  stroke: var(--vz-pink-ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+.event[data-focus] line {
+  stroke-width: 3;
+  stroke-dasharray: none;
+}
+.event text {
+  font-size: 11px;
+  fill: var(--color-text);
+}
+
+/* 再生位置: 赤みの縦線と、上に時刻の札。段が変わると滑る(transform) */
+.playhead {
+  transition: transform var(--dur-open) var(--ease-move);
+}
+.playhead line {
+  stroke: var(--vz-pink-ink);
+  stroke-width: 2;
+}
+.playhead rect {
+  fill: var(--vz-pink-ink);
+}
+.playhead text {
+  font-size: 10.5px;
+  font-weight: 700;
+  fill: var(--vz-panel);
+  text-anchor: middle;
+}

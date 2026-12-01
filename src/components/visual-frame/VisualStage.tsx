@@ -7,6 +7,11 @@ import { CompareView } from "@/components/visual-kinds/CompareView";
 import { GridView } from "@/components/visual-kinds/GridView";
 import { SequenceView } from "@/components/visual-kinds/SequenceView";
 import { GraphView } from "@/components/visual-kinds/GraphView";
+import { TraceView } from "@/components/visual-kinds/TraceView";
+import { NodesView } from "@/components/visual-kinds/NodesView";
+import { TimelineView } from "@/components/visual-kinds/TimelineView";
+import { MeshView } from "@/components/visual-kinds/MeshView";
+import { TreeView } from "@/components/visual-kinds/TreeView";
 import palette from "@/components/visual-kinds/palette.module.css";
 import styles from "./VisualStage.module.css";
 
@@ -52,5 +57,15 @@ function KindView({
       return <SequenceView spec={spec} step={step} still={still} />;
     case "graph":
       return <GraphView spec={spec} step={step} still={still} />;
+    case "trace":
+      return <TraceView spec={spec} step={step} still={still} />;
+    case "nodes":
+      return <NodesView spec={spec} step={step} still={still} />;
+    case "timeline":
+      return <TimelineView spec={spec} step={step} still={still} />;
+    case "mesh":
+      return <MeshView spec={spec} step={step} still={still} />;
+    case "tree":
+      return <TreeView spec={spec} step={step} still={still} />;
   }
 }

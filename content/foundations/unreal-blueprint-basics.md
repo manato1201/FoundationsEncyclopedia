@@ -14,6 +14,38 @@ operationSteps:
     note: 実行ピンとは別に、値を渡すためのデータピン(色付き)が存在する
   - label: コンパイル・実行して動作確認
     menuPath: Compile ボタン > Play
+visual:
+  kind: nodes
+  question: "処理の順番の線と、値を渡す線はどう違う?"
+  legend:
+    - { key: done, label: "実行された", tone: green, mark: "✓" }
+  nodes:
+    - { id: begin, label: "Event BeginPlay", col: 0, tag: "EVENT", tone: pink, outputs: [実行] }
+    - { id: greet, label: "Greeting(変数)", col: 0, row: 1, tag: "GET", tone: violet, outputs: [値] }
+    - { id: print, label: "Print String", col: 1, tag: "FUNCTION", tone: blue, inputs: [実行, In String], outputs: [実行] }
+  edges:
+    - { id: x1, from: "begin.実行", to: "print.実行" }
+    - { id: d1, from: "greet.値", to: "print.In String" }
+  steps:
+    - short: "イベント"
+      show: [begin]
+      verdict: "ゲームが始まると、ここから実行の流れが始まる"
+    - short: "実行ピン"
+      show: [print]
+      connect: [x1]
+      flow: [x1]
+      verdict: "白い実行ピンどうしをつなぐと、処理の順番が決まる"
+    - short: "データピン"
+      show: [greet]
+      connect: [d1]
+      flow: [d1]
+      values: { "greet.値": "\"Hello\"" }
+      verdict: "色のついたデータピンで値を渡す。実行の順番とは別の線"
+    - short: "実行"
+      flow: [x1, d1]
+      state: { begin: done, print: done }
+      verdict: "○ コンパイルして再生すると、画面の左上に Hello が出る"
+  summary: "実行ピン(白)= いつ動くか、データピン(色)= 何を渡すか。2 種類の線を分けて読む。"
 ---
 
 ## 概要

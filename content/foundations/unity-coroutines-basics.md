@@ -15,6 +15,43 @@ operationSteps:
     note: "待ち終わると、続きから処理が再開する"
   - label: "StopCoroutineで止める"
     note: "不要になったら、止める。オブジェクトが無効になると止まる"
+visual:
+  kind: timeline
+  question: "コルーチンが待っている間、ゲームはどう進む?"
+  duration: 2.5
+  tick: 0.5
+  unit: "秒"
+  tracks:
+    - { id: frame, label: "Update", tone: blue }
+    - { id: co, label: "コルーチン", tone: green }
+  spans:
+    - { id: frames, from: 0, to: 2.5, label: "毎フレーム呼ばれる(止まらない)", track: frame, tone: blue }
+    - { id: wait1, from: 0, to: 1, label: "WaitForSeconds(1)", track: co, tone: amber, hidden: true }
+    - { id: wait2, from: 1, to: 1.6, label: "再び待機", track: co, tone: amber, hidden: true }
+  events:
+    - { id: stop, t: 1.6, label: "StopCoroutine", track: co, hidden: true }
+  steps:
+    - short: "書く"
+      playhead: 0
+      verdict: "戻り値を IEnumerator にして、止まる場所に yield return を書く"
+    - short: "開始"
+      keys: { co: [{ t: 0, label: "開始" }] }
+      verdict: "StartCoroutine を呼んだフレームで、最初の yield まで実行される"
+    - short: "待つ"
+      reveal: [wait1]
+      focus: [wait1, frames]
+      playhead: 0.5
+      verdict: "待っている間も Update は毎フレーム動く(ゲームは止まらない)"
+    - short: "再開"
+      keys: { co: [{ t: 0, label: "開始" }, { t: 1, label: "再開" }] }
+      playhead: 1
+      verdict: "1 秒たったあとのフレームで、yield の次の行から続きが動く"
+    - short: "止める"
+      reveal: [wait2, stop]
+      focus: [stop]
+      playhead: 1.6
+      verdict: "StopCoroutine で、待っている途中でも以降は動かない。オブジェクトを無効にしても止まる"
+  summary: "コルーチンは yield で処理を分けて、フレームをまたいで続きを動かす。待っている間もゲームは進む。"
 ---
 
 ## 概要

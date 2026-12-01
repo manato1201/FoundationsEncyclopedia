@@ -14,6 +14,50 @@ operationSteps:
     note: "参照が、元の値より長生きしないよう、コンパイラが確認する"
   - label: "違反はコンパイルエラーになる"
     note: "実行前に、メモリの安全性が、保証される"
+visual:
+  kind: trace
+  question: "& と &mut は、同時にいくつ持てる?"
+  language: rust
+  code: |
+    fn main() {
+        let mut s = String::from("hi");
+        let r1 = &s;
+        let r2 = &s;
+        println!("{} {}", r1, r2);
+        let m = &mut s;
+        m.push('!');
+        println!("{}", s);
+    }
+  vars:
+    - { id: s, label: "s(所有者)" }
+    - { id: r1, label: "r1" }
+    - { id: r2, label: "r2" }
+    - { id: m, label: "m" }
+  panes: [vars, output]
+  steps:
+    - short: "所有者"
+      line: 2
+      set: { s: "\"hi\"" }
+      verdict: "String の値を持つのは s だけ(所有者は 1 つ)"
+    - short: "&"
+      line: 5
+      set: { r1: "&s(読むだけ)", r2: "&s(読むだけ)" }
+      output: "hi hi"
+      verdict: "○ 読むだけの参照(&)は、同時にいくつでも持てる"
+    - short: "&mut"
+      line: 7
+      set: { r1: null, r2: null, m: "&mut s(書き換え)", s: "\"hi!\"" }
+      verdict: "r1・r2 は 5 行目で使い終わった。書き換える参照(&mut)は、この 1 つだけ"
+    - short: "期間"
+      line: 8
+      set: { m: null }
+      output: "hi!"
+      verdict: "m も 7 行目で使い終わったので、s をまた読める"
+    - short: "違反"
+      line: 6
+      output: "もし 6 行目のあとで r1 を使うと:\nerror[E0502]: cannot borrow `s` as mutable because it is also borrowed as immutable"
+      verdict: "× 読む参照が生きている間に &mut を作ると、コンパイルエラー(実行前に止まる)"
+  summary: "同時に持てるのは「& をいくつでも」か「&mut を 1 つだけ」。破るとコンパイルが通らない。"
 ---
 
 ## 概要

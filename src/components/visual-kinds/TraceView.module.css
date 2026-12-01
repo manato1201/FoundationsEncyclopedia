@@ -1,0 +1,210 @@
+/* trace: コード(左)と変数・スタック・出力(右)。狭い画面では縦に積む */
+.root {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  width: 100%;
+}
+
+@media (min-width: 640px) {
+  .root {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+  }
+}
+
+.code {
+  margin: 0;
+  min-width: 0;
+  border: 1px solid var(--vz-panel-line);
+}
+
+.lang {
+  padding: 2px var(--space-2);
+  border-bottom: 1px solid var(--vz-panel-line);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  color: var(--color-text-muted);
+}
+
+/* 長い行は枠の中で横にスクロール(ページは横に広げない) */
+.lines {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-2) 0;
+  overflow-x: auto;
+}
+
+.line {
+  display: grid;
+  grid-template-columns: 1.25rem 1.75rem max-content;
+  align-items: baseline;
+  min-height: 1.6em;
+  padding-right: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  transition: background-color var(--dur-enter) var(--ease-out);
+}
+
+/* 実行中の行: 地を淡い青+模様にし、左に ▶(色だけで示さない) */
+.line[data-current] {
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      color-mix(in srgb, var(--vz-blue-ink) 22%, transparent) 0 1px,
+      transparent 1px 6px
+    ),
+    color-mix(in srgb, var(--vz-blue-ink) 16%, var(--vz-panel));
+  box-shadow: inset 2px 0 0 var(--vz-blue-ink);
+}
+
+.gutter {
+  text-align: center;
+  font-size: 0.625rem;
+  color: var(--vz-blue-ink);
+}
+
+.no {
+  text-align: right;
+  padding-right: var(--space-2);
+  color: var(--color-text-muted);
+  user-select: none;
+}
+
+.text {
+  white-space: pre;
+  font-family: inherit;
+  color: var(--color-text);
+  background: none;
+  padding: 0;
+}
+
+.side {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.pane {
+  border: 1px solid var(--vz-panel-line);
+  padding: var(--space-2) var(--space-3);
+  min-width: 0;
+}
+
+.paneHead {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--color-text-muted);
+}
+
+.vars {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+
+.vars th,
+.vars td {
+  padding: 3px var(--space-2);
+  border-bottom: 1px dashed var(--vz-panel-line);
+  text-align: left;
+  vertical-align: baseline;
+}
+
+.vars th {
+  width: 38%;
+  font-weight: 700;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.vars tr[data-empty] th,
+.vars tr[data-empty] .value {
+  color: var(--color-text-muted);
+}
+
+/* この段で変わった変数: 地に琥珀の模様+枠 */
+.vars tr[data-changed] td,
+.vars tr[data-changed] th {
+  background: var(--t-fill);
+}
+.vars tr[data-changed] th {
+  box-shadow: inset 2px 0 0 var(--t-ink);
+}
+
+.value {
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.changed {
+  font-size: 0.6875rem;
+  color: var(--t-ink);
+  white-space: nowrap;
+}
+
+.stack {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-1);
+}
+
+.frame {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+  align-items: baseline;
+  padding: 3px var(--space-2);
+  border: 1px var(--t-style, dashed) var(--t-ink, var(--vz-panel-line));
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+
+.frame[data-top] {
+  background: var(--t-fill);
+}
+
+.fn {
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.note,
+.empty {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.empty {
+  margin: 0;
+}
+
+.output {
+  margin: 0;
+  padding: var(--space-2);
+  border: 1px dashed var(--vz-panel-line);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--color-text-muted);
+}
+
+.outLine {
+  color: var(--color-text);
+}
+
+/* この段で出た行: 左に線 */
+.outLine[data-new] {
+  box-shadow: inset 2px 0 0 var(--vz-green-ink);
+  padding-left: 4px;
+}

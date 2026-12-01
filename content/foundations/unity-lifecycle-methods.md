@@ -24,6 +24,56 @@ quiz:
       - "Start"
     answer: 1
     explanation: "FixedUpdateは一定の間隔で呼ばれるので、物理演算の処理に向く。"
+visual:
+  kind: tree
+  mode: stack
+  question: "MonoBehaviour のメソッドは、どの順で呼ばれる?"
+  valueLabel: "呼ばれる回数"
+  legend:
+    - { key: done, label: "呼ばれた", tone: green, mark: "✓" }
+  items:
+    - { id: awake, label: "Awake", note: "自分の初期化" }
+    - { id: enable, label: "OnEnable", note: "イベントの登録" }
+    - { id: start, label: "Start", note: "他を参照する初期化" }
+    - { id: fixed, label: "FixedUpdate", note: "物理の更新" }
+    - { id: update, label: "Update", note: "毎フレームの処理" }
+    - { id: late, label: "LateUpdate", note: "カメラの追従など" }
+    - { id: disable, label: "OnDisable", note: "イベントの解除" }
+    - { id: destroy, label: "OnDestroy", note: "破棄の後始末" }
+  steps:
+    - short: "Awake"
+      run: [awake]
+      state: { awake: done }
+      values: { awake: "1 回" }
+      verdict: "読み込まれたときに 1 回"
+    - short: "OnEnable"
+      run: [enable]
+      state: { enable: done }
+      values: { enable: "有効になるたび" }
+      verdict: "有効になるたびに呼ばれる"
+    - short: "Start"
+      run: [start]
+      state: { start: done }
+      values: { start: "1 回" }
+      verdict: "最初の Update の直前に 1 回。ほかの Awake は終わっている"
+    - short: "Update"
+      run: [fixed, update]
+      loop: [fixed, update]
+      state: { fixed: done, update: done }
+      values: { fixed: "一定間隔(既定 0.02 秒)", update: "毎フレーム" }
+      verdict: "FixedUpdate は一定間隔、Update は毎フレーム、繰り返し呼ばれる"
+    - short: "LateUpdate"
+      run: [late]
+      loop: [late]
+      state: { late: done }
+      values: { late: "毎フレーム" }
+      verdict: "すべての Update が終わったあと。動いたあとの処理に使う"
+    - short: "後始末"
+      run: [disable, destroy]
+      state: { disable: done, destroy: done }
+      values: { disable: "無効になるたび", destroy: "1 回" }
+      verdict: "無効になるとき・破棄されるときの後始末"
+  summary: "Awake → OnEnable → Start → (FixedUpdate・Update → LateUpdate を繰り返す) → OnDisable → OnDestroy。"
 ---
 
 ## 概要

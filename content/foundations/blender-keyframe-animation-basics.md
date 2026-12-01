@@ -14,6 +14,33 @@ operationSteps:
     note: "間が補間されて、滑らかに動く"
   - label: "グラフエディターで緩急を調整する"
     note: "曲線の形を変えて、動きの勢いと止まり方を整える"
+visual:
+  kind: timeline
+  question: "2 つのキーの間のフレームは、どう動く?"
+  duration: 50
+  tick: 10
+  unit: "フレーム"
+  tracks:
+    - { id: tx, label: "位置 X(m)", curve: true, range: [0, 4], tone: blue }
+  steps:
+    - short: "1 フレーム目"
+      playhead: 1
+      verdict: "最初のフレームへ移り、位置を決める(まだキーはない)"
+    - short: "キーを打つ"
+      keys: { tx: [{ t: 1, v: 0, label: "X=0" }] }
+      verdict: "I キーで、この時点の値をキーフレーム(◆)として記録する"
+    - short: "別のフレーム"
+      keys: { tx: [{ t: 1, v: 0, label: "X=0" }, { t: 49, v: 4, label: "X=4" }] }
+      playhead: 49
+      interp: { tx: ease }
+      verdict: "49 フレーム目で X を 4 にして、もう一度キーを打つ"
+    - short: "再生"
+      playhead: 25
+      verdict: "間のフレームは自動で補間される。既定(ベジェ)は、ゆっくり動き出してゆっくり止まる"
+    - short: "グラフエディター"
+      interp: { tx: linear }
+      verdict: "補間をリニアにすると等速になる(グラフエディターで T キーの補間メニュー)"
+  summary: "キーは「その時点の値」だけ。間は補間の種類で決まり、グラフエディターで曲線の形を直す。"
 ---
 
 ## 概要

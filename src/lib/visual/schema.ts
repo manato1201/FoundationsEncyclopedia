@@ -1,7 +1,7 @@
 /**
  * 章の図(frontmatter `visual:`)のデータの形と検証。
  *
- * 6 つの型(kind)の判別共用体。どの型も `steps` を持ち、**段の数・順は章の `operationSteps` と同じ**。
+ * 11 の型(kind)の判別共用体(2026-12-01 に trace・nodes・timeline・mesh・tree を追加)。どの型も `steps` を持ち、**段の数・順は章の `operationSteps` と同じ**。
  * 段の状態は「前の段からの差分」で書く(place・state・cells などは前の段の値を引き継ぎ、書いたキーだけ上書きする)。
  * 例外: `focus`・`highlight`・`send` など「いまの段だけ」の指定は引き継がない。
  *
@@ -202,9 +202,189 @@ export interface GraphSpec extends SpecBase {
   steps: GraphStep[];
 }
 
-export type VisualSpec = ZonesSpec | TiersSpec | CompareSpec | GridSpec | SequenceSpec | GraphSpec;
+// ---- trace: コードの実行中の行が光り、横の変数(とスタック・出力)が変わる(言語の章) ----
+export type TracePane = "vars" | "stack" | "output";
+export const TRACE_PANES: readonly TracePane[] = ["vars", "stack", "output"];
+export interface TraceStep extends StepBase {
+  /** いま実行している行(1 始まり。引き継がない。省略時は行を光らせない) */
+  line?: number;
+  /** 変数 id → 値の文字(引き継ぐ)。null でその変数を消す(スコープを抜けた) */
+  set?: Record<string, string | null>;
+  /** 呼び出しのスタック(上が今の関数)。書いた段で置き換え、書かない段は引き継ぐ */
+  stack?: { fn: string; note?: string }[];
+  /** この段で出力に足す行(前の段までの出力は残る) */
+  output?: string;
+}
+export interface TraceSpec extends SpecBase {
+  kind: "trace";
+  /** 言語の名前(表示用。python・typescript・rust など) */
+  language: string;
+  /** コード(30 行まで) */
+  code: string;
+  vars: { id: string; label: string }[];
+  /** 右側に出す欄。既定は ["vars"](出力のある段があれば output も) */
+  panes?: TracePane[];
+  steps: TraceStep[];
+}
+
+// ---- nodes: 左から右へ並んだノード(入出力のポート付き)と線。値が線の上を流れる ----
+export interface NodesStep extends StepBase {
+  /** この段から見せるノード(引き継いで追加)。最初の段で省略すると全部を見せる */
+  show?: string[];
+  /** この段でつなぐ線(引き継いで追加)。どの段にも connect がなければ、線は最初から全部つながっている */
+  connect?: string[];
+  /** この段で外す線(引き継ぐ) */
+  disconnect?: string[];
+  /** この段で値が流れる線(引き継がない) */
+  flow?: string[];
+  /** ノード id → 凡例キー(引き継ぐ) */
+  state?: Record<string, string>;
+  /** "ノード.ポート" → ポートの横の値(引き継ぐ) */
+  values?: Record<string, string>;
+  /** いまの段で強調するノード(引き継がない) */
+  focus?: string[];
+}
+export interface NodesSpec extends SpecBase {
+  kind: "nodes";
+  nodes: {
+    id: string;
+    label: string;
+    /** 左から何列目か(0 始まり) */
+    col: number;
+    /** 列の中の並び(0 始まり。省略時は書いた順) */
+    row?: number;
+    tone?: Tone;
+    /** ノードの種類の小さな札(「SHADER」「EVENT」など) */
+    tag?: string;
+    inputs?: string[];
+    outputs?: string[];
+  }[];
+  /** from は "ノード.出力ポート"、to は "ノード.入力ポート" */
+  edges: { id: string; from: string; to: string; label?: string }[];
+  steps: NodesStep[];
+}
+
+// ---- timeline: 横軸が時間。トラックにキーフレーム・再生位置・補間のカーブ・イベント・区間 ----
+export type Interp = "linear" | "step" | "ease";
+export const INTERPS: readonly Interp[] = ["linear", "step", "ease"];
+export interface TimelineKey {
+  t: number;
+  /** 値(カーブのあるトラックだけ。range の中) */
+  v?: number;
+  label?: string;
+}
+export interface TimelineStep extends StepBase {
+  /** トラック id → そのトラックのキーの一覧(書いたトラックだけ置き換え、他は引き継ぐ) */
+  keys?: Record<string, TimelineKey[]>;
+  /** 再生位置(引き継ぐ) */
+  playhead?: number;
+  /** トラック id → 補間(引き継ぐ。既定は linear) */
+  interp?: Record<string, Interp>;
+  /** この段から見せるイベント・区間(hidden: true のもの。引き継いで追加) */
+  reveal?: string[];
+  /** いまの段で強調するイベント・区間・トラック(引き継がない) */
+  focus?: string[];
+}
+export interface TimelineSpec extends SpecBase {
+  kind: "timeline";
+  duration: number;
+  /** 時間の単位(「フレーム」「秒」など) */
+  unit?: string;
+  /** 目盛りの間隔(省略時は duration を 4 等分) */
+  tick?: number;
+  tracks: { id: string; label: string; curve?: boolean; range?: [number, number]; tone?: Tone }[];
+  events?: { id: string; t: number; label: string; track?: string; hidden?: boolean }[];
+  spans?: { id: string; from: number; to: number; label: string; track?: string; tone?: Tone; hidden?: boolean }[];
+  steps: TimelineStep[];
+}
+
+// ---- mesh: 頂点・辺・面の線画(等角投影・正面・上面・UV の展開図)。3D(three.js)も選べる ----
+export type MeshView = "iso" | "front" | "top" | "uv" | "3d";
+export const MESH_VIEWS: readonly MeshView[] = ["iso", "front", "top", "uv", "3d"];
+export type Vec3 = [number, number, number];
+export interface MeshSelect {
+  verts?: string[];
+  /** 辺は [頂点, 頂点] */
+  edges?: [string, string][];
+  faces?: string[];
+}
+export interface MeshStep extends StepBase {
+  add?: { verts?: Record<string, Vec3>; faces?: Record<string, string[]>; uv?: Record<string, [number, number]> };
+  remove?: { verts?: string[]; faces?: string[] };
+  /** 頂点 id → 新しい位置(引き継ぐ) */
+  move?: Record<string, Vec3>;
+  /** 選択(引き継ぐ。{} で選択を外す) */
+  select?: MeshSelect;
+  /** 面 id → 凡例キー(引き継ぐ) */
+  state?: Record<string, string>;
+  /** この段から見せ方を変える(引き継ぐ。iso と uv の切り替えなど) */
+  view?: MeshView;
+  /** この段から足す切れ目(UV の seam。引き継いで追加) */
+  seams?: [string, string][];
+}
+export interface MeshSpec extends SpecBase {
+  kind: "mesh";
+  /** 最初の見せ方(既定は iso) */
+  view?: MeshView;
+  verts: Record<string, Vec3>;
+  faces?: Record<string, string[]>;
+  /** 面に含まれない線(カーブ・骨など) */
+  lines?: [string, string][];
+  /** UV の展開図での位置(0〜1) */
+  uv?: Record<string, [number, number]>;
+  /** 頂点の名前を出すか(既定 false。少ないときだけ) */
+  labels?: boolean;
+  steps: MeshStep[];
+}
+
+// ---- tree: 親子の木(mode: tree)/上から順に評価される積み重ね(mode: stack) ----
+export type TreeMode = "tree" | "stack";
+export const TREE_MODES: readonly TreeMode[] = ["tree", "stack"];
+export interface TreeStep extends StepBase {
+  /** 項目 id → 新しい親(null で一番上。引き継ぐ) */
+  parent?: Record<string, string | null>;
+  /** stack: 上からの並び(全項目の並べ替え。引き継ぐ) */
+  order?: string[];
+  /** 項目 id → 有効/無効(引き継ぐ。無効は薄く・取り消し線) */
+  enabled?: Record<string, boolean>;
+  /** 項目 id → 凡例キー(引き継ぐ) */
+  state?: Record<string, string>;
+  /** 項目 id → 値の欄(位置・回数など。引き継ぐ) */
+  values?: Record<string, string>;
+  /** この段から見せる項目(hidden: true のもの。引き継いで追加) */
+  reveal?: string[];
+  /** この段で順に実行・評価される項目(引き継がない。番号と矢印で順を出す) */
+  run?: string[];
+  /** この段で繰り返される項目(引き継がない。↻ を出す) */
+  loop?: string[];
+  /** いまの段で強調する項目(引き継がない) */
+  focus?: string[];
+  /** stack: 積み重ねの結果の一言(引き継ぐ) */
+  result?: string;
+}
+export interface TreeSpec extends SpecBase {
+  kind: "tree";
+  mode: TreeMode;
+  items: { id: string; label: string; parent?: string; note?: string; tag?: string; hidden?: boolean }[];
+  /** 値の欄の見出し(values を使うとき) */
+  valueLabel?: string;
+  steps: TreeStep[];
+}
+
+export type VisualSpec =
+  | ZonesSpec
+  | TiersSpec
+  | CompareSpec
+  | GridSpec
+  | SequenceSpec
+  | GraphSpec
+  | TraceSpec
+  | NodesSpec
+  | TimelineSpec
+  | MeshSpec
+  | TreeSpec;
 export type VisualKind = VisualSpec["kind"];
-export const VISUAL_KINDS: readonly VisualKind[] = ["zones", "tiers", "compare", "grid", "sequence", "graph"];
+export const VISUAL_KINDS: readonly VisualKind[] = ["zones", "tiers", "compare", "grid", "sequence", "graph", "trace", "nodes", "timeline", "mesh", "tree"];
 
 /** エッジの id(省略時は "from>to") */
 export function edgeId(edge: { id?: string; from: string; to: string }): string {
@@ -403,6 +583,21 @@ export function validateVisual(spec: unknown, stepCount: number): string[] {
     case "graph":
       validateGraph(spec, stepObjs, legend, errors);
       break;
+    case "trace":
+      validateTrace(spec, stepObjs, errors);
+      break;
+    case "nodes":
+      validateNodes(spec, stepObjs, legend, errors);
+      break;
+    case "timeline":
+      validateTimeline(spec, stepObjs, errors);
+      break;
+    case "mesh":
+      validateMesh(spec, stepObjs, legend, errors);
+      break;
+    case "tree":
+      validateTree(spec, stepObjs, legend, errors);
+      break;
   }
   return errors;
 }
@@ -587,6 +782,372 @@ function validateGraph(spec: Obj, steps: Obj[], legend: Set<string>, errors: str
     checkRecord(step.edges, edges, "edge", `${where}.edges`, errors, legendKeyChecker(legend, `${where}.edges`, errors));
     checkRecord(step.notes, nodes, "node", `${where}.notes`, errors, () => {});
     checkRefList(step.focus, nodes, "node", `${where}.focus`, errors);
+  });
+}
+
+function validateTrace(spec: Obj, steps: Obj[], errors: string[]) {
+  if (!isStr(spec.language)) errors.push("language(言語の名前)がない");
+  const lines = isStr(spec.code) ? spec.code.replace(/\n+$/, "").split("\n").length : 0;
+  if (lines === 0) errors.push("code(コード)がない");
+  if (lines > 30) errors.push(`code は 30 行まで(いま ${lines} 行)`);
+  const vars = collectIds(spec.vars, "vars", errors);
+  if (spec.panes !== undefined) {
+    if (!Array.isArray(spec.panes)) errors.push("panes は配列で書く");
+    else for (const pane of spec.panes) if (!(TRACE_PANES as readonly unknown[]).includes(pane)) errors.push(`panes の「${String(pane)}」は ${TRACE_PANES.join(" / ")} のどれか`);
+  }
+  steps.forEach((step, index) => {
+    const where = `steps[${index}]`;
+    if (step.line !== undefined && (!isNum(step.line) || !Number.isInteger(step.line) || step.line < 1 || step.line > lines)) {
+      errors.push(`${where}.line は 1〜${lines}(コードの行数)の整数`);
+    }
+    checkRecord(step.set, vars, "var", `${where}.set`, errors, (value, key) => {
+      if (value !== null && typeof value !== "string") errors.push(`${where}.set.${key} は文字列か null で書く(数も "3" のように)`);
+    });
+    if (step.stack !== undefined) {
+      if (!Array.isArray(step.stack)) errors.push(`${where}.stack は配列で書く`);
+      else step.stack.forEach((frame, i) => {
+        if (!isObj(frame) || !isStr(frame.fn)) errors.push(`${where}.stack[${i}] に fn(関数名)が要る`);
+      });
+    }
+    if (step.output !== undefined && typeof step.output !== "string") errors.push(`${where}.output は文字列で書く`);
+  });
+}
+
+/** "node.port" を分ける(ポート名に . を含めてよい: 最初の . で分ける) */
+function splitPort(ref: unknown): [string, string] | null {
+  if (!isStr(ref)) return null;
+  const dot = ref.indexOf(".");
+  if (dot <= 0 || dot === ref.length - 1) return null;
+  return [ref.slice(0, dot), ref.slice(dot + 1)];
+}
+
+function validateNodes(spec: Obj, steps: Obj[], legend: Set<string>, errors: string[]) {
+  const nodes = collectIds(spec.nodes, "nodes", errors);
+  const inputs = new Map<string, Set<string>>();
+  const outputs = new Map<string, Set<string>>();
+  if (Array.isArray(spec.nodes)) {
+    if (spec.nodes.length > 12) errors.push("nodes は 12 個まで");
+    spec.nodes.forEach((node, index) => {
+      if (!isObj(node) || !isStr(node.id)) return;
+      if (!isNum(node.col) || !Number.isInteger(node.col) || node.col < 0 || node.col > 5) errors.push(`nodes[${index}].col は 0〜5 の整数`);
+      if (node.row !== undefined && (!isNum(node.row) || node.row < 0)) errors.push(`nodes[${index}].row は 0 以上の数`);
+      if (node.tone !== undefined && !(TONES as readonly unknown[]).includes(node.tone)) errors.push(`nodes[${index}].tone「${String(node.tone)}」は ${TONES.join(" / ")} のどれか`);
+      const list = (value: unknown, what: string) => {
+        if (value === undefined) return new Set<string>();
+        if (!Array.isArray(value) || value.some((v) => !isStr(v))) {
+          errors.push(`nodes[${index}].${what} は文字列の配列で書く`);
+          return new Set<string>();
+        }
+        return new Set(value as string[]);
+      };
+      inputs.set(node.id, list(node.inputs, "inputs"));
+      outputs.set(node.id, list(node.outputs, "outputs"));
+    });
+  }
+  const edges = collectEdgeIds(spec.edges, errors);
+  const edgeEnds = new Map<string, [string, string]>();
+  if (Array.isArray(spec.edges)) {
+    spec.edges.forEach((edge, index) => {
+      if (!isObj(edge)) return;
+      const from = splitPort(edge.from);
+      const to = splitPort(edge.to);
+      if (!from) errors.push(`edges[${index}].from は "ノード.出力ポート" で書く`);
+      else if (!nodes.has(from[0])) errors.push(`edges[${index}].from: 未定義の node「${from[0]}」`);
+      else if (!outputs.get(from[0])?.has(from[1])) errors.push(`edges[${index}].from: ノード「${from[0]}」に出力ポート「${from[1]}」がない`);
+      if (!to) errors.push(`edges[${index}].to は "ノード.入力ポート" で書く`);
+      else if (!nodes.has(to[0])) errors.push(`edges[${index}].to: 未定義の node「${to[0]}」`);
+      else if (!inputs.get(to[0])?.has(to[1])) errors.push(`edges[${index}].to: ノード「${to[0]}」に入力ポート「${to[1]}」がない`);
+      if (from && to && isStr(edge.id)) edgeEnds.set(edge.id, [from[0], to[0]]);
+    });
+  }
+  const shown = new Set<string>();
+  steps.forEach((step, index) => {
+    const where = `steps[${index}]`;
+    if (index === 0 && step.show === undefined) nodes.forEach((id) => shown.add(id));
+    checkRefList(step.show, nodes, "node", `${where}.show`, errors);
+    if (Array.isArray(step.show)) for (const id of step.show) shown.add(String(id));
+    for (const key of ["connect", "disconnect", "flow"] as const) {
+      checkRefList(step[key], edges, "edge", `${where}.${key}`, errors);
+    }
+    if (Array.isArray(step.connect)) {
+      for (const id of step.connect) {
+        const ends = edgeEnds.get(String(id));
+        if (ends && (!shown.has(ends[0]) || !shown.has(ends[1]))) errors.push(`${where}.connect: 線「${String(id)}」の両端のノードが、まだ show されていない`);
+      }
+    }
+    checkRecord(step.state, nodes, "node", `${where}.state`, errors, legendKeyChecker(legend, `${where}.state`, errors));
+    checkRecord(step.values, null, "", `${where}.values`, errors, (value, ref) => {
+      const port = splitPort(ref);
+      if (!port || !nodes.has(port[0]) || !(inputs.get(port[0])?.has(port[1]) || outputs.get(port[0])?.has(port[1]))) {
+        errors.push(`${where}.values: ポート「${ref}」がない`);
+      }
+      if (typeof value !== "string") errors.push(`${where}.values.${ref} は文字列で書く`);
+    });
+    checkRefList(step.focus, nodes, "node", `${where}.focus`, errors);
+  });
+}
+
+/** 線・イベントなど id が必須の一覧(label は任意) */
+function collectEdgeIds(list: unknown, errors: string[], where = "edges"): Set<string> {
+  const ids = new Set<string>();
+  if (list === undefined) return ids;
+  if (!Array.isArray(list)) {
+    errors.push(`${where} は配列で書く`);
+    return ids;
+  }
+  list.forEach((item, index) => {
+    if (!isObj(item) || !isStr(item.id)) {
+      errors.push(`${where}[${index}] に id がない`);
+      return;
+    }
+    if (ids.has(item.id)) errors.push(`${where} の id「${item.id}」が重複している`);
+    ids.add(item.id);
+  });
+  return ids;
+}
+
+function validateTimeline(spec: Obj, steps: Obj[], errors: string[]) {
+  const duration = isNum(spec.duration) && spec.duration > 0 ? spec.duration : 0;
+  if (duration === 0) errors.push("duration(全体の長さ)は 0 より大きい数");
+  if (spec.tick !== undefined && (!isNum(spec.tick) || spec.tick <= 0)) errors.push("tick は 0 より大きい数");
+  const tracks = collectIds(spec.tracks, "tracks", errors);
+  const ranges = new Map<string, [number, number]>();
+  if (Array.isArray(spec.tracks)) {
+    if (spec.tracks.length > 6) errors.push("tracks は 6 本まで");
+    spec.tracks.forEach((track, index) => {
+      if (!isObj(track) || !isStr(track.id)) return;
+      if (track.curve) {
+        const range = track.range;
+        if (!Array.isArray(range) || range.length !== 2 || !isNum(range[0]) || !isNum(range[1]) || range[0] >= range[1]) {
+          errors.push(`tracks[${index}].range は [最小, 最大](カーブのあるトラックは必須)`);
+        } else ranges.set(track.id, [range[0], range[1]]);
+      }
+      if (track.tone !== undefined && !(TONES as readonly unknown[]).includes(track.tone)) errors.push(`tracks[${index}].tone「${String(track.tone)}」は ${TONES.join(" / ")} のどれか`);
+    });
+  }
+  const inTime = (t: unknown, where: string) => {
+    if (!isNum(t) || t < 0 || t > duration) errors.push(`${where} は 0〜${duration}(duration)の数`);
+  };
+  const marks = new Set<string>();
+  for (const [name, list] of [["events", spec.events], ["spans", spec.spans]] as const) {
+    collectEdgeIds(list, errors, name).forEach((id) => {
+      if (marks.has(id)) errors.push(`${name} の id「${id}」が events・spans の間で重複している`);
+      marks.add(id);
+    });
+    if (Array.isArray(list)) {
+      list.forEach((item, index) => {
+        if (!isObj(item)) return;
+        if (!isStr(item.label)) errors.push(`${name}[${index}] に label がない`);
+        if (name === "events") inTime(item.t, `events[${index}].t`);
+        else {
+          inTime(item.from, `spans[${index}].from`);
+          inTime(item.to, `spans[${index}].to`);
+          if (isNum(item.from) && isNum(item.to) && item.from >= item.to) errors.push(`spans[${index}] は from < to`);
+        }
+        if (item.track !== undefined) checkRef(item.track, tracks, "track", `${name}[${index}].track`, errors);
+      });
+    }
+  }
+  steps.forEach((step, index) => {
+    const where = `steps[${index}]`;
+    checkRecord(step.keys, tracks, "track", `${where}.keys`, errors, (list, trackId) => {
+      if (!Array.isArray(list)) {
+        errors.push(`${where}.keys.${trackId} は配列で書く`);
+        return;
+      }
+      const range = ranges.get(trackId);
+      list.forEach((key, i) => {
+        if (!isObj(key)) {
+          errors.push(`${where}.keys.${trackId}[${i}] は { t, v } で書く`);
+          return;
+        }
+        inTime(key.t, `${where}.keys.${trackId}[${i}].t`);
+        if (range) {
+          if (!isNum(key.v) || key.v < range[0] || key.v > range[1]) errors.push(`${where}.keys.${trackId}[${i}].v は ${range[0]}〜${range[1]}(range)の数`);
+        }
+      });
+      const times = list.filter(isObj).map((key) => key.t);
+      if (times.some((t, i) => i > 0 && isNum(t) && isNum(times[i - 1]) && (t as number) <= (times[i - 1] as number))) errors.push(`${where}.keys.${trackId} は t の小さい順に、同じ t を重ねずに書く`);
+    });
+    if (step.playhead !== undefined) inTime(step.playhead, `${where}.playhead`);
+    checkRecord(step.interp, tracks, "track", `${where}.interp`, errors, (value) => {
+      if (!(INTERPS as readonly unknown[]).includes(value)) errors.push(`${where}.interp の値「${String(value)}」は ${INTERPS.join(" / ")} のどれか`);
+    });
+    checkRefList(step.reveal, marks, "event / span", `${where}.reveal`, errors);
+    checkRefList(step.focus, new Set([...marks, ...tracks]), "event / span / track", `${where}.focus`, errors);
+  });
+}
+
+function isVec3(value: unknown): boolean {
+  return Array.isArray(value) && value.length === 3 && value.every(isNum);
+}
+
+/** callout の「+4 面」「-2 頂点」「12 辺」などを読む(数え方の照合に使う) */
+function parseCount(value: unknown): { delta: boolean; n: number; what: "面" | "頂点" | "辺" } | null {
+  if (!isStr(value)) return null;
+  const match = /^([+\-−]?)(\d+)\s*(面|頂点|辺)$/.exec(value.trim());
+  if (!match) return null;
+  const sign = match[1] === "-" || match[1] === "−" ? -1 : 1;
+  return { delta: match[1] !== "", n: sign * Number(match[2]), what: match[3] as "面" | "頂点" | "辺" };
+}
+
+function validateMesh(spec: Obj, steps: Obj[], legend: Set<string>, errors: string[]) {
+  if (spec.view !== undefined && !(MESH_VIEWS as readonly unknown[]).includes(spec.view)) errors.push(`view は ${MESH_VIEWS.join(" / ")} のどれか`);
+  if (!isObj(spec.verts) || Object.keys(spec.verts).length === 0) {
+    errors.push("verts(頂点)が空");
+    return;
+  }
+  const verts = new Map<string, unknown>(Object.entries(spec.verts));
+  for (const [id, pos] of verts) if (!isVec3(pos)) errors.push(`verts.${id} は [x, y, z] の 3 つの数`);
+  const faces = new Map<string, string[]>();
+  const addFaces = (record: unknown, where: string) => {
+    checkRecord(record, null, "", where, errors, (list, id) => {
+      if (!Array.isArray(list) || list.length < 3) {
+        errors.push(`${where}.${id} は 3 つ以上の頂点の配列`);
+        return;
+      }
+      for (const v of list) if (!verts.has(String(v))) errors.push(`${where}.${id}: 未定義の頂点「${String(v)}」`);
+      faces.set(id, list.map(String));
+    });
+  };
+  addFaces(spec.faces, "faces");
+  const checkPair = (pair: unknown, where: string) => {
+    if (!Array.isArray(pair) || pair.length !== 2) errors.push(`${where} は [頂点, 頂点] で書く`);
+    else for (const v of pair) if (!verts.has(String(v))) errors.push(`${where}: 未定義の頂点「${String(v)}」`);
+  };
+  if (spec.lines !== undefined) {
+    if (!Array.isArray(spec.lines)) errors.push("lines は配列で書く");
+    else spec.lines.forEach((pair, i) => checkPair(pair, `lines[${i}]`));
+  }
+  const checkUv = (record: unknown, where: string) =>
+    checkRecord(record, null, "", where, errors, (uv, id) => {
+      if (!verts.has(id)) errors.push(`${where}: 未定義の頂点「${id}」`);
+      if (!Array.isArray(uv) || uv.length !== 2 || !uv.every((n) => isNum(n) && n >= 0 && n <= 1)) errors.push(`${where}.${id} は [u, v](0〜1)`);
+    });
+  checkUv(spec.uv, "uv");
+  const count = () => {
+    const edges = new Set<string>();
+    for (const list of faces.values()) list.forEach((v, i) => {
+      const w = list[(i + 1) % list.length];
+      edges.add(v < w ? `${v}|${w}` : `${w}|${v}`);
+    });
+    return { 面: faces.size, 頂点: verts.size, 辺: edges.size };
+  };
+  let before = count();
+  steps.forEach((step, index) => {
+    const where = `steps[${index}]`;
+    if (step.add !== undefined) {
+      if (!isObj(step.add)) errors.push(`${where}.add は { verts, faces } で書く`);
+      else {
+        checkRecord(step.add.verts, null, "", `${where}.add.verts`, errors, (pos, id) => {
+          if (verts.has(id)) errors.push(`${where}.add.verts: 頂点「${id}」はもうある`);
+          if (!isVec3(pos)) errors.push(`${where}.add.verts.${id} は [x, y, z]`);
+          verts.set(id, pos);
+        });
+        addFaces(step.add.faces, `${where}.add.faces`);
+        checkUv(step.add.uv, `${where}.add.uv`);
+      }
+    }
+    if (step.remove !== undefined) {
+      if (!isObj(step.remove)) errors.push(`${where}.remove は { verts, faces } で書く`);
+      else {
+        if (Array.isArray(step.remove.faces)) for (const id of step.remove.faces) {
+          if (!faces.has(String(id))) errors.push(`${where}.remove.faces: 未定義の面「${String(id)}」`);
+          faces.delete(String(id));
+        }
+        if (Array.isArray(step.remove.verts)) for (const id of step.remove.verts) {
+          if (!verts.has(String(id))) errors.push(`${where}.remove.verts: 未定義の頂点「${String(id)}」`);
+          verts.delete(String(id));
+          for (const [face, list] of faces) if (list.includes(String(id))) errors.push(`${where}.remove.verts: 頂点「${String(id)}」はまだ面「${face}」で使われている`);
+        }
+      }
+    }
+    checkRecord(step.move, null, "", `${where}.move`, errors, (pos, id) => {
+      if (!verts.has(id)) errors.push(`${where}.move: 未定義の頂点「${id}」`);
+      if (!isVec3(pos)) errors.push(`${where}.move.${id} は [x, y, z]`);
+    });
+    if (step.select !== undefined) {
+      const sel = step.select;
+      if (!isObj(sel)) errors.push(`${where}.select は { verts, edges, faces } で書く`);
+      else {
+        if (Array.isArray(sel.verts)) for (const v of sel.verts) if (!verts.has(String(v))) errors.push(`${where}.select.verts: 未定義の頂点「${String(v)}」`);
+        if (Array.isArray(sel.faces)) for (const f of sel.faces) if (!faces.has(String(f))) errors.push(`${where}.select.faces: 未定義の面「${String(f)}」`);
+        if (Array.isArray(sel.edges)) sel.edges.forEach((pair, i) => checkPair(pair, `${where}.select.edges[${i}]`));
+      }
+    }
+    checkRecord(step.state, null, "", `${where}.state`, errors, (value, id) => {
+      if (!faces.has(id)) errors.push(`${where}.state: 未定義の面「${id}」`);
+      legendKeyChecker(legend, `${where}.state`, errors)(value);
+    });
+    if (step.view !== undefined && !(MESH_VIEWS as readonly unknown[]).includes(step.view)) errors.push(`${where}.view は ${MESH_VIEWS.join(" / ")} のどれか`);
+    if (step.seams !== undefined) {
+      if (!Array.isArray(step.seams)) errors.push(`${where}.seams は配列で書く`);
+      else step.seams.forEach((pair, i) => checkPair(pair, `${where}.seams[${i}]`));
+    }
+    // callout の数え方の照合(「+4 面」は前の段からの増減、「6 面」はこの段の数)
+    const after = count();
+    const claim = isObj(step.callout) ? parseCount(step.callout.value) : null;
+    if (claim) {
+      const actual = claim.delta ? after[claim.what] - before[claim.what] : after[claim.what];
+      if (actual !== claim.n) errors.push(`${where}.callout「${String((step.callout as Obj).value)}」が実際の${claim.what}の数(${claim.delta ? (actual >= 0 ? "+" : "") : ""}${actual})と合わない`);
+    }
+    before = after;
+  });
+}
+
+function validateTree(spec: Obj, steps: Obj[], legend: Set<string>, errors: string[]) {
+  if (!(TREE_MODES as readonly unknown[]).includes(spec.mode)) errors.push(`mode は ${TREE_MODES.join(" / ")} のどれか`);
+  const items = collectIds(spec.items, "items", errors);
+  if (Array.isArray(spec.items) && spec.items.length > 14) errors.push("items は 14 個まで");
+  const parent = new Map<string, string | null>();
+  if (Array.isArray(spec.items)) {
+    spec.items.forEach((item, index) => {
+      if (!isObj(item) || !isStr(item.id)) return;
+      if (item.parent !== undefined) checkRef(item.parent, items, "item", `items[${index}].parent`, errors);
+      parent.set(item.id, isStr(item.parent) ? item.parent : null);
+      if (item.hidden !== undefined && typeof item.hidden !== "boolean") errors.push(`items[${index}].hidden は true か false`);
+    });
+  }
+  const checkCycle = (where: string) => {
+    for (const start of parent.keys()) {
+      const seen = new Set<string>();
+      let at: string | null | undefined = start;
+      while (at) {
+        if (seen.has(at)) {
+          errors.push(`${where}: 親子が輪になっている(「${start}」から辿ると戻ってくる)`);
+          return;
+        }
+        seen.add(at);
+        at = parent.get(at);
+      }
+    }
+  };
+  checkCycle("items");
+  steps.forEach((step, index) => {
+    const where = `steps[${index}]`;
+    checkRecord(step.parent, items, "item", `${where}.parent`, errors, (value, id) => {
+      if (value !== null) checkRef(value, items, "item", `${where}.parent.${id}`, errors);
+      parent.set(id, value === null ? null : String(value));
+    });
+    if (step.parent !== undefined) checkCycle(`${where}.parent`);
+    if (step.order !== undefined) {
+      if (!Array.isArray(step.order)) errors.push(`${where}.order は配列で書く`);
+      else {
+        const set = new Set(step.order.map(String));
+        if (set.size !== step.order.length || set.size !== items.size || [...set].some((id) => !items.has(id))) {
+          errors.push(`${where}.order は全項目(${items.size} 個)を 1 回ずつ並べる`);
+        }
+      }
+    }
+    checkRecord(step.enabled, items, "item", `${where}.enabled`, errors, (value, id) => {
+      if (typeof value !== "boolean") errors.push(`${where}.enabled.${id} は true か false`);
+    });
+    checkRecord(step.state, items, "item", `${where}.state`, errors, legendKeyChecker(legend, `${where}.state`, errors));
+    checkRecord(step.values, items, "item", `${where}.values`, errors, (value, id) => {
+      if (typeof value !== "string") errors.push(`${where}.values.${id} は文字列で書く`);
+    });
+    for (const key of ["reveal", "run", "loop", "focus"] as const) checkRefList(step[key], items, "item", `${where}.${key}`, errors);
+    if (step.result !== undefined && typeof step.result !== "string") errors.push(`${where}.result は文字列で書く`);
   });
 }
 
