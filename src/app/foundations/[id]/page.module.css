@@ -26,22 +26,26 @@
 }
 
 /* 目次 = 図面の一覧(右に二重線、行の間に破線) */
+/* 中でスクロールさせない(下の章が見切れるため)。画面より背が高いときは追従をやめる(StickyFit の data-tall) */
 .toc {
   position: sticky;
   top: var(--space-6);
-  max-height: calc(100dvh - var(--space-12));
-  overflow-y: auto;
   padding-right: var(--space-2);
   border-right: 3px double var(--color-line-strong);
 }
 
+.toc[data-tall] {
+  position: static;
+}
+
+/* 1 列: 目次は本文の後ろへ回し、全部を出す(以前は高さ 14rem の中でスクロールして見切れていた) */
 @media (max-width: 900px) {
   .toc {
     position: static;
-    max-height: 14rem;
+    order: 2;
     border-right: none;
-    border-bottom: 3px double var(--color-line-strong);
-    padding-bottom: var(--space-3);
+    border-top: 3px double var(--color-line-strong);
+    padding-top: var(--space-3);
   }
 }
 

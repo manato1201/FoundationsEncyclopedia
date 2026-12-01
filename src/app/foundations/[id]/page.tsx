@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { CSSProperties } from "react";
+import { StickyFit } from "@/components/ui/StickyFit";
 import styles from "./page.module.css";
 import d from "@/components/chapter/ChapterDetail.module.css";
 import body from "@/components/chapter/ChapterBody.module.css";
@@ -145,7 +146,7 @@ export default async function FoundationsDetailPage({ params }: FoundationsDetai
       <ChapterRail />
 
       <div className={styles.layout}>
-        <aside className={styles.toc} aria-label="同じ分類の章">
+        <StickyFit as="aside" className={styles.toc} aria-label="同じ分類の章">
           <p className={styles.tocLabel}>
             {entry.category}
             <span className={styles.tocSub}>{entry.subcategory}</span>
@@ -170,7 +171,7 @@ export default async function FoundationsDetailPage({ params }: FoundationsDetai
               );
             })}
           </ol>
-        </aside>
+        </StickyFit>
 
         <article className={styles.main}>
           <div className={d.wrap}>

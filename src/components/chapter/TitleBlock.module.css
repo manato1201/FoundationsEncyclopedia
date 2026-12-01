@@ -37,9 +37,8 @@
   font-size: 0.625rem;
   letter-spacing: 0.14em;
   color: var(--color-text-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  /* 狭い欄でも省略記号で切らず折り返す */
+  overflow-wrap: anywhere;
 }
 
 .block dd {
