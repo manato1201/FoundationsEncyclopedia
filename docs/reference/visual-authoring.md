@@ -4,7 +4,7 @@
 書いていない章は「手順トラック」(手順の一覧を段として見せる)になる。
 
 - データの形(正): [`src/lib/visual/schema.ts`](../../src/lib/visual/schema.ts)(型と `validateVisual`)
-- 検証: `npm run verify:visuals`(全章+[`tests/visual-fixtures/`](../../tests/visual-fixtures/) の自己テスト)
+- 検証: `npm run verify:visuals`(全章+[`tests/visual-fixtures/`](../../tests/visual-fixtures/) の自己テスト。続けて [`scripts/verify-visual-state.mjs`](../../scripts/verify-visual-state.mjs) が段の解決 `state.ts` を確かめる)
 - 見本の章: `git-staging-area-basics`(zones)・`cpu-memory-basics`(tiers)・`cpu-gpu-npu`(compare)・`https-tls-basics`(sequence)。grid と graph はフィクスチャ `ok-grid.md`・`ok-graph.md`。新しい 5 型の見本は各節の末尾
 - 開発サーバーで `/dev/visuals` を開くと、フィクスチャを実際の枠で見られる(本番では 404)
 
@@ -185,7 +185,7 @@ visual:
 | `values` | する | `"ノード.ポート"` → ポートの横の値 |
 | `focus` | しない | 強調するノード |
 
-- 線は `{ id, from: "ノード.出力ポート", to: "ノード.入力ポート" }`。向きの逆・無いポート・まだ `show` していないノードへの `connect` は検証で落ちる。
+- 線は `{ id, from: "ノード.出力ポート", to: "ノード.入力ポート" }`。向きの逆・無いポート・同じ名前のポートの重複・まだ `show` していないノードへの `connect`・その段でつながっていない線への `flow` は検証で落ちる。
 - ノードは 12 個まで、列は 0〜5。`tag`(「SHADER」など)は箱の上に出る。
 - 例: `blender-shading-nodes-basics.md`・`unreal-blueprint-basics.md`
 
@@ -203,6 +203,7 @@ visual:
 
 - カーブは**書いたキーと補間だけ**から描く(途中の値を作らない)。Blender の既定(ベジェ)は `ease` で近似する。
 - 区間 `spans` は帯、イベント `events` は縦線。`track` を省くと下の共通の行に出る。
+- `tick`(目盛りの間隔)は `duration ÷ tick` が 20 以下になる値にする(細かすぎると軸の数字が重なる)。
 - 例: `blender-keyframe-animation-basics.md`・`unity-coroutines-basics.md`
 
 ## mesh — 頂点・辺・面(モデリング・UV)
@@ -219,7 +220,9 @@ visual:
 | `view` | する | `iso`・`front`・`top`・`uv`・`3d` |
 | `seams` | 足していく | UV の切れ目 `[[a, b], …]` |
 
-- **`callout` に「+4 面」「6 面」「+2 頂点」「12 辺」と書くと、検証が実際の数と照合する**(合わなければ失敗)。
+- **`callout` に「+4 面」「6 面」「+2 頂点」「12 辺」と書くと、検証が実際の数と照合する**(合わなければ失敗)。辺は図と同じく、面の周り+`lines` を数える(共有する辺は 1 本)。
+- 面を選ぶと、その輪郭の辺も選択中(琥珀の太線)になる。凡例の状態の面は、中心に記号も出る。
+- `add.faces` に既にある面の id を書く・`lines` が使っている頂点を `remove` するのは検証で落ちる。
 - `view: 3d` は three.js(その章でだけ読み込む)。形や向きが中身にかかわる章だけに使う。カードの縮小コマと WebGL なしでは等角投影の線画になる。
 - UV の展開図は頂点ごとに 1 つの UV なので、切れ目で分かれる頂点は**同じ位置の頂点を 2 つ**(`a` と `a2`)作る。
 - 例: `blender-extrude-inset-bevel-basics.md`(3D)・`blender-uv-unwrapping-basics.md`(UV)

@@ -42,6 +42,18 @@
   animation: mesh-in var(--dur-enter) var(--ease-out) both;
 }
 
+/* 凡例の状態の記号(面の中心) */
+.faceMark {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--t-ink);
+  stroke: var(--vz-panel);
+  stroke-width: 3;
+  paint-order: stroke;
+  text-anchor: middle;
+}
+
 .edge {
   stroke: var(--color-text);
   stroke-width: 1.4;

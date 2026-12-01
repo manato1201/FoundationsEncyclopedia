@@ -1,15 +1,13 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
 import type { NodesSpec } from "@/lib/visual/schema";
-import {
-  legendMap,
-  nodesState,
-  prefersReducedMotion,
-} from "@/lib/visual/state";
+import { splitPort } from "@/lib/visual/schema";
+import { legendMap, nodesState } from "@/lib/visual/state";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import styles from "./NodesView.module.css";
 
 type NodesViewProps = { spec: NodesSpec; step: number; still?: boolean };
+type NodeDef = NodesSpec["nodes"][number];
 
 const COL_W = 224;
 const NODE_W = 176;
@@ -17,26 +15,50 @@ const HEAD = 30;
 const PORT = 22;
 const GAP_Y = 26;
 const PAD = 28;
+/** 流れる点の出発のずれ(秒) */
+const DOT_DELAYS = [0, 0.5];
 
-/** 動きを減らす設定(OS と画面のスイッチ)の変化を購読する */
-function subscribeMotion(onChange: () => void): () => void {
-  const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-  media.addEventListener("change", onChange);
-  const observer = new MutationObserver(onChange);
-  observer.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ["data-motion"],
-  });
-  return () => {
-    media.removeEventListener("change", onChange);
-    observer.disconnect();
-  };
+/** ポートの中心の高さ(ノードの上端から) */
+function portY(index: number): number {
+  return HEAD + index * PORT + PORT / 2 + 2;
 }
 
-/** "node.port" を分ける(最初の . で) */
-function split(ref: string): [string, string] {
-  const dot = ref.indexOf(".");
-  return [ref.slice(0, dot), ref.slice(dot + 1)];
+/**
+ * animateMotion を、要素が DOM に入った時点から始める。
+ * begin="0s" は SVG 文書の開始からの時刻なので、段が進んでから足した点は「もう終わった」扱いで止まってしまう。
+ * begin="indefinite" にして、ここで始める(関数を固定して、再描画のたびに始め直さない)。
+ */
+function startMotion(element: SVGAnimateMotionElement | null) {
+  element?.beginElementAt(Number(element.dataset.delay ?? 0));
+}
+
+/** 列ごとに row の順で上から積み、各ノードの位置と高さ・全体の大きさを決める */
+function layoutNodes(nodes: NodeDef[]) {
+  const byCol = new Map<number, (NodeDef & { order: number })[]>();
+  nodes.forEach((node, index) => {
+    const list = byCol.get(node.col) ?? [];
+    list.push({ ...node, order: node.row ?? index });
+    byCol.set(node.col, list);
+  });
+  const layout = new Map<string, { x: number; y: number; h: number }>();
+  let height = 0;
+  for (const [col, list] of byCol) {
+    list.sort((a, b) => a.order - b.order);
+    let y = PAD;
+    for (const node of list) {
+      const ports = Math.max(
+        node.inputs?.length ?? 0,
+        node.outputs?.length ?? 0,
+        1,
+      );
+      const h = HEAD + ports * PORT + 8;
+      layout.set(node.id, { x: PAD + col * COL_W, y, h });
+      y += h + GAP_Y;
+    }
+    height = Math.max(height, y - GAP_Y + PAD);
+  }
+  const cols = Math.max(...nodes.map((node) => node.col)) + 1;
+  return { layout, width: PAD * 2 + (cols - 1) * COL_W + NODE_W, height };
 }
 
 /**
@@ -51,52 +73,58 @@ export function NodesView({ spec, step, still = false }: NodesViewProps) {
     step,
   );
   const legend = legendMap(spec);
-  const reduced = useSyncExternalStore(
-    subscribeMotion,
-    prefersReducedMotion,
-    () => true,
-  );
+  const reduced = useReducedMotion();
   const motion = !still && !reduced;
-
-  // 配置: 列ごとに row の順で上から積む
-  const cols = Math.max(...spec.nodes.map((node) => node.col)) + 1;
-  const byCol = new Map<number, NodesSpec["nodes"]>();
-  spec.nodes.forEach((node, index) => {
-    const list = byCol.get(node.col) ?? [];
-    list.push({ ...node, row: node.row ?? index });
-    byCol.set(node.col, list);
-  });
-  const layout = new Map<string, { x: number; y: number; h: number }>();
-  let height = 0;
-  for (const [col, list] of byCol) {
-    list.sort((a, b) => (a.row ?? 0) - (b.row ?? 0));
-    let y = PAD;
-    for (const node of list) {
-      const ports = Math.max(
-        node.inputs?.length ?? 0,
-        node.outputs?.length ?? 0,
-        1,
-      );
-      const h = HEAD + ports * PORT + 8;
-      layout.set(node.id, { x: PAD + col * COL_W, y, h });
-      y += h + GAP_Y;
-    }
-    height = Math.max(height, y - GAP_Y + PAD);
-  }
-  const W = PAD * 2 + (cols - 1) * COL_W + NODE_W;
+  const { layout, width: W, height } = layoutNodes(spec.nodes);
+  const byId = new Map(spec.nodes.map((node) => [node.id, node]));
 
   const portPos = (ref: string, side: "in" | "out") => {
-    const [nodeId, port] = split(ref);
-    const node = spec.nodes.find((n) => n.id === nodeId);
-    const p = layout.get(nodeId);
-    if (!node || !p) return null;
+    const port = splitPort(ref);
+    const node = port ? byId.get(port[0]) : undefined;
+    const p = port ? layout.get(port[0]) : undefined;
+    if (!port || !node || !p) return null;
     const list = side === "in" ? (node.inputs ?? []) : (node.outputs ?? []);
-    const index = Math.max(0, list.indexOf(port));
     return {
+      node: port[0],
       x: side === "in" ? p.x : p.x + NODE_W,
-      y: p.y + HEAD + index * PORT + PORT / 2 + 2,
+      y: p.y + portY(Math.max(0, list.indexOf(port[1]))),
     };
   };
+
+  /** ポートの丸と名前(値があれば、入力は名前の右・出力は名前の左に「= 値」) */
+  const renderPorts = (node: NodeDef, side: "in" | "out") =>
+    (side === "in" ? (node.inputs ?? []) : (node.outputs ?? [])).map(
+      (port, index) => {
+        const y = portY(index);
+        const value = values[`${node.id}.${port}`];
+        const out = side === "out";
+        return (
+          <g key={`${side}-${port}`}>
+            <circle
+              className={styles.port}
+              cx={out ? NODE_W : 0}
+              cy={y}
+              r={4.5}
+              data-out={out ? "" : undefined}
+            />
+            <text
+              className={styles.portLabel}
+              x={out ? NODE_W - 10 : 10}
+              y={y + 4}
+              textAnchor={out ? "end" : undefined}
+            >
+              {out && value ? (
+                <tspan className={styles.value}>{value} = </tspan>
+              ) : null}
+              {port}
+              {!out && value ? (
+                <tspan className={styles.value}> = {value}</tspan>
+              ) : null}
+            </text>
+          </g>
+        );
+      },
+    );
 
   return (
     <div className={styles.scroll}>
@@ -113,9 +141,7 @@ export function NodesView({ spec, step, still = false }: NodesViewProps) {
           const bend = Math.max(40, (b.x - a.x) / 2);
           const d = `M${a.x},${a.y} C${a.x + bend},${a.y} ${b.x - bend},${b.y} ${b.x},${b.y}`;
           const on =
-            connected.has(edge.id) &&
-            shown.has(split(edge.from)[0]) &&
-            shown.has(split(edge.to)[0]);
+            connected.has(edge.id) && shown.has(a.node) && shown.has(b.node);
           const flowing = flow.has(edge.id) && on;
           return (
             <g
@@ -125,13 +151,16 @@ export function NodesView({ spec, step, still = false }: NodesViewProps) {
               data-flow={flowing ? "" : undefined}
               data-tone={flowing ? "blue" : undefined}
             >
-              <path id={`nv-${edge.id}`} d={d} />
+              <path d={d} />
               {flowing && motion
-                ? [0, 0.5].map((begin) => (
-                    <circle key={begin} r={4} className={styles.dot}>
+                ? DOT_DELAYS.map((delay) => (
+                    // 段ごとに key を変え、同じ線が続けて流れる段でも点を出発点から流し直す
+                    <circle key={`${step}-${delay}`} r={4} className={styles.dot}>
                       <animateMotion
+                        ref={startMotion}
+                        data-delay={delay}
                         dur="1.2s"
-                        begin={`${begin}s`}
+                        begin="indefinite"
                         repeatCount="2"
                         fill="freeze"
                         path={d}
@@ -188,47 +217,8 @@ export function NodesView({ spec, step, still = false }: NodesViewProps) {
                   {entry.mark} {entry.label}
                 </text>
               ) : null}
-              {(node.inputs ?? []).map((port, index) => {
-                const y = HEAD + index * PORT + PORT / 2 + 2;
-                const value = values[`${node.id}.${port}`];
-                return (
-                  <g key={`in-${port}`}>
-                    <circle className={styles.port} cx={0} cy={y} r={4.5} />
-                    <text className={styles.portLabel} x={10} y={y + 4}>
-                      {port}
-                      {value ? (
-                        <tspan className={styles.value}> = {value}</tspan>
-                      ) : null}
-                    </text>
-                  </g>
-                );
-              })}
-              {(node.outputs ?? []).map((port, index) => {
-                const y = HEAD + index * PORT + PORT / 2 + 2;
-                const value = values[`${node.id}.${port}`];
-                return (
-                  <g key={`out-${port}`}>
-                    <circle
-                      className={styles.port}
-                      cx={NODE_W}
-                      cy={y}
-                      r={4.5}
-                      data-out=""
-                    />
-                    <text
-                      className={styles.portLabel}
-                      x={NODE_W - 10}
-                      y={y + 4}
-                      textAnchor="end"
-                    >
-                      {value ? (
-                        <tspan className={styles.value}>{value} = </tspan>
-                      ) : null}
-                      {port}
-                    </text>
-                  </g>
-                );
-              })}
+              {renderPorts(node, "in")}
+              {renderPorts(node, "out")}
             </g>
           );
         })}

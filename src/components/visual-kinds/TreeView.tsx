@@ -108,6 +108,10 @@ export function TreeView({ spec, step, still = false }: TreeViewProps) {
               <span className={styles.box} aria-hidden="true">
                 {entry ? entry.mark : ""}
               </span>
+              {/* 状態は箱の色+記号で見せ、読み上げには凡例の名前を渡す */}
+              {entry ? (
+                <span className={styles.srOnly}>({entry.label})</span>
+              ) : null}
               <span className={styles.label}>
                 {item.label}
                 {item.tag ? (
@@ -119,7 +123,7 @@ export function TreeView({ spec, step, still = false }: TreeViewProps) {
               </span>
               {run ? <span className={styles.run}>実行 {run}</span> : null}
               {t.loop.has(id) ? (
-                <span className={styles.loop} aria-label="繰り返す">
+                <span className={styles.loop} role="img" aria-label="繰り返す">
                   ↻
                 </span>
               ) : null}

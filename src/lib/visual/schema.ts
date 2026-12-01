@@ -399,6 +399,36 @@ export function splitMark(text: string): { mark?: Mark; text: string } {
   return mark ? { mark, text: trimmed.slice(1).trimStart() } : { text };
 }
 
+/** trace のコードの行(末尾の空行は数えない。検証の行数と画面の行番号で同じ数え方にする) */
+export function codeLines(code: string): string[] {
+  return code.replace(/\n+$/, "").split("\n");
+}
+
+/** nodes の "node.port" を分ける(ポート名に . を含めてよい: 最初の . で分ける)。形が違えば null */
+export function splitPort(ref: unknown): [string, string] | null {
+  if (typeof ref !== "string") return null;
+  const dot = ref.indexOf(".");
+  if (dot <= 0 || dot === ref.length - 1) return null;
+  return [ref.slice(0, dot), ref.slice(dot + 1)];
+}
+
+/** mesh の辺のキー("a|b"、a < b。向きを問わず同じ辺は同じキー) */
+export function meshEdgeKey(a: string, b: string): string {
+  return a < b ? `${a}|${b}` : `${b}|${a}`;
+}
+
+/** mesh の面(と面に含まれない線)から、重複のない辺の一覧を作る([a, b]、a < b) */
+export function meshEdges(faces: Record<string, string[]>, lines: [string, string][] = []): [string, string][] {
+  const seen = new Map<string, [string, string]>();
+  const add = (a: string, b: string) => {
+    const key = meshEdgeKey(a, b);
+    if (!seen.has(key)) seen.set(key, a < b ? [a, b] : [b, a]);
+  };
+  for (const list of Object.values(faces)) list.forEach((v, i) => add(v, list[(i + 1) % list.length]));
+  lines.forEach(([a, b]) => add(a, b));
+  return [...seen.values()];
+}
+
 // ------------------------------------------------------------------
 // 検証
 // ------------------------------------------------------------------
@@ -464,6 +494,10 @@ function checkRecord(
     if (keyIds && !keyIds.has(key)) errors.push(`${where}: 未定義の ${keyWhat}「${key}」`);
     value(val, key);
   }
+}
+
+function checkTone(tone: unknown, where: string, errors: string[]) {
+  if (tone !== undefined && !(TONES as readonly unknown[]).includes(tone)) errors.push(`${where}「${String(tone)}」は ${TONES.join(" / ")} のどれか`);
 }
 
 function legendKeyChecker(legend: Set<string>, where: string, errors: string[]) {
@@ -787,7 +821,7 @@ function validateGraph(spec: Obj, steps: Obj[], legend: Set<string>, errors: str
 
 function validateTrace(spec: Obj, steps: Obj[], errors: string[]) {
   if (!isStr(spec.language)) errors.push("language(言語の名前)がない");
-  const lines = isStr(spec.code) ? spec.code.replace(/\n+$/, "").split("\n").length : 0;
+  const lines = isStr(spec.code) ? codeLines(spec.code).length : 0;
   if (lines === 0) errors.push("code(コード)がない");
   if (lines > 30) errors.push(`code は 30 行まで(いま ${lines} 行)`);
   const vars = collectIds(spec.vars, "vars", errors);
@@ -813,14 +847,6 @@ function validateTrace(spec: Obj, steps: Obj[], errors: string[]) {
   });
 }
 
-/** "node.port" を分ける(ポート名に . を含めてよい: 最初の . で分ける) */
-function splitPort(ref: unknown): [string, string] | null {
-  if (!isStr(ref)) return null;
-  const dot = ref.indexOf(".");
-  if (dot <= 0 || dot === ref.length - 1) return null;
-  return [ref.slice(0, dot), ref.slice(dot + 1)];
-}
-
 function validateNodes(spec: Obj, steps: Obj[], legend: Set<string>, errors: string[]) {
   const nodes = collectIds(spec.nodes, "nodes", errors);
   const inputs = new Map<string, Set<string>>();
@@ -831,20 +857,23 @@ function validateNodes(spec: Obj, steps: Obj[], legend: Set<string>, errors: str
       if (!isObj(node) || !isStr(node.id)) return;
       if (!isNum(node.col) || !Number.isInteger(node.col) || node.col < 0 || node.col > 5) errors.push(`nodes[${index}].col は 0〜5 の整数`);
       if (node.row !== undefined && (!isNum(node.row) || node.row < 0)) errors.push(`nodes[${index}].row は 0 以上の数`);
-      if (node.tone !== undefined && !(TONES as readonly unknown[]).includes(node.tone)) errors.push(`nodes[${index}].tone「${String(node.tone)}」は ${TONES.join(" / ")} のどれか`);
+      checkTone(node.tone, `nodes[${index}].tone`, errors);
       const list = (value: unknown, what: string) => {
         if (value === undefined) return new Set<string>();
         if (!Array.isArray(value) || value.some((v) => !isStr(v))) {
           errors.push(`nodes[${index}].${what} は文字列の配列で書く`);
           return new Set<string>();
         }
-        return new Set(value as string[]);
+        const ports = new Set(value as string[]);
+        // 同じ名前のポートが 2 つあると、線の端と値の欄がどちらのポートか決まらない
+        if (ports.size !== value.length) errors.push(`nodes[${index}].${what} に同じ名前のポートが重複している`);
+        return ports;
       };
       inputs.set(node.id, list(node.inputs, "inputs"));
       outputs.set(node.id, list(node.outputs, "outputs"));
     });
   }
-  const edges = collectEdgeIds(spec.edges, errors);
+  const edges = collectIdList(spec.edges, errors);
   const edgeEnds = new Map<string, [string, string]>();
   if (Array.isArray(spec.edges)) {
     spec.edges.forEach((edge, index) => {
@@ -860,7 +889,13 @@ function validateNodes(spec: Obj, steps: Obj[], legend: Set<string>, errors: str
       if (from && to && isStr(edge.id)) edgeEnds.set(edge.id, [from[0], to[0]]);
     });
   }
+  // 画面(nodesState)と同じ順で、見えているノード・つながっている線を積み上げる
   const shown = new Set<string>();
+  const connected = new Set<string>(steps.some((step) => step.connect !== undefined) ? [] : edges);
+  const bothShown = (id: unknown) => {
+    const ends = edgeEnds.get(String(id));
+    return !ends || (shown.has(ends[0]) && shown.has(ends[1]));
+  };
   steps.forEach((step, index) => {
     const where = `steps[${index}]`;
     if (index === 0 && step.show === undefined) nodes.forEach((id) => shown.add(id));
@@ -871,8 +906,15 @@ function validateNodes(spec: Obj, steps: Obj[], legend: Set<string>, errors: str
     }
     if (Array.isArray(step.connect)) {
       for (const id of step.connect) {
-        const ends = edgeEnds.get(String(id));
-        if (ends && (!shown.has(ends[0]) || !shown.has(ends[1]))) errors.push(`${where}.connect: 線「${String(id)}」の両端のノードが、まだ show されていない`);
+        if (!bothShown(id)) errors.push(`${where}.connect: 線「${String(id)}」の両端のノードが、まだ show されていない`);
+        connected.add(String(id));
+      }
+    }
+    if (Array.isArray(step.disconnect)) for (const id of step.disconnect) connected.delete(String(id));
+    // 画面は「つながっていて両端が見えている線」にだけ流れを描く。それ以外の flow は黙って消えるので誤りにする
+    if (Array.isArray(step.flow)) {
+      for (const id of step.flow) {
+        if (edges.has(String(id)) && (!connected.has(String(id)) || !bothShown(id))) errors.push(`${where}.flow: 線「${String(id)}」はこの段でつながっていない(connect・show が先)`);
       }
     }
     checkRecord(step.state, nodes, "node", `${where}.state`, errors, legendKeyChecker(legend, `${where}.state`, errors));
@@ -888,7 +930,7 @@ function validateNodes(spec: Obj, steps: Obj[], legend: Set<string>, errors: str
 }
 
 /** 線・イベントなど id が必須の一覧(label は任意) */
-function collectEdgeIds(list: unknown, errors: string[], where = "edges"): Set<string> {
+function collectIdList(list: unknown, errors: string[], where = "edges"): Set<string> {
   const ids = new Set<string>();
   if (list === undefined) return ids;
   if (!Array.isArray(list)) {
@@ -910,6 +952,8 @@ function validateTimeline(spec: Obj, steps: Obj[], errors: string[]) {
   const duration = isNum(spec.duration) && spec.duration > 0 ? spec.duration : 0;
   if (duration === 0) errors.push("duration(全体の長さ)は 0 より大きい数");
   if (spec.tick !== undefined && (!isNum(spec.tick) || spec.tick <= 0)) errors.push("tick は 0 より大きい数");
+  // 目盛りは tick ごとに 1 本描く。細かすぎると軸の数字が重なる(と描画が重くなる)
+  else if (isNum(spec.tick) && duration / spec.tick > 20) errors.push(`tick が細かすぎる(duration ÷ tick は 20 まで。いま ${Math.round((duration / spec.tick) * 100) / 100})`);
   const tracks = collectIds(spec.tracks, "tracks", errors);
   const ranges = new Map<string, [number, number]>();
   if (Array.isArray(spec.tracks)) {
@@ -922,7 +966,7 @@ function validateTimeline(spec: Obj, steps: Obj[], errors: string[]) {
           errors.push(`tracks[${index}].range は [最小, 最大](カーブのあるトラックは必須)`);
         } else ranges.set(track.id, [range[0], range[1]]);
       }
-      if (track.tone !== undefined && !(TONES as readonly unknown[]).includes(track.tone)) errors.push(`tracks[${index}].tone「${String(track.tone)}」は ${TONES.join(" / ")} のどれか`);
+      checkTone(track.tone, `tracks[${index}].tone`, errors);
     });
   }
   const inTime = (t: unknown, where: string) => {
@@ -930,7 +974,7 @@ function validateTimeline(spec: Obj, steps: Obj[], errors: string[]) {
   };
   const marks = new Set<string>();
   for (const [name, list] of [["events", spec.events], ["spans", spec.spans]] as const) {
-    collectEdgeIds(list, errors, name).forEach((id) => {
+    collectIdList(list, errors, name).forEach((id) => {
       if (marks.has(id)) errors.push(`${name} の id「${id}」が events・spans の間で重複している`);
       marks.add(id);
     });
@@ -943,6 +987,7 @@ function validateTimeline(spec: Obj, steps: Obj[], errors: string[]) {
           inTime(item.from, `spans[${index}].from`);
           inTime(item.to, `spans[${index}].to`);
           if (isNum(item.from) && isNum(item.to) && item.from >= item.to) errors.push(`spans[${index}] は from < to`);
+          checkTone(item.tone, `spans[${index}].tone`, errors);
         }
         if (item.track !== undefined) checkRef(item.track, tracks, "track", `${name}[${index}].track`, errors);
       });
@@ -1002,6 +1047,8 @@ function validateMesh(spec: Obj, steps: Obj[], legend: Set<string>, errors: stri
   const faces = new Map<string, string[]>();
   const addFaces = (record: unknown, where: string) => {
     checkRecord(record, null, "", where, errors, (list, id) => {
+      // 同じ id で足すと前の面を黙って置き換え、面の数も増えない(callout の数え方とずれる)
+      if (faces.has(id)) errors.push(`${where}: 面「${id}」はもうある`);
       if (!Array.isArray(list) || list.length < 3) {
         errors.push(`${where}.${id} は 3 つ以上の頂点の配列`);
         return;
@@ -1015,9 +1062,14 @@ function validateMesh(spec: Obj, steps: Obj[], legend: Set<string>, errors: stri
     if (!Array.isArray(pair) || pair.length !== 2) errors.push(`${where} は [頂点, 頂点] で書く`);
     else for (const v of pair) if (!verts.has(String(v))) errors.push(`${where}: 未定義の頂点「${String(v)}」`);
   };
+  const lines: [string, string][] = [];
   if (spec.lines !== undefined) {
     if (!Array.isArray(spec.lines)) errors.push("lines は配列で書く");
-    else spec.lines.forEach((pair, i) => checkPair(pair, `lines[${i}]`));
+    else
+      spec.lines.forEach((pair, i) => {
+        checkPair(pair, `lines[${i}]`);
+        if (Array.isArray(pair) && pair.length === 2) lines.push([String(pair[0]), String(pair[1])]);
+      });
   }
   const checkUv = (record: unknown, where: string) =>
     checkRecord(record, null, "", where, errors, (uv, id) => {
@@ -1025,14 +1077,8 @@ function validateMesh(spec: Obj, steps: Obj[], legend: Set<string>, errors: stri
       if (!Array.isArray(uv) || uv.length !== 2 || !uv.every((n) => isNum(n) && n >= 0 && n <= 1)) errors.push(`${where}.${id} は [u, v](0〜1)`);
     });
   checkUv(spec.uv, "uv");
-  const count = () => {
-    const edges = new Set<string>();
-    for (const list of faces.values()) list.forEach((v, i) => {
-      const w = list[(i + 1) % list.length];
-      edges.add(v < w ? `${v}|${w}` : `${w}|${v}`);
-    });
-    return { 面: faces.size, 頂点: verts.size, 辺: edges.size };
-  };
+  // 辺は画面と同じ数え方(面の周り+面に含まれない lines。共有する辺は 1 本)
+  const count = () => ({ 面: faces.size, 頂点: verts.size, 辺: meshEdges(Object.fromEntries(faces), lines).length });
   let before = count();
   steps.forEach((step, index) => {
     const where = `steps[${index}]`;
@@ -1059,6 +1105,7 @@ function validateMesh(spec: Obj, steps: Obj[], legend: Set<string>, errors: stri
           if (!verts.has(String(id))) errors.push(`${where}.remove.verts: 未定義の頂点「${String(id)}」`);
           verts.delete(String(id));
           for (const [face, list] of faces) if (list.includes(String(id))) errors.push(`${where}.remove.verts: 頂点「${String(id)}」はまだ面「${face}」で使われている`);
+          if (lines.some((pair) => pair.includes(String(id)))) errors.push(`${where}.remove.verts: 頂点「${String(id)}」はまだ lines で使われている`);
         }
       }
     }

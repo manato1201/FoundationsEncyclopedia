@@ -1,8 +1,10 @@
-import type { TimelineSpec } from "@/lib/visual/schema";
-import { interpolate, timelineState } from "@/lib/visual/state";
+import type { Interp, TimelineSpec } from "@/lib/visual/schema";
+import { curvePoints, timelineState } from "@/lib/visual/state";
 import styles from "./TimelineView.module.css";
 
 type TimelineViewProps = { spec: TimelineSpec; step: number; still?: boolean };
+type Span = NonNullable<TimelineSpec["spans"]>[number];
+type TimelineEvent = NonNullable<TimelineSpec["events"]>[number];
 
 const W = 600;
 const LABEL_W = 116;
@@ -12,37 +14,97 @@ const ROW_H = 60;
 const CURVE_H = 104;
 const MARK_H = 30;
 
+const INTERP_LABEL: Record<Interp, string> = {
+  linear: "線形",
+  step: "一定(ステップ)",
+  ease: "ゆっくり出入り",
+};
+
+/** 区間の帯(模様の塗り+凡例の線種の枠)と名前。top・h は帯の縦の位置 */
+function SpanBar({
+  span,
+  x,
+  top,
+  h,
+  labelY,
+  focused,
+}: {
+  span: Span;
+  x: (t: number) => number;
+  top: number;
+  h: number;
+  labelY: number;
+  focused: boolean;
+}) {
+  return (
+    <g
+      data-tone={span.tone ?? "amber"}
+      className={styles.span}
+      data-focus={focused ? "" : undefined}
+    >
+      <rect x={x(span.from)} y={top} width={x(span.to) - x(span.from)} height={h} />
+      <text x={x(span.from) + 4} y={labelY}>
+        {span.label}
+      </text>
+    </g>
+  );
+}
+
+/** イベントの縦の破線と名前(y1〜y2 が線の範囲) */
+function EventMark({
+  event,
+  x,
+  y1,
+  y2,
+  labelY,
+  flag,
+  focused,
+}: {
+  event: TimelineEvent;
+  x: (t: number) => number;
+  y1: number;
+  y2: number;
+  labelY: number;
+  /** トラックに属さないイベントは名前の前に旗(⚑)を付ける */
+  flag: boolean;
+  focused: boolean;
+}) {
+  return (
+    <g className={styles.event} data-focus={focused ? "" : undefined}>
+      <line x1={x(event.t)} x2={x(event.t)} y1={y1} y2={y2} />
+      <text x={x(event.t) + 4} y={labelY}>
+        {flag ? `⚑ ${event.label}` : event.label}
+      </text>
+    </g>
+  );
+}
+
 /**
  * timeline: 上に時間の目盛り、トラックの行にキーフレーム(◆)、カーブのあるトラックは値の線、
  * 区間(spans)は帯、イベント(events)は旗、再生位置は縦線。
- * カーブは書いたキーと補間(linear / step / ease)だけから描く(値の推移を作らない)。
+ * カーブは書いたキーと補間(linear / step / ease)だけから描く(値の推移を作らない)。線は必ずキーの ◆ を通る。
  */
 export function TimelineView({ spec, step }: TimelineViewProps) {
   const { keys, interp, revealed, playhead, focus } = timelineState(spec, step);
   const tick = spec.tick ?? spec.duration / 4;
   const x = (t: number) =>
     LABEL_W + ((W - LABEL_W - PAD_R) * t) / spec.duration;
-  const free = [...(spec.events ?? []), ...(spec.spans ?? [])].filter(
-    (m) => !m.track,
-  );
-  const markRow = free.length > 0 ? MARK_H : 0;
-
-  const rows = spec.tracks.reduce<
-    { track: TimelineSpec["tracks"][number]; top: number; h: number }[]
-  >((acc, track) => {
-    const top =
-      acc.length > 0 ? acc[acc.length - 1].top + acc[acc.length - 1].h : AXIS_H;
-    acc.push({ track, top, h: track.curve ? CURVE_H : ROW_H });
-    return acc;
-  }, []);
-  const y =
-    rows.length > 0
-      ? rows[rows.length - 1].top + rows[rows.length - 1].h
-      : AXIS_H;
-  const markTop = y;
-  const H = y + markRow + 10;
   const visible = (m: { id: string; hidden?: boolean }) =>
     !m.hidden || revealed.has(m.id);
+  const spans = (spec.spans ?? []).filter(visible);
+  const events = (spec.events ?? []).filter(visible);
+  const hasFree = [...(spec.events ?? []), ...(spec.spans ?? [])].some(
+    (m) => !m.track,
+  );
+
+  const rows: { track: TimelineSpec["tracks"][number]; top: number; h: number }[] = [];
+  let markTop = AXIS_H;
+  for (const track of spec.tracks) {
+    const h = track.curve ? CURVE_H : ROW_H;
+    rows.push({ track, top: markTop, h });
+    markTop += h;
+  }
+  const H = markTop + (hasFree ? MARK_H : 0) + 10;
 
   const ticks: number[] = [];
   for (let t = 0; t <= spec.duration + 1e-9; t += tick)
@@ -92,21 +154,11 @@ export function TimelineView({ spec, step }: TimelineViewProps) {
           /** カーブのない行: 上半分にキー(◆+右に名前)、下半分に区間の帯 */
           const keyY = (v: number | undefined) =>
             track.curve && v !== undefined ? yv(v) : top + 17;
-          let path = "";
-          if (track.curve && list.length > 0) {
-            const t0 = list[0].t;
-            const t1 = list[list.length - 1].t;
-            const pts: string[] = [];
-            const n = 60;
-            for (let i = 0; i <= n; i += 1) {
-              const t = t0 + ((t1 - t0) * i) / n;
-              const v = interpolate(list, t, mode);
-              if (v !== undefined)
-                pts.push(`${x(t).toFixed(1)},${yv(v).toFixed(1)}`);
-            }
-            if (t1 === t0) pts.push(`${x(t0)},${keyY(list[0].v)}`);
-            path = pts.join(" ");
-          }
+          const path = track.curve
+            ? curvePoints(list, mode)
+                .map(([t, v]) => `${x(t).toFixed(1)},${yv(v).toFixed(1)}`)
+                .join(" ")
+            : "";
           return (
             <g
               key={track.id}
@@ -149,37 +201,23 @@ export function TimelineView({ spec, step }: TimelineViewProps) {
                       x={W - PAD_R - 4}
                       y={top + h - 8}
                     >
-                      {mode === "linear"
-                        ? "線形"
-                        : mode === "step"
-                          ? "一定(ステップ)"
-                          : "ゆっくり出入り"}
+                      {INTERP_LABEL[mode]}
                     </text>
                   ) : null}
                 </>
               ) : null}
-              {(spec.spans ?? [])
-                .filter((s) => s.track === track.id && visible(s))
+              {spans
+                .filter((s) => s.track === track.id)
                 .map((s) => (
-                  <g
+                  <SpanBar
                     key={s.id}
-                    data-tone={s.tone ?? "amber"}
-                    className={styles.span}
-                    data-focus={focus.has(s.id) ? "" : undefined}
-                  >
-                    <rect
-                      x={x(s.from)}
-                      y={track.curve ? top + 6 : top + 30}
-                      width={x(s.to) - x(s.from)}
-                      height={track.curve ? h - 12 : h - 36}
-                    />
-                    <text
-                      x={x(s.from) + 4}
-                      y={track.curve ? top + 18 : top + 46}
-                    >
-                      {s.label}
-                    </text>
-                  </g>
+                    span={s}
+                    x={x}
+                    top={track.curve ? top + 6 : top + 30}
+                    h={track.curve ? h - 12 : h - 36}
+                    labelY={track.curve ? top + 18 : top + 46}
+                    focused={focus.has(s.id)}
+                  />
                 ))}
               {list.map((key) => (
                 <g
@@ -206,69 +244,52 @@ export function TimelineView({ spec, step }: TimelineViewProps) {
                   ) : null}
                 </g>
               ))}
-              {(spec.events ?? [])
-                .filter((e) => e.track === track.id && visible(e))
+              {events
+                .filter((e) => e.track === track.id)
                 .map((e) => (
-                  <g
+                  <EventMark
                     key={e.id}
-                    className={styles.event}
-                    data-focus={focus.has(e.id) ? "" : undefined}
-                  >
-                    <line
-                      x1={x(e.t)}
-                      x2={x(e.t)}
-                      y1={top + 4}
-                      y2={top + h - 4}
-                    />
-                    <text x={x(e.t) + 4} y={top + 17}>
-                      {e.label}
-                    </text>
-                  </g>
+                    event={e}
+                    x={x}
+                    y1={top + 4}
+                    y2={top + h - 4}
+                    labelY={top + 17}
+                    flag={false}
+                    focused={focus.has(e.id)}
+                  />
                 ))}
             </g>
           );
         })}
 
-        {free.length > 0 ? (
+        {hasFree ? (
           <g>
-            {(spec.spans ?? [])
-              .filter((s) => !s.track && visible(s))
+            {spans
+              .filter((s) => !s.track)
               .map((s) => (
-                <g
+                <SpanBar
                   key={s.id}
-                  data-tone={s.tone ?? "amber"}
-                  className={styles.span}
-                  data-focus={focus.has(s.id) ? "" : undefined}
-                >
-                  <rect
-                    x={x(s.from)}
-                    y={markTop + 4}
-                    width={x(s.to) - x(s.from)}
-                    height={MARK_H - 8}
-                  />
-                  <text x={x(s.from) + 4} y={markTop + 19}>
-                    {s.label}
-                  </text>
-                </g>
+                  span={s}
+                  x={x}
+                  top={markTop + 4}
+                  h={MARK_H - 8}
+                  labelY={markTop + 19}
+                  focused={focus.has(s.id)}
+                />
               ))}
-            {(spec.events ?? [])
-              .filter((e) => !e.track && visible(e))
+            {events
+              .filter((e) => !e.track)
               .map((e) => (
-                <g
+                <EventMark
                   key={e.id}
-                  className={styles.event}
-                  data-focus={focus.has(e.id) ? "" : undefined}
-                >
-                  <line
-                    x1={x(e.t)}
-                    x2={x(e.t)}
-                    y1={AXIS_H - 8}
-                    y2={markTop + MARK_H - 4}
-                  />
-                  <text x={x(e.t) + 4} y={markTop + 19}>
-                    ⚑ {e.label}
-                  </text>
-                </g>
+                  event={e}
+                  x={x}
+                  y1={AXIS_H - 8}
+                  y2={markTop + MARK_H - 4}
+                  labelY={markTop + 19}
+                  flag
+                  focused={focus.has(e.id)}
+                />
               ))}
           </g>
         ) : null}

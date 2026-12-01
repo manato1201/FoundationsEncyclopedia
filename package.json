@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "verify:visuals": "node --experimental-strip-types --no-warnings scripts/verify-visuals.mjs"
+    "verify:visuals": "node --experimental-strip-types --no-warnings scripts/verify-visuals.mjs && node --experimental-strip-types --no-warnings scripts/verify-visual-state.mjs"
   },
   "dependencies": {
     "gray-matter": "^4.0.3",

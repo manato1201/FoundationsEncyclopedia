@@ -16,12 +16,15 @@ import type {
   Vec3,
   VisualSpec,
   ZonesSpec,
-} from "./schema";
-import { edgeId } from "./schema";
+} from "./schema.ts";
+import { edgeId, meshEdgeKey } from "./schema.ts";
 
 /**
  * 段 i の「積み上がった状態」を計算する純粋関数(描画コンポーネントから使う)。
  * schema.ts の約束: place・state・cells などは前の段を引き継ぎ、focus・highlight・send はその段だけ。
+ *
+ * scripts/verify-visual-state.mjs が Node の型除去で直接読む(schema.ts と同じく、型注釈以外の TS 構文を使わない。
+ * import は拡張子つき)。
  */
 
 /** 凡例キーに色を割り当てる順(gray は明示したときだけ) */
@@ -156,11 +159,11 @@ export function traceState(spec: TraceSpec, step: number) {
   const changed = new Set<string>();
   for (let i = 0; i <= step && i < spec.steps.length; i += 1) {
     const s = spec.steps[i];
-    if (i === step) changed.clear();
     for (const [id, value] of Object.entries(s.set ?? {})) {
+      // 同じ値を書き直しただけの変数は「変わった」にしない
+      if (i === step && (value ?? undefined) !== vars[id]) changed.add(id);
       if (value === null) delete vars[id];
       else vars[id] = value;
-      if (i === step) changed.add(id);
     }
     if (s.stack) stack = s.stack;
     if (s.output !== undefined) output.push(...s.output.split("\n"));
@@ -220,7 +223,8 @@ export function interpolate(keys: TimelineKey[], t: number, mode: Interp): numbe
   for (let i = 0; i < pts.length - 1; i += 1) {
     const a = pts[i];
     const b = pts[i + 1];
-    if (t <= b.t) {
+    // ちょうどキーの時刻では、そのキーの値(step でも前のキーの値にしない)
+    if (t < b.t) {
       if (mode === "step") return a.v;
       const u = (t - a.t) / (b.t - a.t);
       const w = mode === "ease" ? u * u * (3 - 2 * u) : u;
@@ -228,6 +232,29 @@ export function interpolate(keys: TimelineKey[], t: number, mode: Interp): numbe
     }
   }
   return pts[pts.length - 1].v;
+}
+
+/**
+ * カーブの折れ線の点([t, v])。キーの点を必ず通る(◆ と線がずれない)。
+ * linear はキーを直線で結び、step は次のキーの時刻まで値を保ってから縦に跳ね、ease はキーの間を細かく刻む。
+ */
+export function curvePoints(keys: TimelineKey[], mode: Interp, samples = 16): [number, number][] {
+  const pts = keys.filter((key) => key.v !== undefined) as { t: number; v: number }[];
+  if (pts.length === 0) return [];
+  const out: [number, number][] = [[pts[0].t, pts[0].v]];
+  for (let i = 0; i < pts.length - 1; i += 1) {
+    const a = pts[i];
+    const b = pts[i + 1];
+    if (mode === "step") out.push([b.t, a.v]);
+    else if (mode === "ease") {
+      for (let k = 1; k < samples; k += 1) {
+        const t = a.t + ((b.t - a.t) * k) / samples;
+        out.push([t, interpolate(pts, t, mode) as number]);
+      }
+    }
+    out.push([b.t, b.v]);
+  }
+  return out;
 }
 
 export function meshState(spec: MeshSpec, step: number) {
@@ -238,44 +265,81 @@ export function meshState(spec: MeshSpec, step: number) {
   let state: Record<string, string> = {};
   let view: MeshView = spec.view ?? "iso";
   const seams: [string, string][] = [];
-  /** この段で足した・動いた頂点と面(現れる動きに使う) */
-  const fresh = new Set<string>();
+  /** この段で足した・動いた頂点と、足した面(現れる動きに使う。頂点と面の id は別の名前空間) */
+  const fresh = { verts: new Set<string>(), faces: new Set<string>() };
   for (let i = 0; i <= step && i < spec.steps.length; i += 1) {
     const s = spec.steps[i];
-    if (i === step) fresh.clear();
+    const now = i === step;
     for (const [id, pos] of Object.entries(s.add?.verts ?? {})) {
       verts[id] = pos;
-      if (i === step) fresh.add(id);
+      if (now) fresh.verts.add(id);
     }
     for (const [id, list] of Object.entries(s.add?.faces ?? {})) {
       faces[id] = list;
-      if (i === step) fresh.add(id);
+      if (now) fresh.faces.add(id);
     }
     Object.assign(uv, s.add?.uv ?? {});
     s.remove?.faces?.forEach((id) => delete faces[id]);
-    s.remove?.verts?.forEach((id) => delete verts[id]);
+    // 消した頂点は UV の展開図からも消す(残すと UV 表示で幽霊の点になる)
+    s.remove?.verts?.forEach((id) => {
+      delete verts[id];
+      delete uv[id];
+    });
     for (const [id, pos] of Object.entries(s.move ?? {})) {
       verts[id] = pos;
-      if (i === step) fresh.add(id);
+      if (now) fresh.verts.add(id);
     }
     if (s.select) select = { verts: s.select.verts ?? [], edges: s.select.edges ?? [], faces: s.select.faces ?? [] };
     state = merge(state, s.state);
     if (s.view) view = s.view;
     s.seams?.forEach((pair) => seams.push(pair));
   }
-  return { verts, faces, uv, select, state, view, seams, fresh };
+  /** 選択中の辺(書いた辺+選択中の面の周りの辺。面を選ぶとその輪郭が光る) */
+  const selEdges = new Set(select.edges.map(([a, b]) => meshEdgeKey(a, b)));
+  for (const id of select.faces) {
+    const list = faces[id];
+    list?.forEach((v, i) => selEdges.add(meshEdgeKey(v, list[(i + 1) % list.length])));
+  }
+  return { verts, faces, uv, select, selEdges, state, view, seams, fresh };
 }
 
-/** 面から辺の一覧を作る("a|b" の形、a < b) */
-export function meshEdges(faces: Record<string, string[]>, lines: [string, string][] = []): [string, string][] {
-  const seen = new Map<string, [string, string]>();
-  const add = (a: string, b: string) => {
-    const key = a < b ? `${a}|${b}` : `${b}|${a}`;
-    if (!seen.has(key)) seen.set(key, a < b ? [a, b] : [b, a]);
-  };
-  for (const list of Object.values(faces)) list.forEach((v, i) => add(v, list[(i + 1) % list.length]));
-  lines.forEach(([a, b]) => add(a, b));
-  return [...seen.values()];
+/** 2D の見せ方への投影(y が下向きの画面座標)。iso は (1,1,1) の方向から見た等角投影 */
+export function meshProject(p: Vec3, view: MeshView): [number, number] {
+  const [x, y, z] = p;
+  switch (view) {
+    case "front":
+      return [x, -y];
+    case "top":
+      return [x, z];
+    default:
+      return [(x - z) * 0.866, (x + z) * 0.5 - y];
+  }
+}
+
+/** 奥行き(大きいほど手前)。面を奥から順に描くのに使う */
+export function meshDepth(p: Vec3, view: MeshView): number {
+  const [x, y, z] = p;
+  if (view === "front") return z;
+  if (view === "top") return y;
+  return x + y + z;
+}
+
+/**
+ * 見せ方 view の縮尺を決める範囲(全段を通して同じ。段で図の大きさが変わらない)。
+ * view の段の頂点(uv なら UV 座標。上下を反転)を集める。uv では 0〜1 の枠も必ず入れる(枠が図の外にはみ出さない)。
+ */
+export function meshBounds(spec: MeshSpec, view: Exclude<MeshView, "3d">) {
+  const all: [number, number][] = view === "uv" ? [[0, 0], [1, 1]] : [];
+  for (let i = 0; i < spec.steps.length; i += 1) {
+    const s = meshState(spec, i);
+    if ((s.view === "3d" ? "iso" : s.view) !== view) continue;
+    if (view === "uv") Object.values(s.uv).forEach(([u, v]) => all.push([u, 1 - v]));
+    else Object.values(s.verts).forEach((p) => all.push(meshProject(p, view)));
+  }
+  if (all.length === 0) all.push([0, 0], [1, 1]);
+  const xs = all.map((p) => p[0]);
+  const ys = all.map((p) => p[1]);
+  return { minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys) };
 }
 
 export function treeState(spec: TreeSpec, step: number) {

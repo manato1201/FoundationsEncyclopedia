@@ -4,7 +4,8 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import type { MeshSpec, Tone } from "@/lib/visual/schema";
-import { legendMap, meshEdges, meshState } from "@/lib/visual/state";
+import { meshEdgeKey, meshEdges } from "@/lib/visual/schema";
+import { legendMap, meshState } from "@/lib/visual/state";
 import styles from "./MeshView.module.css";
 
 type Mesh3DProps = {
@@ -31,8 +32,9 @@ function cssColor(
 /**
  * mesh の 3D(view: 3d)。同じ verts・faces・steps から、面(平らな陰影)・辺・頂点を three.js で描く。
  * - ドラッグで回転・ホイールで拡大縮小(OrbitControls)。描画は「段が変わった・視点が動いた・テーマが変わった」ときだけ(常時のループなし)。
- * - 選択は琥珀、凡例の状態はそのトーンの色。地の色は製図の面(--vz-panel)に合わせる。
+ * - 選択は琥珀(選んだ面は輪郭の辺も)、凡例の状態はそのトーンの色。地の色は製図の面(--vz-panel)に合わせる。
  * - アンマウントでジオメトリ・素材・レンダラーを解放する。
+ * - WebGL が作れない・途中で失われた(GPU のリセット・コンテキストの上限)ときは onFail で SVG に戻す。
  */
 export function Mesh3D({ spec, step, onFail }: Mesh3DProps) {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -58,6 +60,12 @@ export function Mesh3D({ spec, step, onFail }: Mesh3DProps) {
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     host.appendChild(renderer.domElement);
+    // 途中でコンテキストが失われると、キャンバスは黒いまま描けなくなる
+    const handleContextLost = (event: Event) => {
+      event.preventDefault();
+      onFail();
+    };
+    renderer.domElement.addEventListener("webglcontextlost", handleContextLost);
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(35, 44 / 30, 0.01, 1000);
@@ -159,9 +167,7 @@ export function Mesh3D({ spec, step, onFail }: Mesh3DProps) {
         group.add(new THREE.Mesh(geometry, material));
       }
 
-      // 辺(選択は琥珀の太線の代わりに別の線で重ねる)
-      const key = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`);
-      const selEdges = new Set(s.select.edges.map(([a, b]) => key(a, b)));
+      // 辺(選択は琥珀の太線の代わりに別の色の線で描く)
       const line = (pairs: [string, string][], color: THREE.Color) => {
         const pts: number[] = [];
         for (const [a, b] of pairs)
@@ -181,11 +187,11 @@ export function Mesh3D({ spec, step, onFail }: Mesh3DProps) {
       };
       const edges = meshEdges(s.faces, spec.lines ?? []);
       line(
-        edges.filter(([a, b]) => !selEdges.has(key(a, b))),
+        edges.filter(([a, b]) => !s.selEdges.has(meshEdgeKey(a, b))),
         text,
       );
       line(
-        edges.filter(([a, b]) => selEdges.has(key(a, b))),
+        edges.filter(([a, b]) => s.selEdges.has(meshEdgeKey(a, b))),
         amber,
       );
 
@@ -246,6 +252,8 @@ export function Mesh3D({ spec, step, onFail }: Mesh3DProps) {
 
     return () => {
       apiRef.current = null;
+      // 後片付けの forceContextLoss で onFail が呼ばれないよう、先に外す
+      renderer.domElement.removeEventListener("webglcontextlost", handleContextLost);
       observer.disconnect();
       themeObserver.disconnect();
       controls.removeEventListener("change", render);

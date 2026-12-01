@@ -1,4 +1,5 @@
 import type { TraceSpec } from "@/lib/visual/schema";
+import { codeLines } from "@/lib/visual/schema";
 import { traceState } from "@/lib/visual/state";
 import styles from "./TraceView.module.css";
 
@@ -11,7 +12,7 @@ type TraceViewProps = { spec: TraceSpec; step: number; still?: boolean };
  */
 export function TraceView({ spec, step }: TraceViewProps) {
   const { line, vars, stack, output, lastOutput, changed } = traceState(spec, step);
-  const lines = spec.code.replace(/\n+$/, "").split("\n");
+  const lines = codeLines(spec.code);
   const hasOutput = spec.steps.some((s) => s.output !== undefined);
   const panes = spec.panes ?? (hasOutput ? ["vars", "output"] : ["vars"]);
 
