@@ -13,6 +13,35 @@ operationSteps:
     menuPath: "HTTP/1.1 200 OK"
   - label: クライアントが結果を受け取る
     note: ステータスコードとボディを解釈して画面に反映する
+visual:
+  kind: sequence
+  question: "Web ページを開くとき、1 往復では何がやり取りされる?"
+  legend:
+    - { key: "req", label: "リクエスト", tone: "blue", mark: "Q" }
+    - { key: "res", label: "レスポンス", tone: "green", mark: "A" }
+    - { key: "local", label: "手元の処理", tone: "gray", mark: "・" }
+  actors:
+    - { id: "client", label: "クライアント", note: "ブラウザなど" }
+    - { id: "server", label: "サーバー", note: "Web サーバー" }
+  messages:
+    - { id: "req", from: "client", to: "server", label: "GET /foundations/xxx", note: "開始行(メソッド・パス・HTTP/1.1)+ Host などのヘッダー", key: "req" }
+    - { id: "parse", from: "server", to: "server", label: "リクエストを読む", note: "メソッド・パス・ヘッダーの内容を取り出す", key: "local" }
+    - { id: "res", from: "server", to: "client", label: "200 OK", note: "開始行(ステータスコード)+ Content-Type などのヘッダー + ボディ", key: "res" }
+    - { id: "render", from: "client", to: "client", label: "結果を解釈して表示", note: "ステータスコードとボディから、画面に反映する", key: "local" }
+  steps:
+    - short: "リクエスト"
+      send: ["req"]
+      verdict: "クライアントが、メソッド・パス・ヘッダーを添えて要求する"
+    - short: "解析"
+      send: ["parse"]
+      verdict: "サーバーが、リクエストの中身を読み取る"
+    - short: "レスポンス"
+      send: ["res"]
+      verdict: "○ ステータスコードとヘッダー、ボディを返す"
+    - short: "受け取る"
+      send: ["render"]
+      verdict: "クライアントが結果を解釈する。1 往復はここで終わる"
+  summary: "リクエストとレスポンスは、どちらも「開始行・ヘッダー・ボディ(任意)」の同じ構造。HTTP は 1 往復ごとの状態を覚えない(ステートレス)。"
 ---
 
 ## 概要

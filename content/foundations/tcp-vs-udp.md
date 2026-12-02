@@ -13,6 +13,48 @@ operationSteps:
     note: 接続確立の手順がなく、すぐに送信できる
   - label: UDPは到達確認をしない分高速
     note: 多少データが欠けても最新の状態が届けばよい用途(オンラインゲーム等)に向く
+visual:
+  kind: sequence
+  question: "TCP と UDP は、データを送るまでの手順がどう違う?"
+  legend:
+    - { key: "hs", label: "TCP の接続確立", tone: "blue", mark: "H" }
+    - { key: "rel", label: "TCP の到達確認・再送", tone: "green", mark: "✓" }
+    - { key: "udp", label: "UDP", tone: "amber", mark: "U" }
+  actors:
+    - { id: "client", label: "クライアント" }
+    - { id: "server", label: "サーバー" }
+  messages:
+    - { id: "syn", from: "client", to: "server", label: "SYN", note: "接続したい", key: "hs" }
+    - { id: "synack", from: "server", to: "client", label: "SYN+ACK", note: "了解。こちらも準備できた", key: "hs" }
+    - { id: "ack", from: "client", to: "server", label: "ACK", note: "接続の確立。ここからデータを送る", key: "hs" }
+    - { id: "data", from: "client", to: "server", label: "データ", key: "rel" }
+    - { id: "wait", from: "client", to: "client", label: "届いた印が来ない", note: "到達確認(ACK)がないので、届いていないと判断する", key: "rel" }
+    - { id: "resend", from: "client", to: "server", label: "同じデータを再送", key: "rel" }
+    - { id: "ack2", from: "server", to: "client", label: "ACK", note: "届いたことを知らせる(順序も保証される)", key: "rel" }
+    - { id: "dgram", from: "client", to: "server", label: "データグラム(UDP)", note: "接続の手順なしで、いきなり送る", key: "udp" }
+    - { id: "nocheck", from: "client", to: "client", label: "届いたかは確かめない", note: "到達確認も再送もない。欠けても、そのまま", key: "udp" }
+  steps:
+    - short: "TCP: 接続"
+      send: ["syn", "synack", "ack"]
+      verdict: "TCP は、通信の前に、双方向の準備確認をする(3 ウェイハンドシェイク)"
+    - short: "TCP: 再送"
+      send: ["data", "wait", "resend", "ack2"]
+      verdict: "○ 届かなければ再送する。確実に、順序どおりに届く"
+    - short: "UDP: すぐ送る"
+      send: ["dgram"]
+      verdict: "UDP は接続の手順がなく、すぐに送れる"
+    - short: "UDP: 確認しない"
+      send: ["nocheck"]
+      verdict: "○ 確認がない分、速い。△ 欠けても気づけない"
+  summary:
+    title: "確実さか、速さか"
+    columns: ["TCP", "UDP"]
+    rows:
+      - { label: "接続", cells: ["3 ウェイハンドシェイクで確立", "いきなり送る"] }
+      - { label: "信頼性", cells: ["○ 到達確認・再送・順序保証", "× なし(アプリ側で補う)"] }
+      - { label: "速さ", cells: ["△ 確認の分だけやや遅い", "○ オーバーヘッドが少ない"] }
+      - { label: "向く用途", cells: ["Web・ファイル転送・チャット", "オンラインゲーム・動画配信・DNS"] }
+    note: "TCP が上位とは限らない。多少欠けても最新の状態が届けばよい用途では、UDP のほうが応答性が高い。"
 ---
 
 ## 概要

@@ -4,6 +4,69 @@ category: IT知識
 subcategory: ネットワーク
 masteryBadge: next
 summary: アプリケーション層のデータが物理層に届くまでに、各層でヘッダが付与されていく様子(カプセル化)。
+operationSteps:
+  - label: "アプリケーションのデータができる"
+    note: "L7(L5〜L7 をまとめて扱うことが多い)。たとえば HTTP リクエストが作られる"
+  - label: "L4 でトランスポートのヘッダーを付ける"
+    note: "上の層のデータ全体を中身にして、TCP / UDP のヘッダー(ポート番号など)を付ける"
+  - label: "L3 で IP ヘッダーを付ける"
+    note: "送信元・宛先の IP アドレス。経路を選ぶための情報"
+  - label: "L2 でイーサネットのヘッダーを付ける"
+    note: "MAC アドレス。同じネットワークの中で転送するための情報"
+  - label: "L1 でビット列として送り出す"
+    note: "電気・光・電波などの信号にして、伝送路へ送出する"
+  - label: "受信側で逆に剥がす"
+    note: "L1 から順にヘッダーを 1 つずつ外し(非カプセル化)、上の層へデータを渡す"
+visual:
+  kind: tiers
+  question: "HTTP のデータは、送り出されるまでに何が付く?"
+  approx: "棒の長さは模式図(実際の大きさではない)"
+  legend:
+    - { key: "data", label: "アプリのデータ", tone: "blue", mark: "D" }
+    - { key: "header", label: "ヘッダーを付けた", tone: "amber", mark: "H" }
+    - { key: "bits", label: "ビット列で送出", tone: "cyan", mark: "01" }
+    - { key: "peel", label: "外して上へ渡す", tone: "pink", mark: "↑" }
+  scale: { label: "ヘッダーが付くほど長くなる(模式)", ticks: ["短い", "長い"] }
+  columns: { value: "付くもの", extra: "中身" }
+  tiers:
+    - { id: "l7", label: "L7 アプリ層", bar: 12, value: "データ", extra: "HTTP など" }
+    - { id: "l6", label: "L6 表現層", bar: 12, value: "データ", extra: "実務では L7 に含めがち" }
+    - { id: "l5", label: "L5 セッション", bar: 12, value: "データ", extra: "実務では L7 に含めがち" }
+    - { id: "l4", label: "L4 TCP/UDP", bar: 30, value: "+ TCP", extra: "UDP も。ポート番号" }
+    - { id: "l3", label: "L3 IP", bar: 48, value: "+ IP", extra: "送信元・宛先の IP" }
+    - { id: "l2", label: "L2 データリンク", bar: 66, value: "+ Eth", extra: "MAC アドレス" }
+    - { id: "l1", label: "L1 物理", bar: 66, value: "ビット列", extra: "電気・光・電波" }
+  steps:
+    - short: "データ"
+      reveal: ["l7", "l6", "l5"]
+      focus: ["l7"]
+      state: { l7: "data", l6: "data", l5: "data" }
+      verdict: "上の層で、アプリケーションのデータ(例: HTTP リクエスト)ができる"
+    - short: "L4"
+      reveal: ["l4"]
+      focus: ["l4"]
+      state: { l4: "header" }
+      verdict: "L4(トランスポート層)で、データ全体を中身にして TCP / UDP のヘッダーを付ける"
+    - short: "L3"
+      reveal: ["l3"]
+      focus: ["l3"]
+      state: { l3: "header" }
+      verdict: "L3(ネットワーク層)で、IP ヘッダー(送信元・宛先の IP アドレス)を付ける"
+    - short: "L2"
+      reveal: ["l2"]
+      focus: ["l2"]
+      state: { l2: "header" }
+      verdict: "L2(データリンク層)で、イーサネットのヘッダー(MAC アドレス)を付ける"
+    - short: "L1"
+      reveal: ["l1"]
+      focus: ["l1"]
+      state: { l1: "bits" }
+      verdict: "ビット列にして、伝送路へ送り出す"
+    - short: "剥がす"
+      focus: ["l1", "l2", "l3", "l4", "l5", "l6", "l7"]
+      state: { l1: "peel", l2: "peel", l3: "peel", l4: "peel", l5: "peel", l6: "peel", l7: "peel" }
+      verdict: "受信側は、L1 から順にヘッダーを 1 つずつ外して、上の層へ渡す(非カプセル化)"
+  summary: "送信側は上から下へ、各層が自分のヘッダーを付ける(カプセル化)。受信側は下から上へ、1 つずつ外す。"
 ---
 
 ## 概要

@@ -23,6 +23,46 @@ quiz:
       - "作成も検証も同じ共通鍵"
     answer: 1
     explanation: "署名は、秘密鍵を持つ本人しか作れない。誰でも持てる公開鍵で、本人が作ったものと確かめられる。"
+visual:
+  kind: sequence
+  question: "公開鍵と秘密鍵は、暗号化と署名でどう使い分ける?"
+  legend:
+    - { key: "gen", label: "鍵のペアを作る", tone: "gray", mark: "鍵" }
+    - { key: "pub", label: "公開鍵(配ってよい)", tone: "green", mark: "公" }
+    - { key: "priv", label: "秘密鍵(渡さない)", tone: "pink", mark: "秘" }
+    - { key: "enc", label: "暗号化したデータ", tone: "blue", mark: "暗" }
+    - { key: "sig", label: "署名", tone: "violet", mark: "署" }
+  actors:
+    - { id: "sender", label: "送り手" }
+    - { id: "receiver", label: "受け手" }
+  messages:
+    - { id: "genR", from: "receiver", to: "receiver", label: "鍵のペアを作る", note: "秘密鍵は自分だけが持つ", key: "gen" }
+    - { id: "pubR", from: "receiver", to: "sender", label: "公開鍵を渡す", note: "公開鍵は、配ってよい", key: "pub" }
+    - { id: "genS", from: "sender", to: "sender", label: "自分の鍵のペアを作る", note: "署名する側も、自分の鍵のペアを持つ", key: "gen" }
+    - { id: "pubS", from: "sender", to: "receiver", label: "送り手の公開鍵を渡す", key: "pub" }
+    - { id: "enc", from: "sender", to: "sender", label: "受け手の公開鍵で暗号化", key: "enc" }
+    - { id: "ct", from: "sender", to: "receiver", label: "暗号文", note: "途中で盗み見られても、読めない", key: "enc" }
+    - { id: "dec", from: "receiver", to: "receiver", label: "自分の秘密鍵で復号", note: "元に戻せるのは、対になる秘密鍵だけ", key: "priv" }
+    - { id: "sign", from: "sender", to: "sender", label: "自分の秘密鍵で署名", key: "priv" }
+    - { id: "msgsig", from: "sender", to: "receiver", label: "データ + 署名", note: "署名は、データとセットで送る", key: "sig" }
+    - { id: "verify", from: "receiver", to: "receiver", label: "送り手の公開鍵で検証", note: "データが改ざんされていれば、検証に失敗する", key: "sig" }
+  steps:
+    - short: "鍵のペア"
+      send: ["genR", "pubR", "genS", "pubS"]
+      verdict: "秘密鍵は手元に置き、公開鍵だけを相手に配る"
+    - short: "公開鍵で暗号化"
+      send: ["enc", "ct"]
+      verdict: "受け手の公開鍵で暗号化する"
+    - short: "秘密鍵で復号"
+      send: ["dec"]
+      verdict: "○ 読めるのは、秘密鍵を持つ受け手だけ"
+    - short: "秘密鍵で署名"
+      send: ["sign", "msgsig"]
+      verdict: "署名は、秘密鍵を持つ本人だけが作れる"
+    - short: "公開鍵で検証"
+      send: ["verify"]
+      verdict: "○ 公開鍵で、作成者と改ざんの有無を確かめる。内容は隠れていない"
+  summary: "暗号化は、受け手の公開鍵で作り、受け手の秘密鍵で戻す。署名は、送り手の秘密鍵で作り、送り手の公開鍵で確かめる。秘密鍵は渡さない。"
 ---
 
 ## 概要

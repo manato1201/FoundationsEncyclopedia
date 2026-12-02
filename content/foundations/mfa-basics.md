@@ -23,6 +23,48 @@ quiz:
       - "ユーザー名"
     answer: 0
     explanation: "種類の違う要素(持っているもの)を重ねると、多要素になる。"
+visual:
+  kind: sequence
+  question: "パスワードが盗まれても、なぜ不正にログインできない?"
+  legend:
+    - { key: "know", label: "知っているもの", tone: "blue", mark: "知" }
+    - { key: "have", label: "持っているもの", tone: "violet", mark: "持" }
+    - { key: "check", label: "確認", tone: "amber", mark: "?" }
+    - { key: "ok", label: "ログイン成功", tone: "green", mark: "○" }
+    - { key: "bad", label: "拒否", tone: "pink", mark: "×" }
+  actors:
+    - { id: "app", label: "認証アプリ", note: "スマートフォン" }
+    - { id: "user", label: "ユーザー", note: "本人" }
+    - { id: "service", label: "サービス" }
+    - { id: "attacker", label: "攻撃者", note: "パスワードだけ盗んだ" }
+  messages:
+    - { id: "pw", from: "user", to: "service", label: "ID・パスワード", note: "1 つ目の要素", key: "know" }
+    - { id: "chk1", from: "service", to: "service", label: "1 つ目を確認", note: "パスワードが合っているか", key: "check" }
+    - { id: "ask2", from: "service", to: "user", label: "2 つ目を求める", key: "check" }
+    - { id: "code", from: "app", to: "user", label: "確認コードを表示", note: "アプリが出す数字。一定時間ごとに変わる", key: "have" }
+    - { id: "submit", from: "user", to: "service", label: "確認コードを入力", note: "2 つ目の要素", key: "have" }
+    - { id: "ok", from: "service", to: "user", label: "ログイン成功", note: "両方が正しいときだけ", key: "ok" }
+    - { id: "steal", from: "attacker", to: "service", label: "盗んだパスワード", note: "確認コードは持っていない", key: "bad" }
+    - { id: "deny", from: "service", to: "attacker", label: "ログインを拒否", note: "2 つ目の要素がない", key: "bad" }
+  steps:
+    - short: "パスワード"
+      send: ["pw", "chk1"]
+      state: { user: "know" }
+      verdict: "1 つ目は、知っているもの(パスワード)で確認する"
+    - short: "2 つ目を求める"
+      send: ["ask2"]
+      verdict: "パスワードが合っても、まだ入れない。種類の違う確認を求める"
+    - short: "2 つ目を提示"
+      send: ["code", "submit"]
+      state: { user: "have" }
+      verdict: "持っているもの(スマートフォンのアプリなど)で確認する"
+    - short: "ログイン"
+      send: ["ok"]
+      verdict: "○ 両方が正しければ入れる。どちらか一方だけでは入れない"
+    - short: "漏れても守る"
+      send: ["steal", "deny"]
+      verdict: "○ パスワードだけが盗まれても、不正なログインは防げる"
+  summary: "種類の違う確認(知っているもの + 持っているもの)を重ねる。同じ種類を 2 つ重ねても、多要素にはならない。"
 ---
 
 ## 概要

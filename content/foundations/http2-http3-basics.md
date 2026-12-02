@@ -23,6 +23,49 @@ quiz:
       - "FTP"
     answer: 1
     explanation: "HTTP/3は、UDPの上に作られたQUICで動く。HTTP/2はTCPの上で動く。"
+visual:
+  kind: compare
+  question: "6 つのファイルを運ぶとき、版によって何が違う?"
+  columns:
+    - { id: "h1", label: "HTTP/1.1", tag: "TCP", tone: "gray", units: { count: 6, cols: 3, label: "動いているファイル(6 つ中)" } }
+    - { id: "h2", label: "HTTP/2", tag: "TCP", tone: "blue", units: { count: 6, cols: 3, label: "動いているファイル(6 つ中)" } }
+    - { id: "h3", label: "HTTP/3", tag: "QUIC (UDP)", tone: "green", units: { count: 6, cols: 3, label: "動いているファイル(6 つ中)" } }
+  steps:
+    - short: "1.1"
+      cells:
+        h1: { lit: 6, order: "row", mark: "fair", text: "1 接続で 1 つずつ", note: "接続を複数開いて補う" }
+      verdict: "前のやり取りが終わるまで、次を始められない"
+    - short: "多重化"
+      cells:
+        h1: { lit: 6, order: "row", mark: "fair", text: "1 つずつ" }
+        h2: { lit: 6, order: "all", mark: "good", text: "1 接続で並行(多重化)", note: "ヘッダーも圧縮する" }
+      verdict: "○ 1 本の接続に複数のストリームを流す"
+    - short: "TCP の欠け"
+      cells:
+        h1: { lit: 6, order: "row", mark: "fair", text: "1 つずつ" }
+        h2: { lit: 0, mark: "poor", text: "1 つ失われると、全部が再送待ち", note: "TCP の上にあるため" }
+      verdict: "× パケットが 1 つ失われると、同じ接続の全ストリームが止まる"
+    - short: "QUIC"
+      cells:
+        h1: { lit: 6, order: "row", mark: "fair", text: "1 つずつ" }
+        h2: { lit: 0, mark: "poor", text: "全部が再送待ち" }
+        h3: { lit: 5, order: "all", mark: "good", text: "止まるのは欠けた 1 つだけ", note: "ストリームごとに再送。TLS 1.3 も組み込み" }
+      verdict: "○ HTTP/3 は QUIC(UDP 上)で、ストリームごとに独立して再送する"
+    - short: "版の決定"
+      cells:
+        h1: { lit: 6, order: "all", text: "対応していなければ、ここに戻る" }
+        h2: { lit: 6, order: "all", text: "接続の確立時に交渉する" }
+        h3: { lit: 6, order: "all", text: "サーバーが応答で案内する", note: "UDP が通らなければ HTTP/2 へ戻る" }
+      verdict: "使う版は、ブラウザとサーバーが自動で選ぶ"
+  summary:
+    title: "同じ意味を、どう運ぶか"
+    columns: ["HTTP/1.1", "HTTP/2", "HTTP/3"]
+    rows:
+      - { label: "土台", cells: ["TCP", "TCP", "QUIC(UDP 上)"] }
+      - { label: "同時に運ぶ", cells: ["△ 1 接続で 1 つずつ", "○ 多重化", "○ 多重化"] }
+      - { label: "パケットの損失", cells: ["△ その接続が再送を待つ", "△ 全ストリームが待つ", "○ 欠けたストリームだけ待つ"] }
+      - { label: "暗号化", cells: ["任意", "ブラウザでは HTTPS が前提", "必須(TLS 1.3 を内蔵)"] }
+    note: "メソッド・ステータスの意味は、どの版でも同じ。変わるのは運び方だけ。"
 ---
 
 ## 概要

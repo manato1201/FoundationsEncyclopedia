@@ -23,6 +23,51 @@ quiz:
       - "相手のWebサイトの内部"
     answer: 0
     explanation: "暗号化の対象は、VPNの通り道の部分。VPNサーバーから先は、別の保護が要る。"
+visual:
+  kind: graph
+  question: "VPN で暗号化されるのは、どの区間?"
+  legend:
+    - { key: "auth", label: "本人確認・取り決め", tone: "amber", mark: "?" }
+    - { key: "tunnel", label: "暗号化された通り道", tone: "green", mark: "暗" }
+    - { key: "plain", label: "暗号化の外(通常の経路)", tone: "blue", mark: "外" }
+    - { key: "closed", label: "閉じた", tone: "gray", mark: "×" }
+  nodes:
+    - { id: "dev", label: "手元の機器", x: 10, y: 50 }
+    - { id: "net", label: "ネット", x: 40, y: 50 }
+    - { id: "vpn", label: "VPN", x: 70, y: 20 }
+    - { id: "lan", label: "社内", x: 92, y: 20 }
+    - { id: "web", label: "Web", x: 70, y: 80, hidden: true }
+  edges:
+    - { from: "dev", to: "net" }
+    - { from: "net", to: "vpn" }
+    - { from: "vpn", to: "lan" }
+    - { from: "net", to: "web", hidden: true }
+  steps:
+    - short: "接続"
+      nodes: { dev: "auth", vpn: "auth" }
+      edges: { "dev>net": "auth", "net>vpn": "auth" }
+      focus: ["dev", "vpn"]
+      verdict: "手元の機器と VPN サーバーが、本人確認と暗号化の取り決めをする"
+    - short: "通り道"
+      nodes: { dev: "tunnel", vpn: "tunnel" }
+      edges: { "dev>net": "tunnel", "net>vpn": "tunnel" }
+      verdict: "○ 手元と VPN サーバーの間が、暗号化されて包まれる"
+    - short: "VPN を通る"
+      notes: { dev: "通信を送る", vpn: "受け取って取り出す" }
+      focus: ["dev", "vpn"]
+      verdict: "目的の通信が、通り道を通って VPN サーバーへ届く"
+    - short: "社内へ"
+      nodes: { lan: "plain" }
+      edges: { "vpn>lan": "plain" }
+      notes: { dev: "", vpn: "", lan: "資源を使える" }
+      focus: ["lan"]
+      verdict: "△ 社内の資源を手元から使える。暗号化されるのは、VPN サーバーまで"
+    - short: "切断"
+      nodes: { dev: "plain", vpn: "closed", lan: "closed", web: "plain" }
+      edges: { "dev>net": "plain", "net>vpn": "closed", "vpn>lan": "closed", "net>web": "plain" }
+      notes: { dev: "通常の経路", vpn: "", lan: "" }
+      verdict: "通り道が閉じ、通信は通常の経路に戻る"
+  summary: "VPN は、共有の回線の上に、暗号化した通り道を作る。暗号化されるのは手元から VPN サーバーまでで、その先は別の保護が要る。匿名になる仕組みではない。"
 ---
 
 ## 概要

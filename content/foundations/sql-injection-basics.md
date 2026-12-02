@@ -13,6 +13,41 @@ operationSteps:
     note: 全ユーザーの情報が取得される等の被害につながる
   - label: プリペアドステートメントで対策する
     note: 値をプレースホルダ経由でバインドし、SQLとして解釈されないようにする
+visual:
+  kind: sequence
+  question: "入力の文字列が、なぜ SQL の命令として実行されてしまう?"
+  legend:
+    - { key: "code", label: "アプリの処理", tone: "gray", mark: "・" }
+    - { key: "attack", label: "攻撃者の入力", tone: "pink", mark: "!" }
+    - { key: "dmg", label: "意図しない結果", tone: "amber", mark: "漏" }
+    - { key: "safe", label: "値として扱う", tone: "green", mark: "✓" }
+    - { key: "sql", label: "SQL の実行", tone: "blue", mark: "SQL" }
+  actors:
+    - { id: "attacker", label: "攻撃者" }
+    - { id: "app", label: "アプリ" }
+    - { id: "db", label: "データベース" }
+  messages:
+    - { id: "concat", from: "app", to: "app", label: "SQL 文に id を連結", note: "文字列をつなげて、SQL を組み立てている(脆弱な例)", key: "code" }
+    - { id: "attack", from: "attacker", to: "app", label: "id = 1 OR 1=1", note: "数字ではなく、SQL の一部になる文字列を送る", key: "attack" }
+    - { id: "query", from: "app", to: "db", label: "WHERE id = 1 OR 1=1", note: "OR 1=1 は常に真。条件が、すべての行に当てはまる", key: "sql" }
+    - { id: "leak", from: "db", to: "app", label: "全ユーザーの行", note: "全員の情報が取得される", key: "dmg" }
+    - { id: "prep", from: "app", to: "db", label: "SQL の文面だけを送る", note: "値の場所は、プレースホルダ(id = :id)にしておく", key: "sql" }
+    - { id: "bind", from: "app", to: "db", label: "値は別に渡す(バインド)", note: "1 OR 1=1 も、ただの値として渡される", key: "safe" }
+    - { id: "safe", from: "db", to: "db", label: "値として扱う", note: "SQL の一部としては解釈されない", key: "safe" }
+  steps:
+    - short: "連結する"
+      send: ["concat"]
+      verdict: "× 入力値を、そのまま SQL 文に連結している"
+    - short: "特殊な入力"
+      send: ["attack"]
+      verdict: "攻撃者は、SQL の一部になる文字列を送る"
+    - short: "SQL になる"
+      send: ["query", "leak"]
+      verdict: "× 意図しない SQL として解釈され、全ユーザーの情報が取れてしまう"
+    - short: "バインド"
+      send: ["prep", "bind", "safe"]
+      verdict: "○ プリペアドステートメントなら、値は SQL として解釈されない"
+  summary: "根本的な対策は、値をバインドして渡すこと。入力の検査だけに頼らない。ORM の生の SQL を組み立てる機能にも注意する。"
 ---
 
 ## 概要

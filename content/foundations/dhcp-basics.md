@@ -23,6 +23,44 @@ quiz:
       - "パスワード"
     answer: 0
     explanation: "DHCPは、IPアドレス・サブネットマスク・ゲートウェイ・DNSサーバーなどを自動で配る。"
+visual:
+  kind: sequence
+  question: "つないだだけの機器は、どうやって IP アドレスを手に入れる?"
+  legend:
+    - { key: "dora", label: "貸し出しのやり取り", tone: "blue", mark: "D" }
+    - { key: "ok", label: "貸し出しの確定", tone: "green", mark: "✓" }
+    - { key: "local", label: "機器の処理", tone: "gray", mark: "・" }
+    - { key: "renew", label: "更新", tone: "amber", mark: "↻" }
+    - { key: "leased", label: "アドレスを借りている", tone: "violet", mark: "借" }
+  actors:
+    - { id: "device", label: "機器", note: "つないだばかり" }
+    - { id: "server", label: "DHCP サーバー", note: "家庭ではルーターのことが多い" }
+  messages:
+    - { id: "discover", from: "device", to: "server", label: "Discover", note: "設定がほしいと、ネットワークへ呼びかける", key: "dora" }
+    - { id: "offer", from: "server", to: "device", label: "Offer", note: "貸し出せる IP アドレスなどを提案する", key: "dora" }
+    - { id: "request", from: "device", to: "server", label: "Request", note: "提案された設定を使いたいと伝える", key: "dora" }
+    - { id: "ack", from: "server", to: "device", label: "Ack", note: "貸し出しを確定。IP・サブネットマスク・ゲートウェイ・DNS・貸出期間を伝える", key: "ok" }
+    - { id: "apply", from: "device", to: "device", label: "設定を適用", note: "IP アドレスなどが、機器に設定される", key: "local" }
+    - { id: "renew", from: "device", to: "server", label: "更新を依頼", note: "貸出期間(リース)の期限が近づいたとき", key: "renew" }
+    - { id: "renewAck", from: "server", to: "device", label: "Ack", note: "期限が延びる", key: "renew" }
+  steps:
+    - short: "Discover"
+      send: ["discover"]
+      verdict: "機器は、まだ自分の IP を持たない。サーバーを探して呼びかける"
+    - short: "Offer"
+      send: ["offer"]
+      verdict: "サーバーが、貸し出せる設定を提案する"
+    - short: "Request"
+      send: ["request"]
+      verdict: "機器が、提案された設定を使いたいと返す"
+    - short: "Ack"
+      send: ["ack", "apply"]
+      state: { device: "leased" }
+      verdict: "○ サーバーが確定し、機器に IP アドレスなどが設定される"
+    - short: "更新"
+      send: ["renew", "renewAck"]
+      verdict: "貸出期間には期限がある。期限が近づくと、機器が更新を頼む"
+  summary: "Discover・Offer・Request・Ack の 4 つ(頭文字から DORA)で、IP アドレスなどを自動で借りる。アドレスには期限があり、更新しないと変わることがある。"
 ---
 
 ## 概要

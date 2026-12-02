@@ -23,6 +23,50 @@ quiz:
       - "コミットメッセージを変える"
     answer: 0
     explanation: "履歴に残っていて、すでに漏れた可能性があるため、無効にするのが先。"
+visual:
+  kind: zones
+  question: "API キーやパスワードは、どこに置けばよい?"
+  legend:
+    - { key: "found", label: "洗い出した", tone: "amber", mark: "?" }
+    - { key: "bad", label: "コードに直書き", tone: "pink", mark: "×" }
+    - { key: "kept", label: "保管中", tone: "blue", mark: "保" }
+    - { key: "used", label: "実行時に使用中", tone: "green", mark: "使" }
+    - { key: "new", label: "入れ替えた新しい値", tone: "violet", mark: "新" }
+    - { key: "revoked", label: "無効にした", tone: "gray", mark: "無" }
+  zones:
+    - { id: "code", label: "コード・Git の履歴", note: "共有すると漏れる場所" }
+    - { id: "store", label: "保管場所", note: "環境変数・シークレット管理のサービス" }
+    - { id: "app", label: "実行中のアプリ", note: "起動時に読み込む" }
+  items:
+    - { id: "apikey", label: "API キー" }
+    - { id: "dbpass", label: "DB パスワード" }
+    - { id: "token", label: "トークン" }
+  steps:
+    - short: "洗い出す"
+      place: { apikey: "code", dbpass: "code", token: "code" }
+      state: { apikey: "found", dbpass: "found", token: "found" }
+      highlight: ["apikey", "dbpass", "token"]
+      verdict: "漏れてはいけない値が、どこにあるかを洗い出す"
+    - short: "コードに書かない"
+      state: { apikey: "bad", dbpass: "bad", token: "bad" }
+      zoneFocus: ["code"]
+      verdict: "× コードや Git の履歴に残すと、共有したときに漏れる。.env は .gitignore へ"
+    - short: "保管する"
+      place: { apikey: "store", dbpass: "store", token: "store" }
+      state: { apikey: "kept", dbpass: "kept", token: "kept" }
+      zoneFocus: ["store"]
+      verdict: "環境変数や、シークレット管理のサービスに置く"
+    - short: "実行時に渡す"
+      place: { apikey: "app", dbpass: "app", token: "app" }
+      state: { apikey: "used", dbpass: "used", token: "used" }
+      zoneFocus: ["app"]
+      verdict: "○ アプリの起動時に、環境変数などとして読み込ませる"
+    - short: "更新・無効化"
+      place: { token: "store" }
+      state: { apikey: "new", token: "revoked" }
+      highlight: ["apikey", "token"]
+      verdict: "定期的に入れ替える。漏れた値は、すぐに無効にして作り直す"
+  summary: "秘密の値は、コードに書かず、コードの外に置いて、実行時にだけ渡す。入れ替え(ローテーション)を続け、漏れたらすぐ無効にする。"
 ---
 
 ## 概要

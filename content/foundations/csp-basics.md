@@ -23,6 +23,45 @@ quiz:
       - "ディスクの故障"
     answer: 0
     explanation: "許可していない取得元のスクリプトを実行させないことで、被害を減らす。"
+visual:
+  kind: sequence
+  question: "差し込まれたスクリプトを、ブラウザはどう止める?"
+  legend:
+    - { key: "local", label: "ブラウザの内部処理", tone: "gray", mark: "・" }
+    - { key: "policy", label: "ポリシー(CSP ヘッダー)", tone: "blue", mark: "P" }
+    - { key: "allow", label: "許可・実行", tone: "green", mark: "○" }
+    - { key: "block", label: "ブロック", tone: "pink", mark: "×" }
+    - { key: "report", label: "違反の報告", tone: "amber", mark: "!" }
+  actors:
+    - { id: "browser", label: "ブラウザ" }
+    - { id: "server", label: "自サイト", note: "ページを配る" }
+    - { id: "collector", label: "報告の受け口", note: "違反を集める" }
+  messages:
+    - { id: "req", from: "browser", to: "server", label: "ページを要求", key: "local" }
+    - { id: "page", from: "server", to: "browser", label: "HTML + CSP ヘッダー", note: "Content-Security-Policy に、許可する取得元を書く(例: script-src 'self')", key: "policy" }
+    - { id: "parse", from: "browser", to: "browser", label: "取得元を確認", note: "スクリプト・画像・スタイルが、どこのものかを調べる", key: "local" }
+    - { id: "judge", from: "browser", to: "browser", label: "許可リストと照合", note: "ヘッダーに書かれた取得元に合うかを判定する", key: "policy" }
+    - { id: "own", from: "browser", to: "server", label: "自サイトの app.js を取得", note: "'self' に合うので、読み込んで実行する", key: "allow" }
+    - { id: "block", from: "browser", to: "browser", label: "差し込まれたスクリプトを止める", note: "許可されない取得元・インラインのものは、読み込みも実行もしない", key: "block" }
+    - { id: "report", from: "browser", to: "collector", label: "違反を報告", note: "ポリシーに指定した届け先へ、ブロックした記録を送る", key: "report" }
+    - { id: "tune", from: "collector", to: "collector", label: "ポリシーを見直す", note: "正常な機能まで止めていないかも確かめる", key: "local" }
+  steps:
+    - short: "ヘッダー"
+      send: ["req", "page"]
+      verdict: "サーバーが、許可する取得元をヘッダーでブラウザに伝える"
+    - short: "読み込み"
+      send: ["parse"]
+      verdict: "ブラウザは、ページ内のスクリプトや画像の取得元を調べる"
+    - short: "判定"
+      send: ["judge", "own"]
+      verdict: "○ 許可リストに合う、自サイトのものだけが読み込まれる"
+    - short: "ブロック"
+      send: ["block"]
+      verdict: "× 合わないスクリプトは、実行されない(XSS の被害を減らす)"
+    - short: "報告と見直し"
+      send: ["report", "tune"]
+      verdict: "違反の報告を集め、ポリシーを調整していく"
+  summary: "CSP は、許可した取得元のものだけをブラウザに読み込ませる。入力のエスケープなどの基本対策の代わりではなく、補う仕組み。"
 ---
 
 ## 概要

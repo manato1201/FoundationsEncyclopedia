@@ -11,6 +11,45 @@ operationSteps:
     note: キャッシュヒット
   - label: なければオリジンから取得しキャッシュする
     note: キャッシュミス。次回以降はエッジから直接返せるようになる
+visual:
+  kind: sequence
+  question: "遠くのサーバーに行かずにコンテンツを受け取れるのは、どんなとき?"
+  legend:
+    - { key: "local", label: "手元の処理", tone: "gray", mark: "・" }
+    - { key: "ask", label: "問い合わせ・要求", tone: "blue", mark: "?" }
+    - { key: "hit", label: "ヒット", tone: "green", mark: "H" }
+    - { key: "miss", label: "ミス", tone: "amber", mark: "M" }
+  actors:
+    - { id: "user", label: "利用者", note: "ブラウザ" }
+    - { id: "dns", label: "DNS", note: "近いエッジを案内" }
+    - { id: "edge", label: "エッジ", note: "最寄りのサーバー" }
+    - { id: "origin", label: "オリジン", note: "本来の置き場所" }
+  messages:
+    - { id: "want", from: "user", to: "user", label: "コンテンツを要求", note: "画像・動画・JS など", key: "local" }
+    - { id: "q", from: "user", to: "dns", label: "名前を問い合わせ", key: "ask" }
+    - { id: "a", from: "dns", to: "user", label: "近いエッジの IP", note: "近いサーバーへ案内", key: "ask" }
+    - { id: "get", from: "user", to: "edge", label: "コンテンツを要求", key: "ask" }
+    - { id: "hit", from: "edge", to: "user", label: "キャッシュから返す", note: "保存があるとき", key: "hit" }
+    - { id: "fetch", from: "edge", to: "origin", label: "取りに行く", note: "保存がないとき", key: "miss" }
+    - { id: "body", from: "origin", to: "edge", label: "コンテンツ", key: "miss" }
+    - { id: "store", from: "edge", to: "edge", label: "キャッシュに保存", note: "次回からエッジが返せる", key: "miss" }
+    - { id: "back", from: "edge", to: "user", label: "コンテンツを返す", key: "miss" }
+  steps:
+    - short: "要求"
+      send: ["want"]
+      verdict: "利用者は、コンテンツを要求するだけ"
+    - short: "最寄りのエッジ"
+      send: ["q", "a", "get"]
+      verdict: "DNS の仕組みで、近いエッジサーバーへ振り分けられる"
+    - short: "ヒット"
+      send: ["hit"]
+      state: { edge: "hit" }
+      verdict: "○ 保存があれば(キャッシュヒット)、エッジだけで即答する"
+    - short: "ミス"
+      send: ["fetch", "body", "store", "back"]
+      state: { edge: "miss" }
+      verdict: "△ なければ(キャッシュミス)オリジンまで往復する。次回からはヒットになる"
+  summary: "利用者に近いエッジが、保存したコンテンツを返す。なければオリジンから取り、保存してから返す。"
 ---
 
 ## 概要

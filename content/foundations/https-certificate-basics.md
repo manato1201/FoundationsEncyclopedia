@@ -11,6 +11,39 @@ operationSteps:
   - label: ドメイン名が記載と一致するか確認する
   - label: 検証に成功すれば安全な通信を開始する
     note: いずれかに失敗するとブラウザが警告を表示する
+visual:
+  kind: sequence
+  question: "ブラウザは、相手のサーバーが本物だと、どう確かめる?"
+  legend:
+    - { key: "issue", label: "CA の署名", tone: "violet", mark: "署" }
+    - { key: "present", label: "証明書の提示", tone: "blue", mark: "→" }
+    - { key: "check", label: "検証", tone: "amber", mark: "?" }
+    - { key: "ok", label: "検証に成功", tone: "green", mark: "○" }
+  actors:
+    - { id: "ca", label: "認証局(CA)", note: "信頼できる第三者" }
+    - { id: "server", label: "サーバー", note: "Web サイト" }
+    - { id: "browser", label: "ブラウザ", note: "信頼する CA の一覧を持つ" }
+  messages:
+    - { id: "issue", from: "ca", to: "server", label: "署名つきで発行", note: "事前に、CA が証明書に署名してサーバーへ渡している", key: "issue" }
+    - { id: "present", from: "server", to: "browser", label: "証明書を提示", note: "ドメイン名・公開鍵・発行者・有効期限・CA の署名", key: "present" }
+    - { id: "sig", from: "browser", to: "browser", label: "CA の署名を検証", note: "あらかじめ信頼する CA のリストと照合する", key: "check" }
+    - { id: "domain", from: "browser", to: "browser", label: "ドメイン名を照合", note: "接続先の名前が、証明書の記載と一致するか", key: "check" }
+    - { id: "start", from: "browser", to: "server", label: "安全な通信を開始", note: "確かめた公開鍵を使って、暗号化の通信へ進む", key: "ok" }
+  steps:
+    - short: "提示"
+      send: ["issue", "present"]
+      verdict: "サーバーは、CA が署名した証明書をブラウザに見せる"
+    - short: "署名の検証"
+      send: ["sig"]
+      verdict: "信頼する CA の署名かを、ブラウザが確かめる"
+    - short: "ドメイン名"
+      send: ["domain"]
+      verdict: "証明書の名前が、いま接続している名前と合うかを確かめる"
+    - short: "通信開始"
+      send: ["start"]
+      state: { browser: "ok", server: "ok" }
+      verdict: "○ すべて通れば開始。どれかに失敗したら、ブラウザが警告を出す"
+  summary: "証明書は、サーバーの公開鍵と身元を、信頼できる CA の署名で保証する。署名とドメイン名の両方が合って、はじめて安全な通信を始める。"
 ---
 
 ## 概要

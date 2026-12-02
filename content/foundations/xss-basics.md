@@ -13,6 +13,38 @@ operationSteps:
     note: ページを開いた別のユーザーのブラウザ上で、攻撃者のスクリプトが実行される
   - label: Cookie窃取等の被害が発生する
     note: セッション情報の窃取や、意図しない操作の実行につながる
+visual:
+  kind: sequence
+  question: "攻撃者のスクリプトが、なぜ別の人のブラウザで動く?"
+  legend:
+    - { key: "attack", label: "攻撃者の入力", tone: "amber", mark: "!" }
+    - { key: "view", label: "ふつうの閲覧", tone: "blue", mark: "→" }
+    - { key: "bad", label: "脆弱な処理・被害", tone: "pink", mark: "×" }
+  actors:
+    - { id: "attacker", label: "攻撃者" }
+    - { id: "site", label: "サイト", note: "掲示板など" }
+    - { id: "victim", label: "被害者のブラウザ" }
+  messages:
+    - { id: "post", from: "attacker", to: "site", label: "投稿", note: "投稿欄に、<script>…</script> を含む文字列を送る", key: "attack" }
+    - { id: "store", from: "site", to: "site", label: "エスケープせずに保存・表示", note: "入力値が、そのまま HTML として埋め込まれてしまう", key: "bad" }
+    - { id: "open", from: "victim", to: "site", label: "ページを開く", key: "view" }
+    - { id: "page", from: "site", to: "victim", label: "HTML(スクリプト入り)", key: "bad" }
+    - { id: "run", from: "victim", to: "victim", label: "スクリプトを実行", note: "別のユーザーのブラウザ上で、攻撃者のスクリプトが動く", key: "bad" }
+    - { id: "steal", from: "victim", to: "attacker", label: "Cookie などを送る", note: "セッション情報の窃取や、意図しない操作につながる", key: "bad" }
+  steps:
+    - short: "投稿"
+      send: ["post"]
+      verdict: "攻撃者が、スクリプトを含む文字列を入力する"
+    - short: "保存・表示"
+      send: ["store"]
+      verdict: "× エスケープしないと、入力がそのまま HTML になる"
+    - short: "実行"
+      send: ["open", "page", "run"]
+      verdict: "× ページを開いた別のユーザーのブラウザが、スクリプトを実行する"
+    - short: "被害"
+      send: ["steal"]
+      verdict: "× Cookie の窃取や、意図しない操作の実行につながる"
+  summary: "本質的な対策は、表示する瞬間のエスケープ(textContent など)。入力の制限だけでは防げない。CSP で被害を減らせる。"
 ---
 
 ## 概要

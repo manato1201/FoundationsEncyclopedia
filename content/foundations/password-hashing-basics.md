@@ -23,6 +23,47 @@ quiz:
       - "ソルトを加えて、パスワード用のハッシュ関数で保存する"
     answer: 2
     explanation: "ソルト付きのハッシュなら、保存された値から元のパスワードを直接取り出せない。"
+visual:
+  kind: sequence
+  question: "パスワードを、データベースにどう保存すれば安全?"
+  legend:
+    - { key: "plain", label: "平文のパスワード", tone: "pink", mark: "!" }
+    - { key: "salt", label: "ソルト", tone: "violet", mark: "塩" }
+    - { key: "hash", label: "ハッシュ化・比較", tone: "blue", mark: "#" }
+    - { key: "saved", label: "保存済み", tone: "cyan", mark: "保" }
+    - { key: "ok", label: "ログイン成功", tone: "green", mark: "○" }
+  actors:
+    - { id: "user", label: "ユーザー" }
+    - { id: "app", label: "アプリ" }
+    - { id: "db", label: "データベース" }
+  messages:
+    - { id: "reg", from: "user", to: "app", label: "パスワードを登録", note: "受け取った値を、そのまま保存しない", key: "plain" }
+    - { id: "salt", from: "app", to: "app", label: "ソルトを作る", note: "ユーザーごとのランダムな値。同じパスワードでも、結果が変わる", key: "salt" }
+    - { id: "hash", from: "app", to: "app", label: "ソルトを加えてハッシュ化", note: "bcrypt・Argon2 など、パスワード用の関数で処理する", key: "hash" }
+    - { id: "store", from: "app", to: "db", label: "ソルトとハッシュ値を保存", note: "元のパスワードは保存しない", key: "saved" }
+    - { id: "login", from: "user", to: "app", label: "ログイン(パスワードを入力)", key: "plain" }
+    - { id: "fetch", from: "app", to: "db", label: "ユーザーの行を取り出す", key: "saved" }
+    - { id: "row", from: "db", to: "app", label: "ソルトとハッシュ値", key: "saved" }
+    - { id: "compare", from: "app", to: "app", label: "同じ処理で比べる", note: "入力 + 保存したソルトをハッシュ化し、保存した値と一致するか", key: "hash" }
+    - { id: "result", from: "app", to: "user", label: "一致ならログイン", key: "ok" }
+  steps:
+    - short: "登録"
+      send: ["reg"]
+      verdict: "× 受け取ったパスワードを、そのまま DB に入れない"
+    - short: "ソルト"
+      send: ["salt"]
+      verdict: "ユーザーごとに別のソルトを作る"
+    - short: "ハッシュ化"
+      send: ["hash"]
+      verdict: "計算に時間のかかる、パスワード用のハッシュ関数を使う"
+    - short: "保存"
+      send: ["store"]
+      state: { db: "saved" }
+      verdict: "○ DB に入るのは、ソルトとハッシュ値だけ。元のパスワードには戻せない"
+    - short: "ログイン"
+      send: ["login", "fetch", "row", "compare", "result"]
+      verdict: "○ 元のパスワードは持たず、同じ計算の結果どうしを比べる"
+  summary: "パスワードは、ソルトを加え、パスワード用のハッシュ関数で、元に戻せない形にして保存する。SHA-256 のような高速な関数をそのまま使わない。"
 ---
 
 ## 概要

@@ -12,6 +12,39 @@ operationSteps:
     note: どのポートがどの内部端末に対応するかを覚えておく
   - label: 応答を正しい内部端末へ転送する
     note: 対応表を見て、戻ってきた応答を元の端末へ振り分ける
+visual:
+  kind: sequence
+  question: "1 つのグローバル IP で、複数の端末の通信をどう見分ける?"
+  approx: "アドレスとポート番号は説明用の例(文書用に確保された範囲)"
+  legend:
+    - { key: "priv", label: "プライベート IP の側", tone: "blue", mark: "内" }
+    - { key: "nat", label: "NAT の処理", tone: "amber", mark: "N" }
+    - { key: "pub", label: "グローバル IP の側", tone: "green", mark: "外" }
+  actors:
+    - { id: "pc", label: "内部の端末", note: "192.168.1.10" }
+    - { id: "router", label: "ルーター(NAT)", note: "グローバル IP: 203.0.113.5" }
+    - { id: "server", label: "外のサーバー", note: "198.51.100.7" }
+  messages:
+    - { id: "out", from: "pc", to: "router", label: "外への通信", note: "送信元: 192.168.1.10:50000(プライベート IP)", key: "priv" }
+    - { id: "rewrite", from: "router", to: "router", label: "送信元を書き換える", note: "自分のグローバル IP とポート(203.0.113.5:40001)に変える", key: "nat" }
+    - { id: "table", from: "router", to: "router", label: "対応表に記録", note: "ポート 40001 は、192.168.1.10:50000 の通信", key: "nat" }
+    - { id: "send", from: "router", to: "server", label: "送信", note: "送信元: 203.0.113.5:40001(グローバル IP)", key: "pub" }
+    - { id: "reply", from: "server", to: "router", label: "応答", note: "宛先: 203.0.113.5:40001", key: "pub" }
+    - { id: "fwd", from: "router", to: "pc", label: "元の端末へ転送", note: "対応表で 40001 を探し、宛先を 192.168.1.10:50000 に戻す", key: "priv" }
+  steps:
+    - short: "外へ送る"
+      send: ["out"]
+      verdict: "内部の端末は、プライベート IP を送信元にして送る"
+    - short: "書き換え"
+      send: ["rewrite"]
+      verdict: "ルーターが、送信元を自分のグローバル IP に変える"
+    - short: "対応表"
+      send: ["table"]
+      verdict: "どのポートがどの端末の通信か、ルーターが覚えておく"
+    - short: "振り分け"
+      send: ["send", "reply", "fwd"]
+      verdict: "○ 戻ってきた応答は、対応表を見て、元の端末へ振り分けられる"
+  summary: "ルーターが送信元を書き換え、ポート番号と端末の対応表を持つことで、1 つのグローバル IP を複数の端末で共有できる。外から内側への接続開始は、対応表がないので届かないことが多い。"
 ---
 
 ## 概要

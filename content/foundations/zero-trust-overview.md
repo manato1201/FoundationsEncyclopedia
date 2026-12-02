@@ -23,6 +23,46 @@ quiz:
       - "一度ログインすれば、永久に信用する"
     answer: 0
     explanation: "場所ではなく、アクセスごとの確認を重視する。"
+visual:
+  kind: compare
+  question: "「内側だから安全」をやめると、何が変わる?"
+  columns:
+    - { id: "old", label: "従来(境界型)", tag: "PERIMETER", tone: "gray", units: { count: 6, cols: 3, label: "許可されている資源(6 つ中)" } }
+    - { id: "zt", label: "ゼロトラスト", tag: "ZERO TRUST", tone: "green", units: { count: 6, cols: 3, label: "許可されている資源(6 つ中)" } }
+  steps:
+    - short: "内側も信用しない"
+      cells:
+        old: { lit: 6, order: "all", mark: "poor", text: "内側にいれば信用する" }
+        zt: { lit: 0, mark: "good", text: "場所だけでは信用しない", note: "社内ネットワークでも同じ" }
+      verdict: "ネットワークの内側だというだけでは、信用しない"
+    - short: "毎回確認"
+      cells:
+        old: { lit: 6, order: "all", mark: "poor", text: "入口で一度だけ確認する" }
+        zt: { lit: 0, mark: "good", text: "アクセスのたびに確認する", note: "ユーザーと機器の状態" }
+      verdict: "○ リクエストごとに、本人と機器の状態を確かめる"
+    - short: "必要な範囲だけ"
+      cells:
+        old: { lit: 6, order: "all", mark: "poor", text: "広い範囲を許可する" }
+        zt: { lit: 1, order: "all", mark: "good", text: "必要な資源だけを許可する", note: "最小権限" }
+      verdict: "○ その作業に必要な資源だけを許可する"
+    - short: "暗号化・記録"
+      cells:
+        old: { lit: 6, order: "all" }
+        zt: { lit: 1, mark: "good", text: "内部の通信も暗号化し、記録を残す" }
+      verdict: "通信を暗号化し、アクセスの記録を残す"
+    - short: "継続して評価"
+      cells:
+        old: { lit: 6, order: "all" }
+        zt: { lit: 0, order: "all", mark: "good", text: "状況が変われば、許可を取り消す", note: "一度の許可を、ずっと信用しない" }
+      verdict: "○ 許可は一度きりではなく、状況に応じて取り消す"
+  summary:
+    title: "場所ではなく、アクセスごとの確認"
+    columns: ["従来の考え方", "ゼロトラスト"]
+    rows:
+      - { label: "内側の扱い", cells: ["× 信用する", "○ 信用しない"] }
+      - { label: "確認のタイミング", cells: ["△ 入口で一度", "○ アクセスごと"] }
+      - { label: "許可の範囲", cells: ["× 広い範囲", "○ 必要な範囲だけ"] }
+    note: "特定の製品の名前ではなく、設計の方針。認証・権限・監視を組み合わせ、重要な資源から段階的に進める。"
 ---
 
 ## 概要

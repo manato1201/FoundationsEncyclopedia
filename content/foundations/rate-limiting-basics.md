@@ -23,6 +23,43 @@ quiz:
       - "200"
     answer: 0
     explanation: "429 Too Many Requestsは、リクエストが多すぎることを表す。"
+visual:
+  kind: sequence
+  question: "上限を超えたリクエストは、どうなる?"
+  legend:
+    - { key: "cfg", label: "設定", tone: "gray", mark: "設" }
+    - { key: "req", label: "リクエスト", tone: "blue", mark: "→" }
+    - { key: "count", label: "数える", tone: "amber", mark: "#" }
+    - { key: "ok", label: "処理する", tone: "green", mark: "○" }
+    - { key: "block", label: "止める(429)", tone: "pink", mark: "×" }
+  actors:
+    - { id: "client", label: "クライアント" }
+    - { id: "api", label: "API サーバー", note: "レート制限つき" }
+  messages:
+    - { id: "unit", from: "api", to: "api", label: "数える単位を決める", note: "ユーザー・IP アドレス・API キーなど", key: "cfg" }
+    - { id: "limit", from: "api", to: "api", label: "上限と期間を決める", note: "例: 1 分あたり 60 回まで", key: "cfg" }
+    - { id: "req", from: "client", to: "api", label: "リクエスト", key: "req" }
+    - { id: "count", from: "api", to: "api", label: "回数を数える", note: "期間内の回数: 1 / 60", key: "count" }
+    - { id: "ok", from: "api", to: "client", label: "200 OK", note: "上限以内なので、通常どおり処理する", key: "ok" }
+    - { id: "over", from: "client", to: "api", label: "61 回目のリクエスト", note: "同じ 1 分の間に、上限を超えた", key: "req" }
+    - { id: "limited", from: "api", to: "client", label: "429 Too Many Requests", note: "Retry-After で、待つ時間を伝える", key: "block" }
+  steps:
+    - short: "単位"
+      send: ["unit"]
+      verdict: "何ごとに数えるかを決める"
+    - short: "上限と期間"
+      send: ["limit"]
+      verdict: "たとえば「1 分あたり 60 回まで」のように決める"
+    - short: "数える"
+      send: ["req", "count"]
+      verdict: "リクエストが来るたびに、期間内の回数を数える"
+    - short: "処理する"
+      send: ["ok"]
+      verdict: "○ 上限以内なら、通常どおり処理する"
+    - short: "429"
+      send: ["over", "limited"]
+      verdict: "× 上限を超えたら、429 を返して止める"
+  summary: "決めた単位ごとに回数を数え、上限を超えたら 429 を返す。Retry-After で、いつ再試行してよいかを伝える。"
 ---
 
 ## 概要

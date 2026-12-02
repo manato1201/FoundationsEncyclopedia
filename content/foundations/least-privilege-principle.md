@@ -12,6 +12,40 @@ operationSteps:
     note: 不要になった権限が残っていないか確認する
   - label: 侵害時の被害範囲を限定する
     note: 万が一漏洩しても、影響範囲を最小限に抑えられる
+visual:
+  kind: grid
+  question: "このアプリに、どの権限まで付ければよい?"
+  legend:
+    - { key: "need", label: "必要な操作", tone: "blue", mark: "必" }
+    - { key: "none", label: "不要・付けない", tone: "gray", mark: "・" }
+    - { key: "grant", label: "付与した", tone: "green", mark: "付" }
+    - { key: "stale", label: "残っていた", tone: "amber", mark: "残" }
+    - { key: "risk", label: "悪用される", tone: "pink", mark: "!" }
+    - { key: "safe", label: "できない", tone: "violet", mark: "守" }
+  rows: ["読み取り", "書き込み", "削除", "管理者設定"]
+  cols: ["必要か", "付けた権限", "漏れたとき"]
+  rowLabel: "操作"
+  colLabel: "このアプリの場合"
+  steps:
+    - short: "洗い出す"
+      cells: { "0,0": "need", "1,0": "none", "2,0": "none", "3,0": "none" }
+      values: { "0,0": "必要", "1,0": "不要", "2,0": "不要", "3,0": "不要" }
+      verdict: "このアプリが本当に行うのは、読み取りだけ"
+    - short: "最小限だけ付与"
+      cells: { "0,1": "grant", "1,1": "none", "2,1": "none", "3,1": "none" }
+      values: { "0,1": "付与", "1,1": "なし", "2,1": "なし", "3,1": "なし" }
+      verdict: "○ 必要な読み取りだけ付ける。書き込み・削除・管理者設定は付けない"
+    - short: "見直す"
+      cells: { "1,1": "stale" }
+      values: { "1,1": "残り" }
+      focus: ["1,1"]
+      verdict: "△ 試すときに付けた書き込みが、残りがち。不要なら外す"
+    - short: "被害を限る"
+      cells: { "1,1": "none", "0,2": "risk", "1,2": "safe", "2,2": "safe", "3,2": "safe" }
+      values: { "1,1": "なし", "0,2": "読まれる", "1,2": "できない", "2,2": "できない", "3,2": "できない" }
+      focus: ["0,2"]
+      verdict: "○ 漏れても、できるのは読み取りだけ。被害の範囲は限られる"
+  summary: "必要な操作だけに権限を絞ると、万が一侵害されても、影響の範囲(被害範囲)が小さく済む。"
 ---
 
 ## 概要
