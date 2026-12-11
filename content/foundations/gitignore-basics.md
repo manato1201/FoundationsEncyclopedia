@@ -13,6 +13,89 @@ operationSteps:
     menuPath: "git rm --cached <ファイル>"
     note: .gitignoreへの追加だけでは、既に追跡中のファイルには効果がない
   - label: リポジトリが余計なファイルで汚れなくなる
+visual:
+  kind: zones
+  arrows: false
+  question: .envを.gitignoreに書くと、追跡はどうなる?
+  legend:
+    - key: tracked
+      label: 追跡される
+      tone: green
+      mark: ✓
+    - key: ignored
+      label: 除外される
+      tone: gray
+      mark: ×
+    - key: stuck
+      label: 追跡が残る
+      tone: pink
+      mark: '!'
+  zones:
+    - id: work
+      label: 作業ツリー
+      note: ファイルが置かれた場所
+    - id: track
+      label: 追跡対象
+      note: git addで入る
+    - id: ignore
+      label: 除外
+      note: パターンに一致
+  items:
+    - id: nm
+      label: node_modules/
+    - id: log
+      label: app.log
+    - id: env
+      label: .env(新規)
+    - id: main
+      label: src/main.ts
+    - id: old
+      label: .env(追跡済み)
+  steps:
+    - short: パターンを書く
+      place:
+        nm: work
+        log: work
+        env: work
+        main: work
+        old: track
+      state:
+        old: stuck
+      zoneFocus:
+        - work
+      verdict: .gitignoreにnode_modules/、*.log、.envと書く。追跡済みの.envはまだ追跡対象にいる
+    - short: addで除外
+      place:
+        nm: ignore
+        log: ignore
+        env: ignore
+        main: track
+      state:
+        nm: ignored
+        log: ignored
+        env: ignored
+        main: tracked
+      highlight:
+        - env
+        - main
+      verdict: git addしてもパターンに合う3つは入らず、src/main.tsだけが追跡される
+    - short: 追跡済みを外す
+      place:
+        old: ignore
+      state:
+        old: ignored
+      highlight:
+        - old
+      verdict: △ 追跡済みは.gitignoreだけでは効かない。git rm --cachedで追跡を解除する
+    - short: 汚れない
+      zoneFocus:
+        - track
+      verdict: ○ 追跡対象はsrc/main.tsだけ。余計なファイルでリポジトリが汚れない
+  summary: .gitignoreは新規ファイルの追跡を防ぐ。追跡済みはgit rm --cached、履歴に入った秘密情報は失効と再発行が要る。
+tips:
+  - 秘密情報を誤ってコミットしたら、.gitignore追加で済ませずキーの失効と再発行まで行うとよい。
+  - 個人のエディタ設定は.git/info/excludeに分け、チーム共通のルールだけ.gitignoreに書くとよい。
+  - 除外しすぎたファイルは!important.logのように!で戻せることを、必要な場面で確かめるとよい。
 ---
 
 ## 概要

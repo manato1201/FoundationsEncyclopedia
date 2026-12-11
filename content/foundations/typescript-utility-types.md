@@ -15,6 +15,123 @@ operationSteps:
     note: "不要なプロパティを、除いた型を作る"
   - label: "元の型を変えずに派生できる"
     note: "型の重複を、避けられる"
+visual:
+  kind: compare
+  question: Partial・Pick・Omitで、Frontmatterの形はどう変わる?
+  columns:
+    - id: base
+      label: 元の型
+      tag: BASE
+      tone: gray
+      units:
+        count: 5
+        cols: 5
+    - id: partial
+      label: Partial
+      tag: ALL ?
+      tone: blue
+      units:
+        count: 5
+        cols: 5
+    - id: pick
+      label: Pick
+      tag: 2 KEYS
+      tone: green
+      units:
+        count: 5
+        cols: 5
+    - id: omit
+      label: Omit
+      tag: '-1 KEY'
+      tone: amber
+      units:
+        count: 5
+        cols: 5
+  steps:
+    - short: 元の型
+      cells:
+        base:
+          lit: 5
+          text: name/category/subcategory/summary/badge?
+        partial:
+          lit: 5
+          text: まだ同じ
+        pick:
+          lit: 5
+          text: まだ同じ
+        omit:
+          lit: 5
+          text: まだ同じ
+      verdict: 元は5つのプロパティを持つFoundationsFrontmatter
+    - short: Partial
+      cells:
+        base:
+          lit: 5
+          text: 必須のまま
+        partial:
+          lit: 5
+          text: 全て任意(?)になる
+          mark: good
+        pick:
+          lit: 5
+          text: まだ同じ
+        omit:
+          lit: 5
+          text: まだ同じ
+      verdict: ○ Partialで全プロパティが省略可能になり、更新用パッチに使える
+    - short: Pick
+      cells:
+        base:
+          lit: 5
+          text: 必須のまま
+        partial:
+          lit: 5
+          text: 全て任意
+        pick:
+          lit: 2
+          text: nameとsummaryだけ
+          mark: good
+        omit:
+          lit: 5
+          text: まだ同じ
+      verdict: ○ Pickで必要な2つだけを取り出した型が作れる
+    - short: Omit
+      cells:
+        base:
+          lit: 5
+          text: 必須のまま
+        partial:
+          lit: 5
+          text: 全て任意
+        pick:
+          lit: 2
+          text: nameとsummaryだけ
+        omit:
+          lit: 4
+          text: masteryBadgeを除く4つ
+          mark: good
+      verdict: ○ Omitで不要な1つを除いた型が作れる
+    - short: 派生できる
+      cells:
+        base:
+          lit: 5
+          text: 元の型は不変
+          mark: good
+        partial:
+          lit: 5
+          text: 派生型
+        pick:
+          lit: 2
+          text: 派生型
+        omit:
+          lit: 4
+          text: 派生型
+      verdict: ○ 元を変えずに派生でき、型定義の重複を避けられる
+  summary: 既存の型を変形して使い回す。実行時の値には影響しない。
+tips:
+  - Partialを引数型に使うときは、必須であるべきプロパティまで省略可能になっていないか確かめる
+  - PickやOmitで元のプロパティ名が変わるとエラーになるので、リファクタリング時に追従漏れを検出するとよい
+  - ユーティリティ型は型だけの変形なので、値側の既定値埋めは別途実装が要ることを確かめる
 ---
 
 ## 概要

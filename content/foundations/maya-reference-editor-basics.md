@@ -14,6 +14,83 @@ operationSteps:
     note: "素材を直して保存すると、参照している側にも反映される"
   - label: "必要に応じて更新・解除する"
     note: "更新(リロード)で最新にし、不要なら参照を外す"
+visual:
+  kind: sequence
+  question: 元のファイルを直すと、どこへ反映される?
+  legend:
+    - key: ref
+      label: 参照中
+      tone: blue
+      mark: 参
+    - key: new
+      label: 最新
+      tone: green
+      mark: 新
+  actors:
+    - id: rig
+      label: rig.ma(元)
+    - id: sceneA
+      label: シーンA
+    - id: sceneB
+      label: シーンB
+  messages:
+    - id: loadA
+      from: rig
+      to: sceneA
+      label: 参照として読み込む
+      note: 'namespace: rig'
+      key: ref
+    - id: useA
+      from: sceneA
+      to: sceneA
+      label: 配置してアニメーション
+    - id: fix
+      from: rig
+      to: rig
+      label: 素材を修正して保存
+      key: new
+    - id: updA
+      from: rig
+      to: sceneA
+      label: 更新が反映される
+      key: new
+    - id: updB
+      from: rig
+      to: sceneB
+      label: 別のシーンにも反映
+      key: new
+  steps:
+    - short: 素材を用意
+      state:
+        rig: new
+      verdict: 共有するキャラクターをrig.maとして別ファイルに用意する
+    - short: 参照で読み込む
+      send:
+        - loadA
+      state:
+        sceneA: ref
+      verdict: ○ コピーでなく参照なので、元との関係が残る
+    - short: シーンで使う
+      send:
+        - useA
+      verdict: シーンA側では配置とアニメーションを行う
+    - short: 元を修正
+      send:
+        - fix
+      verdict: rig.maを直して保存する
+    - short: 更新・解除
+      send:
+        - updA
+        - updB
+      state:
+        sceneA: new
+        sceneB: new
+      verdict: ○ リロードで両シーンが最新になり、不要なら参照を外す
+  summary: リファレンスは元ファイルとの関係を保ち、修正が参照する全シーンへ反映される。
+tips:
+  - 参照先の置き場所はプロジェクトで決めて固定し、移動させないとよい
+  - インポートとの違いは元との関係が残るかどうかで選ぶとよい
+  - 読み込めなくなったら、まず参照ファイルの場所が移っていないか確かめるとよい
 ---
 
 ## 概要

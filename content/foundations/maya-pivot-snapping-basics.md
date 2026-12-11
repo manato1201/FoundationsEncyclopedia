@@ -14,6 +14,97 @@ operationSteps:
     note: "動かすと、スナップした位置へ、正確に合わせられる"
   - label: "作業が終わったらスナップを戻す"
     note: "不要なときは、スナップを無効に戻す"
+visual:
+  kind: mesh
+  question: ドアは、どこを中心に開く?
+  view: iso
+  legend:
+    - key: hinge
+      label: 蝶番側
+      tone: amber
+      mark: 蝶
+    - key: snap
+      label: スナップ中
+      tone: blue
+      mark: 吸
+  verts:
+    p:
+      - 0
+      - 0
+      - 0
+    a:
+      - 0
+      - 2
+      - 0
+    b:
+      - 2
+      - 2
+      - 0
+    c:
+      - 2
+      - 0
+      - 0
+    m:
+      - 1
+      - 1
+      - 0
+  faces:
+    door:
+      - p
+      - c
+      - b
+      - a
+  steps:
+    - short: 確認
+      select:
+        verts:
+          - m
+      verdict: △ ピボットがドアの中心にあると、中心を軸に回ってしまう
+    - short: ピボット移動
+      move:
+        m:
+          - 0
+          - 1
+          - 0
+      select:
+        verts:
+          - m
+          - p
+          - a
+      state:
+        door: hinge
+      verdict: ○ ピボットを蝶番の辺へ移すと、開く動きになる
+    - short: スナップ有効
+      select:
+        verts:
+          - c
+      state:
+        door: snap
+      verdict: 頂点スナップをオンにすると、頂点へ吸着する
+    - short: 合わせて動かす
+      move:
+        b:
+          - 1.41
+          - 2
+          - 1.41
+        c:
+          - 1.41
+          - 0
+          - 1.41
+      select:
+        verts:
+          - c
+      verdict: ○ 蝶番を軸に開き、端は吸着先の頂点にぴったり合う
+    - short: スナップ解除
+      select: {}
+      state:
+        door: hinge
+      verdict: 作業が終わったらスナップを切り、引っかかりを残さない
+  summary: ピボットの位置が回転の中心を決め、スナップは移動先を格子や頂点へ正確に合わせる。
+tips:
+  - ドアや蓋は、回す前にピボットが蝶番の辺にあるか確かめるとよい
+  - スナップは合わせたい瞬間だけ有効にし、終わったらすぐ切ると動きの引っかかりを防げる
+  - ピボット編集の状態を終了してから通常の移動に戻ると、思わぬ動きを避けられる
 ---
 
 ## 概要

@@ -23,6 +23,108 @@ quiz:
       - "どちらにも置かない"
     answer: 1
     explanation: "多の側(注文)に、1の側(顧客)の主キーを入れる。注文の行が、どの顧客のものかを指す。"
+visual:
+  kind: graph
+  directed: true
+  question: 顧客・注文・商品の関係は、どの表にどの列を置くと表せる?
+  legend:
+    - key: entity
+      label: エンティティ(表)
+      tone: blue
+      mark: 表
+    - key: pk
+      label: 主キーで一意
+      tone: green
+      mark: 主
+    - key: fk
+      label: 外部キーで参照
+      tone: amber
+      mark: 外
+    - key: mid
+      label: 中間の表(明細)
+      tone: violet
+      mark: 中
+  nodes:
+    - id: cus
+      label: 顧客
+      x: 12
+      'y': 30
+    - id: ord
+      label: 注文
+      x: 45
+      'y': 30
+    - id: item
+      label: 明細
+      x: 72
+      'y': 65
+      hidden: true
+    - id: prd
+      label: 商品
+      x: 45
+      'y': 85
+  edges:
+    - from: ord
+      to: cus
+      hidden: true
+    - from: item
+      to: ord
+      hidden: true
+    - from: item
+      to: prd
+      hidden: true
+  steps:
+    - short: 洗い出す
+      nodes:
+        cus: entity
+        ord: entity
+        prd: entity
+      notes:
+        cus: customers
+        ord: orders
+        prd: products
+      verdict: 残したいものを表の候補にする。顧客・注文・商品の3つ
+    - short: 主キー
+      nodes:
+        cus: pk
+        ord: pk
+        prd: pk
+      notes:
+        cus: id が主キー
+        ord: id が主キー
+        prd: id が主キー
+      verdict: 各行を重複なく指す名前として、意味を持たないidを主キーにする
+    - short: 1対多
+      focus:
+        - cus
+        - ord
+      notes:
+        cus: 顧客1人
+        ord: 注文は複数
+      verdict: 1人の顧客が複数の注文を持つ。1対多の関係を見つける
+    - short: 外部キー
+      nodes:
+        ord: fk
+      edges:
+        ord>cus: fk
+      notes:
+        ord: customer_id → 顧客.id
+      verdict: ○ 多の側である注文にcustomer_idを置き、顧客の主キーを参照させる
+    - short: 多対多
+      nodes:
+        item: mid
+      edges:
+        item>ord: mid
+        item>prd: mid
+      notes:
+        item: order_id と product_id
+      focus:
+        - item
+      verdict: ○ 注文と商品の多対多は、両方の主キーを持つ明細の表に分ける
+  summary: 主キーは行の名前、外部キーは他の表を指す参照。多の側に外部キー、多対多は中間の表で表す。
+tips:
+  - 親を消したとき子をどうするか(拒否・連鎖削除・NULL)を、表を作る時点で決めておく
+  - 外部キーの列に索引が自動で付くかは製品によるため、結合が遅ければ追加を検討する
+  - 多対多をカンマ区切りの1列に詰め込まず、中間の表に分けて検索できる形にする
 ---
 
 ## 概要

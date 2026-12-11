@@ -13,6 +13,98 @@ operationSteps:
     note: 既存のアーキテクチャと整合しているか、過度に複雑になっていないか
   - label: テストを確認する
     note: 変更に対応するテストが書かれているか
+visual:
+  kind: sequence
+  question: マージ前のレビューでは、何を順に確かめる?
+  legend:
+    - key: ask
+      label: 指摘・質問
+      tone: amber
+      mark: '?'
+    - key: fix
+      label: 修正
+      tone: green
+      mark: ○
+    - key: check
+      label: 確認
+      tone: blue
+      mark: 見
+  actors:
+    - id: author
+      label: 作者
+      note: プルリクエスト
+    - id: reviewer
+      label: レビュアー
+  messages:
+    - id: edge
+      from: reviewer
+      to: author
+      label: 空リストのときは?
+      note: エッジケースの確認
+      key: ask
+    - id: edgefix
+      from: author
+      to: reviewer
+      label: 空なら0を返すよう修正
+      key: fix
+    - id: naming
+      from: reviewer
+      to: author
+      label: d は何の日数?
+      note: 命名の確認
+      key: ask
+    - id: rename
+      from: author
+      to: reviewer
+      label: daysSinceLastLoginに改名
+      key: fix
+    - id: design
+      from: reviewer
+      to: author
+      label: 既存の割引計算と重複では?
+      note: 設計の整合確認
+      key: ask
+    - id: reuse
+      from: author
+      to: reviewer
+      label: 既存関数を使うよう変更
+      key: fix
+    - id: test
+      from: reviewer
+      to: author
+      label: 空リストのテストは?
+      key: ask
+    - id: addtest
+      from: author
+      to: reviewer
+      label: テストを追加、全件通過
+      key: fix
+  steps:
+    - short: 正しさ
+      send:
+        - edge
+        - edgefix
+      verdict: △ 空リストのエッジケース漏れを、マージ前に見つけて直す
+    - short: 可読性
+      send:
+        - naming
+        - rename
+      verdict: dでは意味が伝わらないので、意図が伝わる名前に直す
+    - short: 設計
+      send:
+        - design
+        - reuse
+      verdict: 既存アーキテクチャと重複する実装を作らず、既存関数を再利用する
+    - short: テスト
+      send:
+        - test
+        - addtest
+      verdict: ○ 変更に対応するテストが追加され、全件通過してからマージする
+  summary: 正しさ・可読性・設計・テストの観点で確認し、指摘は対象と代替案を明確にして建設的に伝える。
+tips:
+  - 指摘には対象の行と代替案を添えると、人格攻撃に受け取られにくい
+  - 数千行の変更は分割して出すと、レビュアーが丁寧に確認できる
+  - 書式など自動で判定できるものはLinterに任せ、議論を本質に集中させるとよい
 ---
 
 ## 概要

@@ -23,6 +23,61 @@ quiz:
       - "0 が返る"
     answer: 1
     explanation: "初期値がないと、最初の要素を初期値として使う。要素がない空の配列では、使える値がなく、エラーになる。"
+visual:
+  code: |-
+    const prices = [120, 80, 300, 50];
+    const total = prices
+      .filter((p) => p >= 100)
+      .map((p) => Math.round(p * 1.1))
+      .reduce((sum, p) => sum + p, 0);
+    console.log(total);
+    console.log(prices);
+  kind: trace
+  language: javascript
+  panes:
+    - vars
+    - output
+  question: prices は書き換わらずに、合計 462 はどう作られる?
+  steps:
+    - line: 1
+      set:
+        prices: '[120, 80, 300, 50]'
+      short: 元を用意
+      verdict: 元の配列 prices は [120, 80, 300, 50]。この後は書き換えない
+    - line: 3
+      set:
+        mid: '[120, 300]'
+      short: filter
+      verdict: filter は 100 以上だけを残し、新しい配列 [120, 300] を作る
+    - line: 4
+      set:
+        mid: '[132, 330]'
+      short: map
+      verdict: map は各要素を 1.1 倍して丸め、同じ長さの [132, 330] にする
+    - line: 5
+      set:
+        mid: null
+        total: '462'
+      short: reduce
+      verdict: reduce は初期値 0 に 132 と 330 を順に足し、462 を返す
+    - line: 6
+      output: |-
+        462
+        [120, 80, 300, 50]
+      short: つなげて読む
+      verdict: ○ 絞る→変換→集約と上から読み、prices は元のまま残る
+  summary: filter は絞り込み、map は変換、reduce は集約。どれも元の配列を変えず新しい結果を返す。
+  vars:
+    - id: prices
+      label: prices(元)
+    - id: mid
+      label: 途中の配列
+    - id: total
+      label: total
+tips:
+  - reduceは空配列でも落ちないよう初期値を書き、空配列を渡して確かめるとよい
+  - mapの結果を使わない表示だけの処理はforEachかfor...ofに替えるとよい
+  - sortは元を並べ替えるので、元を残すなら[...arr].sort()とコピーしてから使う
 ---
 
 ## 概要

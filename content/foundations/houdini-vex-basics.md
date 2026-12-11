@@ -14,6 +14,60 @@ operationSteps:
     note: 計算結果のアトリビュート値を数値で確認しながらデバッグできる
   - label: 上流ノードと接続してネットワーク化する
     note: 他のSOPと組み合わせることで、手続き的に再利用可能な処理チェーンになる
+visual:
+  kind: trace
+  language: vex
+  question: 同じコードが全ポイントで走ると、形はどうなる?
+  code: |-
+    // Point Wrangle (Run Over: Points)
+    @P.y += sin(@P.x) * 0.5;
+  panes:
+    - vars
+    - output
+  steps:
+    - short: Wrangle作成
+      line: 1
+      set:
+        runover: Points
+      verdict: ポイント単位で処理する設定にする
+    - short: コード記述
+      line: 2
+      set:
+        p0: '+0.00'
+        p1: '+0.50'
+        p2: '+0.00'
+      verdict: sinの値だけ各点が上下する。波の形になる
+    - short: 値の確認
+      line: 2
+      set:
+        check: Geometry Spreadsheet
+      output: '@P.y の列に 0.00 / 0.50 / 0.00 が並ぶ'
+      verdict: アトリビュート値を数値で確かめてデバッグする
+    - short: 接続
+      set:
+        up: Grid
+        down: 次のSOP
+      verdict: ○ 他のSOPとつなぎ、手続き的な処理チェーンになる
+  summary: VEXは全ポイントへ同じコードを並列に当てる。逐次処理はそのままでは書けない。
+  vars:
+    - id: runover
+      label: Run Over
+    - id: p0
+      label: '@P.x=0 の点 y'
+    - id: p1
+      label: '@P.x=1.57 の点 y'
+    - id: p2
+      label: '@P.x=3.14 の点 y'
+    - id: check
+      label: 確認場所
+    - id: up
+      label: 上流
+    - id: down
+      label: 下流
+tips:
+  - '@Pや@Nの意味を確かめてから書くと、形状の破綻を未然に防げる'
+  - 結果がおかしいときは見た目でなく、Geometry Spreadsheetの数値で確かめる
+  - 前のポイントの結果が要る処理は、Run Overの設定や別ノードを検討する
 ---
 
 ## 概要

@@ -14,6 +14,130 @@ operationSteps:
     note: "種類を選んで、ベイクを行う。計算には時間がかかる"
   - label: "画像を保存して使う"
     note: "できた画像を保存し、別のソフトやゲームエンジンで使う"
+visual:
+  kind: grid
+  question: 影の情報は、UVのどこに焼き込まれる?
+  legend:
+    - key: empty
+      label: まだ何もない画像
+      tone: gray
+      mark: 空
+    - key: bright
+      label: 明るい部分
+      tone: amber
+      mark: 明
+    - key: dark
+      label: 影・隙間の暗さ
+      tone: violet
+      mark: 影
+    - key: saved
+      label: 保存済みの画像
+      tone: green
+      mark: 済
+  rows:
+    - 上
+    - 中上
+    - 中下
+    - 下
+  cols:
+    - 左
+    - 中左
+    - 中右
+    - 右
+  rowLabel: UVの縦
+  colLabel: ベイク先の画像(UV展開図)
+  steps:
+    - short: 情報を決める
+      cells:
+        1,1: bright
+        1,2: bright
+        2,1: dark
+        2,2: dark
+      values:
+        1,1: 光
+        1,2: 光
+        2,1: 影
+        2,2: 影
+      focus:
+        - 1,1
+        - 2,2
+      verdict: 焼き込む情報を決める。ここでは隙間の暗さ(アンビエントオクルージョン)を画像にする
+    - short: UVを確認
+      clear: true
+      cells:
+        0,0: empty
+        0,1: empty
+        0,2: empty
+        0,3: empty
+        1,0: empty
+        1,1: empty
+        1,2: empty
+        1,3: empty
+        2,0: empty
+        2,1: empty
+        2,2: empty
+        2,3: empty
+        3,0: empty
+        3,1: empty
+        3,2: empty
+        3,3: empty
+      values:
+        0,0: 上面
+        1,1: 前面
+        2,2: 側面
+        3,3: 下面
+      focus:
+        - 0,0
+        - 1,1
+        - 2,2
+        - 3,3
+      verdict: 面ごとにUVの場所が分かれているか確かめる。重なっていると結果が壊れる
+    - short: 画像を用意
+      focus:
+        - 0,0
+      verdict: 新しい画像を作り、マテリアルのノードにつないで選択状態にする。ここが書き込み先になる
+    - short: ベイク実行
+      cells:
+        0,0: bright
+        0,1: bright
+        0,2: bright
+        0,3: bright
+        1,0: bright
+        1,1: bright
+        1,2: dark
+        1,3: dark
+        2,0: dark
+        2,1: dark
+        2,2: dark
+        2,3: dark
+        3,0: dark
+        3,1: dark
+        3,2: dark
+        3,3: dark
+      values:
+        0,0: 明
+        1,1: 明
+        2,2: 影
+        3,3: 影
+      callout:
+        value: 16 マス
+        label: 画像に書き込まれた範囲
+      verdict: ベイクすると、UVの場所ごとに明るさが画像へ書き込まれる。計算には時間がかかる
+    - short: 保存して使う
+      cells:
+        0,0: saved
+        1,1: saved
+        2,2: saved
+        3,3: saved
+      focus:
+        - 0,0
+        - 3,3
+      verdict: ○ 画像を保存すれば、ゲームエンジン側は重い計算なしで影の見た目を使える。保存しないと結果は失われる
+  summary: ベイクは、計算結果をUVに沿って画像へ移す作業。UVの重なりと画像の保存が要点。
+tips:
+  - ベイク前にUVが重なっていないか、画像の外へはみ出していないかを先に確かめる
+  - ベイク直後に画像を保存する。保存を忘れると計算し直しになる
+  - 書き込む画像のノードが選択状態になっているか、実行前に確かめる
 ---
 
 ## 概要

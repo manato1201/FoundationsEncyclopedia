@@ -15,6 +15,110 @@ operationSteps:
     note: "クラス名に、一意の文字列が付き、衝突しない"
   - label: "コンポーネントごとにスタイルを分けられる"
     note: "ほかのコンポーネントへの影響を、気にせず書ける"
+visual:
+  columns:
+    - id: catalog
+      label: カタログ
+      tag: Catalog.module.css
+      tone: blue
+      units:
+        cols: 4
+        count: 4
+        label: .titleの適用先
+    - id: card
+      label: カード
+      tag: Card.module.css
+      tone: pink
+      units:
+        cols: 4
+        count: 4
+        label: .titleの適用先
+  kind: compare
+  question: 2つのコンポーネントが同じ.titleを書いたら、どうなる?
+  steps:
+    - cells:
+        card:
+          lit: 0
+          note: Card.module.css
+          text: .title{小・細字}
+        catalog:
+          lit: 0
+          note: Catalog.module.css
+          text: .title{大・太字}
+      short: CSSを作る
+      verdict: △ 同じ.titleでも中身は別々に書ける
+    - cells:
+        card:
+          lit: 0
+          note: 自分のCSSだけ
+          text: import styles
+        catalog:
+          lit: 0
+          note: 自分のCSSだけ
+          text: import styles
+      short: 読み込む
+      verdict: ○ 各コンポーネントは自分の.module.cssだけ読む
+    - cells:
+        card:
+          lit: 4
+          note: 見出しに適用
+          order: all
+          text: styles.title
+        catalog:
+          lit: 4
+          note: 見出しに適用
+          order: all
+          text: styles.title
+      short: クラス指定
+      verdict: △ 書き方は同じstyles.titleで見分けが付かない
+    - cells:
+        card:
+          lit: 4
+          mark: good
+          note: ビルド後の実名
+          text: Card_title__x9y8z
+        catalog:
+          lit: 4
+          mark: good
+          note: ビルド後の実名
+          text: Catalog_title__a1b2c
+      short: 一意化
+      verdict: ○ ビルド時に一意な名前に変わり衝突しない
+    - cells:
+        card:
+          lit: 4
+          mark: good
+          note: 他へ漏れない
+          text: 小・細字のまま
+        catalog:
+          lit: 4
+          mark: good
+          note: 他へ漏れない
+          text: 大・太字のまま
+      short: 分けて書ける
+      verdict: ○ 相手への影響を気にせず.titleを書ける
+  summary:
+    columns:
+      - 対象
+      - 書き方
+    rows:
+      - cells:
+          - ○ .module.css
+          - クラス名は自動で一意化
+        label: コンポーネント固有
+      - cells:
+          - ○ globals.css
+          - 意図して全体へ当てる
+        label: サイト全体の共通
+      - cells:
+          - △ :global(h2)
+          - ビルド時に決まらない名に使う
+        label: Markdown生成HTML
+    title: 置き場所の分け方
+tips:
+  - スタイルが当たらないときは、stylesのクラス名の綴り違いをまず疑って確かめる
+  - 全体共通はglobals.css、部品固有は.module.cssと置き場所を分けておくとよい
+  - Markdown生成HTMLへは:global()で当て、通常のクラスは一意化に任せるとよい
 ---
 
 ## 概要

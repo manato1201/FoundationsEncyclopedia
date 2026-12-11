@@ -14,6 +14,67 @@ operationSteps:
     note: "ショットの切り替わりを再生して、テンポを確かめる"
   - label: "ショットごとに調整する"
     note: "長さやカメラの位置を直し、全体の流れを整える"
+visual:
+  kind: timeline
+  question: 3つのショットを並べると、再生では何が切り替わる?
+  duration: 72
+  tick: 12
+  unit: フレーム
+  tracks:
+    - id: seq
+      label: シーケンス
+      tone: blue
+  steps:
+    - short: カメラ用意
+      playhead: 1
+      verdict: 引き・寄り・横移動の3台のカメラを配置する
+    - short: ショット作成
+      spans:
+        - track: seq
+          from: 1
+          to: 24
+          label: ショット1 引き
+      verdict: カメラ1に1〜24フレームのショットを割り当てる
+    - short: 並べる
+      spans:
+        - track: seq
+          from: 1
+          to: 24
+          label: ショット1 引き
+        - track: seq
+          from: 25
+          to: 48
+          label: ショット2 寄り
+        - track: seq
+          from: 49
+          to: 72
+          label: ショット3 横移動
+      playhead: 25
+      verdict: 3ショットをすき間なく並べ、全体72フレームになる
+    - short: 再生確認
+      playhead: 49
+      verdict: 25と49フレームでカメラが切り替わり、つなぎのテンポが見える
+    - short: 調整する
+      spans:
+        - track: seq
+          from: 1
+          to: 18
+          label: ショット1 引き
+        - track: seq
+          from: 19
+          to: 48
+          label: ショット2 寄り
+        - track: seq
+          from: 49
+          to: 72
+          label: ショット3 横移動
+      playhead: 19
+      verdict: ○ 引きを18フレームに詰めると、寄りへの切り替えが早くなり流れが締まる
+  summary: ショットはカメラと開始・終了フレームの組。並べて再生し、長さでテンポを整える。
+tips:
+  - ショット同士の範囲が重なる・すき間が空くと意図しないつなぎになるので境界を確かめる
+  - ショットごとにアニメーションの開始位置がずれていないか、切り替わりで確認する
+  - まず全体を通して再生し、長すぎるショットから詰めるとテンポを整えやすい
 ---
 
 ## 概要

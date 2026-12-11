@@ -15,6 +15,95 @@ operationSteps:
     note: "先頭から、指定した件数だけを取得する"
   - label: "結果を確認する"
     note: "意図した行と列が、返っているかを確かめる"
+visual:
+  kind: grid
+  question: WHERE・ORDER BY・LIMITで、行はどう絞られて並ぶ?
+  legend:
+    - key: keep
+      label: 残る行
+      tone: green
+      mark: ○
+    - key: drop
+      label: 落ちる行
+      tone: gray
+      mark: ×
+  rows:
+    - 行1
+    - 行2
+    - 行3
+    - 行4
+    - 行5
+  cols:
+    - name
+    - category
+  rowLabel: foundations_entries
+  colLabel: 列
+  steps:
+    - short: 列と表を決める
+      values:
+        0,0: SQL
+        0,1: 言語
+        1,0: DNS
+        1,1: IT知識
+        2,0: CSS
+        2,1: 言語
+        3,0: Rig
+        3,1: DCC
+        4,0: HTML
+        4,1: 言語
+      verdict: SELECT name, category FROM foundations_entriesで2列を取り出す
+    - short: WHEREで絞る
+      cells:
+        0,0: keep
+        0,1: keep
+        1,0: drop
+        1,1: drop
+        2,0: keep
+        2,1: keep
+        3,0: drop
+        3,1: drop
+        4,0: keep
+        4,1: keep
+      callout:
+        value: 5→3 行
+      verdict: WHERE category='言語'で、合う3行だけが残る
+    - short: ORDER BY
+      values:
+        0,0: CSS
+        0,1: 言語
+        1,0: HTML
+        1,1: 言語
+        2,0: SQL
+        2,1: 言語
+        3,0: ''
+        3,1: ''
+        4,0: ''
+        4,1: ''
+      cells:
+        0,0: keep
+        0,1: keep
+        1,0: keep
+        1,1: keep
+        2,0: keep
+        2,1: keep
+      verdict: ORDER BY name ASCでCSS、HTML、SQLの順に並ぶ
+    - short: LIMIT
+      cells:
+        2,0: drop
+        2,1: drop
+      callout:
+        value: 2 行
+      verdict: LIMIT 2なら先頭のCSSとHTMLだけが返る
+    - short: 結果を確認
+      focus:
+        - 0,0
+        - 1,0
+      verdict: ○ 意図した行と列が返っているか確かめる。列は必要な分だけ書く
+  summary: WHEREで絞り、ORDER BYで並べ、LIMITで先頭だけ取る。
+tips:
+  - 本番のクエリではSELECT *ではなく、必要な列だけを明示すると変更の影響を追いやすい
+  - ページングではORDER BYに主キーを含めて順序を一意にすると、重複や欠落を防げる
+  - 文字列の一致が想定と違うときは、照合順序で大文字小文字の扱いを確かめる
 ---
 
 ## 概要

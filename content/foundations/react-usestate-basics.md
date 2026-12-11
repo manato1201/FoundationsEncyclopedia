@@ -23,6 +23,77 @@ quiz:
       - "Reactに変更を知らせて、再描画させるため"
     answer: 2
     explanation: "直接書き換えても、React は変更に気づけない。更新関数を呼ぶことで、再描画がスケジュールされる。"
+visual:
+  code: |-
+    "use client";
+    import { useState } from "react";
+
+    export function Counter() {
+      const [count, setCount] = useState(0);
+      return (
+        <button onClick={() => setCount(count + 1)}>
+          {count} 回押された
+        </button>
+      );
+    }
+  kind: trace
+  language: tsx
+  panes:
+    - vars
+  question: ボタンを押すたびに、countと画面はどう変わる?
+  steps:
+    - line: 5
+      set:
+        count: '0'
+      short: useStateで宣言
+      verdict: ○ useState(0)で値と更新関数を受け取る
+    - line: 8
+      set:
+        screen: '"0 回押された"'
+      short: 画面に表示
+      verdict: ○ {count}がその時点の値で描かれる
+    - line: 7
+      set:
+        count: 0 → setCount(1)を予約
+      short: クリックで更新
+      verdict: △ 同じ実行中のcountはまだ0のまま
+    - line: 4
+      set:
+        count: '1'
+      short: 再実行
+      verdict: ○ 関数が呼び直されcount=1でJSXを作る
+    - line: 8
+      set:
+        screen: '"1 回押された"'
+      short: 差分だけ更新
+      verdict: ○ 変わった文字だけがDOMへ反映される
+  summary:
+    columns:
+      - 起きること
+      - 対策
+    rows:
+      - cells:
+          - △ 1しか増えない
+          - setCount(c => c+1)
+        label: setCount(count+1)を2回
+      - cells:
+          - × 変更に気づけない
+          - 新しい配列を作って渡す
+        label: 配列を直接書き換え
+      - cells:
+          - ○ stateは独立
+          - 置いた場所ごとに別々
+        label: 同じ部品を2つ置く
+    title: 落とし穴
+  vars:
+    - id: count
+      label: count
+    - id: screen
+      label: 画面の表示
+tips:
+  - 前の値から増やすときはsetCount(c => c + 1)の関数渡しにするとよい
+  - 配列やオブジェクトは直接書き換えず、新しいものを作って渡すとよい
+  - フックは条件分岐やループの中ではなく最上位で呼ぶか確かめる
 ---
 
 ## 概要

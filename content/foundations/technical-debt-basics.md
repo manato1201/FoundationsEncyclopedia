@@ -13,6 +13,77 @@ operationSteps:
     note: 気づかないうちに開発速度がじわじわ低下していく
   - label: 返済計画を立ててリファクタリングする
     note: 負債を認識し、意図的に返済のタイミングを設ける
+visual:
+  kind: bars
+  question: 手早い実装を選ぶと、開発速度はどう変わっていく?
+  approx: 数値は目安の例(比喩を図にしたもの)
+  max: 100
+  unit: ''
+  scaleLabel: 相対的な大きさ(目安)
+  legend:
+    - key: debt
+      label: 負債の残高
+      tone: pink
+      mark: 債
+    - key: cost
+      label: 変更コスト
+      tone: amber
+      mark: 利
+    - key: speed
+      label: 開発速度
+      tone: green
+      mark: 速
+  bars:
+    - id: debt
+      label: 負債残高
+      tone: pink
+    - id: cost
+      label: 変更コスト
+      tone: amber
+    - id: speed
+      label: 開発速度
+      tone: green
+  steps:
+    - short: 簡易な実装を選ぶ
+      values:
+        debt: 20
+        cost: 20
+        speed: 90
+      state:
+        debt: debt
+        cost: cost
+        speed: speed
+      verdict: 締め切りに間に合わせるためテストを省くと、今は速く進む
+    - short: 負債が積み上がる
+      values:
+        debt: 60
+        cost: 45
+        speed: 70
+      focus:
+        - debt
+      verdict: 重複コードや古いライブラリが残り、負債の残高が増える
+    - short: コストが増える
+      values:
+        debt: 90
+        cost: 85
+        speed: 40
+      focus:
+        - cost
+        - speed
+      verdict: △ 新機能のたび既存の複雑さへの対応が増え、速度がじわじわ落ちる
+    - short: 返済する
+      values:
+        debt: 45
+        cost: 50
+        speed: 65
+      focus:
+        - debt
+      verdict: ○ 負債を認識して返済計画を立て、リファクタリングで残高を減らす
+  summary: 負債は意図的に借りるなら合理的。問題は認識せず返済計画もなく放置すること。
+tips:
+  - 手早い実装を選んだら、負債の内容と返済の目安をチケットに残すと放置を防げる
+  - 開発速度の低下は徐々に進むため、変更にかかる時間を時々測ると気づきやすい
+  - 締め切りのために借りる判断自体は悪くない。借りたことをチームで共有するとよい
 ---
 
 ## 概要

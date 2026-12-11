@@ -15,6 +15,59 @@ operationSteps:
     note: "必要なときに、実行する"
   - label: "循環参照に注意する"
     note: "self を捕捉すると、循環参照になる場合がある。[weak self] で防ぐ"
+visual:
+  kind: trace
+  question: multiplierを捕捉したtriple(5)は、どうなる?
+  language: swift
+  code: |-
+    var multiplier = 3
+    let triple: (Int) -> Int = { value in
+        value * multiplier
+    }
+    multiplier = 10
+    print(triple(5))
+    // 保持するクロージャでは [weak self]
+  vars:
+    - id: m
+      label: multiplier
+    - id: t
+      label: triple
+    - id: r
+      label: 結果
+  panes:
+    - vars
+    - output
+  steps:
+    - short: 書く
+      line: 2
+      set:
+        m: '3'
+        t: '{ value in value * multiplier }'
+      verdict: 名前のない関数ブロックを書き、multiplierを使う形にした
+    - short: 入れる
+      line: 2
+      set:
+        t: (Int) -> Int 型の値
+      verdict: ○ クロージャは変数に入れたり引数として渡したりできる
+    - short: 捕捉
+      line: 5
+      set:
+        m: '10'
+      verdict: △ varは参照として捕捉されるので、後から変えた10が見える
+    - short: 実行
+      line: 6
+      set:
+        r: '50'
+      output: '50'
+      verdict: ○ 定義時の3ではなく実行時の10で計算し、5×10=50になる
+    - short: 循環注意
+      line: 7
+      verdict: × selfを強く捕捉して保持すると循環参照になる。[weak self]で防ぐ
+  summary: クロージャは周囲の変数を捕捉し、varなら実行時点の最新値を使う。
+tips:
+  - 捕捉したvarの値が想定と違うときは、定義時ではなく実行時の値で計算されていないか確かめる
+  - 非同期コールバックでコンパイルエラーになったら、関数の終了後も残るため@escapingが要るか確かめる
+  - プロパティとして保持するクロージャでは、selfの捕捉が循環参照にならないか[weak self]で見直すとよい
 ---
 
 ## 概要

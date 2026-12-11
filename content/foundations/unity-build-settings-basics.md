@@ -13,6 +13,77 @@ operationSteps:
     note: Scenes In Buildリストに、ビルドへ含めたいシーンを追加・並び替えする
   - label: Buildを実行する
     note: 出力先フォルダを指定し、実行可能な形式(exe、apk等)へ書き出す
+visual:
+  kind: zones
+  question: エディタで開けるシーンは、ビルド後にも開ける?
+  legend:
+    - key: inbuild
+      label: ビルドに含まれる
+      tone: green
+      mark: ✓
+    - key: missing
+      label: 入れ忘れ(開けない)
+      tone: pink
+      mark: ×
+  zones:
+    - id: proj
+      label: プロジェクト
+      note: エディタで開ける全シーン
+    - id: list
+      label: Scenes In Build
+      note: 含めるシーンのリスト
+    - id: out
+      label: 実行ファイル
+      note: exe / apk
+  items:
+    - id: title
+      label: Titleシーン
+    - id: game
+      label: Gameシーン
+    - id: result
+      label: Resultシーン
+  steps:
+    - short: 設定を開く
+      place:
+        title: proj
+        game: proj
+        result: proj
+      zoneFocus:
+        - proj
+      verdict: File > Build Settingsを開く。シーンは3つともプロジェクトにある
+    - short: 対象を選ぶ
+      zoneFocus:
+        - out
+      verdict: 書き出し先にWindowsを選ぶ。切り替えではアセットの再インポートが走ることがある
+    - short: シーンを指定
+      place:
+        title: list
+        game: list
+      state:
+        title: inbuild
+        game: inbuild
+      highlight:
+        - title
+        - game
+      zoneFocus:
+        - list
+      verdict: TitleとGameをリストへ入れる。Resultは入れ忘れた
+    - short: Build実行
+      place:
+        title: out
+        game: out
+      state:
+        result: missing
+      highlight:
+        - result
+      zoneFocus:
+        - out
+      verdict: × exeにはTitleとGameだけ。LoadScene("Result")はビルド後だけエラーになる
+  summary: ビルドに入るのはScenes In Buildのリストにあるシーンだけ。エディタで動くことと、ビルドで開けることは別。
+tips:
+  - ビルド後だけシーンが開けないときは、Scenes In Buildへの入れ忘れを最初に確かめる
+  - プラットフォーム切り替えは再インポートで時間がかかるので、対象を絞って作業するとよい
+  - 配信用ビルドでは、Development Buildが外れているか出荷前に確かめる
 ---
 
 ## 概要

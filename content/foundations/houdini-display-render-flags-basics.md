@@ -23,6 +23,107 @@ quiz:
       - "ネットワークを最初から作り直す"
     answer: 0
     explanation: "表示フラグを移せば、そのノードまでの結果が画面に出る。ネットワークは変えずに済む。"
+visual:
+  kind: nodes
+  question: 表示フラグを途中のノードへ移すと、画面はどうなる?
+  legend:
+    - key: disp
+      label: 表示フラグ(青)
+      tone: blue
+      mark: 表
+    - key: rend
+      label: レンダーフラグ(紫)
+      tone: violet
+      mark: レ
+    - key: byp
+      label: バイパス(黄)
+      tone: amber
+      mark: 飛
+  nodes:
+    - id: box
+      label: Box
+      col: 0
+      inputs: []
+      outputs:
+        - geo
+      tag: 箱
+    - id: xform
+      label: Transform
+      col: 1
+      inputs:
+        - geo
+      outputs:
+        - geo
+      tag: 移動
+    - id: bend
+      label: Bend
+      col: 2
+      inputs:
+        - geo
+      outputs:
+        - geo
+      tag: 曲げ
+    - id: out
+      label: Null 出力
+      col: 3
+      inputs:
+        - geo
+      outputs: []
+      tag: 最終
+  edges:
+    - id: e1
+      from: box.geo
+      to: xform.geo
+    - id: e2
+      from: xform.geo
+      to: bend.geo
+    - id: e3
+      from: bend.geo
+      to: out.geo
+  steps:
+    - short: フラグを見る
+      verdict: ○ 青・紫・黄の印が、どのノードに付いているかを見る
+      state:
+        out: disp
+      values:
+        out.geo: 最終形
+      focus:
+        - out
+    - short: 表示フラグ
+      verdict: ○ 青い印のノードの結果だけがビューポートに出る
+      state:
+        out: disp
+      focus:
+        - out
+    - short: レンダーフラグ
+      verdict: ○ 紫の印がレンダリング対象。通常は表示と同じNullに付ける
+      state:
+        out: rend
+      focus:
+        - out
+    - short: 途中を確認
+      verdict: △ 表示だけBoxへ移すと箱のまま見える。確認後は戻す
+      state:
+        box: disp
+        out: rend
+      values:
+        box.geo: 箱だけ
+      focus:
+        - box
+    - short: バイパス
+      verdict: ○ Bendを飛ばすと曲がっていない形が通る。削除ではない
+      state:
+        bend: byp
+        out: disp
+      values:
+        bend.geo: 入力そのまま
+      focus:
+        - bend
+  summary: 表示は青、レンダリングは紫、処理を飛ばすのは黄。ネットワークの最後が結果とは限らない。
+tips:
+  - 作ったのに表示されない場合は、表示フラグが別のノードに残っていないか確かめる
+  - 途中確認でフラグを移したら、レンダリング前に最終ノードへ戻したか確かめる
+  - 効果の有無を見比べる場合は、削除ではなくバイパスの切り替えで比べるとよい
 ---
 
 ## 概要

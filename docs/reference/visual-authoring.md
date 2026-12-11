@@ -1,6 +1,6 @@
 # 章の図(`visual:`)の書き方
 
-章の frontmatter に `visual:` を書くと、その章の中身を 11 の型(zones・tiers・compare・grid・sequence・graph と、2026-12-01 に足した trace・nodes・timeline・mesh・tree)のどれかで、手順に合わせて動く図にする。
+章の frontmatter に `visual:` を書くと、その章の中身を 12 の型(zones・tiers・compare・grid・sequence・graph と、2026-12-01 に足した trace・nodes・timeline・mesh・tree、2026-12-12 に足した bars)のどれかで、手順に合わせて動く図にする。
 書いていない章は「手順トラック」(手順の一覧を段として見せる)になる。
 
 - データの形(正): [`src/lib/visual/schema.ts`](../../src/lib/visual/schema.ts)(型と `validateVisual`)
@@ -12,7 +12,7 @@
 
 | 項目 | 必須 | 意味 |
 |---|---|---|
-| `kind` | ○ | `zones` / `tiers` / `compare` / `grid` / `sequence` / `graph` |
+| `kind` | ○ | `zones` / `tiers` / `compare` / `grid` / `sequence` / `graph` / `trace` / `nodes` / `timeline` / `mesh` / `tree` / `bars` |
 | `question` | ○ | 図の問いかけ(枠の副題)。「commit されるのは、どの変更?」の形 |
 | `steps` | ○ | **段の数・順は `operationSteps` と同じ**。段の題名・注記は `operationSteps` から出る |
 | `legend` | 型による | `[{ key, label, tone?, mark? }]`。状態の色。`tone` は blue / green / amber / pink / violet / cyan / gray。`mark` は箱に添える 1〜2 文字(省略時は label の 1 文字目)。製図の見た目では tone ごとに線の色・ハッチング・線の種類が決まる(表は `palette.module.css` の冒頭)ので、**同じ図で同じ tone を 2 つの凡例に使わない** |
@@ -242,6 +242,22 @@ visual:
 | `result` | する | stack の結果の一言 |
 
 - 例: `unity-lifecycle-methods.md`(stack)・`unity-transform-hierarchy-basics.md`(tree)
+
+## bars — 量の棒(計算量・件数・割合・使用量)
+
+目盛りは全段で固定(`max` が右端)。段ごとに棒が伸び縮みするので、量の増減そのものが見える。
+
+| 項目 | 引き継ぐ | 意味 |
+| --- | --- | --- |
+| `values` | する | 棒 id → 値(0〜`max`)。最初の段に全ての棒を書く |
+| `labels` | する | 棒 id → 棒の右に出す文字(「8420>8000」など。省くと値) |
+| `state` | する | 棒 → 凡例キー |
+| `focus` | しない | 強調する棒 |
+
+- `bars: [{ id, label, tone? }]` は 12 本まで。`unit`(「面」「トークン」など)と `scaleLabel`(目盛りの説明)を付けると読みやすい。
+- 上限を超える様子を見せたいときは、`max` を超えた値まで入る目盛りにして、`labels` と `scaleLabel` に上限を書く。
+- 数値が目安なら `approx: true` を付ける(他の型と同じ)。
+- 例: `blender-subdivision-surface-basics.md`・`tokens-context-window.md`・`n-plus-one-query.md`
 
 ## よくある誤り(検証のエラー文)
 

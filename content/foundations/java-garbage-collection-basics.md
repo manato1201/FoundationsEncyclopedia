@@ -14,6 +14,104 @@ operationSteps:
     note: "到達不能なオブジェクトの領域を、解放する"
   - label: "参照を持ち続けない"
     note: "不要な参照が残ると、回収されず、メモリリークの原因になる"
+visual:
+  kind: zones
+  arrows: false
+  question: 参照が切れたオブジェクトは、いつ消える?
+  legend:
+    - key: alive
+      label: 参照されている
+      tone: green
+      mark: ○
+    - key: dead
+      label: 到達不能
+      tone: pink
+      mark: ×
+    - key: old
+      label: 長生き
+      tone: violet
+      mark: 古
+    - key: leak
+      label: 参照が残って回収されない
+      tone: amber
+      mark: 残
+  zones:
+    - id: root
+      label: ルート(変数など)
+      note: ここからたどれるかで決まる
+    - id: young
+      label: Young世代
+      note: 新規オブジェクト。Minor GCが頻繁
+    - id: old
+      label: Old世代
+      note: 生き延びた長寿命。GCは低頻度で重い
+    - id: gone
+      label: 回収済み
+      note: メモリが解放された
+  items:
+    - id: v1
+      label: 変数 a
+    - id: o1
+      label: 短命な弾
+    - id: o2
+      label: 設定オブジェクト
+    - id: o3
+      label: 消し忘れた参照先
+  steps:
+    - short: 生成
+      place:
+        v1: root
+        o1: young
+        o2: young
+      state:
+        v1: alive
+        o1: alive
+        o2: alive
+      zoneFocus:
+        - young
+      verdict: newで作られたオブジェクトはYoung世代に置かれる
+    - short: 到達不能
+      place:
+        o3: young
+      state:
+        o1: dead
+        o3: leak
+      highlight:
+        - o1
+      zoneFocus:
+        - young
+      verdict: 変数からたどれなくなった弾は到達不能になるが、即座には消えない
+    - short: GCが調べる
+      state:
+        o2: old
+      place:
+        o2: old
+      highlight:
+        - v1
+        - o2
+      zoneFocus:
+        - root
+        - old
+      verdict: ルートからたどれる設定オブジェクトは生き残り、Old世代へ移る
+    - short: 回収
+      place:
+        o1: gone
+      highlight:
+        - o1
+      zoneFocus:
+        - gone
+      verdict: ○ 到達不能な弾の領域が解放される。タイミングはGC任せ
+    - short: 参照を残さない
+      highlight:
+        - o3
+      zoneFocus:
+        - young
+      verdict: × 消し忘れた参照が残るオブジェクトは回収されず、メモリリークになる
+  summary: GCはルートから到達不能なものをまとめて回収する。参照を持ち続けると回収されずリークになる。
+tips:
+  - ループ内で毎回オブジェクトを作る処理は、使い回しやプーリングで生成そのものを減らすとよい
+  - キャッシュや静的コレクションに溜め続ける参照は、不要になった時点で明示的に外す
+  - 応答の遅れが気になるときは、GCの一時停止を疑いG1やZGCなど方式の選択も含めて測る
 ---
 
 ## 概要

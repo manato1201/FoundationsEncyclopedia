@@ -12,6 +12,74 @@ operationSteps:
     menuPath: "O(1), O(log n), O(n), O(n log n), O(n^2) ..."
   - label: 十分大きいnで比較し優劣を判断する
     note: nが小さいうちは定数倍の影響で順位が逆転することもある点に注意
+visual:
+  approx: log n は2を底とする対数の概数。回数は式にnを入れた目安
+  bars:
+    - id: o1
+      label: O(1)
+      tone: green
+    - id: olog
+      label: O(log n)
+      tone: cyan
+    - id: 'on'
+      label: O(n)
+      tone: blue
+    - id: onlog
+      label: O(n log n)
+      tone: amber
+    - id: on2
+      label: O(n²)
+      tone: pink
+  kind: bars
+  max: 6400
+  question: nを10から80へ増やすと、計算量ごとの処理回数はどう開く?
+  scaleLabel: 処理回数の目安
+  steps:
+    - short: n=10
+      values:
+        o1: 1
+        olog: 3
+        'on': 10
+        on2: 100
+        onlog: 33
+      verdict: n=10ではO(n²)でも100回で、差はまだ小さい
+    - focus:
+        - on2
+      short: n=20
+      values:
+        o1: 1
+        olog: 4
+        'on': 20
+        on2: 400
+        onlog: 86
+      verdict: nが2倍でO(n²)は4倍の400回になる
+    - focus:
+        - on2
+        - olog
+      short: n=40
+      values:
+        o1: 1
+        olog: 5
+        'on': 40
+        on2: 1600
+        onlog: 213
+      verdict: O(log n)は1回しか増えず、O(n²)は1600回に開く
+    - focus:
+        - on2
+      short: n=80
+      values:
+        o1: 1
+        olog: 6
+        'on': 80
+        on2: 6400
+        onlog: 506
+      verdict: ○ 十分大きいnでは増え方の差が決定的になる
+  summary: Big-Oは実測の秒数ではなく、nを増やしたときの増え方を表す。nが小さいうちは定数倍で順位が逆転することもある。
+  unit: 回
+tips:
+  - 二重ループを見たら、内側が何回回るかをnで書いてから計算量を判断するとよい
+  - nが小さい入力しか来ない処理では、計算量より定数倍と単純さを優先して実測で確かめるとよい
+  - 平均・最悪・償却のどれの話かを区別して読むと、性能予測の食い違いを避けられる
 ---
 
 ## 概要

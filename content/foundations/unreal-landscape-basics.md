@@ -14,6 +14,142 @@ operationSteps:
     note: "レイヤーを、地形の上に、塗り分ける"
   - label: "植生を配置する"
     note: "草や木を、地形の上へ、配置する"
+visual:
+  colLabel: 東西
+  cols:
+    - 西1
+    - 西2
+    - 中央
+    - 東1
+    - 東2
+    - 東3
+  initial:
+    - - '2'
+      - '3'
+      - '5'
+      - '8'
+      - '9'
+      - '7'
+    - - '1'
+      - '2'
+      - '4'
+      - '7'
+      - '8'
+      - '6'
+    - - '0'
+      - '1'
+      - '2'
+      - '4'
+      - '5'
+      - '3'
+    - - '0'
+      - '0'
+      - '1'
+      - '2'
+      - '3'
+      - '1'
+    - - '0'
+      - '0'
+      - '0'
+      - '1'
+      - '1'
+      - '0'
+  kind: grid
+  legend:
+    - key: grass
+      label: 草レイヤー
+      mark: 草
+      tone: green
+    - key: rock
+      label: 岩レイヤー
+      mark: 岩
+      tone: gray
+    - key: dirt
+      label: 土レイヤー
+      mark: 土
+      tone: amber
+  question: 高さマップの山と谷に、草・岩・土を塗るとどうなる?
+  rowLabel: 南北
+  rows:
+    - 北1
+    - 北2
+    - 中
+    - 南1
+    - 南2
+  steps:
+    - focus:
+        - 0,4
+        - 4,0
+      short: 作成
+      verdict: 数字は高さ。東北が高く9、西南は0の平地から始める
+    - focus:
+        - 0,4
+        - 3,2
+      short: スカルプト
+      values:
+        0,3: '10'
+        0,4: '12'
+        1,4: '10'
+        2,2: '0'
+        3,2: '-1'
+      verdict: 山を12まで盛り、中央南を-1まで掘って谷を作る
+    - cells:
+        0,3: rock
+        0,4: rock
+        1,4: rock
+      focus:
+        - 0,4
+      short: レイヤー
+      verdict: 高い斜面用に岩レイヤーを用意して山頂へ割り当てる
+    - cells:
+        0,0: grass
+        0,1: grass
+        0,2: grass
+        0,5: rock
+        1,0: grass
+        1,1: grass
+        1,2: grass
+        1,3: rock
+        1,5: rock
+        2,0: grass
+        2,1: grass
+        2,2: dirt
+        2,3: dirt
+        2,4: rock
+        2,5: grass
+        3,0: grass
+        3,1: dirt
+        3,2: dirt
+        3,3: dirt
+        3,4: grass
+        3,5: grass
+        4,0: grass
+        4,1: grass
+        4,2: dirt
+        4,3: grass
+        4,4: grass
+        4,5: grass
+      focus:
+        - 2,2
+        - 0,4
+      short: ペイント
+      verdict: ○ 低地は草、谷筋は土、山は岩と塗り分けた
+    - focus:
+        - 4,0
+        - 3,5
+        - 4,4
+      short: 植生
+      values:
+        1,1: 草
+        3,5: 木
+        4,0: 木
+        4,4: 木
+      verdict: 平地の草レイヤー上に木を置き、岩山には置かない
+  summary: 高さで地形の形を作り、レイヤーの塗り分けで質感を決め、植生は最後に密度を見て置く。
+tips:
+  - 地形の大きさと解像度は後から変える費用が高いので、初期にワールド規模を見積もって決める
+  - レイヤーを増やすほど描画コストが積み重なるため、草・岩・土など必要最小限に絞るとよい
+  - 草木の密度を上げる前に、遠景と近景で負荷を確かめて配置量を調整する
 ---
 
 ## 概要

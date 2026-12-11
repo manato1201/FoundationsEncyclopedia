@@ -10,6 +10,101 @@ operationSteps:
     note: ロック2はスレッドBが保持したままになっている
   - label: スレッドBもロック1を待ち、互いに永久に待ち合う
     note: 循環待機が成立し、どちらも先に進めなくなる
+visual:
+  kind: graph
+  directed: true
+  question: AとBが互いのロックを待つと、待ちの矢印はどうなる?
+  legend:
+    - key: holds
+      label: ロックを保持中
+      tone: green
+      mark: 持
+    - key: waits
+      label: 解放を待っている
+      tone: pink
+      mark: 待
+    - key: free
+      label: 空いている
+      tone: gray
+      mark: ・
+  nodes:
+    - id: a
+      label: A
+      x: 15
+      'y': 20
+    - id: b
+      label: B
+      x: 85
+      'y': 80
+    - id: l1
+      label: ロック1
+      x: 85
+      'y': 20
+    - id: l2
+      label: ロック2
+      x: 15
+      'y': 80
+  edges:
+    - from: a
+      to: l1
+      hidden: true
+    - from: b
+      to: l2
+      hidden: true
+    - from: a
+      to: l2
+      hidden: true
+    - from: b
+      to: l1
+      hidden: true
+  steps:
+    - short: Aがロック1
+      nodes:
+        a: holds
+        l1: holds
+        b: free
+        l2: free
+      edges:
+        a>l1: holds
+      focus:
+        - a
+        - l1
+      verdict: スレッドAがロック1を取得した
+    - short: Bがロック2
+      nodes:
+        b: holds
+        l2: holds
+      edges:
+        b>l2: holds
+      focus:
+        - b
+        - l2
+      verdict: スレッドBがロック2を取得した。ここまでは問題ない
+    - short: Aがロック2を待つ
+      nodes:
+        a: waits
+      edges:
+        a>l2: waits
+      focus:
+        - a
+        - l2
+      verdict: Aはロック1を持ったまま、ロック2の解放を待つ(占有と待機)
+    - short: 循環待機
+      nodes:
+        b: waits
+      edges:
+        b>l1: waits
+      focus:
+        - a
+        - b
+        - l1
+        - l2
+      verdict: × Bもロック1を待ち、矢印が環になった。どちらも永久に先へ進めない
+  summary: 対策の基本は、複数のロックを取る順序をプログラム全体で統一すること。AもBも「ロック1→ロック2」の順なら環はできない。
+tips:
+  - 複数のロックは、取得する順序をプログラム全体で1つに決めて守るとよい
+  - デッドロックはタイミング依存で再現しにくいので、順序の規約で予防する方が確実
+  - 処理が堂々巡りするライブロックとは別問題として切り分けるとよい
 ---
 
 ## 概要

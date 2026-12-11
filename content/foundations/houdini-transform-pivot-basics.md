@@ -14,6 +14,104 @@ operationSteps:
     note: "回転と移動は、順序で結果が変わる。ノードの並びを確認する"
   - label: "結果を確認する"
     note: "意図した位置・向きになっているかを確かめる"
+visual:
+  kind: mesh
+  view: front
+  question: ピボットを角に置くと、回転の結果はどうなる?
+  legend:
+    - key: obj
+      label: 対象の面
+      tone: blue
+      mark: 面
+  verts:
+    a:
+      - 0
+      - 0
+      - 0
+    b:
+      - 2
+      - 0
+      - 0
+    c:
+      - 2
+      - 2
+      - 0
+    d:
+      - 0
+      - 2
+      - 0
+  faces:
+    sq:
+      - a
+      - b
+      - c
+      - d
+  labels: true
+  steps:
+    - short: つなぐ
+      state:
+        sq: obj
+      select:
+        faces:
+          - sq
+      verdict: 対象のジオメトリをTransformへつなぐ
+    - short: 移動
+      move:
+        a:
+          - 1
+          - 0
+          - 0
+        b:
+          - 3
+          - 0
+          - 0
+        c:
+          - 3
+          - 2
+          - 0
+        d:
+          - 1
+          - 2
+          - 0
+      select:
+        faces:
+          - sq
+      verdict: TranslateでX方向に1だけ移動した
+    - short: ピボット
+      select:
+        verts:
+          - a
+      verdict: 回転の中心を左下の角aに置く。原点のままにしない
+    - short: 回転
+      move:
+        b:
+          - 2.41
+          - 1.41
+          - 0
+        c:
+          - 1
+          - 2.83
+          - 0
+        d:
+          - -0.41
+          - 1.41
+          - 0
+      select:
+        verts:
+          - a
+        faces:
+          - sq
+      verdict: 角aを中心に45度回る。aの位置は変わらない
+    - short: 確認
+      select:
+        faces:
+          - sq
+      verdict: ○ 移動してから回す順序で、意図した位置に収まった
+  summary: 回転と拡大はピボット中心。順序と中心の2つで結果が決まる。
+tips:
+  - 意図しない場所を中心に回ったら、まずピボットが原点に残っていないか確かめる
+  - 回転と移動の順序で結果が変わるので、ノードの並びを先に決めてから値を入れる
+  - 数値入力の前に、中心にしたい点を決めておくと調整がぶれない
 ---
 
 ## 概要

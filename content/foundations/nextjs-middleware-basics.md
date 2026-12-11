@@ -13,6 +13,98 @@ operationSteps:
   - label: 続行・リダイレクト・書き換えのいずれかを返す
     menuPath: "NextResponse.next() / redirect() / rewrite()"
     note: 判定結果に応じて、通常通り処理を続けるか、別の場所へ誘導する
+visual:
+  actors:
+    - id: browser
+      label: ブラウザ
+    - id: middleware
+      label: Middleware
+      note: matcher一致時のみ
+    - id: page
+      label: ページ / API
+  kind: sequence
+  legend:
+    - key: block
+      label: 差し止め
+      mark: 止
+      tone: pink
+    - key: pass
+      label: 通過
+      mark: 通
+      tone: green
+  messages:
+    - from: browser
+      id: req
+      label: GET /admin
+      to: middleware
+    - from: middleware
+      id: match
+      label: matcher /admin/:path* に一致
+      to: middleware
+    - from: middleware
+      id: cookie
+      key: block
+      label: session_idクッキーを読む
+      note: 無ければ未ログイン
+      to: middleware
+    - from: middleware
+      id: redirect
+      key: block
+      label: redirect /login
+      to: browser
+    - from: middleware
+      id: next
+      key: pass
+      label: next()で続行
+      note: ログイン済みの場合
+      to: page
+  question: 未ログインで/adminを開いたら、リクエストはどう処理される?
+  steps:
+    - send:
+        - req
+      short: リクエスト到着
+      verdict: ○ ページへ届く前にMiddlewareが先に受ける
+    - send:
+        - match
+      short: matcher確認
+      verdict: ○ 一致したリクエストだけがMiddlewareを通る
+    - send:
+        - cookie
+      short: 認証チェック
+      state:
+        middleware: block
+      verdict: △ session_idが無ければ未ログインと判定する
+    - send:
+        - redirect
+        - next
+      short: 結果を返す
+      state:
+        browser: block
+        page: pass
+      verdict: ○ 未ログインは/loginへ、済みはnext()で続行
+  summary:
+    columns:
+      - 意味
+      - 使いどころ
+    note: Edge Runtimeで動くため重い処理やDB直結は避ける
+    rows:
+      - cells:
+          - ○ そのまま続行
+          - 判定を通ったとき
+        label: next()
+      - cells:
+          - ○ 別URLへ誘導
+          - 未ログインを/loginへ
+        label: redirect()
+      - cells:
+          - △ URLを変えず差し替え
+          - 内部の振り分け
+        label: rewrite()
+    title: 返し方3種
+tips:
+  - matcherは必要なパスだけに絞り、静的アセットまで巻き込まないか確かめる
+  - Middlewareには軽い判定だけ置き、DB接続のような重い処理は避けるとよい
+  - 認証を入れたら、未ログインとログイン済みの両方で遷移を確かめる
 ---
 
 ## 概要

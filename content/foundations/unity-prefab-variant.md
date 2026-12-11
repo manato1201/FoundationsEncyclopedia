@@ -12,6 +12,65 @@ operationSteps:
     note: 元Prefabへの変更は自動反映されるが、Variant側の上書き項目は維持される
   - label: 差分プロパティを編集
     note: インスペクタ上で太字表示された項目がVariant固有の上書き値
+visual:
+  items:
+    - id: base
+      label: Enemy(ベース)
+      note: HP100 速度3
+    - id: boss
+      label: Enemy_Boss(Variant)
+      note: HPだけ上書き
+      parent: base
+    - id: fast
+      label: Enemy_Fast(Variant)
+      note: 速度だけ上書き
+      parent: base
+  kind: tree
+  legend:
+    - key: over
+      label: 上書きあり
+      mark: 上
+      tone: amber
+    - key: sync
+      label: ベースに追従
+      mark: 追
+      tone: green
+  mode: tree
+  question: ベースPrefabを変更すると、Variantの上書きした項目はどうなる?
+  steps:
+    - short: ベース選択
+      values:
+        base: HP100 / 速度3
+      verdict: 元になる Enemy Prefab を選ぶ。HP100・速度3が共通の値
+    - reveal:
+        - boss
+        - fast
+      short: Variant作成
+      state:
+        boss: over
+        fast: over
+      values:
+        boss: HP500 / 速度3
+        fast: HP100 / 速度6
+      verdict: Variant は差分だけを持つ。ボスは HP500、速い敵は速度6を上書き
+    - focus:
+        - boss
+        - fast
+      short: 差分編集
+      state:
+        boss: sync
+        fast: sync
+      values:
+        base: HP120 / 速度4
+        boss: HP500 / 速度4
+        fast: HP120 / 速度6
+      verdict: ○ ベースを HP120・速度4に変えると、上書きしていない項目だけが追従する
+  summary: 上書きした項目は固定され、それ以外はベースの変更に自動で追従する。
+  valueLabel: HP / 速度
+tips:
+  - ベースの変更が反映されない項目は、Variant側で太字の上書きが入っていないか確かめる
+  - Variantの派生を深くしすぎず、どこで何を上書きしたか追える階層に留めるとよい
+  - ベースPrefabを削除・移動する前に、依存するVariantが壊れないか参照を確かめる
 ---
 
 ## 概要

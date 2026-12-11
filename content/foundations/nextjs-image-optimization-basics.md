@@ -15,6 +15,112 @@ operationSteps:
     note: "画面に入るまで、読み込みを遅らせる"
   - label: "表示を確認する"
     note: "ネットワークで、画像の大きさと形式を確認する"
+visual:
+  approx: true
+  columns:
+    - id: img
+      label: 通常のimg
+      tag: IMG
+      tone: gray
+      units:
+        cols: 8
+        count: 16
+        label: 転送量の目安
+    - id: nextimage
+      label: next/image
+      tag: IMAGE
+      tone: green
+      units:
+        cols: 8
+        count: 16
+        label: 転送量の目安
+  kind: compare
+  question: 同じ画像をimgとnext/imageで出すと、何が変わる?
+  steps:
+    - cells:
+        img:
+          lit: 16
+          note: 400×300表示でも原寸
+          text: 原寸PNGをそのまま
+        nextimage:
+          lit: 16
+          note: srcを指定
+          text: Imageコンポーネント
+      short: 読み込む
+      verdict: △ imgは表示サイズによらず原寸を送る
+    - cells:
+        img:
+          lit: 16
+          mark: poor
+          note: 読み込みでずれる
+          text: 場所が確保されない
+        nextimage:
+          lit: 16
+          note: 場所を先に確保
+          text: width=400 height=300
+      short: 幅と高さ
+      verdict: ○ 幅と高さでレイアウトのずれを防ぐ
+    - cells:
+        img:
+          lit: 16
+          mark: poor
+          note: 重い形式のまま
+          text: 変換なし
+        nextimage:
+          lit: 5
+          mark: good
+          note: 転送量は目安
+          order: row
+          text: 表示幅へ縮小+WebP
+      short: リサイズ・変換
+      verdict: ○ 画面に合う大きさと軽い形式へ自動変換
+    - cells:
+        img:
+          lit: 16
+          note: 初期表示を圧迫
+          text: 画面外も即読み込み
+        nextimage:
+          lit: 0
+          mark: good
+          note: ヒーローはpriority
+          text: 画面に入るまで待つ
+      short: 遅延読み込み
+      verdict: ○ 画面外の画像は遅延し初期表示を軽くする
+    - cells:
+        img:
+          lit: 16
+          mark: poor
+          note: ネットワークで確認
+          text: 原寸・原形式
+        nextimage:
+          lit: 5
+          mark: good
+          note: ネットワークで確認
+          text: 縮小済み・WebP
+      short: 表示を確認
+      verdict: ○ ネットワーク欄で大きさと形式を確かめる
+  summary:
+    columns:
+      - 扱い
+      - 理由
+    rows:
+      - cells:
+          - △ priorityを付ける
+          - 遅延すると表示が遅く見える
+        label: ヒーロー画像
+      - cells:
+          - △ remotePatternsで許可
+          - 無条件には最適化しない
+        label: 外部ドメイン
+      - cells:
+          - × 最適化が使えない
+          - 'output: exportの制約'
+        label: 静的エクスポート
+    title: 注意点
+tips:
+  - 最初に見えるヒーロー画像だけpriorityを付け、他は遅延読み込みに任せるとよい
+  - 外部画像がエラーなら、next.config.tsのremotePatterns許可を確かめる
+  - widthとheightは実表示比に合わせ、ずれと引き伸ばしを防ぐとよい
 ---
 
 ## 概要

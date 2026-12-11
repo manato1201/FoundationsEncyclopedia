@@ -15,6 +15,63 @@ operationSteps:
     note: "err が nil でなければ、失敗として扱う"
   - label: "使わない値は_で捨てる"
     note: "不要な戻り値は、空識別子 _ で無視する"
+visual:
+  kind: trace
+  question: divide(10, 0) は、結果とエラーのどちらをどう返す?
+  language: go
+  code: |-
+    func divide(a, b float64) (float64, error) {
+        if b == 0 {
+            return 0, errors.New("ゼロ除算はできません")
+        }
+        return a / b, nil
+    }
+
+    result, err := divide(10, 0)
+    if err != nil {
+        fmt.Println("失敗:", err)
+    }
+
+    _, max := minMax([]int{3, 1, 4, 1, 5})
+    fmt.Println(max)
+  vars:
+    - id: result
+      label: result
+    - id: err
+      label: err
+    - id: max
+      label: max
+  panes:
+    - vars
+    - output
+  steps:
+    - short: 定義
+      line: 1
+      verdict: func divide(a, b float64) (float64, error) と、戻り値の型を2つ並べる
+    - short: 2値返す
+      line: 3
+      verdict: b が 0 なので、結果 0 と error を同時に return する
+    - short: 受け取る
+      line: 8
+      set:
+        result: '0'
+        err: '"ゼロ除算はできません"'
+      verdict: result, err := divide(10, 0) で、2つの戻り値をそのまま受ける
+    - short: err確認
+      line: 10
+      output: '失敗: ゼロ除算はできません'
+      verdict: ○ err が nil でないので失敗として扱い、result は使わない
+    - short: _で捨てる
+      line: 14
+      set:
+        max: '5'
+      output: '5'
+      verdict: 使わない min は _ で捨て、max の 5 だけを受け取る
+  summary: Go の関数は複数値を返せる。慣習として (結果, error) を返し、呼び出し側は err を必ず確認する。不要な値は _ で明示的に捨てる。
+tips:
+  - 同じ名前の関数を引数違いで増やせないので、名前を分けるか可変長引数で代用するとよい
+  - 戻り値が増えてきたら、受け取り側で _ が並んでいないか見て、関数の責務を疑うとよい
+  - err を _ で捨てる前に、その失敗を本当に無視してよいか一度確かめる
 ---
 
 ## 概要

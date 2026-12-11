@@ -15,6 +15,71 @@ operationSteps:
     note: "リソースが、自動で解放される"
   - label: "解放し忘れがなくなる"
     note: "例外が起きても、確実に解放される"
+visual:
+  kind: trace
+  language: cpp
+  question: 例外が飛んだとき、開いたファイルはどうなる?
+  code: |-
+    class FileHandle {
+    public:
+        explicit FileHandle(const char* path)
+            : file_(std::fopen(path, "r")) {}
+        ~FileHandle() { if (file_) std::fclose(file_); }
+    private:
+        std::FILE* file_;
+    };
+
+    void readSomething() {
+        FileHandle handle("data.txt");
+        // 処理中に例外が飛んでもよい
+    }  // ここで自動解放
+  vars:
+    - id: file
+      label: handle.file_
+    - id: state
+      label: ファイル
+  panes:
+    - vars
+    - stack
+  steps:
+    - short: 作る
+      line: 11
+      set:
+        file: 開いたFILE*
+        state: 開いている
+      stack:
+        - fn: readSomething
+        - fn: main
+      verdict: コンストラクタがfopenでファイルを開く。確保と初期化が同時
+    - short: 使う
+      line: 12
+      verdict: スコープの中ではhandleが有効で、ファイルを使える
+    - short: 抜ける
+      line: 13
+      stack:
+        - fn: readSomething
+          note: 終了・例外どちらでも
+      verdict: 関数の終わりでも例外でも、スコープを抜ける道は同じ
+    - short: 自動解放
+      line: 5
+      set:
+        file: 閉じた
+        state: 解放済み
+      stack:
+        - fn: ~FileHandle
+          note: fcloseを実行
+        - fn: main
+      verdict: デストラクタが自動で呼ばれ、fcloseで確実に閉じる
+    - short: 忘れない
+      line: 13
+      stack:
+        - fn: main
+      verdict: ○ 解放を書き忘れる場所がない。unique_ptrも同じ仕組みのメモリ版
+  summary: 確保はコンストラクタ、解放はデストラクタに結び付ける。スコープを抜ければ例外時でも自動で解放される。
+tips:
+  - リソースを持つクラスはコピーを禁止するか所有権を決め、二重解放を防ぐとよい
+  - デストラクタから例外を投げないよう、後始末は失敗しても止まらない書き方にするとよい
+  - メモリ管理はnew/deleteを書かず、unique_ptr等のRAII型に任せるとよい
 ---
 
 ## 概要

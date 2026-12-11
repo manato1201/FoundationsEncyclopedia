@@ -23,6 +23,75 @@ quiz:
       - "選ばなくてよい"
     answer: 1
     explanation: "アクティブな(最後に選んだ)オブジェクトが親になる。子を先に選んでから、親を最後に選ぶ。"
+visual:
+  kind: tree
+  mode: tree
+  question: 車体を動かすと、タイヤの位置の数値はどうなる?
+  valueLabel: 位置の数値
+  legend:
+    - key: parent
+      label: 親
+      tone: violet
+      mark: 親
+    - key: child
+      label: 子
+      tone: cyan
+      mark: 子
+  items:
+    - id: body
+      label: 車体
+      note: 親にしたい
+    - id: wheelF
+      label: 前タイヤ
+      note: 子にしたい
+    - id: wheelR
+      label: 後タイヤ
+      note: 子にしたい
+  steps:
+    - short: 子を選ぶ
+      state:
+        wheelF: child
+        wheelR: child
+      values:
+        wheelF: X=1.2
+        wheelR: X=-1.2
+      focus:
+        - wheelF
+        - wheelR
+      verdict: 先に子にするタイヤ2つを選ぶ。まだ親子関係はない
+    - short: 親を最後に選ぶ
+      state:
+        body: parent
+      focus:
+        - body
+      verdict: Shiftを押しながら車体を最後にクリックする。最後に選んだものがアクティブ=親になる
+    - short: Ctrl+P
+      parent:
+        wheelF: body
+        wheelR: body
+      focus:
+        - body
+      verdict: Ctrl+PでObjectを選ぶと、タイヤが車体の下に入れ子になる。見た目の位置は変わらない
+    - short: 親を動かす
+      values:
+        body: X=0→3
+        wheelF: X=1.2のまま
+        wheelR: X=-1.2のまま
+      run:
+        - body
+      verdict: ○ 車体をX=3へ動かすとタイヤもついてくる。子の数値は親からの相対値なので変わらない
+    - short: Alt+Pで解除
+      parent:
+        wheelF: null
+        wheelR: null
+      focus:
+        - wheelF
+      verdict: 解除はAlt+P。Clear and Keep Transformationなら見た目の位置を保ったまま外せる
+  summary: 子を先に、親を最後に選んでCtrl+P。子の数値は親からの相対値になる。
+tips:
+  - 親子が逆になったら、選ぶ順序を疑う。最後に選んだものが親と覚える
+  - 親を消す前にAlt+Pで見た目を保って解除し、子の位置が飛ぶのを防ぐ
+  - 親にスケールがかかっていると子が歪むので、事前に適用を検討する
 ---
 
 ## 概要

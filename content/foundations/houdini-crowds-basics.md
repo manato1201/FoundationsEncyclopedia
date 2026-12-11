@@ -14,6 +14,108 @@ operationSteps:
     note: "ルールに従って、各エージェントが動く様子を計算する"
   - label: "結果を確認して調整する"
     note: "ぶつかりや、不自然な動きがないかを確認する"
+visual:
+  kind: grid
+  question: エージェントたちは、障害物を避けて目的地へどう進む?
+  legend:
+    - key: agent
+      label: エージェント
+      tone: blue
+      mark: 人
+    - key: goal
+      label: 目的地
+      tone: green
+      mark: 目
+    - key: block
+      label: 障害物
+      tone: gray
+      mark: 壁
+    - key: near
+      label: 接近注意
+      tone: amber
+      mark: 近
+  rows:
+    - y0
+    - y1
+    - y2
+    - y3
+  cols:
+    - x0
+    - x1
+    - x2
+    - x3
+    - x4
+    - x5
+  steps:
+    - short: 用意
+      verdict: ○ 形と歩く動きを持つエージェントを用意する
+      cells:
+        1,5: goal
+        2,3: block
+      values:
+        1,5: 目的地
+        2,3: 柱
+    - short: 配置
+      verdict: ○ 左側に4人を配置する。数で計算の重さが決まる
+      cells:
+        0,0: agent
+        1,0: agent
+        2,0: agent
+        3,0: agent
+      values:
+        0,0: A
+        1,0: B
+        2,0: C
+        3,0: D
+    - short: ルール
+      verdict: ○ 目的地へ進む、柱を避ける、互いに距離を保つ、と決める
+      focus:
+        - 1,5
+        - 2,3
+    - short: 計算
+      verdict: ○ 各人が判断して進む。柱の手前で上下に分かれる
+      clear: true
+      cells:
+        1,5: goal
+        2,3: block
+        0,2: agent
+        1,2: near
+        3,2: agent
+        2,1: near
+      values:
+        1,5: 目的地
+        2,3: 柱
+        0,2: A
+        1,2: B
+        3,2: D
+        2,1: C
+      focus:
+        - 1,2
+        - 2,1
+    - short: 確認
+      verdict: ○ 目的地付近に集まったが、BとCが近すぎないか確認する
+      clear: true
+      cells:
+        1,5: goal
+        2,3: block
+        0,4: agent
+        1,4: agent
+        2,4: near
+        3,4: agent
+      values:
+        1,5: 目的地
+        2,3: 柱
+        0,4: A
+        1,4: B
+        2,4: C
+        3,4: D
+      focus:
+        - 2,4
+  summary: 群衆は1人ずつ手付けせず、目的地・障害物・距離のルールで全員を同時に動かす。
+tips:
+  - まず少ない人数で動きを確かめ、問題がなければ人数を増やすとよい
+  - 全員が同じ向きと歩き方だと不自然なので、向きや動きにばらつきを持たせる
+  - ぶつかりが多い場所は、障害物の周りの距離ルールが弱くないか確かめる
 ---
 
 ## 概要

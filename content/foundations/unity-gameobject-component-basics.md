@@ -66,6 +66,10 @@ visual:
       zoneFocus: [go]
       verdict: "Jumper は GetComponent で同じ GameObject の Rigidbody を取り出し、力を加える"
   summary: "GameObject は入れ物。落ちる・ぶつかる・見える・跳ぶといった振る舞いは、付けた Component が持つ。"
+tips:
+  - GetComponentはUpdateで毎回呼ばず、AwakeやStartで一度だけ取って変数に保存するとよい
+  - 付け忘れを防ぎたい依存は、RequireComponentで必須にしておくと実行前に気づける
+  - 子のComponentはGetComponentでは取れないので、GetComponentInChildrenを使うか確かめる
 ---
 
 ## 概要

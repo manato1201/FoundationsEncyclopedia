@@ -14,6 +14,101 @@ operationSteps:
     note: 最後のノードを、出力のノードへつなぐ
   - label: 結果を確認して書き出す
     note: 仕上がりを確認し、画像や動画として書き出す
+visual:
+  kind: nodes
+  question: レンダリング結果に、ぼかしとグローはどう重なる?
+  legend:
+    - key: done
+      label: 出力に反映される
+      tone: green
+      mark: ✓
+  nodes:
+    - id: rl
+      label: Render Layers
+      col: 0
+      tag: INPUT
+      tone: amber
+      outputs:
+        - Image
+    - id: blur
+      label: Blur
+      col: 1
+      tag: FILTER
+      tone: cyan
+      inputs:
+        - Image
+      outputs:
+        - Image
+    - id: glare
+      label: Glare
+      col: 2
+      tag: FILTER
+      tone: violet
+      inputs:
+        - Image
+      outputs:
+        - Image
+    - id: out
+      label: Composite
+      col: 3
+      tag: OUTPUT
+      tone: pink
+      inputs:
+        - Image
+  edges:
+    - id: e1
+      from: rl.Image
+      to: blur.Image
+    - id: e2
+      from: blur.Image
+      to: glare.Image
+    - id: e3
+      from: glare.Image
+      to: out.Image
+  steps:
+    - short: 有効にする
+      show:
+        - out
+      verdict: コンポジットのノードを使う設定にする。ここが切れていると、つないでも結果に反映されない
+    - short: 入力をつなぐ
+      show:
+        - rl
+      verdict: レンダリングした画像が入るRender Layersを、処理の出発点にする
+    - short: 加工を追加
+      show:
+        - blur
+        - glare
+      connect:
+        - e1
+        - e2
+      flow:
+        - e1
+        - e2
+      verdict: ぼかしとグロー(光のにじみ)を直列につなぐ。再レンダリングなしで効果を足せる
+    - short: 出力へ
+      connect:
+        - e3
+      flow:
+        - e3
+      focus:
+        - out
+      verdict: 最後のGlareをComposite出力へつなぐと、加工結果が最終画像になる
+    - short: 書き出す
+      flow:
+        - e1
+        - e2
+        - e3
+      state:
+        rl: done
+        blur: done
+        glare: done
+        out: done
+      verdict: ○ 仕上がりを確認して書き出す。パスを分けて出しておくと、あとから調整しやすい
+  summary: 入力→加工→出力の順につなぐ。再レンダリングせずに色調整や効果を足せる。
+tips:
+  - 結果に反映されないときは、まずコンポジットのノードを使う設定になっているか確かめる
+  - パスを分けて出力しておくと、色や効果だけをあとから調整できる
+  - 加工を重ねすぎると確認が遅くなるので、必要なノードに絞る
 ---
 
 ## 概要

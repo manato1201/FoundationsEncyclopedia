@@ -14,6 +14,136 @@ operationSteps:
     note: 各Podが正常に応答するか継続的に確認する
   - label: 落ちたPodを自動的に再起動する
     note: 実際の状態が宣言した状態と異なれば自動的に調整される
+visual:
+  directed: true
+  edges:
+    - from: decl
+      to: nodeA
+    - from: decl
+      to: nodeB
+    - from: nodeA
+      to: pod1
+    - from: nodeA
+      to: pod2
+    - from: nodeB
+      to: pod3
+    - from: nodeB
+      hidden: true
+      to: pod4
+  kind: graph
+  legend:
+    - key: declared
+      label: 宣言した状態
+      mark: 宣
+      tone: blue
+    - key: running
+      label: 稼働中
+      mark: ○
+      tone: green
+    - key: dead
+      label: 落ちた
+      mark: ×
+      tone: pink
+    - key: new
+      label: 自動で作り直し
+      mark: ↻
+      tone: amber
+  nodes:
+    - id: decl
+      label: 宣言
+      x: 50
+      'y': 8
+    - id: nodeA
+      label: ノードA
+      x: 25
+      'y': 38
+    - id: nodeB
+      label: ノードB
+      x: 75
+      'y': 38
+    - hidden: true
+      id: pod1
+      label: Pod1
+      x: 15
+      'y': 72
+    - hidden: true
+      id: pod2
+      label: Pod2
+      x: 40
+      'y': 72
+    - hidden: true
+      id: pod3
+      label: Pod3
+      x: 75
+      'y': 72
+    - hidden: true
+      id: pod4
+      label: Pod4
+      x: 58
+      'y': 72
+  question: Podが1つ落ちたら、誰が何個に戻す?
+  steps:
+    - focus:
+        - decl
+      nodes:
+        decl: declared
+      notes:
+        decl: 'replicas: 3'
+      short: 宣言
+      verdict: '「今すぐ起動せよ」ではなく、Deploymentにreplicas: 3と「3個維持せよ」と宣言する'
+    - focus:
+        - nodeA
+        - nodeB
+      nodes:
+        pod1: running
+        pod2: running
+        pod3: running
+      notes:
+        pod1: my-app:1.0.0
+        pod2: my-app:1.0.0
+        pod3: my-app:1.0.0
+      short: 配置
+      verdict: スケジューラが空いているノードを選び、Pod3個をノードAに2個・Bに1個と自動配置する
+    - focus:
+        - pod2
+      nodes:
+        pod2: dead
+      notes:
+        pod2: 応答なし
+      short: 監視
+      verdict: ヘルスチェックでPod2の異常を検知。実際の状態(2個)が宣言(3個)とずれた
+    - edges:
+        nodeB>pod4: new
+      focus:
+        - pod4
+      nodes:
+        pod4: new
+      notes:
+        pod4: 新規起動
+      short: 自動復旧
+      verdict: ○ 人が何もしなくても新しいPod4が起動し、宣言どおり3個に戻る。これが宣言的モデルの調整
+  summary:
+    columns:
+      - 実際の状態
+      - 起きること
+    note: 小規模なら学習・運用コストが勝つこともある。規模に合うか先に確かめる。
+    rows:
+      - cells:
+          - Pod 3個
+          - そのまま維持
+        label: 'replicas: 3'
+      - cells:
+          - Pod 2個(1個故障)
+          - 自動で1個作り直す
+        label: 'replicas: 3'
+      - cells:
+          - Pod 3個
+          - 2個追加して5個に
+        label: 'replicas: 5 に変更'
+tips:
+  - applyする前にkubectl apply --dry-runでYAMLの誤りを確かめると、本番で初めて気づく事故を減らせる
+  - Podが増減して驚いたら、命令の履歴ではなく宣言(replicas)と実際の個数の差を確かめるとよい
+  - 小規模な構成では、Kubernetesの前にサーバーレスやPaaSで足りないか比べるとよい
 ---
 
 ## 概要

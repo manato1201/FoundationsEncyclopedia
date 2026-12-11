@@ -14,6 +14,76 @@ operationSteps:
     note: スコアなど、プレイヤーごとの情報を持ち、ほかのプレイヤーにも共有できる
   - label: GameStateがゲーム全体の状態を持つ
     note: 経過時間など、全員が知る必要がある、ゲーム全体の状態を持つ
+visual:
+  arrows: false
+  items:
+    - id: mode
+      label: GameMode
+    - id: gstate
+      label: GameState
+    - id: controller
+      label: PlayerController
+    - id: pawn
+      label: Pawn
+    - id: pstate
+      label: PlayerState
+  kind: zones
+  legend:
+    - key: shared
+      label: 全員に共有
+      mark: 共
+      tone: green
+    - key: server
+      label: サーバーだけ
+      mark: サ
+      tone: pink
+  question: 勝敗のルールとスコアは、どこに置くと全員に見える?
+  steps:
+    - place:
+        mode: server
+      short: GameMode
+      state:
+        mode: server
+      verdict: GameModeは勝敗などのルールを担当し、サーバーにだけ存在する
+    - highlight:
+        - controller
+      place:
+        controller: player
+      short: 入力を受ける
+      verdict: PlayerControllerが入力を受け取り、操作する対象を動かす
+    - highlight:
+        - pawn
+      place:
+        pawn: player
+      short: 体になる
+      verdict: Pawnは世界の中の体で、破棄されてもPlayerControllerは残る
+    - place:
+        pstate: shared
+      short: 個人の情報
+      state:
+        pstate: shared
+      verdict: PlayerStateのスコアは、ほかのプレイヤーにも共有できる
+    - place:
+        gstate: shared
+      short: 全体の状態
+      state:
+        gstate: shared
+      verdict: ○ 経過時間はGameStateに置くと、全員が知ることができる
+  summary: ルールはGameMode(サーバーだけ)、共有したい情報はGameStateとPlayerStateに置く。
+  zones:
+    - id: server
+      label: サーバー
+      note: ルールの判定
+    - id: shared
+      label: 全員に共有
+      note: クライアントにも見える
+    - id: player
+      label: プレイヤー側
+      note: 入力と体
+tips:
+  - クライアントから参照できない情報は、GameModeではなくGameStateやPlayerStateへ移すとよい
+  - 体に固有の操作はPawn、プレイヤーとしての操作はPlayerControllerに置くと迷いにくい
+  - リスポーンはPawnが消えてもControllerが残る性質を使うと組み立てやすい
 ---
 
 ## 概要

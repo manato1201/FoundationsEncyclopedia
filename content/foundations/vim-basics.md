@@ -23,6 +23,138 @@ quiz:
       - "Enter"
     answer: 0
     explanation: "起動直後はノーマルモード。i などで挿入モードに入ってから、文字を入力する。"
+visual:
+  columns:
+    - id: normal
+      label: ノーマル
+      tag: NORMAL
+      tone: blue
+      units:
+        cols: 3
+        count: 6
+        label: キーの役割
+    - id: insert
+      label: 挿入
+      tag: INSERT
+      tone: green
+      units:
+        cols: 3
+        count: 6
+        label: キーの役割
+    - id: visual
+      label: ビジュアル
+      tag: VISUAL
+      tone: violet
+      units:
+        cols: 3
+        count: 6
+        label: キーの役割
+    - id: cmdline
+      label: コマンドライン
+      tag: COMMAND
+      tone: amber
+      units:
+        cols: 3
+        count: 6
+        label: キーの役割
+  kind: compare
+  question: 同じキーでも、モードで何が起きるか変わる?
+  steps:
+    - cells:
+        cmdline:
+          lit: 0
+          text: まだ入っていない
+        insert:
+          lit: 0
+          text: まだ入っていない
+        normal:
+          lit: 6
+          mark: fair
+          note: キーを押しても文字は入らない
+          order: all
+          text: vim memo.txt 直後はここ
+        visual:
+          lit: 0
+          text: まだ入っていない
+      short: ファイルを開く
+      verdict: 起動直後はノーマルモード。文字が入らないのは故障ではない
+    - cells:
+        cmdline:
+          lit: 0
+          text: ': で入る'
+        insert:
+          lit: 6
+          mark: good
+          note: 画面下に INSERT 表示
+          order: row
+          text: hello と入力できる
+        normal:
+          lit: 0
+          text: i で離れる
+        visual:
+          lit: 0
+          text: v で入る
+      short: iで挿入
+      verdict: ○ i を押すと挿入モード。カーソル位置から文字を入力できる
+    - cells:
+        cmdline:
+          lit: 0
+          text: ': で入る'
+        insert:
+          lit: 0
+          text: Esc で離れる
+        normal:
+          lit: 6
+          mark: good
+          note: yy コピー、p 貼り付け、u 戻す
+          order: all
+          text: h j k l 移動、dd 削除
+        visual:
+          lit: 2
+          order: row
+          text: v で範囲を選べる
+      short: Escで戻る
+      verdict: ○ Esc でノーマルへ。移動・削除・コピーはこちらで行う
+    - cells:
+        cmdline:
+          lit: 3
+          mark: good
+          order: row
+          text: ':w + Enter で保存'
+        insert:
+          lit: 0
+          text: 入力は終わり
+        normal:
+          lit: 0
+          text: ': を押して移る'
+        visual:
+          lit: 0
+          text: 選択は終わり
+      short: ':wで保存'
+      verdict: ': を押すとコマンドライン。:w で保存する'
+    - cells:
+        cmdline:
+          lit: 6
+          mark: good
+          note: ':q! は保存せず終了'
+          order: all
+          text: ':wq 保存して終了'
+        insert:
+          lit: 0
+          text: '-'
+        normal:
+          lit: 0
+          text: 終了の起点
+        visual:
+          lit: 0
+          text: '-'
+      short: ':wqで終了'
+      verdict: ○ :wq で保存して終了。変更があると :q は断られる
+  summary: Vim はモードでキーの意味が変わる。i で挿入、Esc でノーマル、:w で保存、:wq で保存して終了が最小の流れ。
+tips:
+  - 終了できないときは Esc を押してから :q! か :wq を打つと、必ず抜けられる
+  - ノーマルモードのキーが効かないときは、IME がオンになっていないか確かめるとよい
+  - 練習は vimtutor で行うと、モードの切り替えを手で覚えられる
 ---
 
 ## 概要

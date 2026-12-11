@@ -14,6 +14,83 @@ operationSteps:
     note: シーンによって使い分けられるよう、両方の制御を用意しておく
   - label: アニメーションの意図に応じて使い分ける
     note: 歩行(足はIKが向く)、リーチ動作(手はFKが向く)など、動きの性質で選ぶ
+visual:
+  kind: graph
+  question: 手を目標に固定したいとき、肩と肘の角度は誰が決める?
+  directed: true
+  legend:
+    - key: fk
+      label: FKで回す関節
+      tone: amber
+      mark: FK
+    - key: ik
+      label: IKで逆算
+      tone: cyan
+      mark: IK
+    - key: goal
+      label: 目標位置
+      tone: pink
+      mark: ★
+  nodes:
+    - id: sh
+      label: 肩
+      x: 15
+      'y': 50
+    - id: el
+      label: 肘
+      x: 45
+      'y': 35
+    - id: wr
+      label: 手首
+      x: 72
+      'y': 55
+    - id: tg
+      label: 目標
+      x: 90
+      'y': 80
+      hidden: true
+  edges:
+    - from: sh
+      to: el
+    - from: el
+      to: wr
+    - from: wr
+      to: tg
+      hidden: true
+  steps:
+    - short: FKで回す
+      nodes:
+        sh: fk
+        el: fk
+      notes:
+        sh: 回転30°
+        el: 回転-20°
+      verdict: FKは肩→肘の順に回す。手首は連動して弧を描く
+    - short: IKハンドル
+      nodes:
+        sh: ik
+        el: ik
+        wr: ik
+        tg: goal
+      notes:
+        wr: 目標へ
+        tg: 地面の点
+      verdict: IKは手首の位置を指定すると、肩と肘の角度が自動で逆算される
+    - short: 切替を用意
+      focus:
+        - sh
+        - el
+        - wr
+      verdict: 両方の制御を用意し、切り替え時に姿勢を引き継ぐ仕組みも付ける
+    - short: 使い分ける
+      nodes:
+        wr: goal
+      verdict: ○ 足の固定はIK、腕を振る弧の動きはFKと、性質で選ぶ
+  summary: FKは根本から回す、IKは末端の位置から逆算する。固定はIK、弧の動きはFK。
+tips:
+  - 手を物体に固定したい場面はIK、大きく振る弧の動きはFKと先に決めるとよい
+  - 切替時に姿勢が飛ばないよう、IK/FKマッチングの仕組みを用意して確かめる
+  - IKで弧の動きを作ると不自然になりやすいので、再生して軌道を確認する
 ---
 
 ## 概要

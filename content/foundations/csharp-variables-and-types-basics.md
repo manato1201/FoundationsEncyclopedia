@@ -15,6 +15,58 @@ operationSteps:
     note: "静的型付けなので、コンパイル時に検出される"
   - label: "明示的に型を変換する"
     note: "キャストや、Parse で、型を変える"
+visual:
+  kind: trace
+  language: csharp
+  question: var count = 10 のあと、count に文字列を入れられる?
+  code: |-
+    int score = 100;
+    var count = 10;
+    string name = "Player";
+    bool isActive = true;
+    // count = "ten"; はコンパイルエラー
+    int parsed = int.Parse("42");
+  vars:
+    - id: score
+      label: score(int)
+    - id: count
+      label: count(var)
+    - id: name
+      label: name(string)
+    - id: parsed
+      label: parsed(int)
+  panes:
+    - vars
+    - output
+  steps:
+    - short: 型を指定
+      line: 1
+      set:
+        score: '100'
+      verdict: int score = 100 と型を指定して宣言し、型はこの時点で確定する
+    - short: varで推論
+      line: 2
+      set:
+        count: '10'
+      verdict: var count = 10 は右辺から int と推論される。動的型ではなく型は固定される
+    - short: 値型と参照型
+      line: 4
+      set:
+        name: '"Player"'
+      verdict: int や bool は値型、string は参照型で、コピー時の挙動が異なる
+    - short: 型違いはエラー
+      line: 5
+      verdict: × count に文字列を入れようとすると、実行前にコンパイルエラーになる
+    - short: 型を変換
+      line: 6
+      set:
+        parsed: '42'
+      verdict: ○ 文字列 "42" は int.Parse で明示的に変換してから int に入れる
+  summary: C# は静的型付けで、var もコンパイル時に型が確定する。型の違う代入は実行前にエラーになり、変換は明示的に行う。
+tips:
+  - var を使った変数でも型は固定されるので、後から別の型を入れる前提で書かないとよい。
+  - コンパイル時に決まる値は const、コンストラクタで決める値は readonly と使い分けるとよい。
+  - 文字列からの変換は Parse の前に、失敗しうる入力かどうかを確かめるとよい。
 ---
 
 ## 概要

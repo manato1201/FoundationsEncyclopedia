@@ -12,6 +12,80 @@ operationSteps:
   - label: 出力先フォルダを指定する
   - label: パッケージングの完了を待つ
     note: シェーダーのコンパイルやアセットのクッキング(実行環境向けへの変換)が行われるため、時間がかかることが多い
+visual:
+  items:
+    - id: level
+      label: メインレベル
+    - id: shader
+      label: シェーダー
+    - id: old
+      label: 未使用テクスチャ
+  kind: zones
+  legend:
+    - key: used
+      label: 使うもの
+      mark: 使
+      tone: green
+    - key: unused
+      label: 未使用の参照
+      mark: 余
+      tone: pink
+  question: プロジェクトを書き出すと、未使用アセットはどうなる?
+  steps:
+    - place:
+        level: project
+        old: project
+        shader: project
+      short: 設定確認
+      state:
+        level: used
+        old: unused
+        shader: used
+      verdict: 対象プラットフォームの解像度と品質設定を先に確かめる
+      zoneFocus:
+        - project
+    - highlight:
+        - level
+        - shader
+        - old
+      short: Package選択
+      verdict: Platformsから対象を選びPackage Projectを実行する
+      zoneFocus:
+        - project
+    - place:
+        level: cook
+        old: cook
+        shader: cook
+      short: 出力先
+      verdict: 出力先を決めると、アセットの変換が始まる
+      zoneFocus:
+        - cook
+        - output
+    - highlight:
+        - old
+      place:
+        level: output
+        old: output
+        shader: output
+      short: 完了待ち
+      verdict: △ 参照が残る未使用テクスチャも入り、容量が膨らむ
+      zoneFocus:
+        - output
+  summary: クッキングで変換して配布形式にする。未使用アセットの参照が残ると、そのまま容量に乗る。
+  zones:
+    - id: project
+      label: プロジェクト
+      note: エディタ上のアセット
+    - id: cook
+      label: クッキング
+      note: 実行環境向けへ変換
+    - id: output
+      label: 出力フォルダ
+      note: 配布形式
+tips:
+  - 容量が膨らんだらReference Viewerで、未使用アセットへの参照が残っていないか確かめる
+  - エディタで動いても配布版で動かない処理は、エディタ専用コードとパスの違いを疑うとよい
+  - 時間がかかる工程なので、CIへ入れる前にビルド機とキャッシュの効き方を確かめる
 ---
 
 ## 概要

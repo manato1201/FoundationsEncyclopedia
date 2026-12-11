@@ -23,6 +23,74 @@ quiz:
       - "親クラス"
     answer: 0
     explanation: "p.damage(30) と呼ぶと、self には p が入る。呼び出し時に self を書く必要はない。"
+visual:
+  code: |-
+    class Player:
+        def __init__(self, name, hp):
+            self.name = name
+            self.hp = hp
+
+        def damage(self, amount):
+            self.hp = max(0, self.hp - amount)
+
+    p = Player("A", 100)
+    p.damage(30)
+    q = Player("B", 80)
+    print(p.hp, q.hp)
+  kind: trace
+  language: python
+  panes:
+    - vars
+    - stack
+    - output
+  question: p.damage(30) の self は誰で、q の hp はどうなる?
+  steps:
+    - line: 1
+      short: 設計図
+      stack:
+        - fn: <module>
+      verdict: class Player は設計図。まだ実体は1つもない
+    - line: 3
+      short: __init__
+      stack:
+        - fn: Player.__init__
+          note: self = 作りかけの p
+        - fn: <module>
+          note: 9行目
+      verdict: Player("A", 100) で __init__ が自動で呼ばれ、self.name="A"、self.hp=100 が入る
+    - line: 9
+      set:
+        p: Player(name='A', hp=100)
+      short: 実体p
+      stack:
+        - fn: <module>
+      verdict: p は名前A・HP100のインスタンスになった
+    - line: 7
+      set:
+        p: Player(name='A', hp=70)
+      short: damage
+      stack:
+        - fn: Player.damage
+          note: self = p、amount = 30
+        - fn: <module>
+          note: 10行目
+      verdict: p.damage(30) は self に p が入り、p.hp は 100-30=70 になる
+    - line: 12
+      output: 70 80
+      set:
+        q: Player(name='B', hp=80)
+      short: 別々の値
+      verdict: ○ q は別のインスタンス。p が70になっても q の80は変わらない
+  summary: クラスは設計図、インスタンスは実体。メソッドの self は呼んだインスタンス自身で、データはインスタンスごとに別々に持つ。
+  vars:
+    - id: p
+      label: p
+    - id: q
+      label: q
+tips:
+  - メソッドを書くときは最初の引数selfを書き忘れていないか、定義の行で確かめる。
+  - インスタンスごとに持たせたいリストはクラス変数に置かず、__init__の中でself.を付けて作る。
+  - self.を付け忘れた代入はローカル変数で消えるので、値が残らないときはまずそこを疑う。
 ---
 
 ## 概要

@@ -14,6 +14,88 @@ operationSteps:
     note: "追加・更新のたびに、索引も更新される"
   - label: "実行計画で効いているか確認する"
     note: "EXPLAINで、索引が使われているかを確かめる"
+visual:
+  kind: tree
+  mode: tree
+  question: category='IT'の行へ、索引はどうたどり着く?
+  legend:
+    - key: path
+      label: たどる経路
+      tone: amber
+      mark: →
+    - key: hit
+      label: 合う行
+      tone: green
+      mark: ○
+  valueLabel: 指す行
+  items:
+    - id: root
+      label: DCC|IT|言語
+      tag: B木の根
+    - id: dcc
+      label: DCC
+      parent: root
+    - id: it
+      label: IT
+      parent: root
+    - id: lang
+      label: 言語
+      parent: root
+    - id: r1
+      label: 行1
+      parent: it
+    - id: r4
+      label: 行4
+      parent: it
+    - id: r6
+      label: 行6
+      parent: it
+  steps:
+    - short: 遅い列を見つける
+      values:
+        root: 索引なし
+      verdict: WHERE category='IT'が多い。全行を読む全表スキャンになっている
+    - short: 索引を作成
+      reveal:
+        - root
+        - dcc
+        - it
+        - lang
+      values:
+        root: 並べ替え済み
+      verdict: CREATE INDEXでcategoryを並べ替えたB木の索引を作る
+    - short: 索引を使う
+      reveal:
+        - r1
+        - r4
+        - r6
+      state:
+        root: path
+        it: path
+        r1: hit
+        r4: hit
+        r6: hit
+      focus:
+        - it
+      callout:
+        value: 3 行だけ
+      verdict: ○ 根からITへ降りて、合う3行だけを読む
+    - short: 書き込み負荷
+      values:
+        it: 新行も差し込む
+      focus:
+        - it
+      verdict: △ 行を足すたび索引も更新する。索引が多いほど書き込みは重い
+    - short: EXPLAINで確認
+      state:
+        root: hit
+        it: hit
+      verdict: EXPLAINで索引が使われているか確かめる。使われなければ全表スキャンのまま
+  summary: 索引は並べ替え済みのB木。検索は速くなるが、書き込みのたびに更新が要る。
+tips:
+  - 索引を作ったらEXPLAINで実際に使われているか確かめる。関数を列に当てると使われないことがある
+  - 複合インデックスは列の順序が効くので、先頭の列で検索する形になっているか確かめる
+  - 書き込みが多いテーブルでは、索引を増やす前に更新コストとの釣り合いを考えるとよい
 ---
 
 ## 概要

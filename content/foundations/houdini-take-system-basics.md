@@ -14,6 +14,149 @@ operationSteps:
     note: "切り替えると、そのTakeの設定が、シーンに反映される"
   - label: "書き出しやレンダリングに使う"
     note: "Takeごとに、別の結果を書き出す"
+visual:
+  kind: compare
+  question: 色違いのバリエーションは、1つのシーンでどう持つ?
+  columns:
+    - id: main
+      label: Main Take
+      tag: 基準
+      tone: gray
+      units:
+        count: 4
+        cols: 4
+        label: 設定の数
+    - id: ta
+      label: Take A
+      tag: 差分
+      tone: pink
+      units:
+        count: 4
+        cols: 4
+    - id: tb
+      label: Take B
+      tag: 差分
+      tone: blue
+      units:
+        count: 4
+        cols: 4
+    - id: tc
+      label: Take C
+      tag: 差分
+      tone: green
+      units:
+        count: 4
+        cols: 4
+  steps:
+    - short: 決める
+      cells:
+        main:
+          lit: 4
+          order: all
+          text: 色・大きさ等の基準
+        ta:
+          lit: 0
+          order: all
+          text: まだ無い
+        tb:
+          lit: 0
+          order: all
+          text: まだ無い
+        tc:
+          lit: 0
+          order: all
+          text: まだ無い
+      verdict: 変えたい設定は色と大きさ。基準はMain Take
+    - short: Take作成
+      cells:
+        main:
+          lit: 4
+          order: all
+          text: 基準のまま
+        ta:
+          lit: 0
+          order: all
+          text: Take Aを作成
+        tb:
+          lit: 0
+          order: all
+          text: Take Bを作成
+        tc:
+          lit: 0
+          order: all
+          text: Take Cを作成
+      verdict: バリエーションごとにTakeを作って名前を付ける
+    - short: 差分を記録
+      cells:
+        main:
+          lit: 4
+          order: all
+          text: 基準のまま
+        ta:
+          lit: 1
+          order: all
+          text: 色だけ赤に変更
+          mark: good
+        tb:
+          lit: 1
+          order: all
+          text: 色だけ青に変更
+          mark: good
+        tc:
+          lit: 1
+          order: all
+          text: 大きさだけ2倍
+          mark: good
+      verdict: 各Takeは基準からの差分1つだけを記録する
+    - short: 切り替え
+      cells:
+        main:
+          lit: 4
+          order: all
+          text: 基準のまま
+        ta:
+          lit: 1
+          order: all
+          text: 赤が反映される
+          mark: good
+        tb:
+          lit: 1
+          order: all
+          text: 青が反映される
+          mark: good
+        tc:
+          lit: 1
+          order: all
+          text: 2倍が反映される
+          mark: good
+      verdict: 切り替えると、そのTakeの差分だけがシーンに出る
+    - short: 書き出し
+      cells:
+        main:
+          lit: 4
+          order: all
+          text: 基準を書き出す
+        ta:
+          lit: 1
+          order: all
+          text: 赤版を書き出す
+          mark: good
+        tb:
+          lit: 1
+          order: all
+          text: 青版を書き出す
+          mark: good
+        tc:
+          lit: 1
+          order: all
+          text: 2倍版を書き出す
+          mark: good
+      verdict: ○ 1ファイルのまま、Takeごとに別の結果を出せる
+  summary: Takeは完全な複製ではなく差分。基準を変えると全Takeに伝わる点に注意。
+tips:
+  - Take名には変更内容を入れておくと、増えたときにどれが何か迷わない
+  - Main Take側を直す前に、その変更が全Takeへ伝わってよいか確かめる
+  - 長期管理するバリエーションは、Take任せにせずバージョン管理と組み合わせる
 ---
 
 ## 概要

@@ -15,6 +15,83 @@ operationSteps:
     note: "1つのテーブルで、配列と連想配列を併用できる"
   - label: "pairsとipairsで回る"
     note: "pairs は全てのキー、ipairs は番号の並びを、順に取り出す"
+visual:
+  colLabel: キー
+  cols:
+    - '[1]'
+    - '[2]'
+    - '[3]'
+    - name
+    - hp
+  kind: grid
+  legend:
+    - key: array
+      label: 配列部分(番号)
+      mark: 番
+      tone: blue
+    - key: hash
+      label: 連想部分(キー)
+      mark: 鍵
+      tone: green
+    - key: scan
+      label: 走査で取り出す
+      mark: 取
+      tone: amber
+  question: 1つのテーブルに番号の並びと名前の値を混ぜると、どう読める?
+  rowLabel: テーブル
+  rows:
+    - t
+  steps:
+    - focus:
+        - 0,0
+      short: 作る
+      verdict: t = {}で空のテーブルを1つ作る
+    - cells:
+        0,0: array
+        0,1: array
+        0,2: array
+      focus:
+        - 0,0
+      short: 配列として
+      values:
+        0,0: Sort
+        0,1: Search
+        0,2: Tree
+      verdict: t[1]は"Sort"で、番号は0でなく1から始まる
+    - cells:
+        0,3: hash
+        0,4: hash
+      focus:
+        - 0,3
+        - 0,4
+      short: 連想配列として
+      values:
+        0,3: Alice
+        0,4: '100'
+      verdict: t.nameは"Alice"、t.hpは100と名前で読める
+    - focus:
+        - 0,0
+        - 0,1
+        - 0,2
+        - 0,3
+        - 0,4
+      short: 混ぜられる
+      verdict: ○ 番号の並びと名前の値が同じテーブルに同居する
+    - cells:
+        0,0: scan
+        0,1: scan
+        0,2: scan
+      focus:
+        - 0,0
+        - 0,1
+        - 0,2
+      short: pairsとipairs
+      verdict: ipairsは番号部分だけ順に、pairsは全キーを順序不定で回る
+  summary: Luaのデータ構造はテーブル1つだけで、番号でも名前でも同じ入れ物に持てる。
+tips:
+  - 配列の先頭はt[1]と書く。0から数える言語の癖でt[0]を先頭にしない
+  - 順序が要る走査はipairs、全キー走査はpairsと使い分け、pairsの順序に頼らない
+  - 途中の要素にnilを入れると長さが不定になるので、削除は詰め直す方法を先に決める
 ---
 
 ## 概要

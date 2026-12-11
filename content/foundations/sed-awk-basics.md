@@ -23,6 +23,63 @@ quiz:
       - "cd"
     answer: 0
     explanation: "awkは、行を列に分けて処理できる。"
+visual:
+  code: |-
+    echo "alice 30" | sed 's/alice/Alice/'
+    echo "alice 30" | awk '{print $2}'
+    awk '$3 > 100 {print $1}' sales.txt
+    awk '{s += $2} END {print s}' sales.txt
+  kind: trace
+  language: bash
+  panes:
+    - vars
+    - output
+  question: 同じ1行が、sed と awk でどう変わる?
+  steps:
+    - line: 1
+      set:
+        line: '"alice 30"'
+      short: テキスト用意
+      verdict: 加工の対象は1行のテキスト。左が名前、右が数値
+    - line: 1
+      output: Alice 30
+      short: sedで置換
+      verdict: ○ sed 's/alice/Alice/' は文字列を置き換える。行の形はそのまま
+    - line: 2
+      output: '30'
+      set:
+        col1: alice
+        col2: '30'
+      short: awkで列抽出
+      verdict: ○ awk は空白で列に分け、$2 の30だけを取り出す
+    - line: 3
+      output: bob
+      set:
+        col1: bob
+        col2: '50'
+        line: '"bob 50 150" / "carol 20 80"'
+      short: 条件で絞る
+      verdict: $3 > 100 の行だけ処理する。150の bob だけが残り、80の carol は落ちる
+    - line: 4
+      output: '70'
+      set:
+        sum: '70'
+      short: 集計
+      verdict: ○ s += $2 を全行で積み、END で合計70を出す。パイプで前段の出力も渡せる
+  summary: sed は文字列の置き換え、awk は列に分けて取り出す・絞る・集計する。どちらもパイプでほかのコマンドと組み合わせる。
+  vars:
+    - id: line
+      label: 入力の行
+    - id: col1
+      label: $1(1列目)
+    - id: col2
+      label: $2(2列目)
+    - id: sum
+      label: s(合計)
+tips:
+  - sed -i の前に置換結果だけ表示して確かめると、ファイルの書き換え事故を防げる
+  - awk のプログラムはシングルクォートで囲むと、$1 をシェルに解釈されずに済む
+  - CSV を扱うときは awk -F, と区切りを指定してから列を取り出すとよい
 ---
 
 ## 概要

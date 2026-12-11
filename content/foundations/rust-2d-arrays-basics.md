@@ -15,6 +15,131 @@ operationSteps:
     note: "行を取り出すと、所有権や借用のルールが関わる"
   - label: "イテレータで全体をたどる"
     note: "iter() で、行と列を、順に取り出す"
+visual:
+  kind: grid
+  question: grid[1][2] は、どのマスを指す? 行を入れ替えると、どうなる?
+  legend:
+    - key: zero
+      label: 初期値0
+      tone: gray
+      mark: '0'
+    - key: set
+      label: 書き込んだ値
+      tone: green
+      mark: 値
+    - key: borrow
+      label: 借用中の行
+      tone: amber
+      mark: 借
+    - key: panic
+      label: 範囲外(panic)
+      tone: pink
+      mark: ×
+  rows:
+    - 行0
+    - 行1
+    - 行2
+  cols:
+    - 列0
+    - 列1
+    - 列2
+    - 列3
+  rowLabel: i
+  colLabel: '[[i32; 4]; 3] は3行4列。grid[i][j] で i 行 j 列'
+  steps:
+    - short: 配列の配列
+      cells:
+        0,0: zero
+        0,1: zero
+        0,2: zero
+        0,3: zero
+        1,0: zero
+        1,1: zero
+        1,2: zero
+        1,3: zero
+        2,0: zero
+        2,1: zero
+        2,2: zero
+        2,3: zero
+      values:
+        0,0: '0'
+        0,1: '0'
+        0,2: '0'
+        0,3: '0'
+        1,0: '0'
+        1,1: '0'
+        1,2: '0'
+        1,3: '0'
+        2,0: '0'
+        2,1: '0'
+        2,2: '0'
+        2,3: '0'
+      verdict: '[[0; 4]; 3] で3行4列すべて0。行も列も固定長'
+    - short: Vecの入れ子
+      cells:
+        0,0: set
+      values:
+        0,0: '1'
+      focus:
+        - 0,0
+      callout:
+        value: Vec<Vec<i32>>
+        label: 行ごとに独立したVec
+      verdict: ○ vec![vec![0; 4]; 3] はCloneで独立した行を3つ作る。行同士は共有しない
+    - short: アクセス
+      focus:
+        - 1,2
+      callout:
+        value: grid[1][2] = 0
+        label: 1行2列
+      verdict: grid[1][2] は真ん中の行の3列目。grid[3][0] のような範囲外は実行時にpanicする
+    - short: 行の入れ替え
+      cells:
+        0,0: borrow
+        0,1: borrow
+        0,2: borrow
+        0,3: borrow
+        1,0: borrow
+        1,1: borrow
+        1,2: borrow
+        1,3: borrow
+      focus:
+        - 0,0
+        - 1,0
+      verdict: △ 2行を同時に&mutで借りる単純な書き方は拒否される。split_at_mut(1)で分割してswapする
+    - short: 全体をたどる
+      cells:
+        0,0: set
+        0,1: set
+        0,2: set
+        0,3: set
+        1,0: set
+        1,1: set
+        1,2: set
+        1,3: set
+        2,0: set
+        2,1: set
+        2,2: set
+        2,3: set
+      focus:
+        - 0,0
+        - 0,1
+        - 0,2
+        - 0,3
+        - 1,0
+        - 1,1
+        - 1,2
+        - 1,3
+        - 2,0
+        - 2,1
+        - 2,2
+        - 2,3
+      verdict: ○ iter() で行を順に取り出し、各行の中を列順にたどれる
+  summary: 固定長は [[i32; 4]; 3]、可変長は Vec<Vec<i32>>。アクセスは grid[i][j] で、範囲外はpanic。2行同時の可変借用は split_at_mut で分ける。
+tips:
+  - 行の入れ替えで借用エラーが出たら、split_at_mutで分割してからswapするとよい。
+  - 性能が要る場面では1次元Vecに i*列数+j でアクセスする疑似2次元を検討するとよい。
+  - vec![vec![0; cols]; rows] は行が独立するので、Pythonの行共有の心配なく使える。
 ---
 
 ## 概要

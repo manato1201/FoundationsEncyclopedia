@@ -17,6 +17,149 @@ operationSteps:
     note: "別のシーンでも、同じノードとして使える"
   - label: "更新して配布する"
     note: "HDAを更新すると、使っている場所にも反映される"
+visual:
+  kind: nodes
+  question: 5個のノードの処理は、1個のカスタムノードにどうなる?
+  legend:
+    - key: inside
+      label: 内部の処理
+      tone: blue
+      mark: 内
+    - key: public
+      label: 公開パラメーター
+      tone: amber
+      mark: 公
+    - key: reuse
+      label: 再利用
+      tone: green
+      mark: 再
+  nodes:
+    - id: scatter
+      label: Scatter
+      col: 0
+      inputs: []
+      outputs:
+        - pts
+      tag: 点まき
+    - id: copy
+      label: Copy
+      col: 1
+      inputs:
+        - pts
+      outputs:
+        - geo
+      tag: 複製
+    - id: rand
+      label: Wrangle
+      col: 2
+      inputs:
+        - geo
+      outputs:
+        - geo
+      tag: ばらつき
+    - id: hda
+      label: 森HDA
+      col: 3
+      inputs:
+        - 密度
+        - 木の形
+      outputs:
+        - geo
+      tag: 1ノード
+    - id: sceneA
+      label: シーンA
+      col: 4
+      inputs:
+        - geo
+      outputs: []
+      tag: 使用
+    - id: sceneB
+      label: シーンB
+      col: 5
+      inputs:
+        - geo
+      outputs: []
+      tag: 使用
+  edges:
+    - id: e1
+      from: scatter.pts
+      to: copy.pts
+    - id: e2
+      from: copy.geo
+      to: rand.geo
+    - id: e3
+      from: hda.geo
+      to: sceneA.geo
+    - id: e4
+      from: hda.geo
+      to: sceneB.geo
+  steps:
+    - short: ネットワーク
+      verdict: ○ 点まき→複製→ばらつきの処理を作る
+      show:
+        - scatter
+        - copy
+        - rand
+      connect:
+        - e1
+        - e2
+      state:
+        scatter: inside
+        copy: inside
+        rand: inside
+      flow:
+        - e1
+        - e2
+    - short: サブネット
+      verdict: ○ 3ノードを1つのサブネットにまとめる
+      focus:
+        - scatter
+        - copy
+        - rand
+    - short: HDA保存
+      verdict: ○ デジタルアセットとして保存し、森HDAという名前を付ける
+      show:
+        - hda
+      state:
+        hda: inside
+      focus:
+        - hda
+    - short: パラメーター公開
+      verdict: ○ 密度だけを外に出す。内部の配線は触らせない
+      values:
+        hda.密度: '200'
+        hda.木の形: 松
+      state:
+        hda: public
+      focus:
+        - hda
+    - short: 再利用
+      verdict: ○ 別シーンでも同じ1ノードとして置ける
+      show:
+        - sceneA
+        - sceneB
+      connect:
+        - e3
+        - e4
+      state:
+        sceneA: reuse
+        sceneB: reuse
+      flow:
+        - e3
+        - e4
+    - short: 更新・配布
+      verdict: △ HDAを直すと使用先にも反映される。共有時は影響範囲を見る
+      values:
+        hda.密度: '300'
+      focus:
+        - hda
+        - sceneA
+        - sceneB
+  summary: HDAはネットワークを1ノードに包み、公開パラメーターだけを外へ出す再利用の仕組み。
+tips:
+  - 公開する値は、使う人が調整したいものだけに絞ると内部を壊されにくい
+  - 共有HDAを更新する前に、使用しているシーンへの影響を確かめるとよい
+  - 版の管理方法をチームで決めておくと、差分が見えない問題を避けやすい
 ---
 
 ## 概要

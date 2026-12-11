@@ -14,6 +14,126 @@ operationSteps:
     note: "performedなどのコールバックで、入力を処理する"
   - label: "再割り当てに対応する"
     note: "プレイヤーが、キーを変えられるようにする"
+visual:
+  kind: nodes
+  question: キーボードのSpaceとパッドのボタンは、どうやって同じジャンプになる?
+  legend:
+    - key: done
+      label: 入力が届く経路
+      tone: green
+      mark: ✓
+  nodes:
+    - id: kb
+      label: キーボード
+      col: 0
+      tag: DEVICE
+      tone: cyan
+      outputs:
+        - Space
+        - WASD
+    - id: pad
+      label: ゲームパッド
+      col: 0
+      tag: DEVICE
+      tone: cyan
+      outputs:
+        - ボタン
+        - 左スティック
+    - id: jump
+      label: Jumpアクション
+      col: 1
+      tag: ACTION
+      tone: blue
+      inputs:
+        - Space
+        - ボタン
+      outputs:
+        - performed
+    - id: move
+      label: Moveアクション
+      col: 1
+      tag: ACTION
+      tone: violet
+      inputs:
+        - WASD
+        - 左スティック
+      outputs:
+        - 値
+    - id: player
+      label: Playerスクリプト
+      col: 2
+      tag: CODE
+      tone: pink
+      inputs:
+        - performed
+        - 値
+  edges:
+    - id: e1
+      from: kb.Space
+      to: jump.Space
+    - id: e2
+      from: pad.ボタン
+      to: jump.ボタン
+    - id: e3
+      from: kb.WASD
+      to: move.WASD
+    - id: e4
+      from: pad.左スティック
+      to: move.左スティック
+    - id: e5
+      from: jump.performed
+      to: player.performed
+    - id: e6
+      from: move.値
+      to: player.値
+  steps:
+    - short: 導入する
+      show:
+        - kb
+        - pad
+      verdict: パッケージを入れ、プロジェクト設定で使う入力方式を切り替える
+    - short: Actionsを作る
+      show:
+        - jump
+        - move
+      verdict: Jump・Moveという「動作」をアセットに作る。キー名はまだ出てこない
+    - short: バインドする
+      connect:
+        - e1
+        - e2
+        - e3
+        - e4
+      flow:
+        - e1
+        - e2
+      verdict: Spaceとパッドのボタンの両方を、同じJumpアクションへ結びつける
+    - short: イベント受信
+      show:
+        - player
+      connect:
+        - e5
+        - e6
+      flow:
+        - e2
+        - e5
+      state:
+        jump: done
+        player: done
+      verdict: ○ どちらを押してもperformedが呼ばれ、同じOnJumpが動く
+    - short: 再割り当て
+      disconnect:
+        - e1
+      flow:
+        - e2
+        - e5
+      focus:
+        - jump
+      verdict: バインディングだけ差し替えれば、プレイヤーがキーを変えられる。コードは無変更
+  summary: 動作(アクション)と割り当て(バインディング)を分ける。デバイスが増えても、コードが見るのはアクションだけ。
+tips:
+  - performedへの購読は、OnDisableで解除まで対にして書くとリークを防げる
+  - 新旧の入力方式が混在すると二重処理になるので、プロジェクト設定を明示的に確かめる
+  - キー名をコードに直書きせず、アクション経由にしておくと再割り当てに対応しやすい
 ---
 
 ## 概要

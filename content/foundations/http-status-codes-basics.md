@@ -13,6 +13,88 @@ operationSteps:
     menuPath: "400, 401, 403, 404"
   - label: 5xxならサーバー側の問題を確認する
     menuPath: "500, 503"
+visual:
+  kind: grid
+  question: 返ってきた3桁の数字で、次に何をすべきかどう決める?
+  legend:
+    - key: ok
+      label: 成功
+      tone: green
+      mark: ○
+    - key: redir
+      label: リダイレクト
+      tone: cyan
+      mark: →
+    - key: client
+      label: クライアント側
+      tone: amber
+      mark: 客
+    - key: server
+      label: サーバー側
+      tone: pink
+      mark: サ
+  rows:
+    - 2xx
+    - 3xx
+    - 4xx
+    - 5xx
+  cols:
+    - 代表例
+    - 意味
+    - 次の一手
+  rowLabel: 先頭の桁
+  colLabel: 読み方
+  initial:
+    - - 200・201・204
+      - 成功
+      - 結果を使う
+    - - 301・304
+      - リダイレクト
+      - 移動先・保存分を使う
+    - - 400・401・403・404
+      - クライアント側
+      - リクエストを直す
+    - - 500・503
+      - サーバー側
+      - 時間を置いて再試行
+  steps:
+    - short: 2xx成功
+      verdict: ○ 200 OK、201 Created。成功として結果を使う
+      cells:
+        0,0: ok
+        0,1: ok
+        0,2: ok
+      focus:
+        - 0,0
+    - short: 3xxリダイレクト
+      verdict: 301は移動先へ、304は保存した内容を使う
+      cells:
+        1,0: redir
+        1,1: redir
+        1,2: redir
+      focus:
+        - 1,0
+    - short: 4xxクライアント
+      verdict: 401は未認証、403は権限なし。リクエスト側を直す
+      cells:
+        2,0: client
+        2,1: client
+        2,2: client
+      focus:
+        - 2,0
+    - short: 5xxサーバー
+      verdict: 500や503はサーバー側。一時的なら時間を置いて再試行する
+      cells:
+        3,0: server
+        3,1: server
+        3,2: server
+      focus:
+        - 3,0
+  summary: 先頭の桁で切り分ける。4xxは直してから、5xxは時間を置いて、が基本の次の一手。
+tips:
+  - 401と403を分け、未認証はログインへ、権限なしは案内表示へ振り分ける
+  - 入力不正に500を返さない。4xxにして原因の切り分けを誤らせない
+  - リトライは5xxやタイムアウトに限定し、4xxは再送しない
 ---
 
 ## 概要

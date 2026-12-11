@@ -23,6 +23,120 @@ quiz:
       - "実行が必ず速くなる"
     answer: 0
     explanation: "本物の部品の代わりに、偽物を渡してテストできる。"
+visual:
+  kind: graph
+  question: メール送信部品は、誰が作って誰に渡す?
+  legend:
+    - key: svc
+      label: 使う側
+      tone: blue
+      mark: 注
+    - key: bad
+      label: 中で直接作る(固定)
+      tone: pink
+      mark: ×
+    - key: iface
+      label: インターフェース
+      tone: amber
+      mark: 口
+    - key: real
+      label: 本物の部品
+      tone: green
+      mark: 本
+    - key: fake
+      label: 偽物(モック)
+      tone: violet
+      mark: 偽
+  directed: true
+  nodes:
+    - id: service
+      label: 注文処理
+      x: 50
+      'y': 20
+    - id: real
+      label: 本物メール
+      x: 85
+      'y': 75
+    - id: iface
+      label: 送信の口
+      x: 50
+      'y': 55
+      hidden: true
+    - id: boot
+      label: 起動部
+      x: 15
+      'y': 75
+      hidden: true
+    - id: fake
+      label: 偽メール
+      x: 85
+      'y': 20
+      hidden: true
+  edges:
+    - from: service
+      to: real
+    - from: service
+      to: iface
+      hidden: true
+    - from: boot
+      to: real
+      hidden: true
+    - from: boot
+      to: service
+      hidden: true
+    - from: fake
+      to: service
+      hidden: true
+  steps:
+    - short: 依存を見つける
+      nodes:
+        service: svc
+        real: real
+      edges:
+        service>real: bad
+      focus:
+        - service
+        - real
+      verdict: × 注文処理が中で本物メールを直接作ると、差し替えられない
+    - short: 口を決める
+      nodes:
+        iface: iface
+      edges:
+        service>iface: iface
+      focus:
+        - iface
+      verdict: 送信に求める動きをインターフェースとして定める
+    - short: 受け取る
+      nodes:
+        service: svc
+      edges:
+        service>real: bad
+      notes:
+        service: 引数で受け取る
+      verdict: 注文処理は部品を作らず、コンストラクタで外から受け取る
+    - short: 組み立てる
+      nodes:
+        boot: iface
+        real: real
+      edges:
+        boot>real: real
+        boot>service: real
+      focus:
+        - boot
+      verdict: ○ 起動部が本物メールを作って渡す。本番はこれで動く
+    - short: 偽物を渡す
+      nodes:
+        fake: fake
+      edges:
+        fake>service: fake
+      focus:
+        - fake
+      verdict: ○ テストでは偽メールを渡し、実際に送らずに動きを確かめる
+  summary: 使う部品は中で作らず外から渡す。本番は本物を、テストは偽物を渡せる。
+tips:
+  - DIコンテナがなくても、コンストラクタで渡すだけで差し替え可能になる
+  - 何でもインターフェースにせず、差し替える必要がある部分に絞ると複雑にならない
+  - 引数が増えすぎたら、クラスの責務が多すぎないか分割を検討するとよい
 ---
 
 ## 概要

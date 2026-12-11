@@ -23,6 +23,91 @@ quiz:
       - "ユーザーのパスワード"
     answer: 2
     explanation: "パスワードやトークンなどの秘密は、ログから漏れやすい。出力しない、または伏せる。"
+visual:
+  kind: bars
+  question: 1日のログは、レベルで絞ると何が残る?
+  approx: 件数は目安の例(システムで大きく変わる)
+  max: 10000
+  unit: 件
+  scaleLabel: 1日に出るログの件数
+  legend:
+    - key: shown
+      label: 表示される
+      tone: cyan
+      mark: ○
+    - key: hidden
+      label: 設定で出さない
+      tone: gray
+      mark: −
+    - key: masked
+      label: 秘密を伏せた
+      tone: amber
+      mark: 伏
+  bars:
+    - id: debug
+      label: DEBUG
+      tone: gray
+    - id: info
+      label: INFO
+      tone: cyan
+    - id: warn
+      label: WARNING
+      tone: amber
+    - id: error
+      label: ERROR
+      tone: pink
+    - id: critical
+      label: CRITICAL
+      tone: violet
+  steps:
+    - short: 知りたいことを決める
+      values:
+        debug: 9000
+        info: 800
+        warn: 150
+        error: 45
+        critical: 5
+      verdict: 障害のとき原因をたどる記録が要る。DEBUGが大半を占める
+    - short: レベルを付ける
+      state:
+        debug: shown
+        info: shown
+        warn: shown
+        error: shown
+        critical: shown
+      focus:
+        - error
+        - critical
+      verdict: 重要度で分ける。ERRORは失敗、CRITICALは継続が難しい重大な失敗
+    - short: 文脈を添える
+      labels:
+        info: 800件 req_id付き
+        error: 45件 order_id付き
+      focus:
+        - info
+        - error
+      verdict: 日時・リクエストID・対象IDを添えると、同じ処理の記録を結べる
+    - short: 本番はINFO以上
+      values:
+        debug: 0
+      labels:
+        debug: 0件(調査時だけ出す)
+      state:
+        debug: hidden
+      verdict: ○ 本番はINFO以上に絞り、必要な記録がDEBUGに埋もれないようにする
+    - short: 秘密を書かない
+      labels:
+        error: 45件 password=***
+      state:
+        error: masked
+      focus:
+        - error
+      verdict: × パスワードやトークンは出さない。必要なら一部を伏せる
+  summary: レベルで重要度を分け、文脈を添え、本番はINFO以上に絞る。秘密は書かない。
+tips:
+  - ERRORは対応が必要な失敗だけに使うと、本当の失敗が埋もれにくい
+  - 例外は握りつぶさず、スタックトレース付きで記録すると原因を追える
+  - ループ内のログは頻度を考え、件数が膨らまないか確かめるとよい
 ---
 
 ## 概要

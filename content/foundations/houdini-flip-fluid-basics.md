@@ -14,6 +14,108 @@ operationSteps:
     note: "粒子の位置から、表面のメッシュを作る"
   - label: "キャッシュして仕上げる"
     note: "重い計算の結果は、保存してから、質感やレンダリングへ進む"
+visual:
+  kind: grid
+  question: 粒子の水は、容器に当たってどう広がる?
+  legend:
+    - key: particle
+      label: 水の粒子
+      tone: cyan
+      mark: 粒
+    - key: wall
+      label: 容器・地面
+      tone: gray
+      mark: 器
+    - key: surface
+      label: 水面メッシュ
+      tone: blue
+      mark: 面
+  rows:
+    - 上
+    - 中上
+    - 中下
+    - 底
+  cols:
+    - x0
+    - x1
+    - x2
+    - x3
+    - x4
+    - x5
+  steps:
+    - short: 元の形
+      verdict: ○ 水の塊を粒子の集まりとして置く
+      cells:
+        0,1: particle
+        0,2: particle
+        1,1: particle
+        1,2: particle
+      values:
+        0,1: ・
+        0,2: ・
+        1,1: ・
+        1,2: ・
+    - short: 容器
+      verdict: ○ 地面と壁をコライダーにする。当たる相手が要る
+      cells:
+        3,0: wall
+        3,1: wall
+        3,2: wall
+        3,3: wall
+        3,4: wall
+        3,5: wall
+        2,5: wall
+      values:
+        3,0: 床
+        3,5: 床
+        2,5: 壁
+    - short: 計算
+      verdict: ○ 粒子が落ちて床で横に広がり、壁で止まる
+      clear: true
+      cells:
+        3,0: wall
+        3,1: wall
+        3,2: wall
+        3,3: wall
+        3,4: wall
+        3,5: wall
+        2,5: wall
+        2,1: particle
+        2,2: particle
+        2,3: particle
+        2,4: particle
+      values:
+        3,0: 床
+        3,5: 床
+        2,5: 壁
+        2,1: ・
+        2,2: ・
+        2,3: ・
+        2,4: ・
+      focus:
+        - 2,4
+    - short: 水面を作る
+      verdict: ○ 粒子の位置から表面メッシュを作り、水らしく見せる
+      cells:
+        2,1: surface
+        2,2: surface
+        2,3: surface
+        2,4: surface
+      values:
+        2,1: 面
+        2,2: 面
+        2,3: 面
+        2,4: 面
+    - short: キャッシュ
+      verdict: ○ 重い計算は保存してから質感とレンダリングへ進む
+      focus:
+        - 2,2
+        - 2,3
+  summary: FLIPは粒子で動きを計算し、最後に粒子から水面メッシュを作る。
+tips:
+  - まず粒子数を少なくして流れを確かめ、決まってから密度を上げるとよい
+  - 途中フレームだけ直せないので、変更したら最初から計算し直す前提で段取りする
+  - 水が容器をすり抜ける場合は、コライダーの設定と粒子の細かさを確かめる
 ---
 
 ## 概要

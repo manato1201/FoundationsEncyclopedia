@@ -15,6 +15,75 @@ operationSteps:
     note: "共通の機能を、C++で作る"
   - label: "Blueprintで拡張する"
     note: "C++のクラスを継承して、値や見た目を調整する"
+visual:
+  items:
+    - id: base
+      label: AEnemyBase(C++)
+      note: 体力管理と攻撃の骨組み
+    - hidden: true
+      id: slime
+      label: BP_Slime
+      parent: base
+    - hidden: true
+      id: dragon
+      label: BP_Dragon
+      parent: base
+    - hidden: true
+      id: prop
+      label: UPROPERTYで公開
+      note: Blueprintから触れる印
+      parent: base
+  kind: tree
+  legend:
+    - key: cpp
+      label: C++の基盤
+      mark: C
+      tone: blue
+    - key: bp
+      label: Blueprintで調整
+      mark: B
+      tone: green
+  mode: tree
+  question: 敵の基盤と数値調整は、どちらに置く?
+  steps:
+    - short: 目的を考える
+      state:
+        base: cpp
+      values:
+        base: '100'
+      verdict: 素早い試作か、性能と構造かで置き場所が変わる
+    - reveal:
+        - slime
+      short: Blueprint向き
+      state:
+        slime: bp
+      values:
+        slime: '30'
+      verdict: 見た目と数値の調整はBlueprintが速く、スライムは体力30にできる
+    - focus:
+        - base
+      short: C++向き
+      verdict: 重い計算と基盤クラスは、型安全で高速なC++に置く
+    - reveal:
+        - prop
+      short: 基盤を作る
+      state:
+        prop: cpp
+      verdict: MaxHealth=100とTakeDamageをC++で作り、マクロで公開する
+    - reveal:
+        - dragon
+      short: 継承して拡張
+      state:
+        dragon: bp
+      values:
+        dragon: '500'
+      verdict: ○ BP_Dragonは継承して体力500と見た目だけを変える
+  summary: C++で基盤、Blueprintで継承して調整。排他ではなく組み合わせが一般的。
+  valueLabel: MaxHealth
+tips:
+  - Blueprintから触れない変数や関数は、UPROPERTYやUFUNCTIONの公開忘れをまず確かめる
+  - 毎フレーム大量に実行される処理はC++側に置き、Blueprintは調整と演出に絞るとよい
+  - 同じ機能を両方で直さないよう、どちらが正のロジックかをチームで決めておくとよい
 ---
 
 ## 概要

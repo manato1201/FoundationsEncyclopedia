@@ -14,6 +14,102 @@ operationSteps:
     note: 依存のない作業は、同時に実行できる。複数のコアや、複数のマシンで実行できる
   - label: 結果と失敗を確認する
     note: 完了したワークアイテムと、失敗したものを確認して、必要なものだけ再実行する
+visual:
+  kind: graph
+  question: 依存のない作業は、どう並列に進む?
+  directed: true
+  legend:
+    - key: wait
+      label: 待ち
+      tone: gray
+      mark: 待
+    - key: run
+      label: 実行中
+      tone: amber
+      mark: 実
+    - key: done
+      label: 完了
+      tone: green
+      mark: 完
+    - key: fail
+      label: 失敗
+      tone: pink
+      mark: 失
+  nodes:
+    - id: a1
+      label: 条件A
+      x: 15
+      'y': 20
+    - id: a2
+      label: 条件B
+      x: 15
+      'y': 50
+    - id: a3
+      label: 条件C
+      x: 15
+      'y': 80
+    - id: sim
+      label: シミュ
+      x: 50
+      'y': 50
+    - id: render
+      label: レンダ
+      x: 85
+      'y': 50
+  edges:
+    - from: a1
+      to: sim
+    - from: a2
+      to: sim
+    - from: a3
+      to: sim
+    - from: sim
+      to: render
+  steps:
+    - short: ワークアイテム
+      verdict: ○ 条件A・B・Cの3つの作業単位を作る
+      nodes:
+        a1: wait
+        a2: wait
+        a3: wait
+      focus:
+        - a1
+        - a2
+        - a3
+    - short: ノードをつなぐ
+      verdict: ○ シミュレーションとレンダリングの処理をつなぐ
+      nodes:
+        sim: wait
+        render: wait
+    - short: 依存関係
+      verdict: ○ レンダリングはシミュレーションの後、と順序が決まる
+      focus:
+        - sim
+        - render
+    - short: 並列実行
+      verdict: ○ 依存のないA・B・Cは同時に走る
+      nodes:
+        a1: run
+        a2: run
+        a3: run
+      focus:
+        - a1
+        - a2
+        - a3
+    - short: 結果と失敗
+      verdict: △ Bだけ失敗。完了分は残し、Bだけ再実行する
+      nodes:
+        a1: done
+        a2: fail
+        a3: done
+        sim: run
+      focus:
+        - a2
+  summary: PDGは作業をワークアイテムに分け、依存のないものを並列に、失敗したものだけ再実行する。
+tips:
+  - 保存先が重なると上書きされるので、作業ごとに名前が変わる設定か確かめる
+  - 並列数を上げすぎるとメモリが膨らむので、同時に動かす数を調整するとよい
+  - 失敗した作業だけ再実行する前に、前工程の結果が残っているか確かめる
 ---
 
 ## 概要

@@ -15,6 +15,151 @@ operationSteps:
     note: "多次元は [i, j]、ジャグは [i][j] と書く"
   - label: "用途で選ぶ"
     note: "行の長さが同じなら多次元、違うならジャグ配列を使う"
+visual:
+  kind: grid
+  question: int[,] と int[][] は、形がどう違う?
+  legend:
+    - key: rect
+      label: 多次元配列のマス
+      tone: green
+      mark: 矩
+    - key: jag
+      label: ジャグ配列のマス
+      tone: amber
+      mark: ギ
+    - key: none
+      label: マス自体がない
+      tone: gray
+      mark: −
+    - key: access
+      label: アクセス先
+      tone: blue
+      mark: →
+  rows:
+    - 行0
+    - 行1
+    - 行2
+  cols:
+    - 列0
+    - 列1
+    - 列2
+    - 列3
+  rowLabel: 行
+  colLabel: 列
+  initial:
+    - - '1'
+      - '0'
+      - '0'
+      - '0'
+    - - '0'
+      - '0'
+      - '0'
+      - '0'
+    - - '0'
+      - '0'
+      - '0'
+      - '99'
+  steps:
+    - short: 2種類
+      cells:
+        0,0: rect
+        2,3: rect
+      focus:
+        - 0,0
+        - 2,3
+      callout:
+        value: 3行×4列
+        label: int[3, 4] の形
+      verdict: 2次元データの表現は int[,] と int[][] の2種類。まず形の違いを見る
+    - short: 長方形
+      cells:
+        0,0: rect
+        0,1: rect
+        0,2: rect
+        0,3: rect
+        1,0: rect
+        1,1: rect
+        1,2: rect
+        1,3: rect
+        2,0: rect
+        2,1: rect
+        2,2: rect
+        2,3: rect
+      callout:
+        value: Length = 12
+        label: 全要素数(3×4)
+      verdict: ○ 多次元配列は全行が同じ長さの長方形で、1つの塊として確保される
+    - short: ジャグ
+      values:
+        0,2: ''
+        0,3: ''
+        1,0: '1'
+        1,1: '2'
+        1,2: '3'
+        1,3: '4'
+        2,0: '1'
+        2,1: ''
+        2,2: ''
+        2,3: ''
+      cells:
+        0,0: jag
+        0,1: jag
+        0,2: none
+        0,3: none
+        1,0: jag
+        1,1: jag
+        1,2: jag
+        1,3: jag
+        2,0: jag
+        2,1: none
+        2,2: none
+        2,3: none
+      callout:
+        value: 2 / 4 / 1
+        label: 行ごとの長さ
+      verdict: ジャグ配列は行ごとに別の配列。長さが 2・4・1 と違ってもよい
+    - short: アクセス
+      cells:
+        1,3: access
+      focus:
+        - 1,3
+      callout:
+        value: jagged[1][3] = 4
+        label: ジャグ配列の書き方
+      verdict: 多次元は grid[2, 3]、ジャグは jagged[1][3]。角括弧の書き方が違う
+    - short: 選ぶ
+      values:
+        0,0: '1'
+        0,1: '0'
+        0,2: '0'
+        0,3: '0'
+        1,0: '0'
+        1,1: '0'
+        1,2: '0'
+        1,3: '0'
+        2,0: '0'
+        2,1: '0'
+        2,2: '0'
+        2,3: '99'
+      cells:
+        0,0: rect
+        0,1: rect
+        0,2: rect
+        0,3: rect
+        1,0: rect
+        1,1: rect
+        1,2: rect
+        1,3: rect
+        2,0: rect
+        2,1: rect
+        2,2: rect
+        2,3: rect
+      verdict: ○ タイルマップのように必ず矩形なら多次元、行の長さが変わるならジャグを選ぶ
+  summary: int[,] は全行同じ長さの長方形で [i, j]、int[][] は行ごとに長さが違う配列の配列で [i][j]。データの形で選ぶ。
+tips:
+  - 走査の二重ループは GetLength(0) が行数、GetLength(1) が列数と声に出して確かめると取り違えにくい。
+  - Length は行数ではなく全要素数なので、行数が必要な場面では GetLength(0) を使うとよい。
+  - 大きなグリッドで速度が要るなら、連続した塊になる多次元配列を候補に入れて測るとよい。
 ---
 
 ## 概要

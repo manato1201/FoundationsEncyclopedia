@@ -15,6 +15,59 @@ operationSteps:
     note: "入力と出力の型が、結びつく"
   - label: "制約で範囲を絞る"
     note: "T extends ... で、使える型を限定する"
+visual:
+  kind: trace
+  question: firstElementに数値と文字列を渡すと、戻り値の型はどうなる?
+  language: typescript
+  code: |-
+    function firstElement<T>(list: T[]): T | undefined {
+      return list[0];
+    }
+    const firstNumber = firstElement([1, 2, 3]);
+    const firstName = firstElement(["Alice", "Bob"]);
+    function getName<T extends { name: string }>(item: T) {
+      return item.name;
+    }
+  vars:
+    - id: t
+      label: T
+    - id: fn
+      label: firstNumber
+    - id: fs
+      label: firstName
+  panes:
+    - vars
+  steps:
+    - short: 型引数
+      line: 1
+      set:
+        t: 未定
+      verdict: <T>は呼び出し時に決まる型パラメータとして宣言される
+    - short: 処理を書く
+      line: 2
+      verdict: list[0]を返す処理は、要素の型に依存しない共通の書き方になる
+    - short: 型が決まる
+      line: 4
+      set:
+        t: number
+        fn: 1 (number|undefined)
+      verdict: ○ [1,2,3]からTはnumberと推論され、結果は1になる
+    - short: 型安全
+      line: 5
+      set:
+        t: string
+        fs: '"Alice" (string|undefined)'
+      verdict: ○ 文字列の配列ではTがstringになり、入力と出力が結びつく
+    - short: 制約
+      line: 6
+      set:
+        t: '{name:string}を満たす型'
+      verdict: △ T extends制約で、nameを持つ型だけに限定して安全に触れる
+  summary: 型を引数として受け取り、anyに頼らず入力と出力の型を結びつける。
+tips:
+  - ジェネリック関数の中でプロパティに触れないときは、T extendsで必要な形の制約を足すとよい
+  - 型パラメータを増やして推論が効かなくなったら、呼び出し側で明示指定が要る形になっていないか確かめる
+  - 実行時の型分岐が要る場面では型消去を思い出し、タグ付きユニオンなど別の手段と組み合わせるとよい
 ---
 
 ## 概要

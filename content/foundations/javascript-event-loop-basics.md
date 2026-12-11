@@ -15,6 +15,97 @@ operationSteps:
     note: "イベントループが、スタックが空かを確認する"
   - label: "キューから取り出して実行する"
     note: "空になったら、キューの先頭を、実行する"
+visual:
+  arrows: false
+  items:
+    - id: log1
+      label: '"1"の表示'
+    - id: timer
+      label: '"2"のタイマー'
+    - id: promise
+      label: '"3"のthen'
+    - id: log4
+      label: '"4"の表示'
+  kind: zones
+  legend:
+    - key: wait
+      label: 待ち行列
+      mark: 待
+      tone: amber
+    - key: done
+      label: 実行済み
+      mark: 済
+      tone: green
+  question: 1、2、3、4 の表示は、なぜ 1、4、3、2 の順になる?
+  steps:
+    - highlight:
+        - log1
+        - log4
+      place:
+        log1: done
+        log4: stack
+        promise: stack
+        timer: stack
+      short: 同期を実行
+      state:
+        log1: done
+      verdict: 同期の "1" は即座に出力され、"4" も同じ流れで実行される
+    - highlight:
+        - timer
+      place:
+        log4: done
+        timer: outside
+      short: 外へ預ける
+      state:
+        log4: done
+      verdict: setTimeout の "2" は外へ預けられ、同期の "4" が先に出力される
+    - highlight:
+        - timer
+        - promise
+      place:
+        promise: micro
+        timer: macro
+      short: キューに入る
+      state:
+        promise: wait
+        timer: wait
+      verdict: '"3" はマイクロタスク、"2" はマクロタスクの待ち行列に並ぶ'
+    - short: 空を待つ
+      verdict: スタックが空になったら、まずマイクロタスクの "3" が優先される
+      zoneFocus:
+        - stack
+        - micro
+    - highlight:
+        - promise
+        - timer
+      place:
+        promise: done
+        timer: done
+      short: 取り出して実行
+      state:
+        promise: done
+        timer: done
+      verdict: ○ "3" の後に "2" が実行され、出力順は 1、4、3、2 になる
+  summary: 同期コードの後にマイクロタスク、最後にマクロタスクが実行されるため、出力は 1、4、3、2 になる。
+  zones:
+    - id: stack
+      label: コールスタック
+      note: 今すぐ実行
+    - id: outside
+      label: 外へ預ける
+      note: タイマー等
+    - id: micro
+      label: マイクロタスク
+      note: Promise
+    - id: macro
+      label: マクロタスク
+      note: setTimeout
+    - id: done
+      label: 出力済み
+tips:
+  - setTimeout(fn, 0)は即時実行でないので、順序は同期とマイクロタスクの後と考える
+  - マイクロタスクを生成し続ける処理は再描画を止めるので、分け方を確かめるとよい
+  - Node.jsはprocess.nextTickなど独自のキューを持つので、環境の違いを確かめて使う
 ---
 
 ## 概要

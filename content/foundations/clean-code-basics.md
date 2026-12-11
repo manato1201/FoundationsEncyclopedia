@@ -13,6 +13,112 @@ operationSteps:
     note: 条件を満たさない場合は早めに関数を抜ける
   - label: マジックナンバーを定数に置き換える
     note: "if (age > 18) ではなく if (age > ADULT_AGE) のようにする"
+visual:
+  kind: compare
+  question: 同じ割引率の計算は、書き方で読みやすさがどう変わる?
+  columns:
+    - id: before
+      label: 読みにくい書き方
+      tag: BEFORE
+      tone: pink
+      units:
+        count: 8
+        cols: 4
+        label: 読むときに追う要素
+    - id: after
+      label: 読みやすい書き方
+      tag: AFTER
+      tone: green
+      units:
+        count: 8
+        cols: 4
+        label: 読むときに追う要素
+  steps:
+    - short: 名前
+      cells:
+        before:
+          lit: 8
+          order: all
+          mark: poor
+          text: d や x では意味が分からない
+          note: 定義まで戻って読む
+        after:
+          lit: 3
+          order: row
+          mark: good
+          text: daysSinceLastLogin と書く
+          note: 名前だけで意味が伝わる
+      verdict: ○ 意図が伝わる名前にすると、定義を追わずに読める
+    - short: 小さな関数
+      cells:
+        before:
+          lit: 8
+          order: all
+          mark: poor
+          text: 1関数で判定も計算も表示もする
+        after:
+          lit: 3
+          order: row
+          mark: good
+          text: 1関数は1つのことだけ
+          note: 割引率を返すだけに絞る
+      verdict: 関数を小さく保つと、直す場所をすぐ特定できる
+    - short: 早期return
+      cells:
+        before:
+          lit: 8
+          order: diagonal
+          mark: poor
+          text: ifが3重にネストする
+          note: 条件の組み合わせを追う
+        after:
+          lit: 2
+          order: row
+          mark: good
+          text: 非アクティブなら即return 0
+          note: ガード節で浅くする
+      verdict: ○ 条件を満たさない場合は早めに抜け、ネストを浅くする
+    - short: 定数化
+      cells:
+        before:
+          lit: 6
+          order: all
+          mark: fair
+          text: age > 18 の18は何の数か不明
+        after:
+          lit: 2
+          order: row
+          mark: good
+          text: age > ADULT_AGE と書く
+          note: 意味のある名前の定数
+      verdict: マジックナンバーを定数にすると、数の意味と変更箇所が分かる
+  summary:
+    title: 読む時間を減らす習慣
+    columns:
+      - 読みにくい
+      - 読みやすい
+    rows:
+      - label: 名前
+        cells:
+          - × d
+          - ○ daysSinceLastLogin
+      - label: 関数
+        cells:
+          - △ 何でもやる
+          - ○ 1つのことだけ
+      - label: 分岐
+        cells:
+          - × 深いネスト
+          - ○ 早期return
+      - label: 数値
+        cells:
+          - △ 18
+          - ○ ADULT_AGE
+    note: コメントはコードの言い直しでなく、なぜそうしたかを書く。
+tips:
+  - 変数名に迷ったら、その値を何に使うかを声に出して読むと名前が決まりやすい
+  - 同じコードが3回出てから共通化を検討すると、早すぎる抽象化を避けられる
+  - コメントは「何をしているか」でなく「なぜそうしたか」に絞ると保守しやすい
 ---
 
 ## 概要

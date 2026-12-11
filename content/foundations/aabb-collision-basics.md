@@ -23,6 +23,125 @@ quiz:
       - "中心どうしの距離が0でないとき"
     answer: 1
     explanation: "重なるには全軸で範囲が重なる必要がある。1つの軸でも離れていれば、衝突していない。"
+visual:
+  kind: grid
+  question: 箱どうしが重なったと言えるのは、どの軸がそろったとき?
+  legend:
+    - key: player
+      label: プレイヤーの箱 x:0〜2 y:0〜2
+      tone: blue
+      mark: P
+    - key: enemy
+      label: 敵の箱 x:1〜3 y:1〜3
+      tone: pink
+      mark: E
+    - key: overlap
+      label: 重なった部分
+      tone: green
+      mark: ○
+    - key: apart
+      label: 離れている軸
+      tone: amber
+      mark: ×
+  rows:
+    - y=3
+    - y=2
+    - y=1
+    - y=0
+  cols:
+    - x=0
+    - x=1
+    - x=2
+    - x=3
+    - x=4
+    - x=5
+  rowLabel: 'y'
+  colLabel: x
+  steps:
+    - short: 箱で囲む
+      cells:
+        1,0: player
+        1,1: player
+        1,2: player
+        2,0: player
+        2,1: player
+        2,2: player
+        3,0: player
+        3,1: player
+        3,2: player
+      values:
+        1,0: P
+        1,1: P
+        1,2: P
+        2,0: P
+        2,1: P
+        2,2: P
+        3,0: P
+        3,1: P
+        3,2: P
+      verdict: 形が複雑でも、x・yの最小値と最大値の箱で近似する
+    - short: x軸を見る
+      cells:
+        0,1: enemy
+        0,2: enemy
+        0,3: enemy
+        1,3: enemy
+        2,3: enemy
+      values:
+        0,1: E
+        0,2: E
+        0,3: E
+        1,3: E
+        2,3: E
+      focus:
+        - 3,1
+        - 3,2
+      callout:
+        value: x:1〜2
+        label: 重なる範囲
+      verdict: ○ x軸は0〜2と1〜3が1〜2で重なる
+    - short: y軸を見る
+      focus:
+        - 1,0
+        - 2,0
+      callout:
+        value: y:1〜2
+        label: 重なる範囲
+      verdict: ○ y軸も0〜2と1〜3が1〜2で重なる
+    - short: 全軸で重なる
+      cells:
+        1,1: overlap
+        1,2: overlap
+        2,1: overlap
+        2,2: overlap
+      values:
+        1,1: ○
+        1,2: ○
+        2,1: ○
+        2,2: ○
+      focus:
+        - 1,1
+        - 1,2
+        - 2,1
+        - 2,2
+      verdict: ○ 全軸で重なったので衝突。1軸でも離れれば、その時点で不成立
+    - short: 処理する
+      cells:
+        1,1: apart
+        1,2: apart
+        2,1: apart
+        2,2: apart
+      values:
+        1,1: 押
+        1,2: 押
+        2,1: 押
+        2,2: 押
+      verdict: 重なりを解くよう押し戻す、ダメージやイベントを出す
+  summary: AABBは全軸で範囲が重なるときだけ衝突。1軸でも離れていれば、残りを調べずに打ち切れる。
+tips:
+  - 境界で接しただけを衝突にするかは<=か<かで決まるので、仕様を先に決めてテストで固定するとよい
+  - 回転する物のAABBは見た目より大きくなるので、当たりが広く感じたら箱の大きさを画面に描いて確かめる
+  - 弾のように速い物は1フレームですり抜けるので、移動量が相手の厚みを超える場合は軌跡で判定するとよい
 ---
 
 ## 概要

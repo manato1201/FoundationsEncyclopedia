@@ -23,6 +23,112 @@ quiz:
       - "--rm"
     answer: 0
     explanation: "`-p ホスト:コンテナ` でポートを公開する。"
+visual:
+  items:
+    - id: web
+      label: web (nginx:80)
+    - id: db
+      label: db (postgres)
+    - id: req
+      label: HTTPリクエスト
+    - id: query
+      label: '"db" への接続'
+  kind: zones
+  legend:
+    - key: iso
+      label: 独立したネットワーク
+      mark: 隔
+      tone: violet
+    - key: pub
+      label: 公開されたポート
+      mark: ○
+      tone: green
+    - key: name
+      label: 名前で到達
+      mark: 名
+      tone: blue
+  question: 外のブラウザから、コンテナの中のnginxに届く?
+  steps:
+    - place:
+        db: mynet
+        req: outside
+        web: mynet
+      short: 独立した網
+      state:
+        db: iso
+        web: iso
+      verdict: webもdbも、ホストとは別の独立したネットワーク空間と内部IPを持つ。このままでは外から届かない
+      zoneFocus:
+        - mynet
+    - highlight:
+        - web
+        - db
+      short: ブリッジ接続
+      verdict: 2つとも仮想ネットワークmynetにつながっているので、コンテナ同士は通信できる
+      zoneFocus:
+        - mynet
+    - highlight:
+        - web
+      short: '-p 8080:80'
+      state:
+        web: pub
+      verdict: '-p 8080:80でホストの8080とwebの80がつながり、公開されて初めて外から届くようになる'
+      zoneFocus:
+        - host
+    - highlight:
+        - req
+        - web
+      place:
+        req: host
+      short: 外部アクセス
+      verdict: ○ 外部→ホスト8080→webの80へ転送される。dbのポートは公開していないので外からは届かない
+    - highlight:
+        - query
+        - db
+      place:
+        query: mynet
+        req: mynet
+      short: 名前で通信
+      state:
+        db: name
+        query: name
+      verdict: webからdbへはlocalhostではなく名前"db"で接続する。localhostはweb自身を指す
+  summary:
+    columns:
+      - 経路
+      - つなぎ方
+      - 届く範囲
+    note: 公開するポートは必要なものだけに絞る。ホスト側が使用中だと起動に失敗する。
+    rows:
+      - cells:
+          - '-p 8080:80 で公開'
+          - ホスト経由で転送
+          - 公開したポートだけ
+        label: 外部→web
+      - cells:
+          - 同じmynetに接続
+          - 名前"db"で呼び出す
+          - ネットワーク内だけ
+        label: web→db
+      - cells:
+          - 公開していない
+          - 経路がない
+          - × 届かない
+        label: 外部→db
+  zones:
+    - id: outside
+      label: 外部
+      note: ブラウザなど、ホストの外
+    - id: host
+      label: ホスト
+      note: ポート8080で待ち受ける
+    - id: mynet
+      label: ブリッジ mynet
+      note: コンテナ同士をつなぐ仮想ネットワーク
+tips:
+  - コンテナ同士がつながらないときは、localhostを書いていないか、相手の名前で接続しているか確かめる
+  - 公開ポートは外部に開く入口なので、DBなど内部専用のものには-pを付けないとよい
+  - 起動失敗がポート競合かどうかは、ホスト側8080を先に使っているプロセスがないか確かめる
 ---
 
 ## 概要

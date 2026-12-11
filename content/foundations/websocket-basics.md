@@ -13,6 +13,98 @@ operationSteps:
     note: 以後どちらからでも自由なタイミングでメッセージを送信できる
   - label: 接続が切断される
     note: どちらかが明示的に閉じるか、ネットワーク断で切断される
+visual:
+  kind: timeline
+  question: チャットの新着は、聞きに行かなくてもどう届く?
+  duration: 10
+  unit: 秒
+  tick: 2
+  tracks:
+    - id: conn
+      label: 接続
+      tone: cyan
+    - id: msg
+      label: メッセージ
+      tone: violet
+  spans:
+    - id: ws
+      from: 1
+      to: 9
+      label: 1本の接続を維持
+      track: conn
+      tone: green
+      hidden: true
+  events:
+    - id: hs
+      t: 0
+      label: 'Upgrade: websocket'
+      track: conn
+      hidden: true
+    - id: open
+      t: 1
+      label: 切り替え許可
+      track: conn
+      hidden: true
+    - id: c1
+      t: 3
+      label: クライアント→こんにちは
+      track: msg
+      hidden: true
+    - id: s1
+      t: 5
+      label: サーバー→新着
+      track: msg
+      hidden: true
+    - id: c2
+      t: 7
+      label: クライアント→返信
+      track: msg
+      hidden: true
+    - id: close
+      t: 9
+      label: 切断
+      track: conn
+      hidden: true
+  steps:
+    - short: HTTPで開始
+      verdict: 通常のHTTPリクエストにUpgradeヘッダを付け、切り替えを要求する
+      playhead: 0
+      reveal:
+        - hs
+      focus:
+        - hs
+    - short: 切り替え許可
+      verdict: ○ 成功すると、同じ接続がWebSocket接続に切り替わる
+      playhead: 1
+      reveal:
+        - open
+        - ws
+      focus:
+        - ws
+    - short: 双方向に送る
+      verdict: ○ 接続を維持したまま、どちらからでも自由なタイミングで送れる
+      playhead: 7
+      reveal:
+        - c1
+        - s1
+        - c2
+      focus:
+        - s1
+      callout:
+        value: 双方向
+        label: 聞きに行かなくても届く
+    - short: 切断される
+      verdict: 明示的な終了かネットワーク断で切れる。再接続は自前で用意する
+      playhead: 9
+      reveal:
+        - close
+      focus:
+        - close
+  summary: ハンドシェイク後は1本の接続を維持し、双方向に送り合える。切断の検知と再接続はアプリ側の仕事。
+tips:
+  - 切断時に自動で再接続する処理を入れ、通信が止まったままにしない
+  - ロードバランサーやプロキシがWebSocketに対応しているか先に確かめる
+  - 接続が状態を持つため、同じクライアントを同じサーバーへ寄せる設計にする
 ---
 
 ## 概要

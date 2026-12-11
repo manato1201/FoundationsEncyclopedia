@@ -14,6 +14,96 @@ operationSteps:
     note: "同じ種類のデータを、連続して並べ、まとめて高速に処理する"
   - label: "Job SystemとBurstで高速化する"
     note: "並列処理とコンパイルの最適化を組み合わせて、さらに速くする"
+visual:
+  kind: compare
+  question: 敵が1万体いたら、データの並び方は処理をどう変える?
+  columns:
+    - id: go
+      label: 従来(GameObject)
+      tag: OBJECT
+      tone: amber
+      units:
+        count: 16
+        cols: 4
+        label: メモリ上のデータ(散らばる)
+    - id: ecs
+      label: ECS
+      tag: DATA
+      tone: cyan
+      units:
+        count: 16
+        cols: 4
+        label: 同じ種類が連続して並ぶ
+  steps:
+    - short: 課題を知る
+      cells:
+        go:
+          lit: 16
+          order: diagonal
+          mark: poor
+          text: オブジェクトごとにスクリプト
+          note: 数が極端に多いと重い
+        ecs:
+          lit: 0
+          order: all
+          text: まだ使っていない
+      verdict: 1万体を1つずつ回すと、データが散らばっていて読み取りが遅い
+    - short: 分ける
+      cells:
+        go:
+          lit: 16
+          order: diagonal
+          text: データと処理が同じ場所
+        ecs:
+          lit: 8
+          order: row
+          text: データと処理を分ける
+          note: コンポーネントとシステム
+      verdict: ECSでは、データ(コンポーネント)と処理(システム)を分ける
+    - short: エンティティ
+      cells:
+        go:
+          lit: 16
+          order: diagonal
+          text: 見た目も動きも1つの塊
+        ecs:
+          lit: 12
+          order: row
+          text: 識別子+データの組み合わせ
+          note: 位置・速度・体力など
+      verdict: エンティティはただの識別子。性質は持っているデータの組み合わせで決まる
+    - short: まとめて処理
+      cells:
+        go:
+          lit: 16
+          order: diagonal
+          mark: fair
+          text: 散らばったデータを拾い集める
+        ecs:
+          lit: 16
+          order: row
+          mark: good
+          text: 連続したデータを順に処理
+      verdict: ○ 同じ種類のデータが連続するので、システムがまとめて高速に処理できる
+    - short: 並列と最適化
+      cells:
+        go:
+          lit: 16
+          order: diagonal
+          mark: fair
+          text: メインスレッド中心
+        ecs:
+          lit: 16
+          order: all
+          mark: good
+          text: Job System+Burst
+          note: 並列処理と機械語の最適化
+      verdict: ○ 並列化とコンパイル最適化を重ねる。ただし同種が大量の場面で効く設計
+  summary: データ中心に並べ替えて、まとめて・並列に処理するのがDOTS。少量のオブジェクトには従来方式で足りる。
+tips:
+  - 同種オブジェクトが大量にないゲームでは、学習負担に見合わないので導入前に規模を確かめる
+  - GameObject中心の考え方と大きく違うので、小さい試作で感触を確かめてから本採用するとよい
+  - APIは版で変わることがあるので、使っている版のドキュメントで書き方を確かめる
 ---
 
 ## 概要

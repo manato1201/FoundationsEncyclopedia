@@ -11,6 +11,104 @@ operationSteps:
   - label: 関数が実行される
   - label: 処理が終わると環境が破棄される
     note: 状態を保持しないステートレスな前提で設計する必要がある
+visual:
+  approx: 時間は説明用の目安
+  duration: 10
+  events:
+    - hidden: true
+      id: req
+      label: リクエスト到着
+      t: 1
+      track: env
+  kind: timeline
+  legend:
+    - key: cold
+      label: 起動(コールドスタート)
+      mark: 起
+      tone: amber
+    - key: run
+      label: 関数の実行
+      mark: 実
+      tone: green
+    - key: gone
+      label: 環境の破棄
+      mark: 消
+      tone: gray
+  question: しばらく呼ばれていない関数は、どう動く?
+  spans:
+    - from: 1
+      hidden: true
+      id: boot
+      label: 環境を起動
+      to: 4
+      tone: amber
+      track: env
+    - from: 4
+      hidden: true
+      id: exec
+      label: 関数を実行
+      to: 6
+      tone: green
+      track: env
+    - from: 4
+      hidden: true
+      id: execbill
+      label: 実行時間に課金
+      to: 6
+      tone: amber
+      track: bill
+    - from: 6
+      hidden: true
+      id: dispose
+      label: 環境を破棄
+      to: 8
+      tone: gray
+      track: env
+  steps:
+    - playhead: 1
+      reveal:
+        - req
+      short: リクエスト
+      verdict: リクエストが届く。サーバーの台数や場所は意識しない
+    - focus:
+        - boot
+      playhead: 4
+      reveal:
+        - boot
+      short: 起動
+      verdict: △ しばらく呼ばれていない関数は、環境の起動に余分な時間がかかる
+    - focus:
+        - exec
+      playhead: 6
+      reveal:
+        - exec
+        - execbill
+      short: 実行
+      verdict: 関数が実行され、応答を返す。課金は呼び出しと実行時間の分
+    - callout:
+        label: 呼ばれない間の費用
+        value: 0円
+      focus:
+        - dispose
+      playhead: 8
+      reveal:
+        - dispose
+      short: 破棄
+      verdict: ○ 処理が終わると環境は破棄される。状態は外部に保存しておく
+  summary: 呼ばれたときだけ環境が起動して実行され、終われば消える。状態を持たない設計と、実行時間の上限が前提になる。
+  tick: 2
+  tracks:
+    - id: env
+      label: 実行環境
+      tone: cyan
+    - id: bill
+      label: 課金の対象
+      tone: amber
+  unit: 秒
+tips:
+  - 応答の速さが要る関数は、間隔を空けて呼んだときの初回時間を測って確かめるとよい
+  - 関数の中で作ったデータは次回残らない前提で、保存先を外部に決めてから書く
+  - 長くかかる処理は、実行時間の上限に当たる前にキューで分ける形を検討する
 ---
 
 ## 概要

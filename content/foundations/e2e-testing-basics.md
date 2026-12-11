@@ -13,6 +13,90 @@ operationSteps:
     note: 期待した要素が表示されているか、テキストが正しいかを確認する
   - label: 結果をレポートする
     note: 成功・失敗をCIパイプラインに報告する
+visual:
+  kind: sequence
+  question: 検索して詳細ページを開く流れは、どう確かめる?
+  legend:
+    - key: op
+      label: ブラウザ操作
+      tone: blue
+      mark: 操
+    - key: check
+      label: 画面の検証
+      tone: green
+      mark: ○
+    - key: report
+      label: CIへ報告
+      tone: amber
+      mark: 報
+  actors:
+    - id: test
+      label: テスト
+      note: Playwright等
+    - id: browser
+      label: ブラウザ
+      note: 実物・ヘッドレス
+    - id: app
+      label: アプリ
+    - id: ci
+      label: CI
+  messages:
+    - id: launch
+      from: test
+      to: browser
+      label: ブラウザを起動
+      key: op
+    - id: goto
+      from: browser
+      to: app
+      label: トップページを開く
+      key: op
+    - id: search
+      from: browser
+      to: app
+      label: 「Docker」と入力し検索
+      key: op
+    - id: click
+      from: browser
+      to: app
+      label: 「Dockerの基礎」をクリック
+      key: op
+    - id: expect
+      from: test
+      to: browser
+      label: h1が「Dockerの基礎」か検証
+      key: check
+    - id: report
+      from: test
+      to: ci
+      label: 成功/失敗を報告
+      key: report
+  steps:
+    - short: ブラウザ起動
+      send:
+        - launch
+      verdict: 関数単体ではなく、実際のブラウザを自動操作する
+    - short: 操作を再現
+      send:
+        - goto
+        - search
+        - click
+      verdict: ログイン→検索→購入のような利用者の操作をスクリプトで再現する
+    - short: 画面を検証
+      send:
+        - expect
+      state:
+        browser: check
+      verdict: ○ 期待した要素とテキストが表示されているか確かめる
+    - short: レポート
+      send:
+        - report
+      verdict: △ 結果をCIへ報告。実行は重いので全コミットではなく要所に絞る
+  summary: 実ブラウザで利用者の流れを通しで確かめる。網羅性は高いが遅く、失敗原因の特定も難しいので単体・結合と組み合わせる。
+tips:
+  - 要素が出るまで待つ仕組みを使い、固定のsleepで待たないとflakyになりにくい
+  - E2Eは全コミットではなくマージ前など要所に絞り、普段は速いテストで回すとよい
+  - 失敗時はスクリーンショットを残す設定にすると、原因特定の手間が大きく減る
 ---
 
 ## 概要

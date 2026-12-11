@@ -14,6 +14,87 @@ operationSteps:
     note: 中断している間、スレッド自体は他のコルーチンの実行に使い回される
   - label: 再開して結果を返す
     note: 中断していた処理が完了すると、続きから再開して結果が返る
+visual:
+  actors:
+    - id: main
+      label: 呼び出し元
+      note: runBlocking
+    - id: co
+      label: コルーチン
+      note: fetchUser
+    - id: thread
+      label: スレッド
+      note: 1本を共有
+  kind: sequence
+  legend:
+    - key: run
+      label: 実行中
+      mark: ▶
+      tone: green
+    - key: wait
+      label: 中断して待つ
+      mark: 待
+      tone: amber
+    - key: reuse
+      label: 別の仕事に使われる
+      mark: 他
+      tone: blue
+  messages:
+    - from: main
+      id: launch
+      key: run
+      label: launch / asyncで起動
+      note: 呼び出し元は止まらない
+      to: co
+    - from: co
+      id: delay
+      key: wait
+      label: delay(1000)で中断
+      note: suspend関数で一旦止まる
+      to: co
+    - from: thread
+      id: other
+      key: reuse
+      label: 他のコルーチンを実行
+      note: 待つ間もスレッドは働く
+      to: thread
+    - from: co
+      id: resume
+      key: run
+      label: 続きから再開し結果を返す
+      note: user.nameが使える
+      to: main
+  question: fetchUserが1秒待つ間、スレッドはどうなる?
+  steps:
+    - send:
+        - launch
+      short: 起動
+      state:
+        co: run
+      verdict: コルーチンを起動しても呼び出し元はブロックされない
+    - send:
+        - delay
+      short: suspend
+      state:
+        co: wait
+      verdict: delay(1000)の場所でfetchUserだけが中断する
+    - send:
+        - other
+      short: スレッド再利用
+      state:
+        thread: reuse
+      verdict: ○ 待っている間、同じスレッドで他のコルーチンが動く
+    - send:
+        - resume
+      short: 再開
+      state:
+        co: run
+      verdict: ○ 1秒後に中断した続きから再開し、結果が返る
+  summary: suspendはスレッドを止めずに処理だけを中断する。だから1本のスレッドで多数のコルーチンを切り替えられる。
+tips:
+  - 並行にしたいasyncは全部起動してからまとめてawaitする。1つずつawaitすると逐次実行になる
+  - 画面に紐づく処理はviewModelScopeのようなライフサイクル付きスコープで起動するとよい
+  - suspendと書いても自動で別スレッドにはならない。実行先はDispatcherで確かめる
 ---
 
 ## 概要

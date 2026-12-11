@@ -74,6 +74,10 @@ visual:
       values: { disable: "無効になるたび", destroy: "1 回" }
       verdict: "無効になるとき・破棄されるときの後始末"
   summary: "Awake → OnEnable → Start → (FixedUpdate・Update → LateUpdate を繰り返す) → OnDisable → OnDestroy。"
+tips:
+  - ほかのオブジェクトを参照する初期化は、相手のAwakeが終わったStart側に書くとよい
+  - 移動にはTime.deltaTimeを掛けて、フレームレートで速さが変わらないようにする
+  - OnEnableで登録したイベントは、OnDisableで必ず解除する対にして書くとよい
 ---
 
 ## 概要

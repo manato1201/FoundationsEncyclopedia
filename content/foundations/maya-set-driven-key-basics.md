@@ -14,6 +14,52 @@ operationSteps:
     note: "ドライバーを変えて、ドリブンも変え、その組み合わせを記録する"
   - label: "ドライバーを動かして確認する"
     note: "ドライバーを動かすと、ドリブンが連動して動く"
+visual:
+  kind: bars
+  question: ノブを回すと、扉はどれだけ開く?
+  approx: true
+  max: 60
+  unit: 度
+  scaleLabel: 回転の角度
+  bars:
+    - id: knob
+      label: ノブ(ドライバー)
+      tone: cyan
+    - id: door
+      label: 扉(ドリブン)
+      tone: amber
+  steps:
+    - short: ドライバー決定
+      values:
+        knob: 0
+        door: 0
+      focus:
+        - knob
+      verdict: 操作する側はノブの回転knob.rotateZに決める
+    - short: ドリブン決定
+      focus:
+        - door
+      verdict: 連動する側は扉の開きdoor.rotateYに決める
+    - short: 基準キー
+      values:
+        knob: 0
+        door: 0
+      verdict: ○ ノブ0度のとき扉0度、を基準として記録する
+    - short: 別の状態のキー
+      values:
+        knob: 45
+        door: 60
+      verdict: ○ ノブ45度のとき扉60度、の組み合わせを記録する
+    - short: 動かして確認
+      values:
+        knob: 22
+        door: 30
+      verdict: ○ ノブを中間の22度にすると、扉も連動して約30度開く
+  summary: 時間ではなくドライバーの値に従うので、ノブの角度が扉の開きを決める。
+tips:
+  - キーは基準の状態から順に設定すると、意図と違う関係を防げる
+  - 時間のキーとは別物なので、再生でなくドライバーを動かして確かめるとよい
+  - 指の曲げのような連動は、両端の状態を先に決めてから中間を確かめるとよい
 ---
 
 ## 概要

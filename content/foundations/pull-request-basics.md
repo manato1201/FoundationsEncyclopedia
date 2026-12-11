@@ -13,6 +13,87 @@ operationSteps:
     note: レビュアーがコードを確認し、コメント・修正依頼・承認を行う
   - label: マージする
     note: 承認とCIのパスが揃ったらmainへマージする
+visual:
+  kind: sequence
+  question: ブランチの変更は、mainに入る前に何を通る?
+  legend:
+    - key: open
+      label: レビュー中
+      tone: amber
+      mark: PR
+    - key: approved
+      label: 承認・CI通過
+      tone: green
+      mark: ✓
+  actors:
+    - id: dev
+      label: 開発者
+    - id: host
+      label: GitHub
+    - id: rev
+      label: レビュアー
+    - id: ci
+      label: CI
+  messages:
+    - id: m1
+      from: dev
+      to: dev
+      label: ブランチで変更
+      note: mainから切ってコミット
+    - id: m2
+      from: dev
+      to: host
+      label: pushしてPR作成
+      note: 変更内容と意図をまとめる
+    - id: m3
+      from: host
+      to: ci
+      label: 自動テスト実行
+    - id: m4
+      from: rev
+      to: host
+      label: コメント・修正依頼
+    - id: m5
+      from: dev
+      to: host
+      label: 修正をpush
+    - id: m6
+      from: rev
+      to: host
+      label: 承認(Approve)
+    - id: m7
+      from: host
+      to: host
+      label: mainへマージ
+  steps:
+    - short: ブランチ作成
+      send:
+        - m1
+      verdict: mainからブランチを切り、変更をコミットする。まだmainには入らない
+    - short: PR作成
+      send:
+        - m2
+        - m3
+      state:
+        host: open
+      verdict: pushしてPRを作ると、レビューの場ができCIの自動テストも走る
+    - short: レビュー
+      send:
+        - m4
+        - m5
+        - m6
+      state:
+        host: approved
+      verdict: コメントに対応して修正を積み、承認とCI通過が揃う
+    - short: マージ
+      send:
+        - m7
+      verdict: ○ 承認とCIが揃って初めて、変更がmainへマージされる
+  summary: PRは統合前のレビュー・議論・自動テストの場。1つのPRは1つの目的に対応させる。
+tips:
+  - 無関係な変更を詰め込むとレビューの質が下がるので、1つのPRは1つの目的に絞るとよい。
+  - 修正のたびにforce pushすると差分が追いにくくなるため、積み重ね方針をチームで決めるとよい。
+  - 承認は問題ないという意思表示なので、形式だけのApproveになっていないか確かめるとよい。
 ---
 
 ## 概要

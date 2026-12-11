@@ -14,6 +14,84 @@ operationSteps:
     note: ゲーム中に、Widget Blueprintから、実際のUIのオブジェクトを作る
   - label: Add to Viewportで画面に出す
     note: 作ったUIを、画面に追加して表示する。不要になったら、画面から外す
+visual:
+  items:
+    - hidden: true
+      id: hud
+      label: HUD(Widget Blueprint)
+      note: UIを作るアセット
+    - hidden: true
+      id: canvas
+      label: Canvas
+      note: 部品を置く土台
+      parent: hud
+    - hidden: true
+      id: hpbar
+      label: 体力ゲージ
+      note: 画像・バーの部品
+      parent: canvas
+    - hidden: true
+      id: hptext
+      label: 体力テキスト
+      note: 数値を出す部品
+      parent: canvas
+    - hidden: true
+      id: button
+      label: ボタン
+      note: 押せる部品
+      parent: canvas
+  kind: tree
+  legend:
+    - key: shown
+      label: 画面に表示中
+      mark: ✓
+      tone: green
+    - key: bound
+      label: 値・処理を結び付け済み
+      mark: 結
+      tone: blue
+  mode: tree
+  question: Widget Blueprintを作っただけでは、なぜ画面に出ない?
+  steps:
+    - reveal:
+        - hud
+      short: Widget Blueprint
+      verdict: △ UIのアセットを作っただけでは、まだ画面には出ない
+    - reveal:
+        - canvas
+        - hpbar
+        - hptext
+        - button
+      short: 部品を配置
+      verdict: デザイナーで体力ゲージ・テキスト・ボタンをCanvasに並べて見た目を整える
+    - short: 値と動きを結ぶ
+      state:
+        button: bound
+        hpbar: bound
+        hptext: bound
+      values:
+        button: 押したら処理
+        hpbar: 体力 80/100
+        hptext: '80'
+      verdict: グラフで、表示する値(体力80)とボタンが押されたときの処理を結びつける
+    - focus:
+        - hud
+      short: Create Widget
+      verdict: Create Widgetで、設計図から実際のUIオブジェクトを作る
+    - short: Add to Viewport
+      state:
+        button: shown
+        canvas: shown
+        hpbar: shown
+        hptext: shown
+        hud: shown
+      verdict: ○ Add to Viewportで画面に追加して初めて表示される。不要になったら画面から外す
+  summary: Widget Blueprintは設計図。デザイナーで部品を配置し、グラフで値と動きを結び、Create Widgetで作ってAdd to Viewportで画面に出す。
+  valueLabel: 表示する値
+tips:
+  - UIが二重に重なって見えたら、Add to Viewportを何度も呼んでいないか、参照を保持して使い回せているか確かめる
+  - 画面が重いときは、毎フレームのバインディングを減らし、値が変わったときにだけ更新する形にするとよい
+  - UIが出ないときは、作る(Create Widget)と出す(Add to Viewport)の両方を通っているか順に確かめる
 ---
 
 ## 概要

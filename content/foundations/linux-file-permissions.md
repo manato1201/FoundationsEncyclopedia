@@ -13,6 +13,95 @@ operationSteps:
     menuPath: "chmod 750 script.sh"
   - label: 意図した権限になっているか再確認する
     note: "777のような過剰な権限を避け、最小限に留める"
+visual:
+  colLabel: 権限
+  cols:
+    - r 読む(4)
+    - w 書く(2)
+    - x 実行(1)
+    - 合計
+  initial:
+    - - r
+      - w
+      - x
+      - '7'
+    - - r
+      - '-'
+      - x
+      - '5'
+    - - r
+      - '-'
+      - '-'
+      - '4'
+  kind: grid
+  legend:
+    - key: allow
+      label: 許可
+      mark: ○
+      tone: green
+    - key: deny
+      label: 不許可
+      mark: −
+      tone: gray
+    - key: focuscell
+      label: いま見ている権限
+      mark: 見
+      tone: amber
+  question: chmod 750 は、誰に何を許す設定になる?
+  rowLabel: 主体
+  rows:
+    - 所有者 alice
+    - グループ staff
+    - その他
+  steps:
+    - callout:
+        label: '-rwxr-xr-- の数値'
+        value: '754'
+      cells:
+        0,0: allow
+        0,1: allow
+        0,2: allow
+        1,0: allow
+        1,1: deny
+        1,2: allow
+        2,0: allow
+        2,1: deny
+        2,2: deny
+      short: 現状確認
+      verdict: ls -l で -rwxr-xr-- と出る。所有者7・グループ5・その他4
+    - cells:
+        2,0: focuscell
+      focus:
+        - 2,0
+      short: 必要権限
+      verdict: △ その他の読み取り(4)は本当に要るか。最小限に絞る判断をする
+    - callout:
+        label: rwx / r-x / ---
+        value: '750'
+      cells:
+        2,0: deny
+      focus:
+        - 2,3
+      short: chmod 750
+      values:
+        2,0: '-'
+        2,3: '0'
+      verdict: ○ chmod 750 でその他は無権限に。所有者とグループだけが使える
+    - cells:
+        0,3: allow
+        1,3: allow
+        2,3: deny
+      focus:
+        - 0,3
+        - 1,3
+        - 2,3
+      short: 再確認
+      verdict: ○ 777 のような過剰付与を避け、必要な主体にだけ権限が残った
+  summary: 権限は所有者・グループ・その他の3主体に、r=4・w=2・x=1 の合計で設定する。750 は所有者すべて、グループは読みと実行、その他はなし。
+tips:
+  - 動かないときは 777 にせず、どの主体のどの権限が足りないかを ls -l で確かめるとよい
+  - ディレクトリに入れないときは、読み取りより先に x 権限の有無を疑うとよい
+  - 所有者を変えても権限は変わらないので、chown のあとは ls -l で両方確かめるとよい
 ---
 
 ## 概要

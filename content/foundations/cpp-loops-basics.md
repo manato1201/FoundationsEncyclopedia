@@ -15,6 +15,64 @@ operationSteps:
     note: "1回ごとに、値を進める"
   - label: "条件が偽になったら抜ける"
     note: "break で途中で抜けることもできる"
+visual:
+  kind: trace
+  language: cpp
+  question: for (i = 0; i < 5; i++) は、何回まわって何が出る?
+  code: |-
+    for (int i = 0; i < 5; i++) {
+        std::cout << i;
+    }
+    // 出力: 01234
+
+    std::vector<int> scores = {90, 80, 70};
+    for (const auto& score : scores) {
+        std::cout << score << " ";
+    }
+  vars:
+    - id: i
+      label: i
+    - id: cond
+      label: i < 5
+    - id: score
+      label: score
+  panes:
+    - vars
+    - output
+  steps:
+    - short: 種類を選ぶ
+      line: 1
+      verdict: 回数が決まればfor、条件で続けるならwhile、要素を巡るなら範囲ベースfor
+    - short: 初期化と条件
+      line: 1
+      set:
+        i: '0'
+        cond: 真
+      verdict: i=0から始め、i<5が真のあいだ続ける
+    - short: 本体
+      line: 2
+      output: '0'
+      verdict: 本体が0を出す。次にi++で進む
+    - short: 更新
+      line: 1
+      set:
+        i: '4'
+        cond: 真
+      output: '123'
+      verdict: iは1、2、3、4と進み、出力は01234に育つ
+    - short: 抜ける
+      line: 7
+      set:
+        i: '5'
+        cond: 偽
+        score: 90→80→70
+      output: '4'
+      verdict: ○ i=5で条件が偽になり終了。要素巡りは範囲ベースforで90 80 70と出せる
+  summary: forは初期化・条件・更新の3点で回る。コレクションの走査は範囲ベースforをconst auto&で受けるとコピーを避けられる。
+tips:
+  - 要素を変えない走査はconst auto&で受け、値渡しのコピーを避けるとよい
+  - 範囲ベースforの途中で要素を足したり消したりせず、変更はループの外で行うとよい
+  - for(;;)を見たら無限ループの意図か書き忘れか、抜ける条件を確かめるとよい
 ---
 
 ## 概要

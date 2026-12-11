@@ -15,6 +15,97 @@ operationSteps:
     note: "pip freeze > requirements.txt で、一覧を保存する"
   - label: "環境を分けて衝突を防ぐ"
     note: "プロジェクトごとに、別の版を使える"
+visual:
+  arrows: false
+  items:
+    - id: py
+      label: Python本体
+    - id: venvA
+      label: .venv (A用)
+    - id: reqA
+      label: requests 2系
+    - id: reqB
+      label: requests 3系
+    - id: reqtxt
+      label: requirements.txt
+  kind: zones
+  legend:
+    - key: sys
+      label: システム全体
+      mark: 全
+      tone: gray
+    - key: env
+      label: プロジェクト専用
+      mark: 専
+      tone: blue
+    - key: pkg
+      label: インストール済み
+      mark: 入
+      tone: green
+    - key: rec
+      label: 記録ファイル
+      mark: 録
+      tone: amber
+  question: pip install した requests は、どこに入る?
+  steps:
+    - place:
+        py: system
+        venvA: projA
+      short: 環境を作る
+      state:
+        py: sys
+        venvA: env
+      verdict: python -m venv .venv で、プロジェクトA専用の入れ場所ができる
+      zoneFocus:
+        - projA
+    - highlight:
+        - venvA
+      short: 有効化
+      verdict: activate すると、その環境のPythonとpipを使う状態になる
+      zoneFocus:
+        - projA
+    - highlight:
+        - reqA
+      place:
+        reqA: projA
+      short: インストール
+      state:
+        reqA: pkg
+      verdict: pip install requests はAの .venv の中だけに入り、システムは汚れない
+      zoneFocus:
+        - projA
+    - highlight:
+        - reqtxt
+      place:
+        reqtxt: projA
+      short: 依存を記録
+      state:
+        reqtxt: rec
+      verdict: pip freeze > requirements.txt で一覧を保存し、他の環境で再現できる
+    - highlight:
+        - reqA
+        - reqB
+      place:
+        reqB: projB
+      short: 衝突回避
+      state:
+        reqB: pkg
+      verdict: ○ Bには requests 3系を別に入れられる。版の違いが衝突しない
+  summary: 仮想環境はプロジェクトごとの独立したインストール先。有効化してから入れ、requirements.txt だけを共有する。
+  zones:
+    - id: system
+      label: システムのPython
+      note: 全プロジェクト共通
+    - id: projA
+      label: プロジェクトA (.venv)
+      note: requests 2系が要る
+    - id: projB
+      label: プロジェクトB (.venv)
+      note: requests 3系が要る
+tips:
+  - pip installの前にactivateしたか、プロンプトの(.venv)表示で確かめる。
+  - .venv自体はコミットせず.gitignoreに入れ、requirements.txtだけを共有する。
+  - 環境を作り直すときはrequirements.txtから入れ直し、動く状態を再現できるか確かめる。
 ---
 
 ## 概要

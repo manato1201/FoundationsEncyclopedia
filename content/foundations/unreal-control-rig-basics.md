@@ -14,6 +14,118 @@ operationSteps:
     note: SequencerのなかでControl Rigを操作して、キーを打ち、アニメーションを作る
   - label: アニメーションとして使う
     note: 作ったアニメーションを、ゲーム内で再生する。リグの設定を、実行中の動きに使うこともできる
+visual:
+  kind: mesh
+  labels: true
+  legend:
+    - key: ctrl
+      label: コントロール
+      mark: 操
+      tone: amber
+    - key: bone
+      label: ボーン
+      mark: 骨
+      tone: blue
+  lines:
+    - - hip
+      - chest
+    - - chest
+      - head
+    - - chest
+      - shoulder
+    - - shoulder
+      - elbow
+    - - elbow
+      - hand
+    - - ctrl
+      - hand
+  question: コントロールを引くと、どのボーンがどう動く?
+  steps:
+    - select:
+        verts:
+          - hip
+          - chest
+          - head
+      short: アセットを作る
+      verdict: 対象スケルトンの階層を確認して、Control Rigアセットを作る
+    - select:
+        verts:
+          - ctrl
+      short: コントロール配置
+      verdict: 手の上に、操作用のコントロールを配置する
+    - select:
+        edges:
+          - - ctrl
+            - hand
+          - - elbow
+            - hand
+      short: ボーンとつなぐ
+      verdict: リググラフでコントロールと手のボーンを結びつける
+    - move:
+        ctrl:
+          - 2.4
+          - 4.4
+          - 0
+        elbow:
+          - 1.7
+          - 3.2
+          - 0
+        hand:
+          - 2.4
+          - 3.6
+          - 0
+      short: Sequencerで操作
+      verdict: コントロールを上に引くと、手が付いてきて腕が上がる
+    - move:
+        ctrl:
+          - 3.2
+          - 4.4
+          - 0
+        hand:
+          - 3.2
+          - 3.6
+          - 0
+      select:
+        verts:
+          - hand
+          - ctrl
+      short: アニメーション化
+      verdict: ○ キーを打てばアニメーションになり、ゲーム内で再生できる
+  summary: コントロール=アニメーターが動かす部品、リググラフ=ボーンとの関係、Sequencer=キー打ち。
+  verts:
+    chest:
+      - 0
+      - 2
+      - 0
+    ctrl:
+      - 2.4
+      - 3.4
+      - 0
+    elbow:
+      - 1.6
+      - 2.6
+      - 0
+    hand:
+      - 2.4
+      - 2.6
+      - 0
+    head:
+      - 0
+      - 3.2
+      - 0
+    hip:
+      - 0
+      - 0
+      - 0
+    shoulder:
+      - 0.8
+      - 2.6
+      - 0
+  view: front
+tips:
+  - 作る前にスケルトンのボーン階層と名前を確認し、結びつけの前提をそろえるとよい
+  - 実行中に使うリグは評価の負荷を確認し、複雑さに見合うか確かめる
+  - 名前や使い方は版で変わるので、使っている版のドキュメントで確かめるとよい
 ---
 
 ## 概要

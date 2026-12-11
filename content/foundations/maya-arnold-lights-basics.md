@@ -14,6 +14,67 @@ operationSteps:
     note: "レンダーで、明るさ・影の柔らかさ・全体の雰囲気を見る"
   - label: "ライトを足し引きして整える"
     note: "主役を照らす光、補助の光を、組み合わせて整える"
+visual:
+  kind: bars
+  question: エリアライトとスカイドームを足すと、明るさの内訳はどうなる?
+  max: 100
+  unit: ''
+  scaleLabel: 明るさの目安(相対値)
+  approx: true
+  bars:
+    - id: key
+      label: 主光(エリア)
+      tone: amber
+    - id: fill
+      label: 補助光
+      tone: cyan
+    - id: env
+      label: 環境光(ドーム)
+      tone: violet
+    - id: shadow
+      label: 影の柔らかさ
+      tone: gray
+  steps:
+    - short: 種類を選ぶ
+      values:
+        key: 0
+        fill: 0
+        env: 0
+        shadow: 0
+      verdict: 面で光るエリアライトを主光、空全体のスカイドームを環境光に選ぶ
+    - short: 配置する
+      values:
+        key: 40
+        shadow: 30
+      focus:
+        - key
+      verdict: エリアライトを被写体の斜め前に置くと、主光が届き始める
+    - short: 強さと色
+      values:
+        key: 80
+        shadow: 55
+      focus:
+        - key
+        - shadow
+      verdict: 強さを上げ、面を大きくすると影の縁が柔らかくなる
+    - short: レンダー確認
+      values:
+        env: 35
+      focus:
+        - env
+      verdict: △ 主光だけでは影側が真っ黒。スカイドームの環境光が要る
+    - short: 足し引き
+      values:
+        key: 70
+        fill: 30
+        env: 25
+        shadow: 60
+      verdict: ○ 主光70・補助30・環境25の3灯で、明暗と雰囲気が整う
+  summary: 少ない灯数から始め、主光・補助光・環境光の役割を分けて強さを決める。
+tips:
+  - ライトは主光1灯から置き、影側が黒く潰れる分だけ補助光とドームを足すとよい
+  - 強さの数値はレンダー設定で見え方が変わるので、数値でなくレンダー結果で判断する
+  - 影が硬いときは強さでなくエリアライトの面の大きさを広げて確かめる
 ---
 
 ## 概要

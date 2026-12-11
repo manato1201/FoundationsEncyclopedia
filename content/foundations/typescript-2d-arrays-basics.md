@@ -15,6 +15,124 @@ operationSteps:
     note: "i行j列の要素を読み書きする"
   - label: "二重ループで全体をたどる"
     note: "外側が行、内側が列を回る"
+visual:
+  kind: grid
+  question: fillで作った行を1つ変えると、他の行はどうなる?
+  legend:
+    - key: ok
+      label: 独立した行
+      tone: green
+      mark: 独
+    - key: shared
+      label: 共有された行
+      tone: pink
+      mark: 共
+    - key: focusv
+      label: アクセス中
+      tone: amber
+      mark: 今
+  rows:
+    - 行0
+    - 行1
+    - 行2
+  cols:
+    - 列0
+    - 列1
+    - 列2
+    - 列3
+  rowLabel: i
+  colLabel: j
+  initial:
+    - - '0'
+      - '0'
+      - '0'
+      - '0'
+    - - '0'
+      - '0'
+      - '0'
+      - '0'
+    - - '0'
+      - '0'
+      - '0'
+      - '0'
+  steps:
+    - short: 宣言
+      cells:
+        0,0: ok
+        1,0: ok
+        2,0: ok
+      verdict: number[][]は配列の配列で、3行×4列を表す
+    - short: 行を作る
+      cells:
+        0,0: ok
+        0,1: ok
+        0,2: ok
+        0,3: ok
+        1,0: ok
+        1,1: ok
+        1,2: ok
+        1,3: ok
+        2,0: ok
+        2,1: ok
+        2,2: ok
+        2,3: ok
+      verdict: ○ Array.fromなら行ごとに別の配列が作られる
+    - short: fillの罠
+      clear: true
+      cells:
+        0,0: shared
+        0,1: shared
+        0,2: shared
+        0,3: shared
+        1,0: shared
+        1,1: shared
+        1,2: shared
+        1,3: shared
+        2,0: shared
+        2,1: shared
+        2,2: shared
+        2,3: shared
+      values:
+        0,0: '1'
+        1,0: '1'
+        2,0: '1'
+      verdict: × fillで同じ配列を共有すると、行0の変更が全行に現れる
+    - short: アクセス
+      clear: true
+      cells:
+        0,0: ok
+        2,2: focusv
+      values:
+        0,0: '1'
+        2,2: '9'
+      focus:
+        - 2,2
+      verdict: ○ grid[2][2]=9のようにi行j列へ直接読み書きできる
+    - short: 二重ループ
+      cells:
+        0,0: ok
+        0,1: ok
+        0,2: ok
+        0,3: ok
+        1,0: ok
+        1,1: ok
+        1,2: ok
+        1,3: ok
+        2,0: ok
+        2,1: ok
+        2,2: ok
+        2,3: ok
+      focus:
+        - 0,0
+        - 0,1
+        - 0,2
+        - 0,3
+      verdict: 外側が行、内側が列を回って全体をたどる
+  summary: 二次元配列は配列の配列。行ごとに新しい配列を作らないと参照が共有される。
+tips:
+  - 初期化でfillに配列を渡していないか確かめ、行ごとに作るArray.fromの形にするとよい
+  - number[][]でも行の長さは保証されないので、行ごとに長さが揃っているか必要な場面で確かめる
+  - コピーするときは外側だけでなく行ごとに[...row]で複製し、内側が共有されていないか確かめる
 ---
 
 ## 概要

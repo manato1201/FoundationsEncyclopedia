@@ -16,6 +16,186 @@ operationSteps:
     note: "衝撃や爆発を与えて、破片を動かす"
   - label: "結果をキャッシュして確認する"
     note: "動きを確認し、結果を保存する"
+visual:
+  kind: mesh
+  question: 壁は、破片に割ってから衝撃を受けるとどう崩れる?
+  legend:
+    - key: whole
+      label: 元の形
+      tone: gray
+      mark: 元
+    - key: piece
+      label: 破片
+      tone: amber
+      mark: 片
+    - key: fallen
+      label: 崩れた破片
+      tone: pink
+      mark: 崩
+  verts:
+    a:
+      - 0
+      - 0
+      - 0
+    b:
+      - 2
+      - 0
+      - 0
+    c:
+      - 4
+      - 0
+      - 0
+    d:
+      - 0
+      - 2
+      - 0
+    e:
+      - 2
+      - 2
+      - 0
+    f:
+      - 4
+      - 2
+      - 0
+    g:
+      - 0
+      - 4
+      - 0
+    h:
+      - 2
+      - 4
+      - 0
+    i:
+      - 4
+      - 4
+      - 0
+  faces:
+    wall:
+      - a
+      - c
+      - i
+      - g
+  view: front
+  steps:
+    - short: 形を用意
+      verdict: ○ 壊したい壁を1枚の形として用意する
+      state:
+        wall: whole
+    - short: 破片に分割
+      verdict: ○ Voronoi分割で4つの破片に割る。割れ目が先に決まる
+      add:
+        faces:
+          p1:
+            - a
+            - b
+            - e
+            - d
+          p2:
+            - b
+            - c
+            - f
+            - e
+          p3:
+            - d
+            - e
+            - h
+            - g
+          p4:
+            - e
+            - f
+            - i
+            - h
+      remove:
+        faces:
+          - wall
+      state:
+        p1: piece
+        p2: piece
+        p3: piece
+        p4: piece
+    - short: 剛体として渡す
+      verdict: ○ 破片ごとに質量や摩擦、接続の強さを設定する
+      select:
+        faces:
+          - p1
+          - p2
+          - p3
+          - p4
+    - short: 衝突対象
+      verdict: ○ 床を衝突相手にする。落ちた破片がここで止まる
+      add:
+        verts:
+          fa:
+            - -1
+            - 0
+            - 0
+          fb:
+            - 5
+            - 0
+            - 0
+          fc:
+            - 5
+            - -0.4
+            - 0
+          fd:
+            - -1
+            - -0.4
+            - 0
+        faces:
+          floor:
+            - fa
+            - fb
+            - fc
+            - fd
+      state:
+        floor: whole
+    - short: 衝撃
+      verdict: ○ 右上へ衝撃を与え、接続の切れた破片から動き出す
+      move:
+        f:
+          - 4.6
+          - 1.6
+          - 0
+        i:
+          - 4.6
+          - 3.4
+          - 0
+      state:
+        p2: fallen
+        p4: fallen
+      select:
+        faces:
+          - p2
+          - p4
+    - short: キャッシュ・確認
+      verdict: △ 破片が床に散る。接続が強すぎると固まったまま崩れない
+      move:
+        c:
+          - 5.2
+          - 0.2
+          - 0
+        f:
+          - 5
+          - 0.6
+          - 0
+        i:
+          - 4.2
+          - 1.2
+          - 0
+        h:
+          - 2.4
+          - 3.2
+          - 0
+      state:
+        p1: piece
+        p2: fallen
+        p3: piece
+        p4: fallen
+  summary: RBD破壊は先に破片へ割り、接続の強さと衝突を物理計算して崩れ方を作る。
+tips:
+  - 近景は細かく遠景は粗く、破片の細かさをカットごとに使い分けるとよい
+  - 崩れない、または触れただけで崩れる場合は、破片同士の接続の強さを確かめる
+  - ゲーム向けには、結果をアニメーションとして焼き込む前提で段取りするとよい
 ---
 
 ## 概要

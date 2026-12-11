@@ -17,6 +17,88 @@ operationSteps:
     note: "密度や温度から、色や明るさを決める"
   - label: "レンダリングする"
     note: "ボリュームとして、レンダリングする"
+visual:
+  kind: grid
+  question: 熱い煙は、浮力でどう上がって薄まる?
+  legend:
+    - key: hot
+      label: 高温・濃い
+      tone: pink
+      mark: 熱
+    - key: smoke
+      label: 煙
+      tone: gray
+      mark: 煙
+    - key: thin
+      label: 薄まった
+      tone: cyan
+      mark: 薄
+  rows:
+    - 上
+    - 中上
+    - 中下
+    - 下
+  cols:
+    - x0
+    - x1
+    - x2
+    - x3
+    - x4
+  steps:
+    - short: 燃料
+      verdict: ○ 炎や煙の元になる形を下に置く
+      cells:
+        3,2: hot
+      values:
+        3,2: 燃料
+    - short: 設定
+      verdict: ○ 温度・燃焼・拡散と、ボクセルの細かさを決める
+      focus:
+        - 3,2
+    - short: 計算
+      verdict: ○ 熱い部分が浮力で上がり、渦を巻きながら広がる
+      cells:
+        3,2: hot
+        2,2: hot
+        2,1: smoke
+        2,3: smoke
+        1,2: smoke
+      values:
+        2,2: 熱
+        1,2: 煙
+      focus:
+        - 2,2
+    - short: キャッシュ
+      verdict: ○ 重い結果を保存し、見た目の調整と分ける
+      cells:
+        1,1: smoke
+        1,3: smoke
+        0,2: thin
+      values:
+        0,2: 薄い
+    - short: 見た目調整
+      verdict: ○ 密度と温度から色と明るさを決める。下は明るく、上は灰色
+      cells:
+        3,2: hot
+        2,2: hot
+        1,2: smoke
+        0,2: thin
+      focus:
+        - 3,2
+        - 0,2
+    - short: レンダリング
+      verdict: ○ ボリュームとして描く。細かいほど重いので解像度は最後に上げる
+      cells:
+        0,1: thin
+        0,3: thin
+      values:
+        0,1: 薄
+        0,3: 薄
+  summary: Pyroはボクセルに密度と温度を持たせ、浮力と散逸で炎と煙の動きを作る。
+tips:
+  - プレビューは粗いボクセルで確かめ、解像度は最終段階だけ上げるとよい
+  - 途中フレームだけ直せないので、設定変更は最初からの計算として段取りする
+  - ゲーム向けには、結果を連番画像など軽い表現へ焼き込む工程を見込むとよい
 ---
 
 ## 概要

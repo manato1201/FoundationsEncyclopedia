@@ -13,6 +13,105 @@ operationSteps:
     note: テキストの変更、要素の追加・削除等を行う
   - label: 画面が再描画される
     note: DOMの変更がブラウザの表示にリアルタイムに反映される
+visual:
+  kind: tree
+  mode: tree
+  question: HTMLのタグは、JavaScriptからどう触れる形になる?
+  valueLabel: 中身
+  legend:
+    - key: built
+      label: 構築されたノード
+      tone: gray
+      mark: 節
+    - key: target
+      label: 取得したノード
+      tone: amber
+      mark: 取
+    - key: changed
+      label: 書き換えた
+      tone: pink
+      mark: 変
+    - key: added
+      label: 追加した
+      tone: cyan
+      mark: 追
+  items:
+    - id: html
+      label: html
+    - id: head
+      label: head
+      parent: html
+    - id: body
+      label: body
+      parent: html
+    - id: h1
+      label: h1
+      parent: body
+      note: 見出し
+    - id: p
+      label: p
+      parent: body
+      note: 段落
+    - id: button
+      label: button
+      parent: body
+      note: ボタン
+    - id: newp
+      label: p(新規)
+      parent: body
+      note: createElementで作成
+      hidden: true
+  steps:
+    - short: ツリー構築
+      verdict: 各タグがノードになり、親子の木として構築される
+      state:
+        html: built
+        head: built
+        body: built
+        h1: built
+        p: built
+        button: built
+      values:
+        h1: 元のタイトル
+        p: 本文
+      run:
+        - html
+        - body
+        - h1
+    - short: ノード取得
+      verdict: querySelector("h1")で、木の中のh1ノードを掴む
+      state:
+        h1: target
+      focus:
+        - h1
+      values:
+        h1: 元のタイトル(取得済み)
+    - short: ノード操作
+      verdict: ○ textContentの書き換えと、新しいpの追加が木に反映される
+      reveal:
+        - newp
+      state:
+        h1: changed
+        newp: added
+      values:
+        h1: 新しいタイトル
+        newp: 追加された段落
+      run:
+        - h1
+        - newp
+    - short: 再描画
+      verdict: 木の変更が画面に反映される。ただし大量操作は再描画のコストになる
+      state:
+        body: changed
+      focus:
+        - body
+      values:
+        body: 再描画
+  summary: DOMはHTMLの木構造オブジェクト。取得・変更・追加がそのまま画面に反映される。テキストはinnerHTMLでなくtextContentで扱うと安全。
+tips:
+  - 信頼できない文字列はinnerHTMLに入れず、textContentで入れる
+  - 要素が見えないときは、DOMに無いのかdisplay:noneなのかを分けて確かめる
+  - 大量の要素追加は、まとめて行い再描画の回数を減らす
 ---
 
 ## 概要

@@ -23,6 +23,82 @@ quiz:
       - "コンテンツブラウザ上で行う"
     answer: 2
     explanation: "ほかのアセットからの参照を、エディターが管理しているため。エクスプローラーでの変更は、参照が壊れる原因になる。"
+visual:
+  arrows: false
+  items:
+    - id: fbx
+      label: Chair.fbx
+    - id: mesh
+      label: SM_Chair
+    - id: mat
+      label: M_Wood
+    - id: bp
+      label: BP_Chair
+  kind: zones
+  legend:
+    - key: ok
+      label: 参照が保たれる
+      mark: ○
+      tone: green
+    - key: broken
+      label: 参照が壊れる
+      mark: ×
+      tone: pink
+  question: アセットを移すとき、どこで操作すると参照が壊れない?
+  steps:
+    - place:
+        bp: content
+        fbx: outside
+        mat: content
+        mesh: content
+      short: ブラウザを開く
+      verdict: Contentフォルダの中身が、コンテンツブラウザに一覧で見える
+    - highlight:
+        - fbx
+      place:
+        fbx: content
+      short: インポート
+      verdict: FBXを取り込むと、ゲームで使うアセット(.uasset)に変換される
+    - highlight:
+        - mat
+        - bp
+      short: アセットを作る
+      state:
+        bp: ok
+        mat: ok
+      verdict: 右クリックの作成メニューからマテリアルやBlueprintを作る
+    - place:
+        bp: folders
+        mat: folders
+        mesh: folders
+      short: フォルダで整理
+      state:
+        mesh: ok
+      verdict: ブラウザ上でドラッグして移すと、参照を保ったまま整理できる
+      zoneFocus:
+        - folders
+    - highlight:
+        - mesh
+      short: 検索で探す
+      verdict: ○ 名前検索と種類フィルターでSM_Chairを絞り込める。移動は必ずここで行う
+  summary: 移動・名前変更はコンテンツブラウザで。エクスプローラーで動かすと参照が壊れる。
+  zones:
+    - id: outside
+      label: プロジェクト外
+      note: FBX・画像の元ファイル
+    - id: content
+      label: Contentフォルダ
+      note: .uassetとして保存
+    - id: folders
+      label: 整理したフォルダ
+      note: 種類・用途ごと
+    - id: explorer
+      label: OSのエクスプローラー
+      note: 参照を管理していない
+tips:
+  - 移動のあとに残ったリダイレクターは、Fix Up Redirectorsで整理しておくとよい
+  - 削除する前にReference Viewerで、何から使われているか確かめてから判断する
+  - SM_のような接頭辞の規則をチームで決めておくと、検索で探しやすくなる
 ---
 
 ## 概要

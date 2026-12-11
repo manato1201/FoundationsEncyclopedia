@@ -15,6 +15,76 @@ operationSteps:
     note: "for { } と書き、break で抜ける"
   - label: "rangeで反復する"
     note: "スライスやマップを、range で順に取り出す"
+visual:
+  kind: trace
+  question: while のない Go で、hp を 100 から 0 まで減らすにはどう書く?
+  language: go
+  code: |-
+    for i := 0; i < 3; i++ {
+        fmt.Println(i)
+    }
+
+    hp := 100
+    for hp > 0 {
+        hp -= 50
+    }
+
+    for {
+        if hp <= 0 { break }
+    }
+
+    scores := []int{90, 80, 70}
+    for i, score := range scores {
+        fmt.Println(i, score)
+    }
+  vars:
+    - id: i
+      label: i
+    - id: hp
+      label: hp
+    - id: score
+      label: score
+  panes:
+    - vars
+    - output
+  steps:
+    - short: forだけ
+      line: 1
+      set:
+        i: '0'
+      verdict: Go の繰り返しは for 1つだけ。while や do-while は存在しない
+    - short: 3部構成
+      line: 2
+      set:
+        i: '2'
+      output: |-
+        0
+        1
+        2
+      verdict: for i := 0; i < 3; i++ で 0、1、2 の3回回る
+    - short: 条件だけ
+      line: 7
+      set:
+        hp: '0'
+      verdict: ○ for hp > 0 は while 相当。hp は 100→50→0 と減って止まる
+    - short: 無限ループ
+      line: 11
+      verdict: for { } は条件なしの無限ループ。break の条件を中に入れて抜ける
+    - short: range
+      line: 16
+      set:
+        i: '2'
+        score: '70'
+      output: |-
+        0 90
+        1 80
+        2 70
+      verdict: range は添字と値を順に渡す。最後は i=2、score=70
+  summary: Go は for だけで全ての繰り返しを表す。3部構成、条件だけ(while 相当)、条件なし(無限)、range の4形を使い分ける。
+tips:
+  - while を探して止まったら、条件だけの for に置き換えられないか思い出すとよい
+  - range の値はコピーなので、要素を書き換えたいときは scores[i] でアクセスするとよい
+  - for { } を書いたら、break に到達する条件が本当にあるか確かめる
 ---
 
 ## 概要

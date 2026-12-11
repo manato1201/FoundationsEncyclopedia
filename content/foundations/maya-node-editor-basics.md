@@ -14,6 +14,105 @@ operationSteps:
     note: "計算のノードなどを追加して、接続に挟む"
   - label: "結果を確認する"
     note: "つないだとおりに、値が連動するかを確かめる"
+visual:
+  kind: nodes
+  question: locatorを動かすと、立方体の位置はどう連動する?
+  legend:
+    - key: done
+      label: 再計算が伝わる
+      tone: green
+      mark: ✓
+  nodes:
+    - id: loc
+      label: locator1
+      col: 0
+      tag: LOCATOR
+      tone: amber
+      outputs:
+        - translateX
+    - id: cube
+      label: polyCube1
+      col: 1
+      tag: CREATE
+      tone: cyan
+      inputs:
+        - translateX
+      outputs:
+        - outputMesh
+    - id: shape
+      label: pCubeShape1
+      col: 2
+      tag: SHAPE
+      tone: violet
+      inputs:
+        - inMesh
+      outputs:
+        - 面
+    - id: sg
+      label: シェーディングG
+      col: 3
+      tag: SG
+      tone: pink
+      inputs:
+        - 面
+  edges:
+    - id: e1
+      from: loc.translateX
+      to: cube.translateX
+    - id: e2
+      from: cube.outputMesh
+      to: shape.inMesh
+    - id: e3
+      from: shape.面
+      to: sg.面
+  steps:
+    - short: 開く
+      show:
+        - cube
+        - shape
+      verdict: 選んだ立方体のノードが図として表示される
+    - short: つながりを見る
+      connect:
+        - e2
+      flow:
+        - e2
+      verdict: polyCube1のoutputMeshがpCubeShape1のinMeshへ渡る
+    - short: 属性をつなぐ
+      show:
+        - loc
+      connect:
+        - e1
+      flow:
+        - e1
+      values:
+        cube.translateX: locatorと連動
+      verdict: locator1.translateXを立方体のtranslateXへつなぐ
+    - short: ノード追加
+      show:
+        - sg
+      connect:
+        - e3
+      flow:
+        - e3
+      verdict: シェーディンググループまでつながり、描画の経路がそろう
+    - short: 結果確認
+      flow:
+        - e1
+        - e2
+        - e3
+      state:
+        loc: done
+        cube: done
+        shape: done
+        sg: done
+      focus:
+        - cube
+      verdict: ○ locatorを動かすと下流へ再計算が伝わり、立方体が連動する
+  summary: Mayaの全要素は属性を持つノードの接続。値の変更は下流へ伝播する。
+tips:
+  - 見た目がおかしいときはUIでなくノードエディタで実際の接続を確かめる
+  - 再計算は必要になったときに行われるので、反映の遅れを故障と決めつけない
+  - 相互依存の接続を作ると警告の元になるので、つなぐ向きを一方向に保つ
 ---
 
 ## 概要

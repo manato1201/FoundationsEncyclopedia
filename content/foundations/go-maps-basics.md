@@ -23,6 +23,88 @@ quiz:
       - "nil が返る"
     answer: 1
     explanation: "map は、エラーではなくゼロ値を返す。値が本当に0なのか、存在しないのかは、カンマokで区別する。"
+visual:
+  kind: grid
+  question: 存在しないキー "kiwi" を読むと、値と ok はどうなる?
+  legend:
+    - key: stored
+      label: 格納済み
+      tone: green
+      mark: 済
+    - key: zero
+      label: ゼロ値
+      tone: amber
+      mark: '0'
+    - key: gone
+      label: 削除済み
+      tone: gray
+      mark: ×
+  rows:
+    - apple
+    - pear
+    - kiwi
+  cols:
+    - 値
+    - ok
+  rowLabel: キー
+  colLabel: 読み取り結果
+  initial:
+    - - ''
+      - ''
+    - - ''
+      - ''
+    - - ''
+      - ''
+  steps:
+    - short: mapを作る
+      cells:
+        0,0: stored
+      values:
+        0,0: '3'
+      focus:
+        - 0,0
+      verdict: 'stock := map[string]int{"apple": 3} で、apple に 3 が入る'
+    - short: 読み書き
+      cells:
+        1,0: stored
+      values:
+        1,0: '5'
+      focus:
+        - 1,0
+      verdict: stock["pear"] = 5 で追加でき、stock["pear"] で 5 が読める
+    - short: ゼロ値
+      cells:
+        2,0: zero
+      values:
+        2,0: '0'
+      focus:
+        - 2,0
+      verdict: △ 存在しない kiwi を読んでもエラーにならず、int のゼロ値 0 が返る
+    - short: カンマok
+      cells:
+        2,1: zero
+      values:
+        2,1: 'false'
+      focus:
+        - 2,0
+        - 2,1
+      verdict: ○ n, ok := stock["kiwi"] の ok=false で、本当に無いと区別できる
+    - short: delete
+      cells:
+        0,0: gone
+      values:
+        0,0: ''
+      focus:
+        - 0,0
+      callout:
+        value: len = 1
+        label: apple 削除後の要素数
+      verdict: delete(stock, "apple") で消え、残るのは pear の1件だけ
+  summary: map はキーで値を引く。無いキーはゼロ値を返すので、有無はカンマ ok で確かめる。削除は delete。
+tips:
+  - var m map[string]int のまま書き込むとパニックになるので、make かリテラルで初期化したか確かめる
+  - range の順序は保証されないので、順番が要る表示ではキーを sort してから使うとよい
+  - 値が構造体のときは m[k].field を直接書けないので、取り出して書き戻す形にするとよい
 ---
 
 ## 概要

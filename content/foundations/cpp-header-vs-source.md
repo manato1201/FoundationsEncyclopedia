@@ -14,6 +14,119 @@ operationSteps:
     note: "ソースファイルごとに、オブジェクトファイルを作る"
   - label: "リンクして1つにまとめる"
     note: "リンカーが、オブジェクトファイルをつないで、実行ファイルを作る"
+visual:
+  kind: zones
+  question: Player.hをincludeすると、何がどこへ運ばれる?
+  legend:
+    - key: decl
+      label: 宣言(使い方)
+      tone: blue
+      mark: 宣
+    - key: impl
+      label: 実装(中身)
+      tone: green
+      mark: 実
+    - key: copy
+      label: 貼り付けられた宣言
+      tone: cyan
+      mark: 貼
+    - key: obj
+      label: オブジェクトファイル
+      tone: amber
+      mark: o
+    - key: exe
+      label: 実行ファイル
+      tone: violet
+      mark: ▶
+  zones:
+    - id: header
+      label: Player.h
+      note: 宣言だけ
+    - id: source
+      label: Player.cpp
+      note: 実装
+    - id: user
+      label: main.cpp
+      note: 使う側
+    - id: build
+      label: ビルド成果物
+      note: コンパイルとリンク
+  items:
+    - id: decl
+      label: takeDamage宣言
+    - id: impl
+      label: hp_ -= amount
+    - id: copy1
+      label: 宣言のコピー
+    - id: copy2
+      label: 宣言のコピー
+    - id: objP
+      label: Player.o
+    - id: objM
+      label: main.o
+    - id: exe
+      label: game.exe
+  steps:
+    - short: 宣言を書く
+      place:
+        decl: header
+      state:
+        decl: decl
+      zoneFocus:
+        - header
+      verdict: Player.hにはtakeDamage(int)の宣言とhp_だけ。中身は書かない
+    - short: 実装を書く
+      place:
+        impl: source
+        copy1: source
+      state:
+        impl: impl
+        copy1: copy
+      highlight:
+        - impl
+      zoneFocus:
+        - source
+      verdict: Player.cppがPlayer.hをincludeし、Player::takeDamageの中身を書く
+    - short: includeする
+      place:
+        copy2: user
+      state:
+        copy2: copy
+      highlight:
+        - copy2
+      zoneFocus:
+        - user
+      verdict: '#includeは宣言をその場に貼り付ける。main.cppは使い方だけ知ればよい'
+    - short: 別々に変換
+      place:
+        objP: build
+        objM: build
+      state:
+        objP: obj
+        objM: obj
+      highlight:
+        - objP
+        - objM
+      zoneFocus:
+        - build
+      verdict: Player.cppとmain.cppは別々にコンパイルされ、.oが2つできる
+    - short: リンク
+      place:
+        exe: build
+        objP: null
+        objM: null
+      state:
+        exe: exe
+      highlight:
+        - exe
+      zoneFocus:
+        - build
+      verdict: ○ リンカーが.o同士をつなぎ、宣言と実装が結び付いて実行ファイルになる
+  summary: 宣言は.h、実装は.cpp。includeは宣言の貼り付けで、各.cppを別々にコンパイルしてからリンクする。ガードで二重展開を防ぐ。
+tips:
+  - ヘッダには#pragma onceを最初に書き、二重定義エラーを未然に防ぐとよい
+  - 実装をヘッダに書くとincludeした全ファイルで再コンパイルされるので、宣言だけに留めるとよい
+  - 循環依存になったら前方宣言で足りる箇所を探し、includeを減らすとよい
 ---
 
 ## 概要

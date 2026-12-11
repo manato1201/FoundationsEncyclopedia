@@ -14,6 +14,108 @@ operationSteps:
     note: "バッファがないチャネルは、送受信が揃うまで待つ"
   - label: "closeで終わりを知らせる"
     note: "送り終えたら close し、受け側は range で終わりまで受ける"
+visual:
+  kind: sequence
+  question: バッファなしチャネルで 42 を送ると、送る側はどうなる?
+  legend:
+    - key: local
+      label: 手元の処理
+      tone: gray
+      mark: ・
+    - key: send
+      label: 送信
+      tone: blue
+      mark: →
+    - key: recv
+      label: 受信
+      tone: green
+      mark: 受
+    - key: wait
+      label: ブロック中
+      tone: amber
+      mark: 待
+  actors:
+    - id: sender
+      label: 送る側
+      note: goroutine
+    - id: ch
+      label: ch
+      note: chan int
+    - id: receiver
+      label: 受ける側
+      note: main
+  messages:
+    - id: make
+      from: receiver
+      to: receiver
+      label: make(chan int)
+      note: バッファなし
+      key: local
+    - id: send42
+      from: sender
+      to: ch
+      label: ch <- 42
+      note: 受信側が来るまで待つ
+      key: send
+    - id: recv42
+      from: ch
+      to: receiver
+      label: value := <-ch
+      note: 42 を受け取る
+      key: recv
+    - id: sync
+      from: sender
+      to: sender
+      label: 送信完了
+      note: 受け渡しが揃った瞬間に進める
+      key: local
+    - id: close
+      from: sender
+      to: ch
+      label: close(ch)
+      note: もう送らない合図
+      key: send
+    - id: zero
+      from: ch
+      to: receiver
+      label: range 終了
+      note: close 後はゼロ値を即返す
+      key: recv
+  steps:
+    - short: 作る
+      send:
+        - make
+      verdict: make(chan int) で、int を受け渡す通り道 ch ができる
+    - short: 送る
+      send:
+        - send42
+      state:
+        sender: wait
+      verdict: △ ch <- 42 は、受信側がいなければその場でブロックする
+    - short: 受ける
+      send:
+        - recv42
+      state:
+        receiver: recv
+      verdict: value := <-ch で 42 が渡り、受ける側が進めるようになる
+    - short: 同期
+      send:
+        - sync
+      state:
+        sender: send
+      verdict: ○ バッファなしでは送受信が揃った時点で両方が進む。受け渡し自体が同期になる
+    - short: close
+      send:
+        - close
+        - zero
+      state:
+        ch: recv
+      verdict: close(ch) で終わりを知らせ、受け側は range で最後まで受け切れる
+  summary: チャネルは値の受け渡しと同期を同時に行う。バッファなしは送受信が揃うまで待ち、close は「もう来ない」の合図。
+tips:
+  - 送信が止まって見えたら、受信側が本当に待っているか、バッファ容量の指定漏れがないか確かめる
+  - close は送る側だけが行い、close 後の送信が起きない順序になっているか確かめるとよい
+  - 複数チャネルを待つときは time.After を select に入れて、無期限ブロックを避けるとよい
 ---
 
 ## 概要

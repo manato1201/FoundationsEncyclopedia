@@ -15,6 +15,75 @@ operationSteps:
     note: "値を渡すと、所有権が移る。参照で借りれば移らない"
   - label: "Resultでエラーを返す"
     note: "失敗しうる処理は、Result型で返す"
+visual:
+  kind: trace
+  language: rust
+  question: 最後の行にセミコロンを付けると、戻り値はどうなる?
+  code: |-
+    fn add(a: i32, b: i32) -> i32 {
+        a + b
+    }
+
+    fn classify(score: i32) -> &'static str {
+        if score < 0 {
+            return "無効なスコア";
+        }
+        if score >= 90 { "優秀" } else { "普通" }
+    }
+
+    fn main() {
+        let total = add(3, 4);
+        let name = String::from("松浦");
+        let label = classify(95);
+        println!("{} {} {}", total, name, label);
+    }
+  vars:
+    - id: a
+      label: a
+    - id: b
+      label: b
+    - id: total
+      label: total
+    - id: name
+      label: name(所有者)
+    - id: label
+      label: label
+  panes:
+    - vars
+    - output
+  steps:
+    - short: fnで定義
+      line: 1
+      set:
+        a: '3'
+        b: '4'
+      verdict: 引数と戻り値の型は必ず書く。add(3, 4) で a=3、b=4
+    - short: 最後の式
+      line: 2
+      set:
+        a: null
+        b: null
+        total: '7'
+      verdict: ○ セミコロンなしの a + b が戻り値。total は7。付けると () を返す文になりエラー
+    - short: 早期return
+      line: 6
+      verdict: score < 0 なら return で途中で返す。今回は95なので通らない
+    - short: 所有権
+      line: 14
+      set:
+        name: '"松浦"'
+      verdict: '&str で借りる引数なら所有権は移らない。Stringで受けると呼び出し元では使えなくなる'
+    - short: Resultで返す
+      line: 9
+      set:
+        label: '"優秀"'
+      output: 7 松浦 優秀
+      verdict: ○ if式自体が値を返し label は「優秀」。失敗しうる処理はResult型で返すのが約束
+  summary: 最後のセミコロンなしの式が戻り値。早期returnも使える。引数は &str のように借りると所有権を奪わない。
+tips:
+  - 戻り値の型エラーが出たら、最後の行のセミコロンを疑って確かめるとよい。
+  - 文字列の引数は String ではなく &str にすると、リテラルもStringも渡せる。
+  - 引数のパターンが増えたら、オーバーロードを探さず Option や別関数名で分けるとよい。
 ---
 
 ## 概要

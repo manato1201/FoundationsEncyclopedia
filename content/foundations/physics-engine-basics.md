@@ -16,6 +16,143 @@ operationSteps:
     note: "押し戻したり、跳ね返したりして、重なりを解消する"
   - label: "固定の間隔で繰り返す"
     note: "一定の時間刻みで、繰り返して計算する"
+visual:
+  kind: grid
+  question: 落とした球は、床をすり抜けずにどう跳ね返る?
+  legend:
+    - key: ball
+      label: 球
+      tone: blue
+      mark: 球
+    - key: floor
+      label: 床
+      tone: gray
+      mark: 床
+    - key: hit
+      label: めり込み・衝突
+      tone: pink
+      mark: ×
+  rows:
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+  cols:
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+  rowLabel: 高さ
+  colLabel: 横
+  steps:
+    - short: 性質を与える
+      cells:
+        0,2: ball
+        6,0: floor
+        6,1: floor
+        6,2: floor
+        6,3: floor
+        6,4: floor
+      values:
+        0,2: 球
+        6,0: 床
+        6,1: 床
+        6,2: 床
+        6,3: 床
+        6,4: 床
+      verdict: 球に質量・形・摩擦を与え、床の上に置く準備をする
+    - short: 力を加える
+      cells:
+        1,2: ball
+        6,0: floor
+        6,1: floor
+        6,2: floor
+        6,3: floor
+        6,4: floor
+      values:
+        1,2: 球
+        6,0: 床
+        6,1: 床
+        6,2: 床
+        6,3: 床
+        6,4: 床
+      callout:
+        value: 速度↑
+        label: 重力で加速
+      verdict: 重力から加速度を求め、速度を更新する。落ちるほど速くなる
+    - short: 位置を更新
+      cells:
+        4,2: ball
+        6,0: floor
+        6,1: floor
+        6,2: floor
+        6,3: floor
+        6,4: floor
+      values:
+        4,2: 球
+        6,0: 床
+        6,1: 床
+        6,2: 床
+        6,3: 床
+        6,4: 床
+      verdict: 速度から次の位置を計算する。球は床へ近づいた
+    - short: 衝突を検出
+      cells:
+        6,2: hit
+        6,0: floor
+        6,1: floor
+        6,3: floor
+        6,4: floor
+      values:
+        6,2: 球
+        6,0: 床
+        6,1: 床
+        6,3: 床
+        6,4: 床
+      focus:
+        - 6,2
+      verdict: △ 球が床にめり込んだ位置で、衝突を検出する
+    - short: 衝突を解決
+      cells:
+        5,2: ball
+        6,0: floor
+        6,1: floor
+        6,2: floor
+        6,3: floor
+        6,4: floor
+      values:
+        5,2: 球
+        6,0: 床
+        6,1: 床
+        6,2: 床
+        6,3: 床
+        6,4: 床
+      verdict: ○ 押し戻してめり込みを解消し、跳ね返りの速度を与える
+    - short: 固定間隔
+      cells:
+        3,2: ball
+        6,0: floor
+        6,1: floor
+        6,2: floor
+        6,3: floor
+        6,4: floor
+      values:
+        3,2: 球
+        6,0: 床
+        6,1: 床
+        6,2: 床
+        6,3: 床
+        6,4: 床
+      verdict: ○ 一定の時間刻みで繰り返すので、描画の速さに引きずられない
+  summary: 力→速度→位置→衝突検出→解決を固定間隔で繰り返す近似計算。極端な質量や高速ではすり抜け・振動が出る。
+tips:
+  - 高速な物体がすり抜ける場合は、時間刻みを細かくするか軌跡で判定する方法を検討するとよい
+  - 極端に軽い・重い物体は近似の限界で振動しやすいので、質量の比を現実的な範囲に寄せるとよい
+  - 物理は描画とは別の固定間隔で計算されるので、更新タイミングのずれを前提に処理を書くとよい
 ---
 
 ## 概要

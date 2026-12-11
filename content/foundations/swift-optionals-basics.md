@@ -15,6 +15,81 @@ operationSteps:
     note: "nilのときの、代わりの値を指定する"
   - label: "!での強制アンラップは避ける"
     note: "nilだと、実行時にクラッシュする"
+visual:
+  kind: zones
+  question: nicknameがnilのとき、取り出し方はどうなる?
+  arrows: false
+  legend:
+    - key: nil
+      label: nil
+      tone: gray
+      mark: 無
+    - key: value
+      label: 値あり
+      tone: green
+      mark: 有
+    - key: fallback
+      label: 既定値
+      tone: amber
+      mark: 代
+    - key: crash
+      label: クラッシュ
+      tone: pink
+      mark: ×
+  zones:
+    - id: box
+      label: String? の箱
+      note: nickname
+    - id: use
+      label: 使う場所
+      note: 非オプショナル
+    - id: else
+      label: nilのときの行き先
+  items:
+    - id: nick
+      label: nickname
+    - id: disp
+      label: displayName
+  steps:
+    - short: '?を付ける'
+      place:
+        nick: box
+      state:
+        nick: nil
+      highlight:
+        - nick
+      verdict: String?は値かnilのどちらか。いまはnilが入っている
+    - short: 確認
+      place:
+        nick: box
+      zoneFocus:
+        - box
+      verdict: △ 使う前にnilかどうかを確認しないと中身は取り出せない
+    - short: if let
+      place:
+        nick: else
+      state:
+        nick: nil
+      verdict: ○ nilなのでif letの中には入らず、未設定の側へ進む
+    - short: '??'
+      place:
+        disp: use
+      state:
+        disp: fallback
+      highlight:
+        - disp
+      verdict: ○ nickname ?? "名無し" で、displayNameは「名無し」になる
+    - short: '!は避ける'
+      place:
+        nick: else
+      state:
+        nick: crash
+      verdict: × nilに!で強制アンラップすると実行時にクラッシュする
+  summary: 値の有無を型で表し、if letか??で安全に取り出す。!は最後の手段。
+tips:
+  - '!で落とす前に、if letやguard letでnilの場合の行き先を書けないか確かめる'
+  - 関数冒頭でguard letを使い、nilなら早く返して残りを非オプショナルで書くと読みやすくなる
+  - a?.b?.cのような長い連鎖は、どこでnilになったか分かりにくいので途中で分けて確かめるとよい
 ---
 
 ## 概要

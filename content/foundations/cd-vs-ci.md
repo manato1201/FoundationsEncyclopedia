@@ -15,6 +15,138 @@ operationSteps:
     note: "テストを通ったものを、リリース可能な状態で用意する(出すのは人が決める)"
   - label: "継続的デプロイ: 自動で本番へ出す"
     note: "テストを通れば、自動で本番へ公開する"
+visual:
+  kind: compare
+  question: pushした変更は、どこまで自動で進む?
+  columns:
+    - id: ci
+      label: CI
+      tag: 統合とテスト
+      tone: blue
+      units:
+        count: 4
+        cols: 2
+        label: 進む工程(push→テスト→出せる状態→本番)
+    - id: delivery
+      label: 継続的デリバリー
+      tag: 出す判断は人
+      tone: amber
+      units:
+        count: 4
+        cols: 2
+        label: 進む工程(push→テスト→出せる状態→本番)
+    - id: deploy
+      label: 継続的デプロイ
+      tag: 本番まで自動
+      tone: green
+      units:
+        count: 4
+        cols: 2
+        label: 進む工程(push→テスト→出せる状態→本番)
+  steps:
+    - short: push
+      cells:
+        ci:
+          lit: 1
+          order: row
+          text: 変更をpush
+        delivery:
+          lit: 1
+          order: row
+          text: 変更をpush
+        deploy:
+          lit: 1
+          order: row
+          text: 変更をpush
+      verdict: 出発点は同じ。コードの変更をリポジトリへ送る
+    - short: CI
+      cells:
+        ci:
+          lit: 2
+          order: row
+          text: ビルドとテストを自動実行
+        delivery:
+          lit: 2
+          order: row
+          text: ビルドとテストを自動実行
+        deploy:
+          lit: 2
+          order: row
+          text: ビルドとテストを自動実行
+      verdict: ○ CIはここまで。統合した変更が壊れていないか自動で確かめる
+    - short: 結果通知
+      cells:
+        ci:
+          lit: 2
+          order: row
+          text: 失敗したらすぐ知らせる
+          mark: good
+        delivery:
+          lit: 2
+          order: row
+          text: 失敗したらすぐ知らせる
+        deploy:
+          lit: 2
+          order: row
+          text: 失敗したらすぐ知らせる
+      verdict: テスト結果をすぐ知らせるのがCIの役目。本番へはまだ出ない
+    - short: デリバリー
+      cells:
+        ci:
+          lit: 2
+          order: row
+          text: ここで止まる。リリースは手作業
+          mark: fair
+        delivery:
+          lit: 3
+          order: row
+          text: いつでも出せる状態で用意
+          note: 出すのは人が決める
+          mark: good
+        deploy:
+          lit: 3
+          order: row
+          text: いつでも出せる状態で用意
+      verdict: △ 継続的デリバリーは出せる状態まで自動化し、最終判断は人が行う
+    - short: デプロイ
+      cells:
+        ci:
+          lit: 2
+          order: row
+          text: 本番反映は範囲外
+          mark: fair
+        delivery:
+          lit: 3
+          order: row
+          text: 承認待ちで止まる
+          mark: fair
+        deploy:
+          lit: 4
+          order: row
+          text: 承認なしで自動で本番へ
+          mark: good
+      verdict: ○ 継続的デプロイだけが本番まで自動。CDの2つの意味の違いはここ
+  summary:
+    columns:
+      - CI
+      - 継続的デリバリー
+      - 継続的デプロイ
+    rows:
+      - label: 自動化の範囲
+        cells:
+          - ビルドとテスト
+          - 出せる状態まで
+          - 本番反映まで
+      - label: 人の承認
+        cells:
+          - —
+          - 必要
+          - 不要
+    note: 「CD」と言うときは、デリバリーかデプロイかをチームで揃えておく。
+tips:
+  - 「CD導入」と言う前に、本番反映に承認を挟むかをチームで明文化すると認識のズレを防げる
+  - CIだけ整えてリリース手作業が残ると頻度のボトルネックになるため、次は成果物の転送から自動化するとよい
+  - 個人開発のように影響範囲が小さいなら、承認なしの継続的デプロイまで進めても運用が軽くなる
 ---
 
 ## 概要

@@ -23,6 +23,109 @@ quiz:
       - "どちらも向かない"
     answer: 0
     explanation: "言葉そのものの一致を調べるキーワード検索は、型番に向く。"
+visual:
+  columns:
+    - id: kw
+      label: キーワード検索
+      tag: 言葉の一致
+      tone: cyan
+      units:
+        cols: 4
+        count: 12
+        label: 文書
+    - id: sem
+      label: 意味検索
+      tag: 意味の近さ
+      tone: violet
+      units:
+        cols: 4
+        count: 12
+        label: 文書
+  kind: compare
+  question: 「返品の方法」で検索すると、どちらが何を見つける?
+  steps:
+    - cells:
+        kw:
+          lit: 3
+          order: row
+          text: 型番など言葉そのものを探す
+        sem:
+          lit: 3
+          order: row
+          text: 言い回しが違っても意味で探す
+      short: 探し方を分ける
+      verdict: 固有名詞を探すのか、意味が近いものを探すのかを先に分ける
+    - cells:
+        kw:
+          lit: 4
+          mark: fair
+          order: row
+          text: 「返品」を含む文書だけ見つかる
+        sem:
+          lit: 3
+          order: row
+          text: まだ検索していない
+      short: 言葉の一致
+      verdict: △ 「返却の手続き」と書かれた文書は、言葉が違うので見つからない
+    - cells:
+        kw:
+          lit: 4
+          order: row
+          text: 一致した文書のまま
+        sem:
+          lit: 7
+          mark: good
+          order: row
+          text: 「返却の手続き」も見つかる
+      short: 意味の近さ
+      verdict: ○ ベクトルの近さで探すので、言い換えでも見つかりやすい
+    - cells:
+        kw:
+          lit: 4
+          mark: good
+          order: row
+          text: 型番・エラーコードは確実
+        sem:
+          lit: 9
+          mark: fair
+          order: row
+          text: 関係の薄い結果も混ざる
+      short: 結果を比べる
+      verdict: △ 意味検索は拾いすぎ、キーワード検索は言い換えに弱い
+    - cells:
+        kw:
+          lit: 6
+          mark: good
+          order: row
+          text: 厳密な一致を担当
+        sem:
+          lit: 7
+          mark: good
+          order: row
+          text: 言い換えを担当
+      short: 併用する
+      verdict: ○ ハイブリッド検索で弱点を補い合う。スコアの合わせ方の調整は要る
+  summary:
+    columns:
+      - キーワード検索
+      - 意味検索
+    rows:
+      - cells:
+          - 言葉の一致
+          - 意味の近さ
+        label: 探し方
+      - cells:
+          - 型番・固有名詞・完全一致
+          - 言い換え・曖昧な質問
+        label: 得意
+      - cells:
+          - 表記の揺れ・言い換え
+          - 厳密な一致・拾いすぎ
+        label: 弱い点
+tips:
+  - 型番やエラーコードの検索では、意味検索だけに任せず言葉の一致も確かめるとよい。
+  - 言い換えが多い社内文書では、代表的な言い回しで検索して漏れを確かめる。
+  - 併用する場合は、両方の結果の並べ方を実際の質問で調整して確かめる。
 ---
 
 ## 概要

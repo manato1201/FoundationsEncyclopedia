@@ -23,6 +23,90 @@ quiz:
       - "何も起きなかったことにする"
     answer: 0
     explanation: "元の処理に戻れるように、状態を保存してから割り込み処理へ移る。"
+visual:
+  kind: sequence
+  question: キー入力が来たとき、実行中のプログラムはどうなる?
+  legend:
+    - key: local
+      label: 手元の処理
+      tone: gray
+      mark: ・
+    - key: signal
+      label: 割り込みの知らせ
+      tone: pink
+      mark: '!'
+    - key: handle
+      label: 割り込み処理
+      tone: amber
+      mark: 処
+    - key: resume
+      label: 元の処理へ復帰
+      tone: green
+      mark: 戻
+  actors:
+    - id: app
+      label: プログラム
+      note: 命令を順に実行中
+    - id: cpu
+      label: CPU/OS
+      note: 状態の保存と復元
+    - id: kbd
+      label: キーボード
+      note: いつ押されるか不明
+  messages:
+    - id: run
+      from: app
+      to: app
+      label: 命令を実行中
+      key: local
+    - id: irq
+      from: kbd
+      to: cpu
+      label: キーが押された!
+      note: 割り込みの知らせ
+      key: signal
+    - id: save
+      from: cpu
+      to: cpu
+      label: レジスタなどを保存
+      note: 戻れるようにする
+      key: local
+    - id: handler
+      from: cpu
+      to: kbd
+      label: ハンドラが入力を受け取る
+      key: handle
+    - id: back
+      from: cpu
+      to: app
+      label: 状態を復元して再開
+      key: resume
+  steps:
+    - short: 実行中
+      send:
+        - run
+      verdict: ふだんはアプリの命令を順に実行している
+    - short: 知らせ
+      send:
+        - irq
+      verdict: 装置がCPUへ「いま対応して」と知らせる。何度も確認し続ける必要がない
+    - short: 状態を保存
+      send:
+        - save
+      verdict: 途中だった処理に戻れるよう、レジスタの内容などを保存する
+    - short: ハンドラ
+      send:
+        - handler
+      verdict: 知らせの種類に対応する割り込みハンドラを実行する
+    - short: 復帰
+      send:
+        - back
+      verdict: ○ 保存した状態を復元し、中断した処理を続ける
+  summary: 割り込み処理は短く保つのが原則。タイマー割り込みはプロセス切り替えの合図にも使われる。
+tips:
+  - 割り込みの中で長い処理をすると、ほかの割り込みへの対応が遅れるので短く保つとよい
+  - 知らせが頻繁に来る装置では、ポーリングの方が向く場合もあると覚えるとよい
+  - Linuxでは/proc/interruptsで割り込みの回数を確認できる
 ---
 
 ## 概要

@@ -23,6 +23,62 @@ quiz:
       - "もう一方が削除される"
     answer: 0
     explanation: "インスタンスは、形のデータを共有する。形の編集は、すべてのインスタンスに反映される。"
+visual:
+  kind: tree
+  mode: tree
+  question: 元の柱の頂点を動かすと、コピーとインスタンスはどうなる?
+  valueLabel: 形のデータ
+  items:
+    - id: pillar
+      label: pillar(元)
+      tag: Transform
+    - id: copy
+      label: pillar_copy
+      tag: Duplicate
+    - id: inst1
+      label: pillar_inst1
+      tag: Instance
+    - id: inst2
+      label: pillar_inst2
+      tag: Instance
+  steps:
+    - short: 選ぶ
+      values:
+        pillar: 半径0.5 高さ4
+      focus:
+        - pillar
+      verdict: 柱を1本選ぶ。形のデータはまだ1つ
+    - short: 通常複製
+      values:
+        copy: 形も別データ
+      focus:
+        - copy
+      verdict: Ctrl+Dの複製は形ごとコピーされ、元とは別物になる
+    - short: 数を指定
+      values:
+        inst1: x=3
+        inst2: x=6
+      verdict: Duplicate Specialで数と移動量を指定して並べる
+    - short: Instance
+      values:
+        inst1: 形を共有 x=3
+        inst2: 形を共有 x=6
+      focus:
+        - inst1
+        - inst2
+      verdict: Instanceにすると形は1つを共有し、位置だけ別々に持つ
+    - short: 形を編集
+      values:
+        pillar: 半径0.8 高さ4
+        inst1: 半径0.8に連動
+        inst2: 半径0.8に連動
+        copy: 半径0.5のまま
+      verdict: ○ 元を太くするとインスタンス全部が太くなり、複製だけ変わらない
+  summary: 複製は独立、インスタンスは形を共有。まとめて直したいものはインスタンスにする。
+tips:
+  - 複製オプションは前回の設定が残るので、実行前にGeometry typeを毎回確かめる
+  - 個別に形を変えたいものは最初から通常複製にし、共有の巻き添えを避ける
+  - 負スケールの鏡像インスタンスは法線や書き出しで問題になることがあるので確認する
 ---
 
 ## 概要

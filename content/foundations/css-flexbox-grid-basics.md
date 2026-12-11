@@ -23,6 +23,112 @@ quiz:
       - "float"
     answer: 1
     explanation: "行と列の2方向で並べるなら Grid が向く。Flexbox は、1方向の並びや、余白の分配が得意。"
+visual:
+  kind: compare
+  question: カード6枚は、1方向と格子のどちらで並べる?
+  columns:
+    - id: flex
+      label: Flexbox
+      tag: 1 DIRECTION
+      tone: cyan
+      units:
+        count: 6
+        cols: 3
+        label: カード6枚
+    - id: grid
+      label: Grid
+      tag: ROWS + COLS
+      tone: green
+      units:
+        count: 6
+        cols: 3
+        label: カード6枚
+  steps:
+    - short: display指定
+      verdict: 親にdisplayを指定すると、子6枚が配置の対象になる
+      cells:
+        flex:
+          lit: 6
+          order: row
+          text: 'display: flexを親に指定'
+        grid:
+          lit: 6
+          order: row
+          text: 'display: gridを親に指定'
+    - short: Flexは1方向
+      verdict: Flexboxは横一列が既定。justify-contentとalign-itemsで揃える
+      cells:
+        flex:
+          lit: 6
+          order: row
+          mark: good
+          text: 主軸に沿って1方向に並ぶ
+          note: 'gap: 16px'
+        grid:
+          lit: 0
+          text: 格子は後の段で
+    - short: 余白と折り返し
+      verdict: △ gapで間隔、flex-wrapで折り返す。ただし2行目の列はそろわない
+      cells:
+        flex:
+          lit: 6
+          order: diagonal
+          mark: fair
+          text: 入りきらなければ折り返す
+          note: 列はそろわない
+        grid:
+          lit: 0
+          text: 格子は次の段で
+    - short: Gridは格子
+      verdict: ○ repeat(3, 1fr)で等幅3列。6枚が2行の格子に自動で入る
+      cells:
+        flex:
+          lit: 6
+          order: all
+          mark: fair
+          text: 1方向の並びが得意
+        grid:
+          lit: 6
+          order: row
+          mark: good
+          text: 3列×2行の格子
+          note: 1frは余った幅の1単位
+    - short: 子の調整
+      verdict: Flexはflex:1で余りを分け合い、Gridはspan 2で2列分を占める
+      cells:
+        flex:
+          lit: 6
+          order: all
+          mark: good
+          text: 'flex: 1で均等に分け合う'
+        grid:
+          lit: 6
+          order: all
+          mark: good
+          text: 'grid-column: span 2'
+  summary:
+    title: 使い分け
+    columns:
+      - Flexbox
+      - Grid
+    rows:
+      - label: 並び
+        cells:
+          - 1方向(行か列)
+          - 行と列の格子
+      - label: 得意
+        cells:
+          - 余白の分配・揃え
+          - 列をそろえた一覧
+      - label: 子の調整
+        cells:
+          - 'flex: 1'
+          - span 2
+    note: カードの中はFlex縦並び、カード一覧はGrid、と組み合わせられる。
+tips:
+  - columnに切り替えたら、justifyとalignの向きが入れ替わることを画面で確かめる
+  - 折り返した2行目の列ずれが気になる一覧は、Gridに替えてそろえる
+  - 列数を画面幅で変える一覧は、auto-fillとminmaxの組み合わせを試す
 ---
 
 ## 概要

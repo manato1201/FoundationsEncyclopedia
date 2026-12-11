@@ -14,6 +14,85 @@ operationSteps:
     note: "モデルとアニメーションのどちらを含むか、単位・上方向の軸を確認する"
   - label: "書き出して、取り込み先で確認する"
     note: "ゲームエンジンへ取り込み、大きさと向きが合っているかを確かめる"
+visual:
+  kind: zones
+  question: モデルは、どの確認を通ってエンジンへ渡る?
+  arrows: true
+  legend:
+    - key: raw
+      label: 未整理
+      tone: amber
+      mark: △
+    - key: ready
+      label: 整理済み
+      tone: green
+      mark: ○
+    - key: checked
+      label: 確認済み
+      tone: cyan
+      mark: ✓
+  zones:
+    - id: maya
+      label: Maya
+      note: 整える
+    - id: fbx
+      label: FBXファイル
+      note: 設定を確認
+    - id: engine
+      label: エンジン
+      note: 取り込んで確認
+  items:
+    - id: model
+      label: モデル
+    - id: anim
+      label: アニメーション
+    - id: junk
+      label: 不要物
+  steps:
+    - short: 整える
+      place:
+        model: maya
+        anim: maya
+        junk: maya
+      state:
+        model: raw
+        anim: raw
+        junk: raw
+      verdict: 名前・ピボット・スケールを整え、不要物を消す
+    - short: 履歴を消す
+      place:
+        junk: null
+      state:
+        model: ready
+        anim: ready
+      verdict: Delete HistoryとFreezeでシーンを単純にする
+    - short: 対象を選ぶ
+      highlight:
+        - model
+        - anim
+      zoneFocus:
+        - maya
+      verdict: 選択したものだけ書き出すか、全体かを決める
+    - short: 設定確認
+      place:
+        model: fbx
+        anim: fbx
+      zoneFocus:
+        - fbx
+      verdict: 含めるもの・単位・上方向の軸(YかZか)を確認して書き出す
+    - short: 取り込み確認
+      place:
+        model: engine
+        anim: engine
+      state:
+        model: checked
+        anim: checked
+      verdict: ○ エンジンで大きさと向きが合っているか確かめる
+  summary: 書き出し前に整え、単位と軸を確認し、取り込み先で見え方を確かめるまでが作業。
+tips:
+  - 単位と上方向の軸はソフトで既定が違うので、書き出し設定で毎回確かめる
+  - 履歴削除と値の整理を先に済ませると、取り込み先のトラブルが減る
+  - 書き出したら終わりにせず、取り込み先で大きさと向きを必ず確認する
 ---
 
 ## 概要

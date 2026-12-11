@@ -14,6 +14,84 @@ operationSteps:
     note: Selectorは、成功する枝を1つ選ぶ。Sequenceは、枝を順にすべて実行する
   - label: 状況が変わったら再評価する
     note: Blackboardの値が変わると、条件が評価し直されて、別の行動に切り替わる
+visual:
+  items:
+    - id: root
+      label: Selector(ルート)
+      note: 成功する枝を1つ選ぶ
+    - id: chase
+      label: 'Sequence: 追跡'
+      note: 左が優先
+      parent: root
+    - id: see
+      label: 'Decorator: 敵が見える'
+      parent: chase
+    - id: move
+      label: 'Task: 敵へ移動'
+      parent: chase
+    - id: patrol
+      label: 'Task: 巡回'
+      parent: root
+  kind: tree
+  legend:
+    - key: run
+      label: 実行中
+      mark: ▶
+      tone: green
+    - key: skip
+      label: 条件で不成立
+      mark: ×
+      tone: gray
+  mode: tree
+  question: 敵が見えたら、巡回と追跡のどちらが選ばれる?
+  steps:
+    - short: 実行開始
+      state:
+        root: run
+      values:
+        root: 敵=なし
+      verdict: AIControllerがBehavior Treeを実行し、ルートから評価が始まる
+    - focus:
+        - root
+      short: 状況を記録
+      values:
+        root: 敵=なし / 目的地=A地点
+      verdict: Blackboardに「敵が見えているか」「目的地」を記録する
+    - run:
+        - root
+        - chase
+        - see
+      short: 左から評価
+      state:
+        see: skip
+      verdict: 左の追跡から評価するが、敵が見えないので条件が不成立になる
+    - run:
+        - root
+        - patrol
+      short: 行動を実行
+      state:
+        chase: skip
+        patrol: run
+      verdict: Selectorは次の枝へ進み、巡回が実行される
+    - run:
+        - root
+        - chase
+        - see
+        - move
+      short: 再評価
+      state:
+        move: run
+        patrol: skip
+        see: run
+      values:
+        root: 敵=見えた / 目的地=敵の位置
+      verdict: ○ Blackboardが変わると再評価され、巡回から追跡へ切り替わる
+  summary: 左の枝ほど優先。Blackboardの値が変わると条件が評価し直され、行動が切り替わる。
+  valueLabel: Blackboard
+tips:
+  - 優先したい行動は木の左に置き、順番が意図どおりか実行画面で確かめるとよい
+  - 行動が切り替わらないときは、Blackboardの値を更新する処理が動いているか確かめる
+  - 判断が増えたら1つの木に詰め込まず、サブツリーに分けて読みやすくするとよい
 ---
 
 ## 概要

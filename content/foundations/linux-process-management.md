@@ -13,6 +13,88 @@ operationSteps:
   - label: 終了しなければSIGKILLで強制終了する
     menuPath: "kill -9 <PID>"
     note: 後片付けの機会を与えないため、最終手段として使う
+visual:
+  actors:
+    - id: user
+      label: 自分
+      note: ターミナル
+    - id: node
+      label: node
+      note: PID 1234
+    - id: db
+      label: DB
+      note: 書き込み中
+  kind: sequence
+  legend:
+    - key: check
+      label: 確認
+      mark: 見
+      tone: gray
+    - key: term
+      label: SIGTERM(穏やかな要求)
+      mark: 頼
+      tone: amber
+    - key: kill
+      label: SIGKILL(強制)
+      mark: ×
+      tone: pink
+    - key: gone
+      label: 終了した
+      mark: ○
+      tone: green
+  messages:
+    - from: user
+      id: ps
+      key: check
+      label: ps aux | grep node
+      note: PID 1234 を特定
+      to: user
+    - from: user
+      id: term
+      key: term
+      label: kill 1234
+      note: 'SIGTERM: 終了してください'
+      to: node
+    - from: node
+      id: cleanup
+      key: gone
+      label: 後片付けして終了
+      note: ファイルを閉じてから終わる
+      to: node
+    - from: user
+      id: kill9
+      key: kill
+      label: kill -9(最終手段)
+      note: 後片付けの機会なし
+      to: db
+  question: kill と kill -9 は、プロセスに何を送っている?
+  steps:
+    - send:
+        - ps
+      short: 一覧確認
+      verdict: ps aux で実行中プロセスと PID の一覧を見る
+    - short: PID特定
+      state:
+        node: check
+      verdict: grep node で絞り、対象は PID 1234 だと特定する
+    - send:
+        - term
+        - cleanup
+      short: SIGTERM
+      state:
+        node: gone
+      verdict: ○ kill はシグナル送信。SIGTERM なら後片付けをして穏やかに終わる
+    - send:
+        - kill9
+      short: SIGKILL
+      state:
+        db: kill
+      verdict: × kill -9 は即強制終了。書き込み中の DB ではデータ破損の恐れがある
+  summary: kill はシグナルを送るコマンド。まず SIGTERM で穏やかに頼み、SIGKILL は終了しないときの最終手段にする。
+tips:
+  - kill の前に ps で PID とコマンド名を確かめると、別のプロセスを止める事故を防げる
+  - ポートを掴んだプロセスは lsof -i :3000 で見つけてから止めるとよい
+  - 親を止めても子が残ることがあるので、止めたあと ps で残りがないか確かめるとよい
 ---
 
 ## 概要

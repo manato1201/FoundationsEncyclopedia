@@ -15,6 +15,59 @@ operationSteps:
     note: "同じ名前で、let し直せる"
   - label: "constは定数"
     note: "コンパイル時に決まる、変わらない値"
+visual:
+  kind: trace
+  language: rust
+  question: let x = x + 1; は、x を書き換えている?
+  code: |-
+    let score = 100;
+    // score = 200;  // エラー
+    let mut health = 100;
+    health -= 10;
+    let x = 5;
+    let x = x + 1;
+    let x = x * 2;
+    const MAX_HP: i32 = 100;
+  vars:
+    - id: score
+      label: score
+    - id: health
+      label: health
+    - id: x
+      label: x
+    - id: maxhp
+      label: MAX_HP
+  panes:
+    - vars
+  steps:
+    - short: letで宣言
+      line: 1
+      set:
+        score: 100(i32、不変)
+      verdict: let score = 100; 型は推論される。既定では不変
+    - short: 既定は不変
+      line: 2
+      verdict: × score = 200; はコンパイルエラー。mutでない変数は再代入できない
+    - short: mutで可変
+      line: 4
+      set:
+        health: 90(mut)
+      verdict: ○ let mut health = 100; なら health -= 10 で90に書き換えられる
+    - short: シャドーイング
+      line: 7
+      set:
+        x: 12(新しい変数)
+      verdict: let x = 5 → 6 → 12。書き換えではなく、同名の新しい変数を重ねている。型も変えられる
+    - short: constは定数
+      line: 8
+      set:
+        maxhp: 100(定数)
+      verdict: 'const MAX_HP: i32 = 100; はコンパイル時に決まる定数。型注釈が必須'
+  summary: 既定は不変、書き換えたいときだけ mut。同名の let はシャドーイングで新しい変数。constは型注釈必須の定数。
+tips:
+  - mutの警告が出たら、付け忘れではなく本当に書き換えるか確かめるとよい。
+  - 型を変えて代入し直したいときは、mutではなくシャドーイングを使うとよい。
+  - 変わらない値は const にし、型注釈を付けて意図を示すとよい。
 ---
 
 ## 概要

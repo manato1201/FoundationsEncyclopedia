@@ -14,6 +14,83 @@ operationSteps:
     note: "Blueprintやコードから、行名を指定して取得する"
   - label: "値を変えて調整する"
     note: "表を直すだけで、ゲームの数値を調整できる"
+visual:
+  colLabel: 列(Structの項目)
+  cols:
+    - DisplayName
+    - MaxHealth
+    - MoveSpeed
+  initial:
+    - - ''
+      - ''
+      - ''
+    - - ''
+      - ''
+      - ''
+    - - ''
+      - ''
+      - ''
+  kind: grid
+  legend:
+    - key: row
+      label: 取得した行
+      mark: 行
+      tone: green
+    - key: edit
+      label: 調整した値
+      mark: 変
+      tone: amber
+  question: 敵の体力を一括で調整するとき、表のどこを直す?
+  rowLabel: 行名(RowName)
+  rows:
+    - Slime
+    - Goblin
+    - Dragon
+  steps:
+    - focus:
+        - 0,0
+        - 0,1
+        - 0,2
+      short: Structを作る
+      verdict: 1行の項目をStructで定義する。表示名・体力・速さの3列
+    - short: テーブルを作る
+      values:
+        0,0: スライム
+        1,0: ゴブリン
+        2,0: ドラゴン
+      verdict: そのStructでData Tableを作り、行の入れ物を用意する
+    - short: 値を入力
+      values:
+        0,1: '30'
+        0,2: '200'
+        1,1: '60'
+        1,2: '350'
+        2,1: '500'
+        2,2: '450'
+      verdict: 表に値を入力する。CSVやスプレッドシートからの取り込みもできる
+    - cells:
+        0,0: row
+        0,1: row
+        0,2: row
+      focus:
+        - 0,0
+        - 0,1
+        - 0,2
+      short: 行名で取得
+      verdict: FindRowでSlimeを指定すると、体力30・速さ200の行が返る
+    - cells:
+        2,1: edit
+      focus:
+        - 2,1
+      short: 値を変えて調整
+      values:
+        2,1: '650'
+      verdict: ○ ドラゴンの体力を500から650に直すだけで、数値調整が終わる
+  summary: 同じ形のデータが多数並ぶときは表で一括管理。行名で取得し、表を直して調整する。
+tips:
+  - 行名のタイプミスはコンパイルで見つからないので、定数化するか専用の取得関数を通すとよい
+  - 列の追加や削除は既存データとCSVに影響するので、運用開始後は影響範囲を確かめてから変える
+  - 大きな表を起動時に全部読むと遅くなるため、必要な分だけ読む設計を検討するとよい
 ---
 
 ## 概要

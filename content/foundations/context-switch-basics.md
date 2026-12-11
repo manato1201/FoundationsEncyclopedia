@@ -23,6 +23,89 @@ quiz:
       - "ファイルの名前の一覧"
     answer: 0
     explanation: "あとで続きから再開できるよう、途中の状態を保存する。"
+visual:
+  kind: zones
+  question: AからBへ切り替えるとき、途中の状態はどうなる?
+  legend:
+    - key: running
+      label: CPUで実行中
+      tone: green
+      mark: ▶
+    - key: saved
+      label: 状態を保存済み
+      tone: amber
+      mark: 保
+    - key: waiting
+      label: 順番待ち
+      tone: gray
+      mark: ・
+  zones:
+    - id: cpu
+      label: CPU(1コア)
+      note: 同時には1つだけ実行できる
+    - id: saveA
+      label: Aの保存領域
+      note: レジスタの内容などを置く
+    - id: saveB
+      label: Bの保存領域
+      note: 前回止まった状態が入っている
+  items:
+    - id: a
+      label: プロセスA
+    - id: b
+      label: プロセスB
+  steps:
+    - short: Aが実行中
+      place:
+        a: cpu
+        b: saveB
+      state:
+        a: running
+        b: saved
+      zoneFocus:
+        - cpu
+      verdict: 1つのコアでは、同時に1つの処理しか実行できない
+    - short: きっかけ
+      highlight:
+        - a
+      zoneFocus:
+        - cpu
+      callout:
+        value: タイマー割り込み
+        label: 切り替えの合図
+      verdict: 割り当て時間の終了や入出力の待ちで、OSが切り替えを決める
+    - short: Aを保存
+      place:
+        a: saveA
+      state:
+        a: saved
+      highlight:
+        - a
+      zoneFocus:
+        - saveA
+      verdict: Aのレジスタの内容など、途中の状態を保存しておく
+    - short: Bを復元
+      place:
+        b: cpu
+      state:
+        b: running
+      highlight:
+        - b
+      zoneFocus:
+        - saveB
+        - cpu
+      verdict: Bの保存していた状態をCPUへ復元する
+    - short: Bが再開
+      highlight:
+        - b
+      zoneFocus:
+        - cpu
+      verdict: ○ Bは前回止まった続きから実行を再開する。Aの状態も保存されたまま残る
+  summary: 保存と復元を繰り返すことで、多くの処理が同時に動いて見える。切り替え自体にも時間がかかる(オーバーヘッド)。
+tips:
+  - スレッドを増やして遅くなったら、切り替えコストが支配的でないか疑うとよい
+  - Linuxでは/proc/self/statusのctxtで切り替え回数を確認できる
+  - 同じアドレス空間を共有するスレッドの切り替えは、プロセスより軽いと覚えるとよい
 ---
 
 ## 概要

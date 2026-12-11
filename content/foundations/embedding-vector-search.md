@@ -34,6 +34,79 @@ quiz:
       - "容量は増えるが精度は上がる"
     answer: 0
     explanation: "情報を捨てる分、容量は減り、検索精度は少し落ちることがある。落ち幅は実際のデータで確認する。"
+visual:
+  bars:
+    - id: one768
+      label: 1件・768次元
+      tone: blue
+    - id: one128
+      label: 1件・128次元
+      tone: green
+    - id: mil768
+      label: 100万件・768次元
+      tone: blue
+    - id: mil128
+      label: 100万件・128次元
+      tone: green
+  kind: bars
+  legend:
+    - key: full
+      label: 768次元
+      mark: '768'
+      tone: blue
+    - key: cut
+      label: 128次元
+      mark: '128'
+      tone: green
+  max: 3072
+  question: 次元を768から128に切り詰めると、容量はどうなる?
+  scaleLabel: 容量(float32、1要素4バイト)
+  steps:
+    - focus:
+        - one768
+      short: ベクトル化
+      values:
+        mil128: 0
+        mil768: 0
+        one128: 0
+        one768: 3072
+      verdict: 文章は数百〜数千個の数値の並びになる。ここでは768次元で持つ
+    - focus:
+        - one768
+        - one128
+      labels:
+        one128: 128×4=512
+        one768: 768×4=3072
+      short: 容量の計算
+      values:
+        one128: 512
+      verdict: ○ 1件の容量は次元数×4バイト。768次元で3072バイト、128次元で512バイト
+    - focus:
+        - mil768
+        - mil128
+      labels:
+        mil128: 約0.5GB
+        mil768: 約3GB
+      short: 切り詰める
+      values:
+        mil128: 512
+        mil768: 3072
+      verdict: 768→128で容量は約6分の1。100万件なら約3GBが約0.5GBになる
+    - focus:
+        - one128
+      short: 近いものを探す
+      verdict: 質問もベクトルにして、距離が近い文章を候補として取り出す
+    - focus:
+        - one128
+        - mil128
+      short: 精度の代償
+      verdict: △ 次元を減らした分、精度は少し落ちることがある。落ち幅は自分のデータで確かめる
+  summary: 容量は次元数で決まり、切り詰めれば約6分の1まで減らせる。代わりに精度が少し落ちることがあるので、切り詰め対応モデルかと落ち幅を自分のデータで確かめる。
+  unit: バイト(100万件はMB換算の目安)
+tips:
+  - 切り詰める前に、モデルが切り詰めに対応して作られているかを公式の説明で確かめる。
+  - 容量は次元数×4バイト×件数で先に見積もり、索引の付加分を別に足すとよい。
+  - 精度の落ち幅は一般論で決めず、自分の質問と文書で検索結果を比べて確かめる。
 ---
 
 ## 概要

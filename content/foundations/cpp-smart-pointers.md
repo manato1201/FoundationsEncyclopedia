@@ -15,6 +15,160 @@ operationSteps:
     note: "make_unique や make_shared で、安全に作る"
   - label: "循環参照に注意する"
     note: "shared_ptr どうしが互いに持つと、解放されない。weak_ptr で防ぐ"
+visual:
+  kind: graph
+  directed: true
+  question: 誰が持ち主で、最後に誰が解放する?
+  legend:
+    - key: unique
+      label: unique_ptr(所有者1つ)
+      tone: blue
+      mark: '1'
+    - key: shared
+      label: shared_ptr(共有)
+      tone: green
+      mark: 共
+    - key: obj
+      label: ヒープ上の実体
+      tone: violet
+      mark: 実
+    - key: leak
+      label: 解放されない
+      tone: pink
+      mark: ×
+    - key: link
+      label: 所有している
+      tone: gray
+      mark: —
+  nodes:
+    - id: raw
+      label: 生ptr
+      x: 8
+      'y': 10
+    - id: rawObj
+      label: 敵?
+      x: 8
+      'y': 45
+    - id: enemy
+      label: enemy
+      x: 32
+      'y': 10
+      hidden: true
+    - id: enemyObj
+      label: Enemy
+      x: 32
+      'y': 45
+      hidden: true
+    - id: tex1
+      label: tex
+      x: 58
+      'y': 10
+      hidden: true
+    - id: tex2
+      label: tex2
+      x: 82
+      'y': 10
+      hidden: true
+    - id: texObj
+      label: Texture
+      x: 70
+      'y': 45
+      hidden: true
+    - id: aObj
+      label: A
+      x: 42
+      'y': 85
+      hidden: true
+    - id: bObj
+      label: B
+      x: 66
+      'y': 85
+      hidden: true
+  edges:
+    - from: raw
+      to: rawObj
+    - from: enemy
+      to: enemyObj
+      hidden: true
+    - from: tex1
+      to: texObj
+      hidden: true
+    - from: tex2
+      to: texObj
+      hidden: true
+    - from: aObj
+      to: bObj
+      hidden: true
+    - from: bObj
+      to: aObj
+      hidden: true
+  steps:
+    - short: 生ポインタ
+      nodes:
+        raw: leak
+        rawObj: leak
+      edges:
+        raw>rawObj: link
+      notes:
+        rawObj: delete忘れ?
+      focus:
+        - raw
+        - rawObj
+      verdict: △ 生ポインタはdelete忘れと二重解放が起きやすい。持ち主が曖昧
+    - short: unique_ptr
+      nodes:
+        enemy: unique
+        enemyObj: obj
+      edges:
+        enemy>enemyObj: link
+      notes:
+        enemyObj: 所有者1つ
+      focus:
+        - enemy
+        - enemyObj
+      verdict: unique_ptrは所有者が1つだけ。コピー不可で、抜けると自動解放
+    - short: shared_ptr
+      nodes:
+        tex1: shared
+        tex2: shared
+        texObj: obj
+      edges:
+        tex1>texObj: link
+        tex2>texObj: link
+      notes:
+        texObj: 参照カウント2
+      focus:
+        - tex1
+        - tex2
+        - texObj
+      verdict: shared_ptrは参照を数える。2人で持てばカウント2、最後の1人で解放
+    - short: makeで作る
+      notes:
+        enemy: make_unique
+        tex1: make_shared
+      focus:
+        - enemy
+        - tex1
+      verdict: ○ make_unique / make_sharedで作るのが安全な定石
+    - short: 循環参照
+      nodes:
+        aObj: leak
+        bObj: leak
+      edges:
+        aObj>bObj: link
+        bObj>aObj: link
+      notes:
+        aObj: カウント1のまま
+        bObj: カウント1のまま
+      focus:
+        - aObj
+        - bObj
+      verdict: × AとBがshared_ptrで持ち合うとカウントが0にならない。片側はweak_ptrにする
+  summary: 所有者が1つならunique_ptr、共有するならshared_ptr。循環参照はweak_ptrで断ち切る。作成はmake_unique / make_shared。
+tips:
+  - まずunique_ptrで考え、共有が本当に必要な所だけshared_ptrにするとよい
+  - 親子関係では子から親へはweak_ptrにし、循環参照を断ち切るとよい
+  - 所有権を移したいときはコピーでなくstd::moveを使うとよい
 ---
 
 ## 概要

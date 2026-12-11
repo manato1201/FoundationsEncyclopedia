@@ -15,6 +15,84 @@ operationSteps:
     note: プランに沿って実際のインフラへ変更が反映される
   - label: コードと実際の状態を同期させる
     note: 手動変更によるドリフトが起きないよう、常にコード経由で変更する運用を保つ
+visual:
+  columns:
+    - id: code
+      label: コードの定義
+      tag: CODE
+      tone: cyan
+      units:
+        cols: 3
+        count: 3
+        label: 定義された資源(バケット・サーバー・DB)
+    - id: real
+      label: 実際の状態
+      tag: REAL
+      tone: violet
+      units:
+        cols: 3
+        count: 3
+        label: 実際に存在する資源
+  kind: compare
+  question: コードの定義と実際のインフラは、どうそろう?
+  steps:
+    - cells:
+        code:
+          lit: 3
+          note: バケット・サーバー・DB
+          order: row
+          text: 3つの資源を定義
+        real:
+          lit: 0
+          order: all
+          text: まだ何もない
+      short: 記述
+      verdict: 構成をHCLなどのコードに書く。この時点では実際には何も作られていない
+    - cells:
+        code:
+          lit: 3
+          order: all
+          text: 定義は3つ
+        real:
+          lit: 0
+          mark: fair
+          note: terraform plan で確認
+          order: all
+          text: '差分: 3つ作成予定'
+      short: プラン
+      verdict: △ 適用前に差分を見る。作られるもの・消えるものをここで確かめる
+    - cells:
+        code:
+          lit: 3
+          mark: good
+          order: all
+          text: 定義は3つ
+        real:
+          lit: 3
+          mark: good
+          note: terraform apply
+          order: row
+          text: 実際に3つできた
+      short: 適用
+      verdict: ○ プラン通りに適用され、定義と実際がそろった
+    - cells:
+        code:
+          lit: 3
+          order: all
+          text: 定義は3つのまま
+        real:
+          lit: 2
+          mark: poor
+          note: ドリフト(ずれ)が発生
+          order: all
+          text: 手動変更で1つ消えた
+      short: 同期を保つ
+      verdict: × コンソールで手動変更するとずれる。次回の適用で意図しない変更が起きる
+  summary: 定義と実際の差分をプランで見てから適用する。変更は常にコード経由にし、秘密情報はコードに直書きしない。
+tips:
+  - 適用の前にプランの差分を読み、削除や置き換えが含まれていないか確かめる癖を付けるとよい
+  - 緊急で手動変更したら、同じ内容をその日のうちにコードへ反映してずれを残さない
+  - APIキーなどはコードに書かず、環境変数やシークレット管理から渡す形にする
 ---
 
 ## 概要

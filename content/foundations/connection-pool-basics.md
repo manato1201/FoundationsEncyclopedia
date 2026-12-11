@@ -23,6 +23,118 @@ quiz:
       - "SQLを自動で書く"
     answer: 1
     explanation: "接続の作成には時間と負荷がかかるため、使い回して減らす。"
+visual:
+  kind: zones
+  question: 処理が6つ同時に来たら、接続はどう回る?
+  legend:
+    - key: idle
+      label: 空き接続
+      tone: cyan
+      mark: 空
+    - key: busy
+      label: 使用中
+      tone: amber
+      mark: 使
+    - key: wait
+      label: 空き待ち
+      tone: pink
+      mark: 待
+    - key: done
+      label: 処理完了
+      tone: green
+      mark: ○
+  zones:
+    - id: app
+      label: アプリの処理
+      note: クエリを実行したい
+    - id: pool
+      label: コネクションプール
+      note: 上限5本(pool_size=5)
+    - id: db
+      label: データベース
+      note: 接続の先
+  items:
+    - id: c1
+      label: 接続1
+    - id: c2
+      label: 接続2
+    - id: c3
+      label: 接続3
+    - id: c4
+      label: 接続4
+    - id: c5
+      label: 接続5
+    - id: r6
+      label: 処理6
+  steps:
+    - short: 用意する
+      place:
+        c1: pool
+        c2: pool
+        c3: pool
+        c4: pool
+        c5: pool
+      state:
+        c1: idle
+        c2: idle
+        c3: idle
+        c4: idle
+        c5: idle
+      zoneFocus:
+        - pool
+      verdict: 起動時に接続5本を作ってプールに入れておく。作るコストは最初だけ
+    - short: 借りる
+      place:
+        c1: app
+        c2: app
+        c3: app
+      state:
+        c1: busy
+        c2: busy
+        c3: busy
+      highlight:
+        - c1
+        - c2
+        - c3
+      verdict: 処理は空いている接続を借りる。空きは5本から2本に減る
+    - short: 実行する
+      place:
+        c4: app
+        c5: app
+      state:
+        c4: busy
+        c5: busy
+      zoneFocus:
+        - db
+      verdict: ○ 接続を作り直さないので、借りてすぐクエリを実行できる。5本すべて使用中
+    - short: 返す
+      place:
+        c1: pool
+        c2: pool
+      state:
+        c1: idle
+        c2: idle
+      highlight:
+        - c1
+        - c2
+      verdict: 終わった接続は閉じずにプールへ返す。空きが2本に戻る
+    - short: 空き待ち
+      place:
+        r6: app
+        c1: app
+        c2: app
+      state:
+        r6: wait
+        c1: busy
+        c2: busy
+      highlight:
+        - r6
+      verdict: △ 5本すべて使用中だと処理6は空くまで待つ。待ちすぎるとタイムアウトになる
+  summary: 接続は作り直さず、プールから借りて返す。同時に使える数は上限で制御され、超えた処理は待つ。
+tips:
+  - 上限はアプリの台数分を掛けて数え、DB側の最大接続数を超えないか合計で確かめる
+  - 返し忘れは例外経路で起きやすいので、with文など自動で返す書き方に統一する
+  - 空き待ちが増えたら上限を上げる前に、借りたまま長い処理をしていないか先に調べる
 ---
 
 ## 概要

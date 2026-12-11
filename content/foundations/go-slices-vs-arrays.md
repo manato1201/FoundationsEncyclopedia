@@ -15,6 +15,82 @@ operationSteps:
     note: "容量が足りなければ、新しい配列へ作り直される"
   - label: "共有に注意する"
     note: "同じ配列を指すスライスは、変更が互いに見える"
+visual:
+  kind: grid
+  question: sub[0] を 100 に変えると、元のスライスはどうなる?
+  legend:
+    - key: arr
+      label: 内部配列
+      tone: blue
+      mark: 配
+    - key: view
+      label: スライスの範囲
+      tone: green
+      mark: 範
+    - key: changed
+      label: 変更が伝わった
+      tone: amber
+      mark: 変
+  rows:
+    - 内部配列
+  cols:
+    - '0'
+    - '1'
+    - '2'
+    - '3'
+  rowLabel: ''
+  colLabel: 添字
+  initial:
+    - - '1'
+      - '2'
+      - '3'
+      - ''
+  steps:
+    - short: 配列は固定長
+      cells:
+        0,0: arr
+        0,1: arr
+        0,2: arr
+      focus:
+        - 0,2
+      callout:
+        value: '[3]int'
+        label: 長さが型の一部
+      verdict: 配列 [3]int は長さ3で固定。要素を足すことはできない
+    - short: 一部を指す
+      cells:
+        0,1: view
+        0,2: view
+      focus:
+        - 0,1
+        - 0,2
+      verdict: スライスは内部配列の一部を指すビュー。ここでは添字1〜2の範囲を見る
+    - short: lenとcap
+      callout:
+        value: len 3 / cap 3
+        label: 長さと容量
+      verdict: len は見えている長さ、cap は内部配列の余裕。いまは両方3
+    - short: append
+      cells:
+        0,3: arr
+      values:
+        0,3: '4'
+      focus:
+        - 0,3
+      verdict: append で 4 が足される。容量を超えると新しい配列へ作り直される
+    - short: 共有に注意
+      cells:
+        0,1: changed
+      values:
+        0,1: '100'
+      focus:
+        - 0,1
+      verdict: △ sub := slice[1:3] の sub[0]=100 は、同じ配列を指す slice[1] も 100 に変える
+  summary: 配列は固定長でコピーされる。スライスは内部配列へのポインタ・len・cap を持つビューで、部分スライスは元と共有する。
+tips:
+  - append の戻り値を受け取り直しているか確かめる。受けないと追加が反映されないことがある
+  - 部分スライスを長く保持するときは、元の大きな配列まで生き続けないか確かめるとよい
+  - 関数へ渡したスライスの要素変更は呼び出し元にも見えるので、共有してよいか先に決めるとよい
 ---
 
 ## 概要

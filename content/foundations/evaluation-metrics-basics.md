@@ -23,6 +23,95 @@ quiz:
       - "正解率"
     answer: 0
     explanation: "見逃しの少なさを表すのが再現率。"
+visual:
+  approx: true
+  colLabel: 実際の正解(100件の例)
+  cols:
+    - 実際:陽性
+    - 実際:陰性
+  kind: grid
+  legend:
+    - key: tp
+      label: 真陽性TP(当てた)
+      mark: ○
+      tone: green
+    - key: fp
+      label: 偽陽性FP(誤検出)
+      mark: △
+      tone: amber
+    - key: fn
+      label: 偽陰性FN(見逃し)
+      mark: ×
+      tone: pink
+    - key: tn
+      label: 真陰性TN(当てた)
+      mark: ○
+      tone: blue
+  question: 正解率94%でも、見逃しはどれだけある?
+  rowLabel: 予測
+  rows:
+    - 予測:陽性
+    - 予測:陰性
+  steps:
+    - short: 並べる
+      values:
+        0,0: '8'
+        0,1: '2'
+        1,0: '4'
+        1,1: '86'
+      verdict: 100件の予測と正解を並べる。陽性は12件だけと偏っている
+    - callout:
+        label: 正解率(8+86)/100
+        value: 94%
+      cells:
+        0,0: tp
+        0,1: fp
+        1,0: fn
+        1,1: tn
+      short: 4つに分ける
+      verdict: TP8・FP2・FN4・TN86。正解率は94%と高く見える
+    - callout:
+        label: 適合率 8/(8+2)
+        value: '0.8'
+      focus:
+        - 0,0
+        - 0,1
+      short: 適合率
+      verdict: ○ 陽性と予測した10件のうち本物は8件。誤検出は2件
+    - callout:
+        label: 再現率 8/(8+4)
+        value: 約0.67
+      focus:
+        - 0,0
+        - 1,0
+      short: 再現率
+      verdict: × 実際の陽性12件のうち4件を見逃している。正解率では見えない
+    - focus:
+        - 1,0
+        - 0,1
+      short: 指標を選ぶ
+      verdict: 見逃しが致命的なら再現率、誤検出が困るなら適合率を重視する
+  summary:
+    columns:
+      - 正解率
+      - 適合率
+      - 再現率
+    note: 偏ったデータでは正解率が高くても見逃しが多いことがある。評価は学習に使っていないデータで行う。
+    rows:
+      - cells:
+          - 94%
+          - '0.8'
+          - 約0.67
+        label: この例の値
+      - cells:
+          - 全体の当たり
+          - 誤検出の少なさ
+          - 見逃しの少なさ
+        label: 見るもの
+tips:
+  - 陽性が少ないデータでは、正解率の横に適合率と再現率を並べて確かめる。
+  - 閾値を動かすときは、適合率と再現率のどちらがどれだけ下がるかを記録するとよい。
+  - 評価用のデータは学習に使ったものと分け、良く見えすぎていないか確かめる。
 ---
 
 ## 概要

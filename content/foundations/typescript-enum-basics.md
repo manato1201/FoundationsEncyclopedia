@@ -14,6 +14,93 @@ operationSteps:
     note: "\"red\" | \"green\" という書き方も、選べる"
   - label: "用途で選ぶ"
     note: "実行時にオブジェクトが必要か、型だけで足りるかで決める"
+visual:
+  kind: grid
+  question: enumとユニオン型では、実行時に何が残る?
+  legend:
+    - key: runtime
+      label: 実行時の実体あり
+      tone: amber
+      mark: 実
+    - key: typeonly
+      label: 型だけ
+      tone: blue
+      mark: 型
+    - key: value
+      label: 値
+      tone: green
+      mark: 値
+  rows:
+    - Done
+    - Review
+    - Next
+    - Advanced
+  cols:
+    - enumの値
+    - ユニオンの値
+    - 実行時の実体
+  initial:
+    - - '"done"'
+      - '"done"'
+      - ''
+    - - '"review"'
+      - '"review"'
+      - ''
+    - - '"next"'
+      - '"next"'
+      - ''
+    - - '"advanced"'
+      - '"advanced"'
+      - ''
+  steps:
+    - short: 定義
+      cells:
+        0,0: value
+        1,0: value
+        2,0: value
+        3,0: value
+      verdict: MasteryBadgeEnumに4つの名前付き定数を定義した
+    - short: 値
+      cells:
+        0,1: value
+        1,1: value
+        2,1: value
+        3,1: value
+      verdict: 文字列enumもユニオンも、値は"done"などの文字列になる
+    - short: 名前で使う
+      focus:
+        - 0,0
+        - 0,1
+      verdict: enumはMasteryBadgeEnum.Done、ユニオンは"done"と直接書く
+    - short: 比べる
+      cells:
+        0,2: runtime
+        1,2: runtime
+        2,2: runtime
+        3,2: runtime
+      values:
+        0,2: オブジェクト
+        1,2: オブジェクト
+        2,2: オブジェクト
+        3,2: オブジェクト
+      verdict: △ enumは実行時にオブジェクトが残り、ユニオンは型だけになる
+    - short: 用途で選ぶ
+      cells:
+        0,2: typeonly
+        1,2: typeonly
+        2,2: typeonly
+        3,2: typeonly
+      values:
+        0,2: なし
+        1,2: なし
+        2,2: なし
+        3,2: なし
+      verdict: ○ 実行時の実体が要らなければ、追加コードのないユニオンで足りる
+  summary: 値は同じでも、enumは実行時の実体を持ち、ユニオン型は型だけで消える。
+tips:
+  - 数値enumを使うときは、双方向マッピングのオブジェクトが生成される前提でよいか確かめる
+  - const enumはビルドツールで扱いが変わることがあるため、使う前に利用環境で対応しているか確かめる
+  - Recordのキーとして使う定数集合は、ユニオン型のリテラルにするとキーと型をそのまま対応させやすい
 ---
 
 ## 概要

@@ -14,6 +14,130 @@ operationSteps:
     note: "クラス名の衝突を、避ける"
   - label: "継承の代わりに機能を組み合わせる"
     note: "単一継承の制限を、Mix-inで補う"
+visual:
+  kind: tree
+  mode: stack
+  question: Moneyに比較のメソッドを書いていないのに、greater_than?が使えるのはなぜ?
+  legend:
+    - key: own
+      label: クラス自身
+      tone: blue
+      mark: 自
+    - key: mix
+      label: Mix-inしたモジュール
+      tone: green
+      mark: 混
+    - key: parent
+      label: 親クラス
+      tone: gray
+      mark: 親
+  items:
+    - id: money
+      label: Money
+      note: <=>だけ定義
+    - id: comp
+      label: Comparable2
+      note: greater_than?を持つ
+      hidden: true
+    - id: enum
+      label: Enumerable2
+      note: averageを持つ
+      hidden: true
+    - id: ns
+      label: 名前空間
+      note: 同名クラスの区別
+      hidden: true
+    - id: object
+      label: Object
+      note: 単一継承の親
+  valueLabel: 探索順
+  steps:
+    - short: module
+      verdict: ○ Comparable2はインスタンス化できない機能のまとまり
+      reveal:
+        - comp
+      order:
+        - comp
+        - money
+        - enum
+        - ns
+        - object
+      state:
+        comp: mix
+        money: own
+        object: parent
+      values:
+        comp: 定義しただけ
+      focus:
+        - comp
+    - short: include
+      verdict: ○ includeでgreater_than?がMoneyのメソッドとして使える
+      order:
+        - money
+        - comp
+        - enum
+        - ns
+        - object
+      values:
+        money: 1番目
+        comp: 2番目
+        object: 3番目
+      run:
+        - money
+        - comp
+    - short: 複数
+      verdict: ○ Enumerable2も足せて、後から入れた方が先に探される
+      reveal:
+        - enum
+      order:
+        - money
+        - enum
+        - comp
+        - ns
+        - object
+      state:
+        enum: mix
+      values:
+        money: 1番目
+        enum: 2番目
+        comp: 3番目
+        object: 4番目
+      focus:
+        - enum
+    - short: 名前空間
+      verdict: ○ モジュールは同名クラスの衝突を避ける区切りにもなる
+      reveal:
+        - ns
+      order:
+        - money
+        - enum
+        - comp
+        - ns
+        - object
+      state:
+        ns: mix
+      values:
+        ns: 区切りとして使う
+      focus:
+        - ns
+    - short: 組み合わせ
+      verdict: ○ 親はObject1つでも、機能はモジュールで組み合わせられる
+      order:
+        - money
+        - enum
+        - comp
+        - ns
+        - object
+      result: 'Money.new(100).greater_than?(Money.new(50)) # true'
+      run:
+        - money
+        - enum
+        - comp
+  summary: 単一継承の制限を、includeしたモジュールの積み重ね(祖先チェーン)で補う
+tips:
+  - 同名メソッドの優先が怪しいときは、ancestorsで探索順をその場で確かめるとよい。
+  - インスタンスへ足すならinclude、クラス自身へ足すならextendと分けて使うとよい。
+  - モジュールはComparableのように責務を1つに絞り、由来を追える大きさに保つとよい。
 ---
 
 ## 概要

@@ -15,6 +15,96 @@ operationSteps:
   - label: 不要になったら購読を解除する
     menuPath: "health.OnDamaged -= handler;"
     note: 解除を忘れるとメモリリークの原因になる
+visual:
+  kind: sequence
+  question: ダメージを受けたとき、誰のハンドラが呼ばれる?
+  legend:
+    - key: sub
+      label: 購読(+=)
+      tone: blue
+      mark: +
+    - key: fire
+      label: 発火(Invoke)
+      tone: amber
+      mark: →
+    - key: unsub
+      label: 解除(-=)
+      tone: pink
+      mark: −
+  actors:
+    - id: health
+      label: Health
+      note: event OnDamaged
+    - id: ui
+      label: UI表示
+      note: 購読側
+    - id: sound
+      label: 効果音
+      note: 購読側
+  messages:
+    - id: decl
+      from: health
+      to: health
+      label: event Action<int> を公開
+      note: 外部は += と -= だけ
+      key: sub
+    - id: subUi
+      from: ui
+      to: health
+      label: OnDamaged += handler
+      key: sub
+    - id: subSound
+      from: sound
+      to: health
+      label: OnDamaged += handler
+      key: sub
+    - id: dmg
+      from: health
+      to: health
+      label: TakeDamage(30)
+      key: fire
+    - id: toUi
+      from: health
+      to: ui
+      label: Invoke(30)
+      note: 30のダメージを受けた
+      key: fire
+    - id: toSound
+      from: health
+      to: sound
+      label: Invoke(30)
+      note: 効果音を鳴らす
+      key: fire
+    - id: unsubUi
+      from: ui
+      to: health
+      label: OnDamaged -= handler
+      key: unsub
+  steps:
+    - short: 用意する
+      send:
+        - decl
+      verdict: event で公開すると、外部からは購読と解除しかできない
+    - short: 購読する
+      send:
+        - subUi
+        - subSound
+      verdict: UI表示と効果音の2つが += でハンドラを登録した
+    - short: 発火する
+      send:
+        - dmg
+        - toUi
+        - toSound
+      verdict: ○ TakeDamage(30) で登録済みの全ハンドラが順番に呼ばれ、30が渡る
+    - short: 解除する
+      send:
+        - unsubUi
+      verdict: 不要になった UI表示は -= で解除する。忘れると参照が残りメモリリークになる
+  summary: event は購読(+=)と解除(-=)だけを外部に許す公開方法。発火時は登録済みハンドラが順に呼ばれ、解除忘れはリークになる。
+tips:
+  - 購読した場所と対になる解除の場所を決めておくと、シーン遷移時の解除忘れを防げる。
+  - public Action のまま公開せず event を付けると、外部からの上書きや直接 Invoke を防げる。
+  - ハンドラ同士の実行順に依存する処理は、購読順が変わると壊れるので避けるとよい。
 ---
 
 ## 概要

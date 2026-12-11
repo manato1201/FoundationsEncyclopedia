@@ -15,6 +15,104 @@ operationSteps:
     note: "fetch や fetchAll で、行を取り出す"
   - label: "例外でエラーを扱う"
     note: "エラーモードを例外にして、失敗を検知する"
+visual:
+  kind: sequence
+  question: id=42をSQLに直接つなぐのと、プレースホルダで渡すのとで何が違う?
+  legend:
+    - key: sql
+      label: SQLの骨組み
+      tone: blue
+      mark: 骨
+    - key: val
+      label: 値だけ
+      tone: green
+      mark: 値
+    - key: err
+      label: 例外
+      tone: pink
+      mark: 例
+  actors:
+    - id: app
+      label: アプリ
+    - id: pdo
+      label: PDO
+    - id: db
+      label: DB
+      note: MySQL等
+  messages:
+    - id: m1
+      from: app
+      to: pdo
+      label: new PDO(DSN, user, pass)
+      key: sql
+    - id: m2
+      from: app
+      to: db
+      label: 'prepare: … WHERE id = :id'
+      note: 骨組みだけ先に送る
+      key: sql
+    - id: m3
+      from: app
+      to: db
+      label: execute(['id' => 42])
+      note: 値は値として渡る
+      key: val
+    - id: m4
+      from: db
+      to: app
+      label: fetch()で1行返す
+      key: val
+    - id: m5
+      from: db
+      to: app
+      label: 失敗時は例外を投げる
+      note: ERRMODE_EXCEPTION
+      key: err
+  steps:
+    - short: 接続
+      verdict: ○ DSNで製品と接続先を指定し、APIは共通のまま
+      send:
+        - m1
+    - short: prepare
+      verdict: ○ :idという穴のあるSQLの骨組みを先に用意する
+      send:
+        - m2
+      state:
+        db: sql
+    - short: execute
+      verdict: ○ 42は値として束縛され、SQLの文法にはならない
+      send:
+        - m3
+      state:
+        db: val
+    - short: fetch
+      verdict: ○ 結果はfetchやfetchAllで行として取り出す
+      send:
+        - m4
+    - short: 例外
+      verdict: △ 例外モードにしないと失敗が静かに無視される
+      send:
+        - m5
+      state:
+        app: err
+  summary:
+    title: 値の渡し方
+    columns:
+      - 文字列連結
+      - プレースホルダ
+    rows:
+      - label: 入力がSQLになるか
+        cells:
+          - × なりうる
+          - ○ ならない
+      - label: 安全性
+        cells:
+          - × 注入の原因
+          - ○ 必須の対策
+tips:
+  - 接続直後にERRMODE_EXCEPTIONを設定し、失敗が例外で見える状態にしてから使うとよい。
+  - ユーザー入力はSQL文字列へつながず、必ずプレースホルダ経由で渡す形にそろえるとよい。
+  - 関連する更新が複数あるときは、トランザクションで囲んで途中失敗に備えるとよい。
 ---
 
 ## 概要

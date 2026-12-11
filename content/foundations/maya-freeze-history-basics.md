@@ -14,6 +14,96 @@ operationSteps:
     note: 回転や拡大の中心(ピボット)が、意図した位置にあるかを確認する
   - label: 書き出しやリギングに進む
     note: 値が整理されているので、書き出しや次の工程で、予期しないズレが起きにくい
+visual:
+  kind: compare
+  question: FreezeとDelete Historyで、何が初期値に戻る?
+  columns:
+    - id: before
+      label: 実行前
+      tag: BEFORE
+      tone: amber
+      units:
+        count: 4
+        cols: 2
+        label: 値と履歴
+    - id: after
+      label: 実行後
+      tag: AFTER
+      tone: green
+      units:
+        count: 4
+        cols: 2
+        label: 値と履歴
+  steps:
+    - short: モデリング後
+      cells:
+        before:
+          lit: 4
+          order: row
+          text: 位置(3,1,0) 回転30° 拡大2倍
+          note: 履歴ノードも残る
+        after:
+          lit: 0
+          order: row
+          text: まだ実行していない
+      verdict: 動かした分だけ値がずれ、作成履歴も積み重なっている
+    - short: Freeze
+      cells:
+        before:
+          lit: 4
+          order: row
+          text: 位置(3,1,0) 回転30° 拡大2倍
+        after:
+          lit: 2
+          order: row
+          mark: good
+          text: 位置・回転0、拡大1
+          note: 見た目は同じ
+      verdict: Freezeで見た目を変えずに値だけ初期値へ整理する
+    - short: Delete History
+      cells:
+        before:
+          lit: 4
+          order: row
+          text: 履歴ノードが残る
+        after:
+          lit: 3
+          order: row
+          mark: good
+          text: 履歴を削除
+          note: デフォーマ結果は固定
+      verdict: 履歴を消すとシーンが軽くなるが、変形の結果は固定される
+    - short: ピボット確認
+      cells:
+        before:
+          lit: 2
+          order: row
+          text: 中心がずれているかも
+        after:
+          lit: 4
+          order: row
+          mark: good
+          text: 回転・拡大の中心を確認
+      verdict: ピボットが意図した位置にあるか確かめる
+    - short: 次工程へ
+      cells:
+        before:
+          lit: 4
+          order: row
+          mark: fair
+          text: 値がずれたまま渡す
+        after:
+          lit: 4
+          order: row
+          mark: good
+          text: 整理済みで渡す
+          note: ズレが起きにくい
+      verdict: ○ 値を整理してから書き出しやリギングへ進む
+  summary: Freezeは値を初期値へ、Delete Historyは履歴を削除。形は変えずに次工程のズレを防ぐ。
+tips:
+  - リグ入りのオブジェクトに安易に実行しない。構造が壊れる場合があるので先に確認する
+  - デフォーマの結果が固定されるので、調整が終わってから履歴を消す
+  - スケールが1でないまま物理や書き出しへ進むと挙動がずれるので、渡す前に整理する
 ---
 
 ## 概要

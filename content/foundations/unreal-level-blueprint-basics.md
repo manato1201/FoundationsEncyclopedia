@@ -14,6 +14,138 @@ operationSteps:
     note: "演出や、ゲームの流れの切り替えを組む"
   - label: "再利用が必要なら別のBlueprintへ"
     note: "ほかのレベルでも使う処理は、通常のBlueprintにする"
+visual:
+  edges:
+    - from: begin.開始
+      id: e1
+      to: door.開く
+    - from: trigger.接触
+      id: e2
+      to: branch.接触
+    - from: branch.True
+      id: e3
+      to: event.発火
+    - from: event.完了
+      id: e4
+      to: common.共通処理
+  kind: nodes
+  legend:
+    - key: active
+      label: 実行中
+      mark: ○
+      tone: green
+    - key: reuse
+      label: 再利用へ分離
+      mark: 分
+      tone: violet
+  nodes:
+    - col: 0
+      id: begin
+      label: Event BeginPlay
+      outputs:
+        - 開始
+      tag: EVENT
+    - col: 2
+      id: door
+      inputs:
+        - 開く
+      label: ドアを開く
+      tag: ACTOR
+    - col: 0
+      id: trigger
+      label: Trigger Box Overlap
+      outputs:
+        - 接触
+      row: 1
+      tag: EVENT
+    - col: 1
+      id: branch
+      inputs:
+        - 接触
+      label: Branch プレイヤーか
+      outputs:
+        - 'True'
+        - 'False'
+      row: 1
+      tag: 判定
+    - col: 2
+      id: event
+      inputs:
+        - 発火
+      label: イベント発火
+      row: 1
+      tag: 演出
+      outputs:
+        - 完了
+    - col: 3
+      id: common
+      inputs:
+        - 共通処理
+      label: 通常Blueprint
+      row: 1
+      tag: 再利用
+  question: トリガーに入ったのがプレイヤーなら、イベントはどうなる?
+  steps:
+    - connect: []
+      focus:
+        - begin
+      short: 開く
+      show:
+        - begin
+      verdict: このレベル専用のレベルブループリントを開く
+    - focus:
+        - door
+        - trigger
+      short: 参照
+      show:
+        - door
+        - trigger
+      values:
+        door.開く: 配置済みドアを参照
+      verdict: レベル内のドアとTrigger Boxをノードとして参照する
+    - connect:
+        - e1
+        - e2
+        - e3
+      focus:
+        - branch
+      short: イベント
+      show:
+        - branch
+        - event
+      values:
+        branch.False: 敵なら止める
+        branch.True: プレイヤー
+      verdict: ○ プレイヤーだけがTrueへ進み、敵の接触では発火しない
+    - flow:
+        - e1
+        - e2
+        - e3
+      focus:
+        - door
+        - event
+      short: 進行制御
+      state:
+        door: active
+        event: active
+      verdict: 開始でドアを開き、トリガーで演出へ切り替える
+    - connect:
+        - e4
+      focus:
+        - common
+      short: 分離
+      show:
+        - common
+      state:
+        common: reuse
+      values:
+        common.共通処理: 他レベルでも使う処理
+      verdict: ○ 共通処理は通常Blueprintへ出し、レベル側は連携の起点に留める
+  summary: レベル固有の連携はレベルブループリント、使い回す処理は通常のBlueprintへ分ける。
+tips:
+  - 他レベルでも使う処理を見つけたら、レベル側へ写さず通常のBlueprintへ切り出すとよい
+  - レベルブループリントは連携の起点に留め、複雑な処理は別クラスへ委譲して見通しを保つ
+  - 直接参照したActorが非同期ロードで無効になる時期を、ストリーミングと合わせて確かめる
 ---
 
 ## 概要

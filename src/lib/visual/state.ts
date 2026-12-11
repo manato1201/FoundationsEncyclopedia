@@ -16,6 +16,7 @@ import type {
   Vec3,
   VisualSpec,
   ZonesSpec,
+  BarsSpec,
 } from "./schema.ts";
 import { edgeId, meshEdgeKey } from "./schema.ts";
 
@@ -383,4 +384,16 @@ export function prefersReducedMotion(): boolean {
     window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
     document.documentElement.getAttribute("data-motion") === "reduce"
   );
+}
+
+export function barsState(spec: BarsSpec, step: number) {
+  let values: Record<string, number> = {};
+  let labels: Record<string, string> = {};
+  let state: Record<string, string> = {};
+  for (let i = 0; i <= step && i < spec.steps.length; i += 1) {
+    values = merge(values, spec.steps[i].values);
+    labels = merge(labels, spec.steps[i].labels);
+    state = merge(state, spec.steps[i].state);
+  }
+  return { values, labels, state, focus: new Set(spec.steps[step]?.focus ?? []) };
 }

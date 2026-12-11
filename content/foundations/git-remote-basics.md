@@ -23,6 +23,99 @@ quiz:
       - "リモートの更新を受け取るが、手元のブランチは変えない"
     answer: 2
     explanation: "統合まで行うのは pull。fetch は受け取るだけなので、内容を確認してから取り込める。"
+visual:
+  kind: zones
+  arrows: false
+  question: fetchとpullとpushで、コミットはどう動く?
+  legend:
+    - key: shared
+      label: 共有済み
+      tone: green
+      mark: ✓
+    - key: localonly
+      label: 手元だけ
+      tone: amber
+      mark: L
+    - key: remoteonly
+      label: リモートだけ
+      tone: violet
+      mark: R
+    - key: record
+      label: 確認時点の記録
+      tone: gray
+      mark: 記
+  zones:
+    - id: remote
+      label: リモート(origin)
+      note: GitHubなどの共有用
+    - id: record
+      label: origin/mainの記録
+      note: 最後に確認した状態
+    - id: local
+      label: 手元のmain
+      note: 自分のリポジトリ
+  items:
+    - id: base
+      label: 共通の履歴
+    - id: mine
+      label: 自分の新コミット
+    - id: theirs
+      label: 相手の新コミット
+  steps:
+    - short: clone
+      place:
+        base: local
+        mine: null
+        theirs: null
+      state:
+        base: shared
+      zoneFocus:
+        - remote
+        - local
+      verdict: cloneで履歴をすべて受け取り、接続先がoriginとして記録される
+    - short: 手元で積む
+      place:
+        mine: local
+      state:
+        mine: localonly
+      highlight:
+        - mine
+      verdict: コミットはまず手元だけに増える。リモートにはまだ届いていない
+    - short: fetch
+      place:
+        theirs: record
+      state:
+        theirs: record
+      highlight:
+        - theirs
+      zoneFocus:
+        - record
+      verdict: fetchは相手の更新を受け取るが、手元のmainは動かない。記録だけが進む
+    - short: pull
+      place:
+        theirs: local
+      state:
+        theirs: shared
+      highlight:
+        - theirs
+      zoneFocus:
+        - local
+      verdict: pullはfetchに続けて統合するので、相手のコミットが手元のmainに入る
+    - short: push
+      place:
+        mine: remote
+      state:
+        mine: shared
+      highlight:
+        - mine
+      zoneFocus:
+        - remote
+      verdict: ○ pushで自分のコミットがリモートへ送られ、共有される
+  summary: fetchは受け取るだけ、pullは受け取って統合、pushは送る。origin/mainは最後に確認した時点の記録。
+tips:
+  - pushがrejectedになったら、先にfetchしてmain..origin/mainで相手の更新を確かめてから統合するとよい。
+  - force pushが必要な場面では--force-with-leaseを選び、他人の更新を消さないようにするとよい。
+  - pullの統合方法は設定で変わるので、git config pull.rebaseで自分の設定を確かめておくとよい。
 ---
 
 ## 概要

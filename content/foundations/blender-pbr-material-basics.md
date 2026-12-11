@@ -14,6 +14,91 @@ operationSteps:
     note: "粗さ(つるつる〜ざらざら)と、金属かどうかを設定する"
   - label: "テクスチャをつないで質感を足す"
     note: "画像を、色や粗さへつないで、細かい模様やムラを加える"
+visual:
+  kind: nodes
+  question: 粗さと金属感を変えると、同じ色の面はどう見える?
+  legend:
+    - key: done
+      label: 描画に使われる
+      tone: green
+      mark: ✓
+  nodes:
+    - id: tex
+      label: Image Texture
+      col: 0
+      tag: TEXTURE
+      tone: amber
+      outputs:
+        - Color
+        - Alpha
+    - id: bsdf
+      label: Principled BSDF
+      col: 1
+      tag: SHADER
+      tone: green
+      inputs:
+        - Base Color
+        - Roughness
+        - Metallic
+      outputs:
+        - BSDF
+    - id: out
+      label: Material Output
+      col: 2
+      tag: OUTPUT
+      tone: pink
+      inputs:
+        - Surface
+  edges:
+    - id: e1
+      from: tex.Color
+      to: bsdf.Base Color
+    - id: e2
+      from: bsdf.BSDF
+      to: out.Surface
+  steps:
+    - short: マテリアル
+      show:
+        - bsdf
+        - out
+      connect:
+        - e2
+      values:
+        bsdf.Base Color: 灰色
+        bsdf.Roughness: '0.5'
+        bsdf.Metallic: '0.0'
+      verdict: 新しいマテリアルは Principled BSDF が Material Output につながった状態から始まる
+    - short: BSDF
+      focus:
+        - bsdf
+      verdict: ○ 色・粗さ・金属感を1つの Principled BSDF でまとめて扱う
+    - short: ベースカラー
+      values:
+        bsdf.Base Color: 赤
+      verdict: Base Color を赤にすると、表面の基本の色が赤になる
+    - short: 粗さ・金属感
+      values:
+        bsdf.Roughness: '0.3'
+        bsdf.Metallic: '1.0'
+      verdict: Metallic=1.0、Roughness=0.3 で、つるっとした金属の見た目になる
+    - short: テクスチャ
+      show:
+        - tex
+      connect:
+        - e1
+      flow:
+        - e1
+        - e2
+      state:
+        tex: done
+        bsdf: done
+        out: done
+      verdict: 画像を Base Color へつなぐと、単色の代わりに模様やムラが色になる
+  summary: ベースカラーで色、Roughness(0=鏡面〜1=粗い)と Metallic(0=非金属、1=金属)で質感を決める。
+tips:
+  - Metallicは0か1を基本にし、中間値は錆びや汚れの境目だけに使うと質感が破綻しにくい。
+  - 粗さ用の画像など色以外のテクスチャは、色空間をNon-Color側に合わせてからつなぐと値がずれない。
+  - 質感の確認は、粗さを0と1の両極に振って見比べると効き具合を掴みやすい。
 ---
 
 ## 概要

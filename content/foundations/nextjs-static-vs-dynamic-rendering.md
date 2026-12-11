@@ -15,6 +15,135 @@ operationSteps:
     note: "cookiesやheadersを使うと、動的になる"
   - label: "ページごとに選ぶ"
     note: "ページごとに、適した方式を使い分ける"
+visual:
+  columns:
+    - id: static
+      label: 静的
+      tag: SSG
+      tone: green
+      units:
+        cols: 8
+        count: 8
+        label: リクエストごとの生成
+    - id: dynamic
+      label: 動的
+      tag: SSR
+      tone: pink
+      units:
+        cols: 8
+        count: 8
+        label: リクエストごとの生成
+    - id: isr
+      label: ISR
+      tag: revalidate=60
+      tone: amber
+      units:
+        cols: 8
+        count: 8
+        label: リクエストごとの生成
+  kind: compare
+  question: 同じページを静的・動的・ISRで出すと、生成のタイミングはどう違う?
+  steps:
+    - cells:
+        dynamic:
+          lit: 0
+          note: 在庫・スコア等
+          text: 人ごとに変わる
+        isr:
+          lit: 0
+          note: 鮮度は分単位で可
+          text: たまに更新
+        static:
+          lit: 0
+          note: 図鑑の詳細ページ
+          text: 内容がほぼ不変
+      short: 性質を考える
+      verdict: ○ 更新頻度で方式の向き不向きが決まる
+    - cells:
+        dynamic:
+          lit: 0
+          text: まだ生成しない
+        isr:
+          lit: 0
+          text: ビルド時に生成
+        static:
+          lit: 0
+          mark: good
+          note: 以降は使い回し
+          text: ビルド時に1回生成
+      short: 静的:ビルド時
+      verdict: ○ 静的は作り置きを返すので速くCDN向き
+    - cells:
+        dynamic:
+          lit: 8
+          mark: fair
+          note: 常に最新
+          order: row
+          text: 来るたび生成
+        isr:
+          lit: 1
+          note: 60秒ごと
+          text: 期限切れ時だけ再生成
+        static:
+          lit: 0
+          mark: good
+          text: 生成0回で返却
+      short: 動的:都度生成
+      verdict: △ 動的は最新だが毎回生成のコストがかかる
+    - cells:
+        dynamic:
+          lit: 8
+          mark: poor
+          note: 1箇所でも全体に波及
+          order: all
+          text: headers()で全体が動的化
+        isr:
+          lit: 1
+          text: revalidate=60を指定
+        static:
+          lit: 0
+          text: cookies等を使わない
+      short: 機能で決まる
+      verdict: × 動的APIを1箇所使うとページ全体が動的になる
+    - cells:
+        dynamic:
+          lit: 8
+          mark: fair
+          text: 個人向けは動的
+        isr:
+          lit: 1
+          mark: good
+          note: 速度と鮮度の両立
+          text: 中間はISR
+        static:
+          lit: 0
+          mark: good
+          note: generateStaticParams
+          text: 図鑑は静的
+      short: ページごとに選ぶ
+      verdict: ○ ページごとに方式を使い分けるのが正解
+  summary:
+    columns:
+      - 生成タイミング
+      - 向くページ
+    rows:
+      - cells:
+          - ○ ビルド時1回
+          - ほぼ不変の内容
+        label: 静的
+      - cells:
+          - △ リクエストごと
+          - 人・時刻で変わる内容
+        label: 動的
+      - cells:
+          - ○ 期限後に再生成
+          - 分単位の鮮度でよい内容
+        label: ISR
+    title: 選び方
+tips:
+  - 静的にしたいページでは、cookiesやheaders等の動的APIを使っていないか確かめる
+  - 在庫数のような頻繁に変わる値だけを動的にし、他は静的に残すとよい
+  - 鮮度が分単位でよければ、revalidate付きISRで速度と両立させるとよい
 ---
 
 ## 概要

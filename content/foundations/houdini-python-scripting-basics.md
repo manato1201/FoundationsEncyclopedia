@@ -17,6 +17,69 @@ operationSteps:
     note: "geometry()で、点や面のデータを取得する"
   - label: "作業を自動化する"
     note: "繰り返しの操作を、スクリプトにまとめる"
+visual:
+  kind: trace
+  question: houのコードは、シーンの何をどう変える?
+  language: Python
+  code: |-
+    import hou
+
+    obj = hou.node("/obj")
+    geo = obj.createNode("geo", "my_geo")
+    box = geo.createNode("box")
+    box.parm("sizex").set(2.0)
+    for node in obj.children():
+        print(node.name(), node.type().name())
+  vars:
+    - id: obj
+      label: obj
+    - id: geo
+      label: geo
+    - id: box
+      label: box
+    - id: sizex
+      label: box sizex
+  panes:
+    - vars
+    - output
+  steps:
+    - short: 準備
+      verdict: ○ import houでシーン操作の入口を開く
+      line: 1
+      set:
+        obj: 未取得
+    - short: ノード取得
+      verdict: ○ hou.node("/obj")でOBJレベルを取得する
+      line: 3
+      set:
+        obj: /obj
+    - short: パラメーター
+      verdict: △ パスが違うとNoneが返り、後で分かりにくく落ちる
+      line: 6
+      set:
+        sizex: '2.0'
+    - short: 作る・つなぐ
+      verdict: ○ createNodeでgeoとboxを作る。手作業と同じ結果になる
+      line: 5
+      set:
+        geo: /obj/my_geo
+        box: /obj/my_geo/box1
+    - short: データを読む
+      verdict: ○ geometry()で点や面のデータをPythonから読める
+      line: 7
+      set:
+        box: /obj/my_geo/box1 (点8)
+    - short: 自動化
+      verdict: ○ 子ノードを走査して一覧化する。繰り返し作業を置き換える
+      line: 8
+      output: |-
+        my_geo geo
+        camera cam
+  summary: houはシーン全体の操作と自動化用。点ごとの高速計算はVEXと役割を分ける。
+tips:
+  - hou.nodeの結果がNoneでないか確認してから使うと、パスの綴り間違いに早く気づく
+  - 点ごとの大量処理はPythonで回さず、VEXに任せる切り分けをするとよい
+  - 重い一括生成は画面が固まるので、小分けに実行して様子を見るとよい
 ---
 
 ## 概要

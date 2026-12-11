@@ -23,6 +23,78 @@ quiz:
       - "ネットワークを整理し、まとまりを1つのノードとして扱うため"
     answer: 2
     explanation: "サブネットは、見た目と構造の整理が目的。処理速度が上がるわけではない。繰り返し使う部品にするなら、HDAに発展させる。"
+visual:
+  kind: tree
+  mode: tree
+  question: ノードの束を1つにしまうと、外から見えるものはどうなる?
+  legend:
+    - key: inside
+      label: サブネットの中
+      tone: violet
+      mark: 中
+    - key: pub
+      label: 外へ公開
+      tone: green
+      mark: 公
+  valueLabel: 外から見えるもの
+  items:
+    - id: geo
+      label: geo
+    - id: subnet
+      label: box_and_move
+      parent: geo
+      hidden: true
+      tag: SUBNET
+    - id: box
+      label: box
+      parent: geo
+    - id: xform
+      label: xform
+      parent: geo
+    - id: out
+      label: 出力
+      parent: geo
+  steps:
+    - short: 選ぶ
+      focus:
+        - box
+        - xform
+      verdict: 1つの機能になっているboxとxformを選ぶ
+    - short: まとめる
+      reveal:
+        - subnet
+      parent:
+        box: subnet
+        xform: subnet
+      state:
+        box: inside
+        xform: inside
+      focus:
+        - subnet
+      verdict: Collapseで2ノードが1つのサブネットになる
+    - short: 中を見る
+      focus:
+        - box
+        - xform
+      verdict: iキーで中に入ると、元の2ノードがそのまま並ぶ
+    - short: 入出力を整える
+      values:
+        subnet: 入力0・出力1
+      state:
+        subnet: pub
+      focus:
+        - subnet
+        - out
+      verdict: 外から見える入口と出口を必要な分だけに絞る
+    - short: 値を公開
+      values:
+        subnet: 移動量を公開
+      verdict: ○ 調整したい値だけ外へ出し、中身を触らずに変えられる
+  summary: サブネットは整理のための箱。処理が速くなるわけではなく、再利用にはHDAが要る。
+tips:
+  - まとめた直後は入出力の順序がずれていないか、結果を目で確かめる
+  - 頻繁に触る値だけをパラメーターとして外へ出し、公開しすぎないとよい
+  - 他のシーンでも使う部品になったら、サブネットのままにせずHDAへ育てる
 ---
 
 ## 概要

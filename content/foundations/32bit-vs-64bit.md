@@ -12,6 +12,107 @@ operationSteps:
     note: 実際にはOSの予約領域等でさらに少ない範囲しか使えないことが多い
   - label: 64ビットでは上限をほぼ意識せずに済む
     note: 大容量データを扱うアプリケーションが64ビット化される理由
+visual:
+  kind: compare
+  question: メモリを増やしていくと、32ビットはどこで止まる?
+  columns:
+    - id: b32
+      label: 32ビット
+      tag: 4GB上限
+      tone: amber
+      units:
+        count: 16
+        cols: 4
+        label: アドレスできるメモリ(1マス=0.5GB、16マス=8GB分)
+    - id: b64
+      label: 64ビット
+      tag: 実質無制限
+      tone: green
+      units:
+        count: 16
+        cols: 4
+        label: アドレスできるメモリ(1マス=0.5GB、16マス=8GB分)
+  steps:
+    - short: レジスタ幅
+      cells:
+        b32:
+          lit: 2
+          order: row
+          text: 一度に扱う幅は32ビット
+          note: ポインタは4バイト
+        b64:
+          lit: 2
+          order: row
+          text: 一度に扱う幅は64ビット
+          note: ポインタは8バイト
+      verdict: レジスタ幅が、アドレス指定できる範囲の上限を決める
+    - short: 上限が決まる
+      cells:
+        b32:
+          lit: 8
+          order: row
+          mark: fair
+          text: 上限は2の32乗=4GB
+          note: 8マス分で頭打ち
+        b64:
+          lit: 8
+          order: row
+          mark: good
+          text: 上限は2の64乗バイト
+          note: 実質的に非常に大きい
+      verdict: 32ビットは4GB、64ビットは理論上2の64乗バイトまで指せる
+    - short: 4GBの壁
+      cells:
+        b32:
+          lit: 8
+          order: all
+          mark: poor
+          text: 8GB積んでも半分しか使えない
+          note: OS予約で実質2GB程度のことも
+        b64:
+          lit: 16
+          order: row
+          mark: good
+          text: 8GBをそのまま使える
+          note: 上限を意識しなくてよい
+      verdict: × 32ビットはメモリを増やしても4GBの壁を超えられない
+    - short: 64ビット化
+      cells:
+        b32:
+          lit: 8
+          order: all
+          mark: fair
+          text: 大容量データで行き詰まる
+          note: 動画編集・大規模ゲーム等
+        b64:
+          lit: 16
+          order: all
+          mark: good
+          text: 上限をほぼ意識せずに済む
+          note: ただしポインタは8バイトに増える
+      verdict: ○ 大容量を扱うアプリが64ビット化される理由は、この壁を超えるため
+  summary:
+    columns:
+      - 32ビット
+      - 64ビット
+    rows:
+      - label: メモリ上限
+        cells:
+          - × 4GB(実質さらに少ない)
+          - ○ 実質的に非常に大きい
+      - label: ポインタ
+        cells:
+          - ○ 4バイト
+          - △ 8バイトで構造体が太る
+      - label: 速さ
+        cells:
+          - △ 幅だけでは決まらない
+          - △ ワークロード次第
+    note: 64ビットの利点は速さそのものより、メモリ上限から解放されること。
+tips:
+  - 実行ファイルが32/64どちらか迷ったら、Linuxではfileコマンドで確かめる
+  - ポインタを大量に持つ構造体は、64ビット化でサイズが増える前提で見積もるとよい
+  - メモリ不足を疑う前に、プロセスが32ビットで4GBの壁に当たっていないか確かめる
 ---
 
 ## 概要

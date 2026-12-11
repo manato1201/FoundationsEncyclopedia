@@ -23,6 +23,126 @@ quiz:
       - "すべて文字列になる"
     answer: 0
     explanation: "array_filter は元のキーを保つ。番号を振り直したいときは、array_values を通す。"
+visual:
+  kind: grid
+  question: リストと連想配列が同じ型のPHPで、filterした後のキーはどうなる?
+  legend:
+    - key: in
+      label: 配列に入っている
+      tone: blue
+      mark: 入
+    - key: read
+      label: 読んでいる
+      tone: amber
+      mark: 読
+    - key: kept
+      label: filterで残る
+      tone: green
+      mark: 残
+    - key: out
+      label: filterで落ちる
+      tone: gray
+      mark: 落
+  rows:
+    - 0 / pen
+    - 1 / book
+    - 2 / bag
+    - cup
+  cols:
+    - キー
+    - 値
+  rowLabel: 要素
+  colLabel: 中身
+  initial:
+    - - '0'
+      - Ann
+    - - '1'
+      - Bob
+    - - ''
+      - ''
+    - - ''
+      - ''
+  steps:
+    - short: 作る
+      verdict: ○ $namesは0,1の番号キー、$pricesはpen,bookの文字キーで同じ型
+      cells:
+        0,0: in
+        0,1: in
+        1,0: in
+        1,1: in
+    - short: 追加
+      verdict: ○ $names[]で2にCid、$prices['bag']=3000が増える
+      values:
+        2,0: 2 / bag
+        2,1: Cid / 3000
+      cells:
+        2,0: in
+        2,1: in
+      focus:
+        - 2,0
+        - 2,1
+    - short: 読む
+      verdict: △ $prices['cup']は無いので ?? 0 で既定値0になる
+      values:
+        3,0: cup
+        3,1: '?? 0'
+      cells:
+        3,0: read
+        3,1: read
+      focus:
+        - 0,1
+        - 3,1
+    - short: foreach
+      verdict: ○ foreachはキーと値を組で取り出す(pen:100など)
+      values:
+        0,0: pen
+        0,1: '100'
+        1,0: book
+        1,1: '800'
+        2,0: bag
+        2,1: '3000'
+        3,0: ''
+        3,1: ''
+      cells:
+        0,0: read
+        0,1: read
+        1,0: read
+        1,1: read
+        2,0: read
+        2,1: read
+        3,0: out
+        3,1: out
+    - short: filter
+      verdict: ○ 500円以上はbookとbag。キーは振り直されず保たれる
+      cells:
+        0,0: out
+        0,1: out
+        1,0: kept
+        1,1: kept
+        2,0: kept
+        2,1: kept
+      focus:
+        - 1,0
+        - 2,0
+  summary:
+    title: PHPの配列
+    columns:
+      - リスト
+      - 連想配列
+    rows:
+      - label: キー
+        cells:
+          - 0,1,2…の番号
+          - penなど文字列
+      - label: filter後
+        cells:
+          - △ 番号が飛ぶ
+          - ○ キーが残る
+    note: 番号を振り直すならarray_valuesを通す
+tips:
+  - array_filterの後はキーが飛ぶので、JSONや添字前提の処理の前にarray_valuesで振り直すとよい。
+  - 存在しないキーは警告になるため、外部入力由来のキーは ?? かissetで先に受ける形にそろえるとよい。
+  - 配列は代入でコピーされるので、関数内で変えたいときだけ &$arr の参照渡しにするとよい。
 ---
 
 ## 概要

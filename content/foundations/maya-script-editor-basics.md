@@ -14,6 +14,89 @@ operationSteps:
     note: "入力欄のコマンドを実行して、同じ操作が再現されるかを見る"
   - label: "繰り返す操作をスクリプトにまとめる"
     note: "コマンドを並べて、ボタンなどへ登録すれば、手作業を自動化できる"
+visual:
+  kind: sequence
+  question: 手作業の操作は、どう自動化に変わる?
+  legend:
+    - key: hist
+      label: 履歴に記録
+      tone: blue
+      mark: 歴
+    - key: run
+      label: 実行
+      tone: green
+      mark: 実
+  actors:
+    - id: user
+      label: 操作する人
+    - id: editor
+      label: スクリプトエディタ
+    - id: scene
+      label: シーン
+  messages:
+    - id: open
+      from: user
+      to: editor
+      label: エディタを開く
+      note: 上=履歴、下=入力
+    - id: op
+      from: user
+      to: scene
+      label: 立方体を作る
+      note: polyCube
+      key: run
+    - id: log
+      from: scene
+      to: editor
+      label: コマンドが履歴に出る
+      key: hist
+    - id: copy
+      from: editor
+      to: editor
+      label: 履歴を入力欄へコピー
+      key: hist
+    - id: rerun
+      from: editor
+      to: scene
+      label: 実行して再現
+      key: run
+    - id: auto
+      from: editor
+      to: scene
+      label: まとめて自動実行
+      note: ボタン登録
+      key: run
+  steps:
+    - short: 開く
+      send:
+        - open
+      verdict: 上の履歴の欄と、下の入力の欄がある
+    - short: 操作して履歴を見る
+      send:
+        - op
+        - log
+      state:
+        editor: hist
+      verdict: ○ 操作に対応するコマンドが履歴に表示される
+    - short: 入力欄へ移す
+      send:
+        - copy
+      verdict: 使いたいコマンドを履歴から入力欄へコピーする
+    - short: 実行して確かめる
+      send:
+        - rerun
+      state:
+        scene: run
+      verdict: ○ 同じ操作がコマンドだけで再現される
+    - short: スクリプトにまとめる
+      send:
+        - auto
+      verdict: ○ 並べてボタンへ登録すれば手作業を自動化できる
+  summary: 操作がコマンドとして記録されるので、履歴から覚えて自動化へつなげられる。
+tips:
+  - 入力欄のタブがMELかPythonか、使う言語に合っているか先に確かめるとよい
+  - 履歴に出ない操作もあるため、出ないときはドキュメントで調べるとよい
+  - よく使うコマンド列はボタンへ登録し、再利用できる形にするとよい
 ---
 
 ## 概要

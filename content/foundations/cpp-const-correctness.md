@@ -14,6 +14,66 @@ operationSteps:
     note: "constの値を書き換えようとすると、コンパイルエラーになる"
   - label: "意図が型に表れる"
     note: "読む人が、変更されるかどうかを、型から判断できる"
+visual:
+  kind: trace
+  language: cpp
+  question: constを付けた関数は、どこまで変更できなくなる?
+  code: |-
+    class Player {
+    public:
+        int getHp() const { return hp_; }
+        void takeDamage(int amount) { hp_ -= amount; }
+    private:
+        int hp_ = 100;
+    };
+
+    void printHp(const Player& player) {
+        std::cout << player.getHp();
+        // player.takeDamage(10);  // エラー
+    }
+
+    Player p;
+    printHp(p);
+  vars:
+    - id: hp
+      label: p.hp_
+    - id: out
+      label: 表示
+  panes:
+    - vars
+    - stack
+    - output
+  steps:
+    - short: const付与
+      line: 3
+      set:
+        hp: '100'
+      verdict: getHp() constは「hp_を変えない」という宣言。読むだけの関数に付ける
+    - short: const参照
+      line: 9
+      stack:
+        - fn: printHp
+          note: const Player&で受ける
+      verdict: 大きなオブジェクトはconst参照で受ける。コピーせず、変更もできない
+    - short: constメソッド
+      line: 10
+      set:
+        out: '100'
+      output: '100'
+      verdict: const参照からはconstメソッドgetHp()だけ呼べる。hp_は100のまま
+    - short: 違反検出
+      line: 11
+      verdict: × takeDamage(10)を書くとコンパイルエラー。実行前に止まる
+    - short: 意図が型に
+      line: 15
+      stack:
+        - fn: main
+      verdict: ○ 型を見れば変更されるかどうかが分かる。意図をコンパイラが保証する
+  summary: 変更しない値・引数・メソッドにconstを付けると、意図しない変更がコンパイルエラーになる。大きな引数はconst参照でコピーも避ける。
+tips:
+  - まず全部にconstを付け、コンパイラに怒られた所だけ外すと付け忘れが減る
+  - const int*とint* constは、constの右側にあるものが固定と読むと区別できる
+  - 大きな引数を値渡しにしていないか、const T&にできないか確かめるとよい
 ---
 
 ## 概要

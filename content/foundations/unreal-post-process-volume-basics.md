@@ -14,6 +14,107 @@ operationSteps:
     note: "複数のボリュームが重なるときは、優先度で決まる"
   - label: "見た目を確認して調整する"
     note: "やりすぎないように、強さを控えめに調整する"
+visual:
+  approx: 数値は調整の目安
+  bars:
+    - id: exposure
+      label: 露出
+      tone: amber
+    - id: bloom
+      label: ブルーム
+      tone: cyan
+    - id: color
+      label: 色調整
+      tone: violet
+    - id: weight
+      label: Blend Weight
+      tone: green
+  kind: bars
+  legend:
+    - key: mild
+      label: 控えめ
+      mark: 控
+      tone: green
+    - key: strong
+      label: 強すぎる
+      mark: 強
+      tone: pink
+  max: 100
+  question: 露出とブルームを強くすると、画面はどうなる?
+  scaleLabel: 効果の強さ(目安)
+  steps:
+    - labels:
+        bloom: 未設定
+        color: 未設定
+        exposure: 未設定
+        weight: '0'
+      short: 置く
+      values:
+        bloom: 0
+        color: 0
+        exposure: 0
+        weight: 0
+      verdict: 効果をかける範囲にPost Process Volumeを置く
+    - focus:
+        - weight
+      labels:
+        weight: 箱の内側だけ
+      short: 範囲
+      values:
+        weight: 100
+      verdict: 無限範囲ではなく、箱の内側だけに効かせる
+    - focus:
+        - bloom
+      labels:
+        bloom: 強く光る
+        color: 鮮やか
+        exposure: 明るい
+      short: 効果設定
+      state:
+        bloom: strong
+      values:
+        bloom: 85
+        color: 60
+        exposure: 70
+      verdict: △ ブルーム85は強すぎて画面が見にくくなる
+    - focus:
+        - exposure
+      labels:
+        bloom: '40'
+        color: '45'
+        exposure: 優先度2が勝つ
+      short: 優先度
+      state:
+        bloom: mild
+      values:
+        bloom: 40
+        color: 45
+        exposure: 55
+      verdict: 重なった範囲では優先度の高いボリュームの値が使われる
+    - focus:
+        - weight
+      labels:
+        bloom: '35'
+        color: '40'
+        exposure: '50'
+        weight: '0.8'
+      short: 調整
+      state:
+        color: mild
+        exposure: mild
+        weight: mild
+      values:
+        bloom: 35
+        color: 40
+        exposure: 50
+        weight: 80
+      verdict: ○ Blend Weight0.8で控えめに効かせて見やすくする
+  summary: 範囲・優先度・Blend Weightで効き方を決め、効果そのものは控えめから調整する。
+  unit: ''
+tips:
+  - 露出やブルームは控えめな値から上げ、画面が見にくくなる境目を確かめる
+  - 明るさが勝手に変わる場合は、自動露出の設定が意図と合っているか確かめる
+  - ボリュームが重なる場所では、Priorityの高い側の値が使われているか確かめるとよい
 ---
 
 ## 概要

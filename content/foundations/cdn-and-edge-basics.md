@@ -11,6 +11,105 @@ operationSteps:
     menuPath: "Edge Functions 等"
   - label: 往復が減り応答が高速化する
     note: 中央サーバーまでの距離による遅延を避けられる
+visual:
+  approx: 距離と遅延は桁の目安
+  columns:
+    - id: center
+      label: 中央で処理
+      tag: CENTER
+      tone: violet
+      units:
+        cols: 5
+        count: 10
+        label: 往復の長さ(マス=距離の目安)
+    - id: edge
+      label: エッジで処理
+      tag: EDGE
+      tone: cyan
+      units:
+        cols: 5
+        count: 10
+        label: 往復の長さ(マス=距離の目安)
+  kind: compare
+  question: 利用者の近くで処理すると、往復はどうなる?
+  steps:
+    - cells:
+        center:
+          lit: 10
+          note: 地理的な距離がそのまま遅延になる
+          order: row
+          text: 遠い中央へ送る
+        edge:
+          lit: 2
+          note: 利用者に近い場所が受け付ける
+          order: row
+          text: 最寄りのエッジへ送る
+      short: リクエスト
+      verdict: 同じリクエストでも、行き先までの距離が違う
+    - cells:
+        center:
+          lit: 10
+          order: all
+          text: 中央の1か所に集まる
+        edge:
+          lit: 2
+          mark: good
+          note: 日本からのアクセスは近くのエッジへ
+          order: all
+          text: 地域ごとに分散する
+      short: 振り分け
+      verdict: 利用者の場所ごとに、最寄りのエッジへ振り分けられる
+    - cells:
+        center:
+          lit: 10
+          mark: fair
+          note: 使えるAPIやライブラリが多い
+          order: all
+          text: 通常の実行環境が使える
+        edge:
+          lit: 2
+          mark: fair
+          note: 国コードで表示を出し分ける等
+          order: all
+          text: 軽量な環境で実行
+      short: 実行
+      verdict: △ エッジは近い代わりに、実行環境の制約が強い
+    - cells:
+        center:
+          lit: 10
+          mark: poor
+          order: row
+          text: 往復が長く応答が遅い
+        edge:
+          lit: 2
+          mark: good
+          note: ただしDBが中央ならその往復は残る
+          order: row
+          text: 往復が短く速い
+      short: 応答
+      verdict: ○ 近くで処理した分だけ速くなる。中央のDBへの往復は別に残る
+  summary:
+    columns:
+      - 中央で処理
+      - エッジで処理
+    note: 在庫の同時更新のような強い一貫性が要る処理は、中央に置く方が整合性を保ちやすい。
+    rows:
+      - cells:
+          - × 遠いと遅い
+          - ○ 近くて速い
+        label: 距離・遅延
+      - cells:
+          - ○ 制約が少ない
+          - △ 軽量で制約あり
+        label: 実行環境
+      - cells:
+          - ○ 中央でそろえやすい
+          - △ 分散すると難しい
+        label: 一貫性
+tips:
+  - エッジへ移す前に、使うライブラリが軽量な実行環境で動くか小さく試すとよい
+  - 速くならないときは、エッジから中央のDBへの往復が残っていないか内訳で確かめる
+  - 地域で表示を出し分ける処理など、利用者に近い情報だけを使うものから移すと効果が出やすい
 ---
 
 ## 概要

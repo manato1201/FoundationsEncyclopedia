@@ -11,6 +11,86 @@ operationSteps:
   - label: タイムスライス分だけCPUを割り当てる
   - label: コンテキストスイッチして次のプロセスへ切り替える
     note: レジスタの状態を保存・復元するオーバーヘッドを伴う
+visual:
+  kind: timeline
+  question: 1つのCPUを3つのプロセスで使うと、実行はどう並ぶ?
+  duration: 12
+  tick: 2
+  unit: 単位時間
+  tracks:
+    - id: a
+      label: プロセスA
+      tone: blue
+    - id: b
+      label: プロセスB
+      tone: green
+    - id: c
+      label: プロセスC(優先度高)
+      tone: pink
+  spans:
+    - id: a1
+      from: 0
+      to: 3
+      label: A実行
+      track: a
+      tone: blue
+      hidden: true
+    - id: b1
+      from: 3
+      to: 6
+      label: B実行
+      track: b
+      tone: green
+      hidden: true
+    - id: c1
+      from: 6
+      to: 9
+      label: C実行
+      track: c
+      tone: pink
+      hidden: true
+    - id: a2
+      from: 9
+      to: 12
+      label: A再開
+      track: a
+      tone: blue
+      hidden: true
+  steps:
+    - short: 待ち行列
+      playhead: 0
+      verdict: CPUコアより実行したいプロセスの方が多いのが通常の状態
+    - short: 選ぶ
+      reveal:
+        - a1
+      focus:
+        - a1
+      playhead: 0
+      verdict: スケジューラが優先度やタイムスライスのルールで、まずAを選んだ
+    - short: 割り当てる
+      reveal:
+        - b1
+      focus:
+        - b1
+      playhead: 3
+      callout:
+        value: 3単位時間
+        label: 1回のタイムスライス
+      verdict: Aはタイムスライス分だけ実行され、次はBにCPUが渡る
+    - short: 切り替える
+      reveal:
+        - c1
+        - a2
+      focus:
+        - c1
+        - a2
+      playhead: 9
+      verdict: ○ 切り替えを繰り返すので同時に動いて見える。切り替えには保存・復元のコストがかかる
+  summary: ラウンドロビンは順番に、優先度ベースは高優先度を先に。低優先度が飢餓状態にならない調整も入っている。
+tips:
+  - スレッドを増やしすぎると切り替えのオーバーヘッドが支配的になるので、数を絞るとよい
+  - Linuxではnice値で優先度を確認・変更できる
+  - 低優先度の処理が進まないときは、飢餓状態や優先度逆転を疑うとよい
 ---
 
 ## 概要

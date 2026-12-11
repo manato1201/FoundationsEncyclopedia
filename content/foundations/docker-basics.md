@@ -13,6 +13,101 @@ operationSteps:
     menuPath: "docker ps"
   - label: コンテナを停止する
     menuPath: "docker stop <コンテナID>"
+visual:
+  items:
+    - id: recipe
+      label: Dockerfile
+    - id: img
+      label: my-app イメージ
+    - id: c1
+      label: 'コンテナ #1'
+    - id: c2
+      label: 'コンテナ #2'
+  kind: zones
+  legend:
+    - key: static
+      label: 静的な設計図
+      mark: 図
+      tone: violet
+    - key: running
+      label: 実行中の実体
+      mark: ○
+      tone: green
+    - key: stopped
+      label: 停止中
+      mark: ■
+      tone: gray
+  question: イメージとコンテナは、何がどう違う?
+  steps:
+    - highlight:
+        - img
+      place:
+        img: image
+        recipe: file
+      short: build
+      state:
+        img: static
+      verdict: docker build -t my-app . で、Dockerfileから静的なイメージmy-appができる。まだ何も動いていない
+    - highlight:
+        - c1
+        - c2
+      place:
+        c1: runtime
+        c2: runtime
+      short: run
+      state:
+        c1: running
+        c2: running
+      verdict: docker runでイメージからコンテナが起動する。同じイメージから#1と#2、2つの実体を作れる
+    - highlight:
+        - c1
+        - c2
+      short: ps
+      verdict: docker psで実行中のコンテナ一覧を確認できる。イメージは設計図のまま変わらない
+      zoneFocus:
+        - runtime
+    - highlight:
+        - c1
+      short: stop
+      state:
+        c1: stopped
+      verdict: docker stopで#1だけ止まる。#2とイメージには影響しない。実体と設計図は別物
+  summary:
+    columns:
+      - 正体
+      - 変わるか
+      - コマンド
+    note: 残したいデータはボリュームへ。コード変更の即反映にはバインドマウントが要る。
+    rows:
+      - cells:
+          - 設計図(静的)
+          - ビルドし直すまで不変
+          - docker build
+        label: イメージ
+      - cells:
+          - 実行中の実体
+          - 起動・停止・削除できる
+          - docker run / stop
+        label: コンテナ
+      - cells:
+          - 書き込み層
+          - 削除で消える
+          - 残すならボリューム
+        label: 中のファイル
+  zones:
+    - id: file
+      label: Dockerfile
+      note: 組み立て手順の記述
+    - id: image
+      label: イメージ my-app
+      note: 変更されない静的な定義
+    - id: runtime
+      label: 実行中
+      note: ホスト3000番と接続
+tips:
+  - 消えて困るデータはコンテナ内に置かず、最初からボリュームに保存する構成にするとよい
+  - 開発中に再ビルドが煩わしいときは、コードのフォルダをバインドマウントして即反映させるとよい
+  - コンテナが増えてrunの繰り返しが煩雑になったら、Composeへ移す時期だと考えるとよい
 ---
 
 ## 概要

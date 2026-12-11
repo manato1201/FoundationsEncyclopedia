@@ -13,6 +13,122 @@ operationSteps:
     note: 目的の計算をノードの組み合わせで表現する
   - label: 出力ノードへ接続する
     note: 計算結果をアトリビュート(変位量等)として出力する
+visual:
+  kind: nodes
+  question: VEXの式をノードで組むと、値の流れはどうなる?
+  legend:
+    - key: calc
+      label: 計算ノード
+      tone: blue
+      mark: 算
+    - key: out
+      label: 出力
+      tone: green
+      mark: 出
+  nodes:
+    - id: amp
+      label: Parameter
+      col: 0
+      inputs: []
+      outputs:
+        - amplitude
+      tag: INPUT
+    - id: time
+      label: Global
+      col: 0
+      inputs: []
+      outputs:
+        - Time
+      tag: INPUT
+    - id: sine
+      label: Sine
+      col: 1
+      inputs:
+        - x
+      outputs:
+        - sin
+    - id: add
+      label: Add
+      col: 2
+      inputs:
+        - a
+        - b
+      outputs:
+        - sum
+    - id: output
+      label: Output
+      col: 3
+      inputs:
+        - displacement
+      outputs: []
+      tag: OUTPUT
+  steps:
+    - short: ネットワーク
+      show:
+        - amp
+        - time
+      values:
+        amp.amplitude: '0.5'
+        time.Time: t
+      verdict: Attribute VOPの中に、入力を用意する
+    - short: パラメータ
+      show:
+        - sine
+        - add
+      state:
+        sine: calc
+        add: calc
+      values:
+        amp.amplitude: 振幅 0.5
+      focus:
+        - amp
+      verdict: 外から調整したい振幅をParameterとして出す
+    - short: つなぐ
+      show:
+        - output
+      connect:
+        - l1
+        - l2
+        - l3
+      flow:
+        - l2
+        - l3
+      focus:
+        - sine
+        - add
+      verdict: Time→Sine→Addと、計算の順に線でつなぐ
+    - short: 出力
+      connect:
+        - l4
+      flow:
+        - l1
+        - l3
+        - l4
+      state:
+        output: out
+      values:
+        output.displacement: 変位量
+      focus:
+        - output
+      verdict: ○ 結果が変位量として出力される。VEXと同じ計算
+  summary: VOPはVEXをノードで書く表現。内部ではVEXにコンパイルされる。
+  edges:
+    - id: l1
+      from: amp.amplitude
+      to: add.a
+    - id: l2
+      from: time.Time
+      to: sine.x
+    - id: l3
+      from: sine.sin
+      to: add.b
+    - id: l4
+      from: add.sum
+      to: output.displacement
+tips:
+  - ノードが増えて見通しが悪くなったら、SnippetノードにVEXを書く形も検討する
+  - ループや入れ子の分岐は、無理にノード化せずVEXで書く方が素直な場合がある
+  - 見た目の分かりやすさと計算の速さは別物なので、重い処理は実測で確かめる
 ---
 
 ## 概要

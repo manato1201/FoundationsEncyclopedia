@@ -4,6 +4,114 @@ category: プログラミング言語
 subcategory: Rust
 masteryBadge: advanced
 summary: 各値には所有者が1つだけ存在し、所有者がスコープを抜けると値が破棄される、Rustのメモリ安全性の根幹。
+operationSteps:
+  - label: 所有者は1つだけ
+    note: Stringの値を持つ変数は、同時に1つだけ
+  - label: 代入でムーブする
+    note: let s2 = s1; で所有権が移り、s1は使えなくなる
+  - label: Copy型はコピーされる
+    note: i32のようなプリミティブ型は、元の変数も使える
+  - label: 関数へ渡すと移る
+    note: 参照でなければ、所有権も関数へムーブする
+  - label: スコープを抜けると破棄
+    note: 所有者が消えると値もドロップされ、メモリが解放される
+visual:
+  kind: zones
+  question: let s2 = s1; のあと、s1 はまだ使える?
+  legend:
+    - key: owner
+      label: 所有者(使える)
+      tone: green
+      mark: 所有
+    - key: moved
+      label: ムーブ済み(使えない)
+      tone: pink
+      mark: ×
+    - key: copy
+      label: コピー(両方使える)
+      tone: blue
+      mark: 写
+    - key: dropped
+      label: 破棄済み
+      tone: gray
+      mark: 終
+  zones:
+    - id: main
+      label: mainのスコープ
+      note: s1、s2、x、y
+    - id: func
+      label: takes_ownership
+      note: 引数sが所有者になる
+    - id: gone
+      label: スコープの外
+      note: ドロップで解放
+  items:
+    - id: s1
+      label: s1
+    - id: s2
+      label: s2
+    - id: x
+      label: 'x: i32'
+    - id: 'y'
+      label: 'y: i32'
+    - id: s
+      label: s
+  steps:
+    - short: 所有者は1つ
+      place:
+        s1: main
+      state:
+        s1: owner
+      highlight:
+        - s1
+      verdict: String::from("hello") の所有者は s1 だけ
+    - short: ムーブ
+      place:
+        s2: main
+      state:
+        s1: moved
+        s2: owner
+      highlight:
+        - s1
+        - s2
+      verdict: × let s2 = s1; で所有権が移る。s1を使うとコンパイルエラー
+    - short: Copy型
+      place:
+        x: main
+        'y': main
+      state:
+        x: copy
+        'y': copy
+      highlight:
+        - x
+        - 'y'
+      verdict: ○ i32はCopyなので代入はコピー。xもyも両方使える
+    - short: 関数へ渡す
+      place:
+        s: func
+        s2: null
+      state:
+        s: owner
+      highlight:
+        - s
+      zoneFocus:
+        - func
+      verdict: takes_ownership(s) で所有権が関数へムーブ。呼び出し元ではもう使えない
+    - short: 破棄
+      place:
+        s: gone
+      state:
+        s: dropped
+      highlight:
+        - s
+      zoneFocus:
+        - gone
+      verdict: ○ 関数を抜けるとsがドロップされ、メモリが解放される。GCは要らない
+  summary: 各値の所有者は1つだけ。代入や関数渡しでムーブし、Copy型だけはコピーされる。所有者がスコープを抜けると破棄される。
+tips:
+  - ムーブ済みエラーが出たら、渡す前に & で借りるか clone するか決めるとよい。
+  - 関数に渡した後も値を使うなら、引数を参照にして所有権を移さないとよい。
+  - 代入で両方使えるかどうかは、その型がCopyかどうかで確かめるとよい。
 ---
 
 ## 概要

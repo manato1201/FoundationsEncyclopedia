@@ -14,6 +14,76 @@ operationSteps:
     note: "ゲーム中の、どこからでも、Game InstanceやSubsystemを取得できる"
   - label: "寿命を意識して選ぶ"
     note: "レベルごと、ゲーム全体など、必要な寿命に合う方を選ぶ"
+visual:
+  duration: 3
+  events:
+    - hidden: true
+      id: change
+      label: レベル切替
+      t: 1.5
+      track: gi
+  kind: timeline
+  question: レベルを変えたら、スコアとレベルの情報はどうなる?
+  spans:
+    - from: 0
+      id: score
+      label: スコア(全体で1つ)
+      to: 3
+      tone: green
+      track: gisub
+    - from: 0
+      id: level1
+      label: レベル1の情報
+      to: 1.5
+      tone: amber
+      track: world
+    - from: 1.5
+      hidden: true
+      id: level2
+      label: レベル2の情報
+      to: 3
+      tone: pink
+      track: world
+  steps:
+    - playhead: 0
+      short: 残したい情報
+      verdict: プレイヤー名や進行状況など、レベルをまたぐ情報を決める
+    - focus:
+        - gi
+      playhead: 0.5
+      short: Game Instanceへ
+      verdict: Game Instanceは起動から終了まで1つだけ存在し、情報を保持する
+    - focus:
+        - score
+      short: Subsystemに分ける
+      verdict: スコアはScoreSubsystemに分けると、機能ごとの管理者になる
+    - playhead: 1.5
+      reveal:
+        - change
+      short: どこからでも取得
+      verdict: ゲーム中のどこからでも、Game InstanceやSubsystemを取得できる
+    - playhead: 3
+      reveal:
+        - level2
+      short: 寿命で選ぶ
+      verdict: ○ レベル切替でWorld側は作り直され、スコアは残る
+  summary: 寿命で選ぶ。ゲーム全体ならGame Instance系、レベルごと等ならWorld Subsystem。
+  tick: 1
+  tracks:
+    - id: gi
+      label: Game Instance
+      tone: blue
+    - id: gisub
+      label: GI Subsystem
+      tone: cyan
+    - id: world
+      label: World Subsystem
+      tone: amber
+  unit: 場面
+tips:
+  - Game Instanceに何でも詰め込まず、機能ごとにSubsystemへ分けると見通しがよくなる
+  - レベルが変わると消えてよい情報か残すべきかで、置き場所の寿命を確かめるとよい
+  - 取得できないときは、そのSubsystemの寿命の範囲内で呼んでいるか確かめる
 ---
 
 ## 概要

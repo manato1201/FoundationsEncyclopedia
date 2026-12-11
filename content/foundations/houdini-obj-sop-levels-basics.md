@@ -23,6 +23,98 @@ quiz:
       - "どれでもない"
     answer: 1
     explanation: "SOP(Surface Operator)は、ジオメトリを作る・変えるノードの階層。OBJ はシーンの物を並べる階層。"
+visual:
+  kind: tree
+  mode: tree
+  question: Geometryの中に入ると、置けるノードはどう変わる?
+  legend:
+    - key: obj
+      label: OBJレベル
+      tone: blue
+      mark: OBJ
+    - key: sop
+      label: SOPレベル
+      tone: green
+      mark: SOP
+    - key: moved
+      label: 動かした物
+      tone: amber
+      mark: 動
+  items:
+    - id: obj
+      label: /obj
+      note: シーンの置き場
+    - id: geo1
+      label: geo1
+      parent: obj
+      note: Geometryの箱
+    - id: cam
+      label: camera
+      parent: obj
+    - id: light
+      label: light
+      parent: obj
+    - id: box
+      label: box1
+      parent: geo1
+      note: SOP
+    - id: xform
+      label: transform1
+      parent: geo1
+      note: SOP
+  steps:
+    - short: OBJを見る
+      verdict: ○ /objにはGeometry・カメラ・ライトが並ぶ
+      reveal:
+        - obj
+        - cam
+        - light
+      state:
+        obj: obj
+        cam: obj
+        light: obj
+      focus:
+        - obj
+    - short: Geometryを作る
+      verdict: ○ geo1は入れ物の箱。中身が空だと何も表示されない
+      reveal:
+        - geo1
+      state:
+        geo1: obj
+      values:
+        geo1: 中身は空
+      focus:
+        - geo1
+    - short: 中に入る
+      verdict: ○ iキーで入るとBoxやTransformのSOPを並べられる
+      reveal:
+        - box
+        - xform
+      state:
+        box: sop
+        xform: sop
+      focus:
+        - box
+        - xform
+    - short: 上へ戻る
+      verdict: ○ uキーで戻ると、geo1は1つの物として見える
+      focus:
+        - geo1
+      values:
+        geo1: 箱の形を持つ物
+    - short: どちらで動かすか
+      verdict: △ OBJのTransformは物全体、SOPのは形の途中を動かす
+      state:
+        geo1: moved
+        xform: sop
+      focus:
+        - geo1
+        - xform
+  summary: OBJは物の配置、SOPは物の中身。パスを見れば今どの階層かが分かる。
+tips:
+  - 形が表示されない場合は、今いる階層のパスと表示フラグを順に確かめる
+  - 物全体を動かすか形を変えるかで、OBJとSOPのどちらで触るか決めるとよい
+  - Geometryを作っただけでは空なので、中に入ってSOPを置いたか確かめる
 ---
 
 ## 概要

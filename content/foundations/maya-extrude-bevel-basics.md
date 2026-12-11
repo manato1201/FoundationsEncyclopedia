@@ -14,6 +14,227 @@ operationSteps:
     note: "ベベルで、鋭い角に細い面を作り、光が当たったときに、角が自然に見えるようにする"
   - label: "分割数と幅を調整する"
     note: "ベベルの幅と分割数を調整して、丸みの大きさと、滑らかさを決める"
+visual:
+  kind: mesh
+  question: 面を押し出して角をベベルすると、面はいくつ増える?
+  view: 3d
+  verts:
+    a:
+      - 0
+      - 0
+      - 0
+    b:
+      - 1
+      - 0
+      - 0
+    c:
+      - 1
+      - 0
+      - 1
+    d:
+      - 0
+      - 0
+      - 1
+    e:
+      - 0
+      - 1
+      - 0
+    f:
+      - 1
+      - 1
+      - 0
+    g:
+      - 1
+      - 1
+      - 1
+    h:
+      - 0
+      - 1
+      - 1
+  faces:
+    bottom:
+      - a
+      - b
+      - c
+      - d
+    top:
+      - e
+      - f
+      - g
+      - h
+    front:
+      - d
+      - c
+      - g
+      - h
+    back:
+      - a
+      - b
+      - f
+      - e
+    left:
+      - a
+      - d
+      - h
+      - e
+    right:
+      - b
+      - c
+      - g
+      - f
+  steps:
+    - short: 面を選ぶ
+      select:
+        faces:
+          - top
+      callout:
+        value: 6 面
+      verdict: 立方体の上面を選ぶ
+    - short: 押し出す
+      add:
+        verts:
+          i:
+            - 0
+            - 1.5
+            - 0
+          j:
+            - 1
+            - 1.5
+            - 0
+          k:
+            - 1
+            - 1.5
+            - 1
+          l:
+            - 0
+            - 1.5
+            - 1
+        faces:
+          top2:
+            - i
+            - j
+            - k
+            - l
+          s1:
+            - e
+            - f
+            - j
+            - i
+          s2:
+            - f
+            - g
+            - k
+            - j
+          s3:
+            - g
+            - h
+            - l
+            - k
+          s4:
+            - h
+            - e
+            - i
+            - l
+      remove:
+        faces:
+          - top
+      select:
+        faces:
+          - top2
+      callout:
+        value: +4 面
+      verdict: 法線方向へ0.5押し出すと、側面が4つ増えて段になる
+    - short: 形を整える
+      move:
+        i:
+          - 0.2
+          - 1.5
+          - 0.2
+        j:
+          - 0.8
+          - 1.5
+          - 0.2
+        k:
+          - 0.8
+          - 1.5
+          - 0.8
+        l:
+          - 0.2
+          - 1.5
+          - 0.8
+      verdict: 押し出した面を小さくすると、突起が台形にすぼまる
+    - short: ベベル
+      add:
+        verts:
+          c1:
+            - 1
+            - 0
+            - 0.8
+          c2:
+            - 1
+            - 0.2
+            - 1
+          d1:
+            - 0
+            - 0
+            - 0.8
+          d2:
+            - 0
+            - 0.2
+            - 1
+        faces:
+          bev:
+            - d1
+            - c1
+            - c2
+            - d2
+          bottom2:
+            - a
+            - b
+            - c1
+            - d1
+          front2:
+            - d2
+            - c2
+            - g
+            - h
+          right2:
+            - b
+            - c1
+            - c2
+            - g
+            - f
+          left2:
+            - a
+            - d1
+            - d2
+            - h
+            - e
+      remove:
+        faces:
+          - bottom
+          - front
+          - right
+          - left
+        verts:
+          - c
+          - d
+      select:
+        faces:
+          - bev
+      callout:
+        value: +1 面
+      verdict: 手前下の角を面取りすると、細い面が1つできて光を受ける
+    - short: 幅と分割
+      select:
+        faces:
+          - bev
+      verdict: ○ 幅と分割数を調整し、丸みの大きさと滑らかさを決める
+  summary: 押し出しで形を作り、ベベルで角に細い面を足すと、光の当たり方が自然になる。
+tips:
+  - 押し出し後に重なった面や見えない面が残っていないか、形を回して確かめる
+  - ベベルの幅が大きすぎると隣の辺と重なって崩れるので、小さい幅から広げる
+  - 角は完全には鋭くないので、硬い物にも小さいベベルを入れると自然に見える
 ---
 
 ## 概要

@@ -15,6 +15,62 @@ operationSteps:
     note: "カウンターなどを進める"
   - label: "breakとcontinueで制御する"
     note: "途中で抜ける、次の回へ進む"
+visual:
+  kind: trace
+  language: csharp
+  question: continue と break で、敵の走査はどこで止まる?
+  code: |-
+    var enemies = new[] {
+        new { Name = "スライム", IsDead = false, IsBoss = false },
+        new { Name = "ゴブリン", IsDead = true, IsBoss = false },
+        new { Name = "ボス", IsDead = false, IsBoss = true },
+        new { Name = "ドラゴン", IsDead = false, IsBoss = false } };
+    foreach (var enemy in enemies)
+    {
+        if (enemy.IsDead) continue;
+        if (enemy.IsBoss) { FocusCamera(enemy); break; }
+        Attack(enemy);
+    }
+  vars:
+    - id: enemy
+      label: enemy
+    - id: attacked
+      label: 攻撃した敵
+    - id: focused
+      label: カメラの対象
+  panes:
+    - vars
+    - output
+  steps:
+    - short: 種類を選ぶ
+      line: 6
+      set:
+        enemy: スライム
+        attacked: スライム
+      verdict: 全要素を順に見るので foreach を選ぶ。1体目のスライムを攻撃する
+    - short: 条件を確認
+      line: 8
+      set:
+        enemy: ゴブリン
+      verdict: 次のゴブリンは IsDead が true なので、continue の条件に当たる
+    - short: 本体を実行
+      line: 8
+      verdict: continue でこの周回だけを飛ばし、倒れたゴブリンは攻撃しない
+    - short: 次へ進む
+      line: 9
+      set:
+        enemy: ボス
+      verdict: インデックス管理なしに次の要素へ進み、enemy はボスになる
+    - short: breakで抜ける
+      line: 9
+      set:
+        focused: ボス
+      verdict: ○ ボスにカメラを合わせて break。残りのドラゴンは処理されない
+  summary: 回数が決まれば for、条件で回すなら while、必ず1回なら do-while、全要素なら foreach。continue は周回を飛ばし、break は全体を抜ける。
+tips:
+  - foreach で走査中のコレクションを変更したくなったら、for に切り替えるかコピーしてから走査するとよい。
+  - 本体を必ず1回実行したい場面だけ do-while を使い、それ以外は前判定の while と使い分けるとよい。
+  - 無限ループが疑わしいときは、continue の前にカウンター更新が飛ばされていないか確かめるとよい。
 ---
 
 ## 概要

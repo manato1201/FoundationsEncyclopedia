@@ -4,6 +4,69 @@ category: IT知識
 subcategory: データ構造・計算量
 masteryBadge: done
 summary: 初期化→条件判定→本体実行→更新、という4ステップが繰り返される制御構造の基礎。
+operationSteps:
+  - label: 初期化する
+    note: int i = 0 はループに入る前に1回だけ実行される
+  - label: 条件を判定する
+    note: i < 5 を各周回の最初に評価し、falseなら抜ける
+  - label: 本体を実行する
+    note: 条件がtrueの間だけ Debug.Log(i) が実行される
+  - label: 更新する
+    note: i++ は本体の後、次の条件判定の前に実行される
+  - label: 条件がfalseになって抜ける
+    note: i=5 で判定がfalseになり、本体は実行されずに終わる
+visual:
+  code: |-
+    for (int i = 0; i < 5; i++) {
+        Debug.Log(i);
+    }
+  kind: trace
+  language: csharp
+  panes:
+    - vars
+    - output
+  question: for文のiは、どの順に増えて何が出力される?
+  steps:
+    - line: 1
+      set:
+        i: '0'
+      short: 初期化
+      verdict: 初期化は最初に1回だけ。i=0になる
+    - line: 1
+      set:
+        cond: 'true'
+      short: 条件判定
+      verdict: 0<5はtrue。本体へ進む
+    - line: 2
+      output: '0'
+      short: 本体実行
+      verdict: 本体が0を出力する。まだiは0のまま
+    - line: 1
+      output: |-
+        1
+        2
+        3
+        4
+      set:
+        cond: 'true'
+        i: '5'
+      short: 更新と繰り返し
+      verdict: 更新→判定→本体を繰り返し、4まで出力してi=5
+    - line: 1
+      set:
+        cond: 'false'
+      short: 抜ける
+      verdict: ○ 5<5はfalse。本体を実行せずに終わる
+  summary: 初期化→条件判定→本体→更新の順。判定は本体の前なので、最初からfalseなら本体は1回も実行されない。
+  vars:
+    - id: i
+      label: i
+    - id: cond
+      label: i < 5
+tips:
+  - 回数を数えるときは、開始値と<か<=かを紙に書いて最後のiの値を確かめるとよい
+  - 更新式を本体の中に書くと二重更新や無限ループになるため、forの括弧内に置くとよい
+  - 最初から条件を満たさない入力でも本体が0回で済むかを、境界ケースとして確かめるとよい
 ---
 
 ## 概要

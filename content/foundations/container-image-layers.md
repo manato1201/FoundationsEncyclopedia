@@ -3,6 +3,140 @@ name: コンテナイメージのレイヤー構造
 category: IT知識
 subcategory: コンテナ・仮想化
 summary: Dockerfileの各命令が「差分レイヤー」として積み重なる仕組み。ビルドキャッシュの効率に直結する。
+operationSteps:
+  - label: 命令ごとにレイヤーが積み重なる
+    note: Dockerfileの各命令の結果が差分レイヤーとして保存される
+  - label: 変わっていないレイヤーはキャッシュを使う
+    note: 命令とその前の全レイヤーが同じ場合にだけヒットする
+  - label: コード変更では後半だけ再実行される
+    note: COPY . . を最後に置けば、npm installのレイヤーは再利用できる
+  - label: 削除しても前のレイヤーに残る
+    note: 一時ファイルは作った同じRUNの中で削除しないとサイズに残る
+  - label: ベースイメージで土台のサイズが決まる
+    note: node:20-alpineのような軽量版は速いがライブラリが少ない
+visual:
+  items:
+    - hidden: true
+      id: l5
+      label: レイヤー5 COPY . .
+    - hidden: true
+      id: l4
+      label: レイヤー4 RUN npm install
+    - hidden: true
+      id: l3
+      label: レイヤー3 COPY package.json
+    - hidden: true
+      id: l2
+      label: レイヤー2 WORKDIR /app
+    - hidden: true
+      id: l1
+      label: レイヤー1 FROM node:20-alpine
+    - hidden: true
+      id: zip
+      label: large-file.zip(一時ファイル)
+  kind: tree
+  legend:
+    - key: base
+      label: ベースイメージ
+      mark: 土
+      tone: violet
+    - key: hit
+      label: キャッシュ再利用
+      mark: ○
+      tone: green
+    - key: miss
+      label: 再実行
+      mark: ↻
+      tone: amber
+    - key: left
+      label: 削除後も残る
+      mark: ×
+      tone: pink
+  mode: stack
+  question: コードを1行直したとき、npm installは再実行される?
+  steps:
+    - result: イメージ = 5枚の差分の積み重ね
+      reveal:
+        - l1
+        - l2
+        - l3
+        - l4
+        - l5
+      short: 積み重なる
+      state:
+        l1: base
+      values:
+        l1: Node.js入りOS
+        l3: 依存の定義
+        l4: node_modules
+        l5: アプリのコード
+      verdict: 1つの巨大ファイルではなく、命令ごとの差分レイヤー5枚が積み重なってイメージになる
+    - focus:
+        - l4
+      short: キャッシュ
+      state:
+        l2: hit
+        l3: hit
+        l4: hit
+        l5: hit
+      verdict: ○ 何も変えずに再ビルドすると全レイヤーがキャッシュにヒットし、npm installも実行されない
+    - focus:
+        - l5
+      short: コード変更
+      state:
+        l5: miss
+      verdict: ○ コードだけ変えた場合はCOPY . .のレイヤー5だけ再実行。重いnpm installはキャッシュのまま
+    - focus:
+        - zip
+      order:
+        - zip
+        - l5
+        - l4
+        - l3
+        - l2
+        - l1
+      reveal:
+        - zip
+      short: 削除の落とし穴
+      state:
+        zip: left
+      verdict: × 別RUNで消したlarge-file.zipは前のレイヤーに残り続ける。作る・展開・削除は同じRUNにまとめる
+    - enabled:
+        zip: false
+      focus:
+        - l1
+      result: 土台の軽さ = 転送と起動の速さ
+      short: ベース選択
+      state:
+        l1: base
+      verdict: △ node:20-alpineは土台が軽く速いが、含まれるライブラリが少なくネイティブモジュールで困ることがある
+  summary:
+    columns:
+      - 置き方
+      - コード変更時の再実行
+      - 結果
+    note: 同じベースを使うイメージ同士ではレイヤーを共有でき、容量と転送量を節約できる。
+    rows:
+      - cells:
+          - package.json→install→コード
+          - 最後のレイヤーだけ
+          - ○ ビルドが速い
+        label: COPY . . を最後
+      - cells:
+          - コード→install
+          - install含め全部
+          - × 毎回フル再実行
+        label: COPY . . を最初
+      - cells:
+          - 取得と削除が別レイヤー
+          - 消したはずのファイルが残る
+          - × サイズが膨らむ
+        label: 削除を別RUN
+  valueLabel: 中身
+tips:
+  - 変わりにくいもの(package.json)を先に、変わりやすいコードを最後に置く順序でDockerfileを書くとよい
+  - イメージが想定より大きいときは、削除したはずの一時ファイルが別レイヤーに残っていないか確かめる
+  - alpine版でビルドが失敗したら、まず不足しているシステムライブラリを疑って通常版と比べるとよい
 ---
 
 ## 概要

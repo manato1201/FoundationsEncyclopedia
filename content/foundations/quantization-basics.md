@@ -28,6 +28,86 @@ quiz:
       - "モデルの構造が変わるので、必ず別の用途になる"
     answer: 1
     explanation: "数値を丸めるため、容量は減るが、精度が落ちる場合がある。落ち幅は実際に確かめる。"
+visual:
+  bars:
+    - id: m32
+      label: 100万個・32ビット
+      tone: blue
+    - id: m16
+      label: 100万個・16ビット
+      tone: cyan
+    - id: m8
+      label: 100万個・8ビット
+      tone: green
+    - id: b16
+      label: 70億個・16ビット
+      tone: cyan
+    - id: b4
+      label: 70億個・4ビット
+      tone: green
+  kind: bars
+  legend:
+    - key: f32
+      label: 32ビット
+      mark: '32'
+      tone: blue
+    - key: f16
+      label: 16ビット
+      mark: '16'
+      tone: cyan
+    - key: i8
+      label: 8ビット
+      mark: '8'
+      tone: green
+  max: 14
+  question: 重みを32ビットから8ビットにすると、容量はどうなる?
+  scaleLabel: 重みの容量(単純計算)
+  steps:
+    - focus:
+        - m32
+      labels:
+        m32: 約4MB
+      short: 元の精度
+      values:
+        b16: 0
+        b4: 0
+        m16: 0
+        m32: 4
+        m8: 0
+      verdict: 重み100万個を32ビット(4バイト)で持つと約4MB
+    - focus:
+        - m16
+        - m8
+      labels:
+        m16: 約2MB
+        m8: 約1MB
+      short: ビットを減らす
+      values:
+        m16: 2
+        m8: 1
+      verdict: 8ビット(1バイト)に丸めると約1MB。細かい違いは失われる
+    - focus:
+        - b16
+        - b4
+      labels:
+        b16: 約14GB
+        b4: 約3.5GB
+      short: 容量が減る
+      values:
+        b16: 14
+        b4: 3.5
+      verdict: ○ 32→8ビットで容量は4分の1。70億個でも16ビット約14GBが4ビット約3.5GB
+    - focus:
+        - m8
+        - b4
+      short: 精度を確かめる
+      verdict: △ 丸めた分だけ答えの質が少し落ちることがある。自分の用途で確かめる
+  summary: 量子化は重みのビット数を減らして容量とメモリを小さくする方法。減らしすぎると答えが崩れることがあり、速くなるかは機器と実装による。
+  unit: MB(70億個はGB)
+tips:
+  - 容量はパラメーター数×ビット数÷8で先に見積もり、手元のメモリに収まるか確かめる。
+  - ビット数を下げるたびに、自分の用途の質問で答えの質を比べて確かめるとよい。
+  - 容量が減っても速くなるとは限らないので、実機で速度も測って確かめる。
 ---
 
 ## 概要

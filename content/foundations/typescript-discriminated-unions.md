@@ -15,6 +15,82 @@ operationSteps:
     note: "各分岐の中で、その型のプロパティが使える"
   - label: "網羅性を確認する"
     note: "足りない分岐があれば、コンパイラが、知らせる"
+visual:
+  kind: grid
+  question: statusで分岐すると、使えるプロパティはどうなる?
+  legend:
+    - key: tag
+      label: タグ
+      tone: violet
+      mark: 札
+    - key: usable
+      label: 使える
+      tone: green
+      mark: 可
+    - key: na
+      label: 使えない
+      tone: gray
+      mark: 無
+  rows:
+    - loading
+    - error
+    - ready
+  cols:
+    - status
+    - message
+    - items
+    - render結果
+  initial:
+    - - '"loading"'
+      - —
+      - —
+      - ''
+    - - '"error"'
+      - string
+      - —
+      - ''
+    - - '"ready"'
+      - —
+      - string[]
+      - ''
+  steps:
+    - short: タグ定義
+      cells:
+        0,0: tag
+        1,0: tag
+        2,0: tag
+      verdict: 全メンバーがstatusという共通のタグを持つ
+    - short: ユニオン
+      cells:
+        1,1: usable
+        2,2: usable
+        0,1: na
+        0,2: na
+        1,2: na
+        2,1: na
+      verdict: FetchStateは3つの形のどれか1つだけを取る
+    - short: 分岐
+      focus:
+        - 1,0
+      verdict: switch (state.status)で、どの型かを判別する
+    - short: 絞り込み
+      cells:
+        1,3: usable
+        2,3: usable
+      values:
+        0,3: 読み込み中...
+        1,3: 'エラー: message'
+        2,3: items.length件
+      verdict: ○ error分岐ではmessage、ready分岐ではitemsが安全に使える
+    - short: 網羅性
+      cells:
+        0,3: usable
+      verdict: ○ defaultでneverを受ける形にすると、分岐漏れがコンパイルエラーになる
+  summary: 共通タグで分岐すると型が自動で絞られ、組み合わせの矛盾を型で防げる。
+tips:
+  - 状態を表す型では全プロパティを任意にする前に、タグ付きユニオンで可能な組み合わせだけに絞れないか確かめる
+  - switchのdefaultにneverを受ける確認を置き、新しい状態を足したときの分岐漏れを検出するとよい
+  - タグのプロパティ名は全メンバーでstatusなど1つに統一し、絞り込みが効く形に保つとよい
 ---
 
 ## 概要

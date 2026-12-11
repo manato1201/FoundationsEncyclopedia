@@ -15,6 +15,79 @@ operationSteps:
     note: "切り替えの境目で、目立たないよう調整する"
   - label: "負荷が下がる"
     note: "遠くのものの描画が軽くなる"
+visual:
+  kind: bars
+  question: 遠くの木まで、近くの木と同じ細かさで描く必要はある?
+  legend:
+    - key: near
+      label: LOD0 高精細
+      tone: green
+      mark: 近
+    - key: mid
+      label: LOD1 中精細
+      tone: cyan
+      mark: 中
+    - key: far
+      label: LOD2 低精細
+      tone: gray
+      mark: 遠
+  bars:
+    - id: lod0
+      label: LOD0
+    - id: lod1
+      label: LOD1
+    - id: lod2
+      label: LOD2
+  max: 10000
+  unit: ポリゴン
+  scaleLabel: ポリゴン数(本文の例)
+  steps:
+    - short: モデルを用意
+      values:
+        lod0: 10000
+        lod1: 2000
+        lod2: 200
+      labels:
+        lod0: 10,000
+        lod1: 2,000
+        lod2: '200'
+      state:
+        lod0: near
+        lod1: mid
+        lod2: far
+      verdict: 同じ木に、細かい物から簡略な物まで複数の詳細度を用意する
+    - short: 距離を測る
+      focus:
+        - lod0
+      labels:
+        lod0: 距離0〜10m
+      verdict: カメラとの距離を測る。近い木は画面で大きく見える
+    - short: 距離で選ぶ
+      labels:
+        lod0: 0〜10m
+        lod1: 10〜50m
+        lod2: 50m〜
+      focus:
+        - lod1
+        - lod2
+      verdict: 10mまではLOD0、50mまではLOD1、それ以遠はLOD2の200ポリゴンで足りる
+    - short: 切り替え
+      state:
+        lod1: mid
+      focus:
+        - lod0
+        - lod1
+      verdict: △ 境目で急に変わるとポッピングが目立つので、ブレンドで滑らかにする
+    - short: 負荷が下がる
+      callout:
+        value: 200 / 10,000
+        label: 遠くのポリゴン数
+      verdict: ○ 遠くの物は50分の1のポリゴンで描けるので、全体の負荷が下がる
+  summary: 距離に応じて詳細度を落とす。切り替わりのポッピングと、LODモデルを用意する手間が代償。
+tips:
+  - 切り替わる距離で見た目が跳ねる場合は、境目にブレンドを入れてポッピングを目立たなくするとよい
+  - LODモデルの用意自体に手間がかかるので、自動削減ツールと手動調整の分担を先に決めるとよい
+  - カメラが速く動くシーンでは切り替えが頻発するので、移動速度も考えてLOD距離を設計するとよい
 ---
 
 ## 概要

@@ -15,6 +15,91 @@ operationSteps:
     note: "コードから、アドレスを指定して、非同期で読み込む"
   - label: "使い終わったら解放する"
     note: "読み込んだアセットを、解放してメモリを空ける"
+visual:
+  kind: zones
+  question: アドレス「Enemy_Slime」で読み込んだアセットは、どこから来てどこへ行く?
+  legend:
+    - key: addr
+      label: アドレス付き
+      tone: blue
+      mark: 鍵
+    - key: loaded
+      label: メモリ上にある
+      tone: green
+      mark: ●
+    - key: freed
+      label: 解放済み
+      tone: gray
+      mark: ×
+  zones:
+    - id: proj
+      label: プロジェクト
+      note: アセットの置き場
+    - id: bundle
+      label: アセットバンドル
+      note: グループ単位の配信物
+    - id: mem
+      label: メモリ
+      note: 読み込み済み
+  items:
+    - id: slime
+      label: Enemy_Slime(プレハブ)
+    - id: bg
+      label: 背景テクスチャ
+    - id: bgm
+      label: BGM
+  steps:
+    - short: アドレス設定
+      place:
+        slime: proj
+        bg: proj
+        bgm: proj
+      state:
+        slime: addr
+      highlight:
+        - slime
+      zoneFocus:
+        - proj
+      verdict: スライムのプレハブに、アドレス「Enemy_Slime」という文字列のキーを付ける
+    - short: グループ分け
+      state:
+        bg: addr
+        bgm: addr
+      highlight:
+        - bg
+        - bgm
+      verdict: 敵グループと背景グループに分け、配信の単位を決める
+    - short: ビルド
+      place:
+        slime: bundle
+        bg: bundle
+        bgm: bundle
+      zoneFocus:
+        - bundle
+      verdict: グループごとにアセットバンドルになる。同梱かリモート配信かはここで決まる
+    - short: 読み込む
+      place:
+        slime: mem
+      state:
+        slime: loaded
+      highlight:
+        - slime
+      zoneFocus:
+        - mem
+      verdict: ○ LoadAssetAsync("Enemy_Slime")で、置き場所を意識せず非同期に読み込む
+    - short: 解放する
+      place:
+        slime: bundle
+      state:
+        slime: freed
+      highlight:
+        - slime
+      verdict: △ Releaseを忘れると参照カウントが残り、メモリを圧迫し続ける
+  summary: アドレスというキーで参照し、必要なものだけ読み込んで、使い終わったら解放する。Resourcesに全部入れる方式との違いはこの出し入れ。
+tips:
+  - 読み込みのたびにReleaseと対になっているか確かめると、解放し忘れによるメモリ圧迫を防げる
+  - アドレス名は文字列なので、名前を変えたらコード側の指定も合わせて検索して直すとよい
+  - リモート配信を使う場合は、ダウンロード失敗時の表示と再試行を用意してから公開するとよい
 ---
 
 ## 概要

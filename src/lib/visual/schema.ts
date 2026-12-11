@@ -1,7 +1,7 @@
 /**
  * 章の図(frontmatter `visual:`)のデータの形と検証。
  *
- * 11 の型(kind)の判別共用体(2026-12-01 に trace・nodes・timeline・mesh・tree を追加)。どの型も `steps` を持ち、**段の数・順は章の `operationSteps` と同じ**。
+ * 12 の型(kind)の判別共用体(2026-12-01 に trace・nodes・timeline・mesh・tree、2026-12-12 に bars を追加)。どの型も `steps` を持ち、**段の数・順は章の `operationSteps` と同じ**。
  * 段の状態は「前の段からの差分」で書く(place・state・cells などは前の段の値を引き継ぎ、書いたキーだけ上書きする)。
  * 例外: `focus`・`highlight`・`send` など「いまの段だけ」の指定は引き継がない。
  *
@@ -371,6 +371,29 @@ export interface TreeSpec extends SpecBase {
   steps: TreeStep[];
 }
 
+// ---- bars: 量の棒が段ごとに伸び縮みする(計算量・件数・割合・使用量) ----
+export interface BarsStep extends StepBase {
+  /** 棒 id → 値(0〜max)。前の段を引き継ぐ */
+  values?: Record<string, number>;
+  /** 棒 id → 値の表示文字列(省略時は値+unit)。前の段を引き継ぐ */
+  labels?: Record<string, string>;
+  /** 棒 id → 凡例キー。前の段を引き継ぐ */
+  state?: Record<string, string>;
+  /** いまの段で強調する棒(引き継がない) */
+  focus?: string[];
+}
+export interface BarsSpec extends SpecBase {
+  kind: "bars";
+  /** 棒の最大値(目盛りの右端)。省略時は 100 */
+  max?: number;
+  /** 値の単位(「回」「%」「MB」など) */
+  unit?: string;
+  /** 目盛りの名前(「処理した件数」など) */
+  scaleLabel?: string;
+  bars: { id: string; label: string; tone?: Tone }[];
+  steps: BarsStep[];
+}
+
 export type VisualSpec =
   | ZonesSpec
   | TiersSpec
@@ -382,9 +405,10 @@ export type VisualSpec =
   | NodesSpec
   | TimelineSpec
   | MeshSpec
-  | TreeSpec;
+  | TreeSpec
+  | BarsSpec;
 export type VisualKind = VisualSpec["kind"];
-export const VISUAL_KINDS: readonly VisualKind[] = ["zones", "tiers", "compare", "grid", "sequence", "graph", "trace", "nodes", "timeline", "mesh", "tree"];
+export const VISUAL_KINDS: readonly VisualKind[] = ["zones", "tiers", "compare", "grid", "sequence", "graph", "trace", "nodes", "timeline", "mesh", "tree", "bars"];
 
 /** エッジの id(省略時は "from>to") */
 export function edgeId(edge: { id?: string; from: string; to: string }): string {
@@ -631,6 +655,9 @@ export function validateVisual(spec: unknown, stepCount: number): string[] {
       break;
     case "tree":
       validateTree(spec, stepObjs, legend, errors);
+      break;
+    case "bars":
+      validateBars(spec, stepObjs, legend, errors);
       break;
   }
   return errors;
@@ -1196,6 +1223,35 @@ function validateTree(spec: Obj, steps: Obj[], legend: Set<string>, errors: stri
     for (const key of ["reveal", "run", "loop", "focus"] as const) checkRefList(step[key], items, "item", `${where}.${key}`, errors);
     if (step.result !== undefined && typeof step.result !== "string") errors.push(`${where}.result は文字列で書く`);
   });
+}
+
+function validateBars(spec: Obj, steps: Obj[], legend: Set<string>, errors: string[]) {
+  const bars = collectIds(spec.bars, "bars", errors);
+  if (Array.isArray(spec.bars) && spec.bars.length > 12) errors.push("bars は 12 本まで");
+  const max = spec.max === undefined ? 100 : spec.max;
+  if (typeof max !== "number" || !(max > 0)) errors.push("max は正の数で書く");
+  if (Array.isArray(spec.bars)) {
+    spec.bars.forEach((bar, index) => {
+      if (isObj(bar) && bar.tone !== undefined && !(TONES as readonly unknown[]).includes(bar.tone)) {
+        errors.push(`bars[${index}] の tone「${String(bar.tone)}」は ${TONES.join(" / ")} のどれか`);
+      }
+    });
+  }
+  steps.forEach((step, index) => {
+    const where = `steps[${index}]`;
+    checkRecord(step.values, bars, "bar", `${where}.values`, errors, (value, id) => {
+      if (typeof value !== "number" || value < 0 || (typeof max === "number" && value > max)) {
+        errors.push(`${where}.values.${id} は 0〜${String(max)} の数で書く`);
+      }
+    });
+    checkRecord(step.labels, bars, "bar", `${where}.labels`, errors, (value, id) => {
+      if (typeof value !== "string") errors.push(`${where}.labels.${id} は文字列で書く`);
+    });
+    checkRecord(step.state, bars, "bar", `${where}.state`, errors, legendKeyChecker(legend, `${where}.state`, errors));
+    checkRefList(step.focus, bars, "bar", `${where}.focus`, errors);
+  });
+  const first = steps[0]?.values;
+  if (!isObj(first) || Object.keys(first).length === 0) errors.push("steps[0].values で、最初の棒の値を決める");
 }
 
 /** 検証を通った spec だけを返す(画面側のフォールバック判定) */

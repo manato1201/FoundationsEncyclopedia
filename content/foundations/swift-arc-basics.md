@@ -14,6 +14,60 @@ operationSteps:
     note: "どこからも参照されなくなると、メモリが解放される"
   - label: "循環参照はweakで防ぐ"
     note: "互いに強く参照すると、解放されない。weak や unowned で避ける"
+visual:
+  kind: trace
+  question: p1とp2をnilにすると、Playerはいつ解放される?
+  language: swift
+  code: |-
+    var p1: Player? = Player(name: "Alice")
+    var p2 = p1
+    p1 = nil
+    p2 = nil
+    // 循環参照は片方を weak にする
+  vars:
+    - id: p1
+      label: p1
+    - id: p2
+      label: p2
+    - id: count
+      label: 参照カウント
+  panes:
+    - vars
+    - output
+  steps:
+    - short: 作る
+      line: 1
+      set:
+        p1: Player(Alice)
+        count: '1'
+      verdict: ○ p1が指すので参照カウントは1、まだ解放されない
+    - short: 参照増
+      line: 2
+      set:
+        p2: 同じPlayer
+        count: '2'
+      verdict: 強い参照がp1・p2の2つになり、カウントは2
+    - short: 参照減
+      line: 3
+      set:
+        p1: nil
+        count: '1'
+      verdict: △ p1を外してもp2が残るのでカウント1、まだ解放されない
+    - short: 解放
+      line: 4
+      set:
+        p2: nil
+        count: '0'
+      output: Aliceが解放されました
+      verdict: ○ カウント0の瞬間に解放され、deinitが呼ばれる
+    - short: weak
+      line: 5
+      verdict: × 互いに強参照すると0にならない。片方をweakにして断ち切る
+  summary: 解放の条件は参照カウント0。循環参照だけは自動で解けないのでweak/unownedで防ぐ。
+tips:
+  - 解放されない疑いがあるときはdeinitにprintを置き、想定したタイミングで呼ばれるか確かめる
+  - delegateやクロージャのselfは循環参照の典型なので、保持される側では[weak self]をまず検討するとよい
+  - weak参照は解放後に自動でnilになるため、オプショナル型で宣言し、使う側でnil確認をするとよい
 ---
 
 ## 概要

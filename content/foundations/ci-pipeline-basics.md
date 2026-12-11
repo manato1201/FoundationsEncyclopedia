@@ -17,6 +17,95 @@ operationSteps:
     note: "テストを通った成果物(パッケージなど)を作る"
   - label: "結果を通知する"
     note: "成功か失敗かを、開発者へ知らせる"
+visual:
+  kind: sequence
+  question: pushしたコードは、どの順で確かめられる?
+  legend:
+    - key: push
+      label: きっかけ
+      tone: blue
+      mark: →
+    - key: work
+      label: 自動実行
+      tone: cyan
+      mark: 実
+    - key: ok
+      label: 成功
+      tone: green
+      mark: ○
+  actors:
+    - id: dev
+      label: 開発者
+    - id: repo
+      label: リポジトリ
+    - id: runner
+      label: CI実行環境
+      note: 毎回まっさら
+  messages:
+    - id: push
+      from: dev
+      to: repo
+      label: push / PR作成
+      key: push
+    - id: checkout
+      from: runner
+      to: repo
+      label: チェックアウト+依存取得
+      note: npm install等
+      key: work
+    - id: build
+      from: runner
+      to: runner
+      label: lint・型チェック・ビルド
+      key: work
+    - id: test
+      from: runner
+      to: runner
+      label: 単体・結合テスト実行
+      key: work
+    - id: artifact
+      from: runner
+      to: runner
+      label: 成果物を作成
+      note: テストを通ったものだけ
+      key: ok
+    - id: notify
+      from: runner
+      to: dev
+      label: 成功/失敗を通知
+      key: ok
+  steps:
+    - short: push
+      send:
+        - push
+      verdict: pushやプルリクエストがパイプラインのきっかけになる
+    - short: 環境を用意
+      send:
+        - checkout
+      verdict: 実行環境を作り、最新コードと依存を取得する
+    - short: ビルド
+      send:
+        - build
+      verdict: lintと型チェックを通し、実行できる形にビルドする
+    - short: テスト
+      send:
+        - test
+      verdict: 自動テストで壊れていないか確かめる。flakyな失敗は信頼を失う
+    - short: 成果物
+      send:
+        - artifact
+      state:
+        runner: ok
+      verdict: ○ テストを通った成果物だけを作る
+    - short: 通知
+      send:
+        - notify
+      verdict: ○ 成功か失敗かを開発者へ知らせる。手動の確認漏れを減らす
+  summary: pushをきっかけに、環境用意→ビルド→テスト→成果物→通知を自動で回す。直列で遅いなら並列化とキャッシュを検討する。
+tips:
+  - CIでだけ落ちたら、まずNodeの版・環境変数・パス区切りなど実行環境の差を疑うとよい
+  - たまに落ちるテストは放置せず、その場で直すか切り離してCIへの信頼を守る
+  - 待ち時間が長くなったら、ステージの並列化と依存キャッシュから手を付けると効く
 ---
 
 ## 概要

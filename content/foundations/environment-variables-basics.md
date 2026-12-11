@@ -13,6 +13,97 @@ operationSteps:
     menuPath: "process.env.API_KEY"
   - label: 環境ごとに異なる値を切り替える
     note: 開発用と本番用でファイルを分けて管理する
+visual:
+  items:
+    - id: apikey
+      label: API_KEY
+    - id: localvar
+      label: LOCAL=値(exportなし)
+    - id: dburl
+      label: DATABASE_URL
+    - id: prodkey
+      label: API_KEY(本番用)
+  kind: zones
+  legend:
+    - key: secret
+      label: 秘密情報
+      mark: 鍵
+      tone: pink
+    - key: exported
+      label: export済み(子へ伝わる)
+      mark: ○
+      tone: green
+    - key: local
+      label: シェル内だけ
+      mark: △
+      tone: amber
+    - key: read
+      label: コードが参照
+      mark: 読
+      tone: blue
+  question: export した値と、していない値は、子プロセスへどう伝わる?
+  steps:
+    - place:
+        apikey: envfile
+        dburl: envfile
+      short: .envに定義
+      state:
+        apikey: secret
+        dburl: secret
+      verdict: API_KEY と DATABASE_URL を .env に書く。コミット対象から外す
+      zoneFocus:
+        - envfile
+    - highlight:
+        - apikey
+        - localvar
+      place:
+        apikey: shell
+        localvar: shell
+      short: 起動時に読込
+      state:
+        apikey: exported
+        localvar: local
+      verdict: export した API_KEY は環境変数に。export なしの LOCAL はシェル内だけ
+      zoneFocus:
+        - shell
+    - highlight:
+        - apikey
+      place:
+        apikey: child
+      short: コードから参照
+      state:
+        apikey: read
+      verdict: ○ 子プロセスへ引き継がれ、process.env.API_KEY で読める。LOCAL は届かない
+      zoneFocus:
+        - child
+    - highlight:
+        - prodkey
+      place:
+        prodkey: prod
+      short: 環境で切替
+      state:
+        prodkey: secret
+      verdict: ○ 同じ名前でも .env.production では別の値。切り替え忘れが事故のもと
+      zoneFocus:
+        - prod
+  summary: 環境変数はキーと値のペアをプロセスへ渡す仕組み。export したものだけが子プロセスへ伝わり、環境ごとに値を切り替えられる。
+  zones:
+    - id: envfile
+      label: .envファイル
+      note: gitignoreで除外する
+    - id: shell
+      label: シェル
+      note: export で環境変数になる
+    - id: child
+      label: 子プロセス
+      note: npmスクリプト等
+    - id: prod
+      label: 本番環境
+      note: .env.production
+tips:
+  - .env を作ったら、まず .gitignore に入っているか確かめてから値を書くとよい
+  - 値が届かないときは、export の有無と、起動し直したかを先に疑うとよい
+  - 開発用と本番用でファイル名を分け、どちらを読んでいるか表示して確かめるとよい
 ---
 
 ## 概要

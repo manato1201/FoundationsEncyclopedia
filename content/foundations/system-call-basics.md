@@ -23,6 +23,90 @@ quiz:
       - "コンパイラ"
     answer: 0
     explanation: "ファイルやネットワークなどの資源は、OSが管理しており、システムコールを通して使う。"
+visual:
+  kind: sequence
+  question: アプリがファイルを開くとき、依頼はどこを通る?
+  legend:
+    - key: local
+      label: アプリ側の処理
+      tone: gray
+      mark: ・
+    - key: call
+      label: システムコールの依頼
+      tone: blue
+      mark: →
+    - key: kernel
+      label: カーネルモードの処理
+      tone: pink
+      mark: 特
+    - key: back
+      label: 結果の返却
+      tone: green
+      mark: 戻
+  actors:
+    - id: app
+      label: アプリ
+      note: ユーザーモード
+    - id: lib
+      label: ライブラリ
+      note: openやprintなど
+    - id: kernel
+      label: カーネル
+      note: カーネルモード(特権)
+  messages:
+    - id: open
+      from: app
+      to: lib
+      label: open(ファイル)
+      key: local
+    - id: syscall
+      from: lib
+      to: kernel
+      label: システムコールで依頼
+      note: 決められた窓口を通る
+      key: call
+    - id: work
+      from: kernel
+      to: kernel
+      label: ディスクを操作する
+      note: 特権のある処理
+      key: kernel
+    - id: result
+      from: kernel
+      to: lib
+      label: 結果を返す
+      key: back
+    - id: cont
+      from: lib
+      to: app
+      label: アプリの処理が続く
+      key: back
+  steps:
+    - short: 呼び出す
+      send:
+        - open
+      verdict: アプリはふだんのライブラリ関数から機能を呼び出す
+    - short: OSへ依頼
+      send:
+        - syscall
+      verdict: ライブラリの内部で、OSへの窓口であるシステムコールが呼ばれる
+    - short: モード切替
+      send:
+        - work
+      verdict: カーネルモードに切り替わり、特権のある処理が実行される
+    - short: 結果を返す
+      send:
+        - result
+      verdict: OSがハードウェアへの操作を行い、結果をアプリ側に返す
+    - short: 戻る
+      send:
+        - cont
+      verdict: ○ ユーザーモードに戻り、アプリの処理が続く
+  summary: アプリが勝手にハードウェアを操作できないのは、この窓口で守られているから。細かい読み書きはまとめる方が速い。
+tips:
+  - 細かい読み書きを大量に行うと遅くなるので、まとめて読み書きするとよい
+  - Linuxではstraceで、プログラムが呼ぶシステムコールを観察できる
+  - システムコールの名前はOSで違うので、移植時はライブラリ経由か確かめるとよい
 ---
 
 ## 概要

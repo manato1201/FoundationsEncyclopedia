@@ -15,6 +15,143 @@ operationSteps:
     note: "ループでの連結は、毎回、新しい文字列を作る"
   - label: "StringBuilderで効率よく組み立てる"
     note: "多くの連結には、StringBuilderを使う"
+visual:
+  kind: grid
+  question: '"Player" の先頭を X に変えると、元の文字列はどうなる?'
+  legend:
+    - key: orig
+      label: 元の文字列
+      tone: blue
+      mark: 元
+    - key: read
+      label: 読んだ文字
+      tone: amber
+      mark: 読
+    - key: changed
+      label: 書き換えた char[]
+      tone: green
+      mark: 変
+    - key: concat
+      label: 連結でできた新文字列
+      tone: violet
+      mark: 新
+    - key: builder
+      label: StringBuilder の結果
+      tone: cyan
+      mark: 組
+  rows:
+    - name
+    - chars
+    - 新しい文字列
+  cols:
+    - '0'
+    - '1'
+    - '2'
+    - '3'
+    - '4'
+    - '5'
+    - '6'
+  rowLabel: 置き場所
+  colLabel: インデックス
+  initial:
+    - - P
+      - l
+      - a
+      - 'y'
+      - e
+      - r
+      - ''
+    - - ''
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+    - - ''
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+  steps:
+    - short: charの並び
+      cells:
+        0,0: orig
+        0,1: orig
+        0,2: orig
+        0,3: orig
+        0,4: orig
+        0,5: orig
+      callout:
+        value: Length = 6
+        label: '"Player" の文字数'
+      verdict: string は char の読み取り専用の並びで、Length は6になる
+    - short: 1文字を読む
+      cells:
+        0,0: read
+      focus:
+        - 0,0
+      callout:
+        value: name[0] = 'P'
+        label: インデックスで読む
+      verdict: name[0] で先頭の 'P' を読める。読み取りは可能
+    - short: 書き換え不可
+      values:
+        1,0: X
+        1,1: l
+        1,2: a
+        1,3: 'y'
+        1,4: e
+        1,5: r
+      cells:
+        0,0: orig
+        0,1: orig
+        0,2: orig
+        0,3: orig
+        0,4: orig
+        0,5: orig
+        1,0: changed
+        1,1: changed
+        1,2: changed
+        1,3: changed
+        1,4: changed
+        1,5: changed
+      verdict: name[0] = 'X' はエラー。char[] に変換して書き換えると "Xlayer" になり、name は "Player" のまま
+    - short: 連結は重い
+      values:
+        2,0: P
+        2,1: l
+        2,2: a
+        2,3: 'y'
+        2,4: e
+        2,5: r
+        2,6: '!'
+      cells:
+        2,0: concat
+        2,1: concat
+        2,2: concat
+        2,3: concat
+        2,4: concat
+        2,5: concat
+        2,6: concat
+      verdict: name += "!" は変更ではなく "Player!" という新しい文字列の生成。ループでは毎回作られる
+    - short: StringBuilder
+      cells:
+        2,0: builder
+        2,1: builder
+        2,2: builder
+        2,3: builder
+        2,4: builder
+        2,5: builder
+        2,6: builder
+      verdict: ○ 多くの連結は StringBuilder に Append して組み立て、最後に ToString する
+  summary: string は不変で、変更に見える操作は新しい文字列を作る。書き換えは char[] 経由、大量の連結は StringBuilder を使う。
+tips:
+  - ループの中で += を繰り返している箇所は、StringBuilder への置き換え候補として探すとよい。
+  - 絵文字を含む文字列では Length が見た目の文字数とずれるので、表示幅の計算で確かめるとよい。
+  - 大文字小文字を区別しない比較は、StringComparison.OrdinalIgnoreCase を明示すると意図が伝わる。
 ---
 
 ## 概要

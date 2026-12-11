@@ -15,6 +15,76 @@ operationSteps:
     note: "呼び出し先で変更しても、呼び出し元の値は変わらない"
   - label: "参照渡しは元の値を操作できる"
     note: "参照やポインタを使うと、呼び出し元の値を変更できる"
+visual:
+  kind: trace
+  language: cpp
+  question: 関数の中で+1したら、呼び出し元のxはどうなる?
+  code: |-
+    int add(int a, int b) {
+        return a + b;
+    }
+    void tryInc(int value) { value += 1; }
+    void increment(int& value) { value += 1; }
+
+    int x = 10;
+    int sum = add(3, 7);
+    tryInc(x);
+    increment(x);
+  vars:
+    - id: x
+      label: x
+    - id: sum
+      label: sum
+    - id: value
+      label: value(引数)
+  panes:
+    - vars
+    - stack
+    - output
+  steps:
+    - short: 型を決める
+      line: 1
+      stack:
+        - fn: main
+      verdict: 戻り値int、引数int aとint b。型を宣言で明示する
+    - short: 本体
+      line: 2
+      set:
+        x: '10'
+      verdict: 本体はreturn a + b。呼び出し元ではx=10を用意する
+    - short: 呼び出す
+      line: 8
+      set:
+        sum: '10'
+      stack:
+        - fn: add
+          note: a=3, b=7
+        - fn: main
+      verdict: add(3, 7)は10を返し、sum=10になる
+    - short: 値渡し
+      line: 9
+      set:
+        value: '11'
+      stack:
+        - fn: tryInc
+          note: コピーを+1
+        - fn: main
+      verdict: △ tryIncの中ではvalue=11でも、コピーなのでxは10のまま
+    - short: 参照渡し
+      line: 10
+      set:
+        x: '11'
+        value: xそのもの
+      stack:
+        - fn: increment
+          note: xへの参照
+        - fn: main
+      verdict: ○ increment(int&)はxそのものを操作し、xは11になる
+  summary: 値渡しはコピーで元は変わらない。参照渡し・ポインタ渡しは元の値を変えられる。変更不要な大きな引数はconst参照が定石。
+tips:
+  - 変更しない大きな引数はconst T&で受け、コピーと誤変更を同時に避けるとよい
+  - 「無いかもしれない値」を渡したいときだけポインタにし、通常は参照を選ぶとよい
+  - デフォルト引数はヘッダ側の宣言だけに書き、定義側に重ねないよう確かめるとよい
 ---
 
 ## 概要

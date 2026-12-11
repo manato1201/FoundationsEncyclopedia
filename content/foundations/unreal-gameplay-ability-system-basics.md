@@ -17,6 +17,164 @@ operationSteps:
     note: "状態や発動の条件を、Gameplay Tagsで管理する"
   - label: "アビリティを発動する"
     note: "入力などから、アビリティを発動する"
+visual:
+  edges:
+    - from: input.発動
+      id: e1
+      to: asc.発動
+    - from: asc.実行
+      id: e2
+      to: ability.実行
+    - from: ability.効果
+      id: e3
+      to: effect.効果
+    - from: effect.変更
+      id: e4
+      to: attr.変更
+    - from: tag.条件
+      id: e5
+      label: 発動条件
+      to: ability.実行
+  kind: nodes
+  legend:
+    - key: ready
+      label: 用意できた
+      mark: ○
+      tone: green
+    - key: blocked
+      label: 条件で止まる
+      mark: ×
+      tone: pink
+  nodes:
+    - col: 0
+      id: input
+      label: 入力
+      outputs:
+        - 発動
+      tag: INPUT
+    - col: 1
+      id: asc
+      inputs:
+        - 発動
+      label: Ability System Component
+      outputs:
+        - 実行
+      tag: ASC
+    - col: 2
+      id: ability
+      inputs:
+        - 実行
+      label: 火球アビリティ
+      outputs:
+        - 効果
+      tag: ABILITY
+    - col: 3
+      id: effect
+      inputs:
+        - 効果
+      label: Gameplay Effect
+      outputs:
+        - 変更
+      tag: EFFECT
+    - col: 4
+      id: attr
+      inputs:
+        - 変更
+      label: Attribute
+      tag: VALUE
+    - col: 2
+      id: tag
+      label: Gameplay Tag
+      outputs:
+        - 条件
+      row: 1
+      tag: CONDITION
+  question: 火球アビリティを発動すると、体力とマナはどうなる?
+  steps:
+    - connect: []
+      focus:
+        - asc
+      short: ASC
+      show:
+        - asc
+      verdict: まずキャラクターにAbility System Componentを付ける
+    - focus:
+        - attr
+      short: 属性
+      show:
+        - attr
+      values:
+        attr.変更: 体力100・マナ50
+      verdict: 体力100とマナ50をAttributeとして持たせる
+    - connect:
+        - e1
+        - e2
+      focus:
+        - ability
+      short: アビリティ
+      show:
+        - input
+        - ability
+      verdict: 火球の処理をGameplay Abilityとして作る
+    - connect:
+        - e3
+        - e4
+      focus:
+        - effect
+      short: 効果
+      show:
+        - effect
+      values:
+        effect.効果: マナ-10・ダメージ30
+      verdict: ○ 効果はマナ-10と相手へのダメージ30として表す
+    - connect:
+        - e5
+      focus:
+        - tag
+        - ability
+      short: タグ条件
+      show:
+        - tag
+      state:
+        ability: blocked
+      values:
+        tag.条件: Status.Stunnedなら不可
+      verdict: × スタン中タグがある間は火球を発動できない
+    - flow:
+        - e1
+        - e2
+        - e3
+        - e4
+      focus:
+        - attr
+      short: 発動
+      state:
+        ability: ready
+      values:
+        attr.変更: 体力100・マナ40
+        tag.条件: スタンなし
+      verdict: ○ 発動してマナが50から40へ減り、相手にダメージ30が入る
+  summary:
+    columns:
+      - 役割
+    rows:
+      - cells:
+          - スキルの処理と発動条件
+        label: Ability
+      - cells:
+          - ダメージ・回復・バフの変更
+        label: Effect
+      - cells:
+          - 体力・マナなどの数値
+        label: Attribute
+      - cells:
+          - スタン中などの状態と条件
+        label: Tag
+    title: GASの分担
+tips:
+  - 毒などの効果を重ねる前に、スタックの扱いを決めて2重適用で想定外のダメージにならないか確かめる
+  - 小さな試作ではGASを入れず、スキルと効果の相互作用が増えてから導入を検討するとよい
+  - シングルプレイでもサーバー権威の複雑さが残るため、発動処理がどちら側で動くか先に確かめる
 ---
 
 ## 概要

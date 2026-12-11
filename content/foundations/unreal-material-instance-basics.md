@@ -14,6 +14,105 @@ operationSteps:
     note: "インスタンスでは、パラメーターの値だけを変える"
   - label: "実行中に値を変える"
     note: "動的なインスタンスを使うと、実行中にも、値を変えられる"
+visual:
+  items:
+    - id: parent
+      label: 親マテリアル
+      tag: 構造
+    - hidden: true
+      id: red
+      label: 赤い個体
+      parent: parent
+      tag: Constant
+    - hidden: true
+      id: blue
+      label: 青い個体
+      parent: parent
+      tag: Constant
+    - hidden: true
+      id: dyn
+      label: 光る個体
+      parent: parent
+      tag: Dynamic
+  kind: tree
+  legend:
+    - key: parent
+      label: 親の構造
+      mark: 親
+      tone: violet
+    - key: override
+      label: 値を上書き
+      mark: 変
+      tone: amber
+    - key: dynamic
+      label: 実行中に変更
+      mark: 動
+      tone: green
+  mode: tree
+  question: 親の色を変えると、赤と青の色違いはどうなる?
+  steps:
+    - focus:
+        - parent
+      short: 親を作る
+      state:
+        parent: parent
+      values:
+        parent: 白 / 0.8
+      verdict: 親は白・Roughness0.8の構造を持つ
+    - focus:
+        - parent
+      short: 公開
+      values:
+        parent: Color・Roughnessを公開
+      verdict: 変えたいColorとRoughnessだけをパラメーターにする
+    - focus:
+        - red
+        - blue
+      reveal:
+        - red
+        - blue
+      short: インスタンス
+      values:
+        blue: 白 / 0.8
+        red: 白 / 0.8
+      verdict: 親から赤用と青用のインスタンスを2つ作る
+    - focus:
+        - red
+        - blue
+      short: 色違い
+      state:
+        blue: override
+        red: override
+      values:
+        blue: 青 / 0.5
+        red: 赤 / 0.8
+      verdict: ○ 構造は同じまま、赤と青の色違いが軽く作れる
+    - focus:
+        - dyn
+      reveal:
+        - dyn
+      short: 実行中
+      state:
+        dyn: dynamic
+      values:
+        dyn: 白→赤へ変更中
+      verdict: ○ Dynamicなら実行中にColorを白から赤へ変えられる
+  summary:
+    columns:
+      - 値の決め方
+    rows:
+      - cells:
+          - エディタで決めて実行中は固定
+        label: Constant
+      - cells:
+          - 実行中に値を変えられる
+        label: Dynamic
+    title: ConstantとDynamic
+  valueLabel: Color / Roughness
+tips:
+  - インスタンスで変えたい値は、親でパラメーターとして公開されているか先に確かめる
+  - Dynamicを大量に作る前に、本当に実行中に変える個体だけへ絞るとよい
+  - 親を直すと派生にも反映されるため、色違い全体へ効く変更か確かめてから直す
 ---
 
 ## 概要

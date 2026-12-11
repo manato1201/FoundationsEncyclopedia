@@ -15,6 +15,105 @@ operationSteps:
     note: "既存の機能が壊れていたら、原因を直す"
   - label: "CIで自動化する"
     note: "変更のたびに、自動で実行されるようにする"
+visual:
+  kind: grid
+  question: 変更のあと、既存の機能は壊れていない?
+  legend:
+    - key: pass
+      label: 成功
+      tone: green
+      mark: ○
+    - key: fail
+      label: 失敗(回帰)
+      tone: pink
+      mark: ×
+    - key: new
+      label: 追加したテスト
+      tone: cyan
+      mark: 新
+  rows:
+    - ログイン
+    - 検索
+    - 空配列ソート
+    - 購入
+    - 通知
+  cols:
+    - 変更前
+    - 変更後
+    - 修正後
+  rowLabel: 既存テスト
+  colLabel: 実行のたび
+  initial:
+    - - ○
+      - ''
+      - ''
+    - - ○
+      - ''
+      - ''
+    - - ○
+      - ''
+      - ''
+    - - ○
+      - ''
+      - ''
+    - - ○
+      - ''
+      - ''
+  steps:
+    - short: テストを用意
+      cells:
+        0,0: pass
+        1,0: pass
+        2,0: pass
+        3,0: pass
+        4,0: pass
+      verdict: これまでの機能を確かめるテストを蓄積しておく。全て○
+    - short: コードを変更
+      focus:
+        - 2,0
+      verdict: 機能追加や修正を行う。影響は意図した箇所以外にも出うる
+    - short: 再実行
+      cells:
+        0,1: pass
+        1,1: pass
+        2,1: fail
+        3,1: pass
+        4,1: pass
+      values:
+        0,1: ○
+        1,1: ○
+        2,1: ×
+        3,1: ○
+        4,1: ○
+      focus:
+        - 2,1
+      verdict: × 空配列ソートが落ちた。変更が既存機能を壊した(回帰)と分かる
+    - short: 見直して直す
+      cells:
+        0,2: pass
+        1,2: pass
+        2,2: new
+        3,2: pass
+        4,2: pass
+      values:
+        0,2: ○
+        1,2: ○
+        2,2: ○
+        3,2: ○
+        4,2: ○
+      focus:
+        - 2,2
+      verdict: ○ 原因を直し、このバグを検出するテストを残す。再発に気づける
+    - short: CIで自動化
+      focus:
+        - 0,2
+        - 4,2
+      verdict: ○ 変更のたびに自動実行する。flakyなテストは早期に直して信頼を守る
+  summary: 既存テスト群を再実行して退行を検出する。バグ修正時は再現テストを足し、CIで毎回回す。
+tips:
+  - バグを直したら、そのバグで落ちるテストを先に足してから直すと再発を防げる
+  - 実行時間が伸びたら、影響範囲のテストだけ先に回す選択実行を検討するとよい
+  - たまに落ちるテストは回帰と見分けがつかないため、見つけたらすぐ直すか切り離す
 ---
 
 ## 概要

@@ -15,6 +15,67 @@ operationSteps:
     note: "カウンターを進める"
   - label: "breakとcontinueで制御する"
     note: "抜ける、次の回へ進む"
+visual:
+  kind: trace
+  language: java
+  question: i < 5 のforは、何回回って何が出力される?
+  code: |-
+    for (int i = 0; i < 5; i++) {
+        if (i == 2) continue;
+        if (i == 4) break;
+        System.out.println(i);
+    }
+    List<Integer> scores = List.of(90, 80, 70);
+    for (int score : scores) {
+        System.out.println(score);
+    }
+  vars:
+    - id: i
+      label: i
+    - id: cond
+      label: i < 5
+    - id: score
+      label: score
+  panes:
+    - vars
+    - output
+  steps:
+    - short: 種類を選ぶ
+      line: 1
+      set:
+        i: '0'
+      verdict: 回数が決まるならfor、要素を順に見るなら拡張forを選ぶ
+    - short: 条件
+      line: 1
+      set:
+        cond: 0 < 5 は true
+      verdict: 条件が真のあいだ本体を繰り返す
+    - short: 本体
+      line: 4
+      output: '0'
+      verdict: i=0で0を出力する
+    - short: 更新
+      line: 1
+      set:
+        i: '2'
+        cond: 2 < 5 は true
+      output: '1'
+      verdict: i++で進み、i=1で1を出力して次はi=2
+    - short: breakとcontinue
+      line: 3
+      set:
+        i: '4'
+        score: 90 → 80 → 70
+      output: |-
+        90
+        80
+        70
+      verdict: ○ i=2はcontinueで飛ばしi=4でbreak。出力は0,1だけ。拡張forは90,80,70を順に出す
+  summary: forは初期化・条件・更新で回り、continueは次の回へ、breakは脱出。拡張forは要素を順に処理する。
+tips:
+  - 拡張forの走査中に要素を増減すると例外になるので、削除はIteratorのremoveで行う
+  - 多重ループを一気に抜けたいときは、フラグ変数よりラベル付きbreakの方が読みやすい
+  - forの初期化や更新に式を詰め込みすぎたら、whileに書き直して条件を1か所に集めるとよい
 ---
 
 ## 概要

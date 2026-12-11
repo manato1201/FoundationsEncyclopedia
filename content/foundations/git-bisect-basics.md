@@ -25,6 +25,120 @@ quiz:
       - "ランダムに選ぶ"
     answer: 0
     explanation: "範囲を半分ずつに絞るので、少ない回数で見つかる。"
+visual:
+  kind: grid
+  question: 100個のコミットから、バグが入った1個はどう見つかる?
+  legend:
+    - key: cand
+      label: 候補
+      tone: amber
+      mark: '?'
+    - key: good
+      label: 正常(good)
+      tone: green
+      mark: ○
+    - key: bad
+      label: 異常(bad)
+      tone: pink
+      mark: ×
+  rows:
+    - コミット
+  cols:
+    - '1'
+    - '2'
+    - '3'
+    - '4'
+    - '5'
+    - '6'
+    - '7'
+    - '8'
+    - '9'
+    - '10'
+    - '11'
+    - '12'
+    - '13'
+    - '14'
+    - '15'
+    - '16'
+  colLabel: 古い → 新しい(16個の例)
+  steps:
+    - short: 開始
+      cells:
+        0,0: cand
+        0,1: cand
+        0,2: cand
+        0,3: cand
+        0,4: cand
+        0,5: cand
+        0,6: cand
+        0,7: cand
+        0,8: cand
+        0,9: cand
+        0,10: cand
+        0,11: cand
+        0,12: cand
+        0,13: cand
+        0,14: cand
+        0,15: cand
+      verdict: git bisect start。候補は16個、どこで壊れたかはまだ分からない
+      callout:
+        value: 16個
+        label: 候補
+    - short: bad指定
+      cells:
+        0,15: bad
+      focus:
+        - 0,15
+      verdict: いまの最新16番目が異常だと伝える(git bisect bad)
+    - short: good指定
+      cells:
+        0,0: good
+      focus:
+        - 0,0
+      verdict: 1番目は正常だったと伝える。壊れたのは2〜16番目のどこか
+      callout:
+        value: 15個
+        label: 候補
+    - short: 真ん中を確認
+      cells: {}
+      focus:
+        - 0,7
+      verdict: gitが真ん中の8番目へ切り替える。動かして確かめると正常だった
+    - short: 半分に絞る
+      cells:
+        0,1: good
+        0,2: good
+        0,3: good
+        0,4: good
+        0,5: good
+        0,6: good
+        0,7: good
+      focus:
+        - 0,11
+      verdict: 8番目まで正常なので候補は9〜16番目。次は真ん中の12番目を確認する
+      callout:
+        value: 8個
+        label: 候補
+    - short: 特定
+      cells:
+        0,8: good
+        0,9: good
+        0,10: good
+        0,11: good
+        0,12: bad
+        0,13: bad
+        0,14: bad
+      focus:
+        - 0,12
+      verdict: ○ 最初に異常が出たのは13番目。bisect resetで元のブランチに戻る
+      callout:
+        value: 13番目
+        label: 原因
+  summary: 半分ずつ絞るので、100個でも確認は7回前後(2の7乗=128)で済む。
+tips:
+  - 再現テストが書けるならgit bisect runで自動化し、手作業の判定ミスをなくすとよい。
+  - 始める前に「何が出たら異常か」を1文で決めておくと、goodとbadを取り違えずに済む。
+  - 途中のコミットがビルドできないときは無理に判定せず、git bisect skipで飛ばすとよい。
 ---
 
 ## 概要

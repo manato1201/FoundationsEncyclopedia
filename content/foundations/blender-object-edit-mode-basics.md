@@ -23,6 +23,129 @@ quiz:
       - "Tab"
     answer: 0
     explanation: "1は頂点、2は辺、3は面の選択モード。Tabはオブジェクトモードと編集モードの切り替え。"
+visual:
+  kind: mesh
+  question: 同じGでも、モードで動くものはどう違う?
+  view: iso
+  verts:
+    a:
+      - 0
+      - 0
+      - 0
+    b:
+      - 1
+      - 0
+      - 0
+    c:
+      - 1
+      - 0
+      - 1
+    d:
+      - 0
+      - 0
+      - 1
+    e:
+      - 0
+      - 1
+      - 0
+    f:
+      - 1
+      - 1
+      - 0
+    g:
+      - 1
+      - 1
+      - 1
+    h:
+      - 0
+      - 1
+      - 1
+  faces:
+    bottom:
+      - a
+      - b
+      - c
+      - d
+    top:
+      - e
+      - f
+      - g
+      - h
+    front:
+      - d
+      - c
+      - g
+      - h
+    back:
+      - a
+      - b
+      - f
+      - e
+    left:
+      - a
+      - d
+      - h
+      - e
+    right:
+      - b
+      - c
+      - g
+      - f
+  steps:
+    - short: オブジェクト選択
+      select:
+        faces:
+          - top
+          - front
+          - right
+      verdict: オブジェクトモードでは物全体を選ぶ。位置・回転・拡縮は箱全体にかかる
+    - short: Tabで編集へ
+      select:
+        verts:
+          - e
+          - f
+          - g
+          - h
+      verdict: Tabで編集モードへ入ると、選んだ箱の頂点・辺・面が編集できるようになる
+    - short: 単位を切り替える
+      select:
+        faces:
+          - top
+      verdict: 1は頂点、2は辺、3は面の選択。ここでは面選択で上の面を選ぶ
+    - short: 要素を変形
+      move:
+        e:
+          - 0
+          - 1.5
+          - 0
+        f:
+          - 1
+          - 1.5
+          - 0
+        g:
+          - 1
+          - 1.5
+          - 1
+        h:
+          - 0
+          - 1.5
+          - 1
+      select:
+        faces:
+          - top
+      verdict: Gは選んだ上の面だけにかかり、箱が縦に伸びる。物全体は動いていない
+    - short: Tabで戻る
+      select:
+        faces:
+          - top
+          - front
+          - right
+      verdict: ○ Tabで戻ると編集した形がオブジェクトに反映される。オブジェクトモードは物を、編集モードは形を変える
+  summary: Tabで切り替え、1/2/3で選択単位を選ぶ。同じキーでもモードで対象が変わる。
+tips:
+  - 形が崩れたり見た目が変わらないときは、いまのモードと選択要素を最初に確かめる
+  - 複数選んでTabを押すと同時編集になるので、入る前に選択を確認する
+  - 寸法がずれて見えるときは、トランスフォームの適用を検討する
 ---
 
 ## 概要

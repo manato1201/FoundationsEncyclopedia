@@ -14,6 +14,60 @@ operationSteps:
     note: "JsonUtility.FromJsonで、JSONを、クラスへ戻す"
   - label: "ファイルがない場合に備える"
     note: "初回起動などで、ファイルがないときの、初期値を用意する"
+visual:
+  kind: trace
+  language: csharp
+  question: レベル3・HP42.5のセーブは、ファイルにどう書かれてどう戻る?
+  code: |-
+    [System.Serializable]
+    public class SaveData { public int level; public float hp; }
+
+    var data = new SaveData { level = 3, hp = 42.5f };
+    string json = JsonUtility.ToJson(data);
+    File.WriteAllText(path, json);   // persistentDataPath/save.json
+
+    string text = File.ReadAllText(path);
+    SaveData loaded = JsonUtility.FromJson<SaveData>(text);
+  vars:
+    - id: data
+      label: data
+    - id: json
+      label: json
+    - id: loaded
+      label: loaded
+  panes:
+    - vars
+    - output
+  steps:
+    - short: クラスにまとめる
+      line: 4
+      set:
+        data: SaveData { level=3, hp=42.5 }
+      verdict: 保存したい値を[Serializable]なクラスにまとめる
+    - short: JSONへ変換
+      line: 5
+      set:
+        json: '{"level":3,"hp":42.5}'
+      verdict: JsonUtility.ToJsonで、フィールド名と値の文字列になる
+    - short: パスを決める
+      line: 6
+      output: save.json に {"level":3,"hp":42.5} を保存
+      verdict: 保存先はpersistentDataPathの下。OSごとに用意された書き込み可能な場所
+    - short: 読み込む
+      line: 9
+      set:
+        loaded: SaveData { level=3, hp=42.5 }
+      verdict: ○ FromJsonで同じ値のクラスに戻る。往復でレベル3・HP42.5が保たれる
+    - short: 無い場合に備える
+      line: 8
+      set:
+        loaded: 初期値 { level=1, hp=100 }
+      verdict: △ 初回起動でファイルがなければ読めない。存在確認と初期値を用意する
+  summary: クラス⇄JSON文字列⇄ファイルの往復。形を変えると古いデータが読めなくなるので、版の番号を持たせる。
+tips:
+  - セーブデータにバージョン番号を持たせると、形を変えたときに古いデータを判別できる
+  - DictionaryなどJsonUtilityで扱えない型は、リストに置き換えるなど形を変えて確かめる
+  - ファイルが無い・壊れている場合の初期値を用意し、初回起動で落ちないか確かめる
 ---
 
 ## 概要

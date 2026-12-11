@@ -14,6 +14,83 @@ operationSteps:
     note: "左右の位置などが、音に反映されるように設定する"
   - label: "聞こえ方を確認する"
     note: "音源に近づいたり離れたりして、聞こえ方を確かめる"
+visual:
+  duration: 20
+  events:
+    - id: source
+      label: 音源
+      t: 0
+      track: listener
+    - hidden: true
+      id: inner
+      label: Inner Radius
+      t: 5
+      track: listener
+    - hidden: true
+      id: falloff
+      label: 聞こえなくなる
+      t: 20
+      track: listener
+  kind: timeline
+  question: 音源から離れると、音量はどうなる?
+  steps:
+    - keys:
+        volume:
+          - label: 最大
+            t: 0
+            v: 100
+      playhead: 0
+      short: 音源配置
+      verdict: 距離0の音源では音量100で聞こえる
+    - keys:
+        volume:
+          - t: 0
+            v: 100
+          - t: 5
+            v: 100
+          - t: 12
+            v: 45
+          - label: 無音
+            t: 20
+            v: 0
+      playhead: 5
+      short: 減衰設定
+      verdict: 5mまでは最大のまま、そこから減衰させる
+    - focus:
+        - inner
+        - falloff
+      playhead: 12
+      reveal:
+        - inner
+        - falloff
+      short: 範囲
+      verdict: 12mでは音量45、20mで聞こえなくなる範囲にした
+    - focus:
+        - volume
+      playhead: 12
+      short: 定位
+      verdict: 右側の音源なら、音量45のまま右寄りに聞こえる
+    - playhead: 20
+      short: 確認
+      verdict: ○ 20mまで離れると無音になり、近づくと戻る
+  summary: Inner Radius内は最大音量、Falloffの範囲で小さくなり、定位で方向も伝わる。
+  tick: 5
+  tracks:
+    - curve: true
+      id: volume
+      label: 音量
+      range:
+        - 0
+        - 100
+      tone: cyan
+    - id: listener
+      label: 聞き手の位置
+      tone: amber
+  unit: m
+tips:
+  - どこでも同じ音量なら、減衰設定が音へ割り当てられているか先に確かめる
+  - 範囲はゲームの規模に合わせ、離れた場所でうるさくならないか歩いて確かめる
+  - 音量だけでなく左右の定位も、音源の横を通って意図どおりか確かめるとよい
 ---
 
 ## 概要

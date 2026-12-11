@@ -13,6 +13,57 @@ operationSteps:
     note: 開発者は生のSQLを書かずに済む
   - label: 実行されたSQLを確認し効率を検証する
     note: N+1問題のような非効率なクエリが生成されていないか確認する
+visual:
+  kind: trace
+  language: typescript
+  question: オブジェクトで書いた操作は、どんなSQLになって実行される?
+  code: |-
+    const entry = await prisma.foundationsEntry.findFirst({
+      where: { category: "IT知識" },
+      orderBy: { name: "asc" },
+    });
+    await prisma.foundationsEntry.create({
+      data: { name: "新しいエントリ", category: "IT知識" },
+    });
+  vars:
+    - id: model
+      label: モデル
+    - id: sql
+      label: 生成されたSQL
+    - id: result
+      label: 結果
+  panes:
+    - vars
+    - output
+  steps:
+    - short: モデル定義
+      line: 1
+      set:
+        model: foundationsEntry ↔ 表
+      verdict: テーブルの行に対応するクラス(モデル)を用意する
+    - short: APIで操作
+      line: 2
+      set:
+        result: '条件: category=IT知識'
+      verdict: 生のSQLを書かず、オブジェクトのAPIで条件を指定する
+    - short: SQL生成
+      line: 1
+      set:
+        sql: SELECT ... WHERE category=? ORDER BY name
+      output: SELECT ... WHERE category = 'IT知識' ORDER BY name ASC LIMIT 1
+      verdict: 内部ではSQLが自動生成されて実行される。書かなくてよいが、無くなるわけではない
+    - short: SQLを確認
+      line: 5
+      set:
+        sql: INSERT INTO ... (name, category) VALUES (?, ?)
+        result: 1行追加。回数も確認
+      output: INSERT INTO foundations_entry (name, category) VALUES ('新しいエントリ', 'IT知識')
+      verdict: ○ ログで実際のSQLと回数を確認し、N+1のような非効率が無いか検証する
+  summary: 行をオブジェクトとして扱えるが、裏ではSQLが生成される。生成SQLの確認と、スキーマとの同期が運用の要点になる。
+tips:
+  - 開発中は生成SQLのログを出し、画面ごとに発行回数が想定通りか数える
+  - 複雑な集計は無理にORMで書かず、生のSQLに逃げる判断基準をチームで決めておく
+  - モデルと実スキーマのずれは実行時エラーになるため、マイグレーションと常に同期させる
 ---
 
 ## 概要

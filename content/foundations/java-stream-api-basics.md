@@ -12,6 +12,99 @@ operationSteps:
     note: 各要素を別の形に変換する(中間操作、まだ実行されない)
   - label: collectで結果を確定させる
     note: 終端操作が呼ばれた時点で、初めて中間操作がまとめて実行される
+visual:
+  kind: zones
+  question: filterとmapを書いた時点で、処理はもう動いている?
+  legend:
+    - key: src
+      label: 元の要素
+      tone: gray
+      mark: 元
+    - key: kept
+      label: 条件に合う
+      tone: green
+      mark: ○
+    - key: dropped
+      label: 条件に合わない
+      tone: pink
+      mark: ×
+    - key: converted
+      label: 変換済み
+      tone: cyan
+      mark: 変
+  zones:
+    - id: list
+      label: names(List)
+      note: Alice, Bob, Charlie, Dave
+    - id: pipe
+      label: Stream(中間操作)
+      note: filter → map。遅延評価
+    - id: result
+      label: result(List)
+      note: collectで確定
+  items:
+    - id: alice
+      label: Alice
+    - id: bob
+      label: Bob
+    - id: charlie
+      label: Charlie
+    - id: dave
+      label: Dave
+  steps:
+    - short: Streamを作る
+      place:
+        alice: list
+        bob: list
+        charlie: list
+        dave: list
+      state:
+        alice: src
+        bob: src
+        charlie: src
+        dave: src
+      zoneFocus:
+        - list
+      verdict: names.stream()で4要素のStreamを作る。まだ何も処理されない
+    - short: filter
+      place:
+        alice: pipe
+        charlie: pipe
+        dave: pipe
+        bob: null
+      state:
+        alice: kept
+        charlie: kept
+        dave: kept
+        bob: dropped
+      zoneFocus:
+        - pipe
+      verdict: 長さ3超のAlice・Charlie・Daveが残り、Bobは外れる。ただし実行はまだ先
+    - short: map
+      state:
+        alice: converted
+        charlie: converted
+        dave: converted
+      highlight:
+        - alice
+        - charlie
+        - dave
+      zoneFocus:
+        - pipe
+      verdict: toUpperCaseで大文字化する指定を積む。中間操作は遅延評価される
+    - short: collect
+      place:
+        alice: result
+        charlie: result
+        dave: result
+      zoneFocus:
+        - result
+      verdict: ○ collectで初めて実行され、ALICE・CHARLIE・DAVEのListが確定する。Streamは再利用不可
+  summary: filterとmapは遅延評価で、collectなどの終端操作で初めて実行される。Streamは一度きり。
+tips:
+  - 処理が走らないと感じたら、collectなど終端操作を書き忘れていないかまず確かめる
+  - 同じStreamを2回使いたくなったら、元のListからstream()を呼び直して作り直す
+  - parallelStreamは要素数が少ない場合や副作用がある場合は遅くなりうるので、測ってから使う
 ---
 
 ## 概要

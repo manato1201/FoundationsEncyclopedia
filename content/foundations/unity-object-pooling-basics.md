@@ -15,6 +15,85 @@ operationSteps:
     note: "破棄せず、無効にして、プールへ返す"
   - label: "足りなければ増やす"
     note: "空きがなければ、新しく作るか、待つ"
+visual:
+  items:
+    - id: b1
+      label: 弾1
+    - id: b2
+      label: 弾2
+    - id: b3
+      label: 弾3
+    - id: b4
+      label: 弾4
+  kind: zones
+  legend:
+    - key: idle
+      label: 待機中
+      mark: 待
+      tone: gray
+    - key: active
+      label: 使用中
+      mark: 使
+      tone: green
+  question: 弾を毎回生成・破棄する代わりにプールで使い回すと、弾はどこを回る?
+  steps:
+    - place:
+        b1: pool
+        b2: pool
+        b3: pool
+        b4: pool
+      short: まとめて生成
+      state:
+        b1: idle
+        b2: idle
+        b3: idle
+        b4: idle
+      verdict: 最初に弾を4発まとめて作り、プールに置く
+    - short: 無効で待機
+      verdict: 使わない弾は SetActive(false) で非表示のまま保管される
+      zoneFocus:
+        - pool
+    - highlight:
+        - b1
+        - b2
+      place:
+        b1: field
+        b2: field
+      short: 取り出す
+      state:
+        b1: active
+        b2: active
+      verdict: ○ 発射時は新規生成せず、待機中の弾を有効化して使う
+    - highlight:
+        - b1
+      place:
+        b1: pool
+      short: 戻す
+      state:
+        b1: idle
+      verdict: 当たり終わった弾は破棄せず、無効化してプールへ返す
+    - place:
+        b1: field
+        b3: field
+        b4: field
+      short: 足りなければ増やす
+      state:
+        b1: active
+        b3: active
+        b4: active
+      verdict: △ 空きが尽きたら新規生成に落ちる。最大同時数を賄える個数を用意する
+  summary: 生成と破棄の繰り返しを、待機と使用の往復に変えるのがプーリング。
+  zones:
+    - id: pool
+      label: プール(待機)
+      note: 非アクティブ
+    - id: field
+      label: 画面上(使用中)
+      note: アクティブ
+tips:
+  - 借りるたびに位置・速度・体力を初期化する規約を決め、前回の状態が残る不具合を防ぐ
+  - 自作する前に標準の ObjectPool<T> で足りるか確かめ、車輪の再発明を避けるとよい
+  - 最大同時発射数を見積もって初期個数を決め、枯渇して新規生成が走っていないか確かめる
 ---
 
 ## 概要

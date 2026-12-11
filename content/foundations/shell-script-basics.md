@@ -23,6 +23,66 @@ quiz:
       - "{file}"
     answer: 1
     explanation: "引用符がないと、空白を含む値が複数の単語に分かれてしまう。変数は、\"$file\" のように囲んで使う。"
+visual:
+  code: |-
+    #!/usr/bin/env bash
+    set -euo pipefail
+    name="${1:-world}"
+    echo "hello, $name"
+    for f in *.txt; do
+      echo "処理: $f"
+    done
+  kind: trace
+  language: bash
+  panes:
+    - vars
+    - output
+  question: ./run.sh app と実行すると、変数はどう変わっていく?
+  steps:
+    - line: 1
+      set:
+        arg1: '"app"'
+      short: シバン
+      verdict: 1行目のシバンで使うシェルを指定する。引数 app が $1 に入る
+    - line: 3
+      output: hello, app
+      set:
+        name: '"app"'
+      short: 変数と引数
+      verdict: ○ ${1:-world} は引数があればそれ、なければ world。= の前後に空白は入れない
+    - line: 2
+      set:
+        status: 0(成功)
+      short: 条件分岐
+      verdict: set -euo pipefail で、失敗や未定義変数で止まる。if [ -f "$file" ] で分岐できる
+    - line: 6
+      output: |-
+        処理: a.txt
+        処理: b.txt
+      set:
+        f: '"a.txt" → "b.txt"'
+      short: forループ
+      verdict: ○ *.txt のファイルごとに同じ処理を繰り返す。変数は "$f" と囲む
+    - line: 7
+      set:
+        f: null
+        status: 0(成功)
+      short: 実行
+      verdict: ○ chmod +x run.sh のあと ./run.sh で実行。結果は $? で確かめる
+  summary: シェルスクリプトはコマンドを並べたファイル。変数は引用符で囲み、set -euo pipefail で失敗時に止まるようにする。
+  vars:
+    - id: arg1
+      label: $1(引数)
+    - id: name
+      label: name
+    - id: f
+      label: f(ループ変数)
+    - id: status
+      label: $?(終了コード)
+tips:
+  - 新しいスクリプトは冒頭に set -euo pipefail を書いてから処理を足すとよい
+  - rm など破壊的な行は、まず echo で対象を表示して確かめてから実行するとよい
+  - Windows で編集したファイルは改行コードを LF にしてからサーバーへ置くとよい
 ---
 
 ## 概要

@@ -23,6 +23,110 @@ quiz:
       - "ページが自動で書き換わる"
     answer: 0
     explanation: "キャッシュを使って、ネットワークがなくても応答できる。"
+visual:
+  kind: zones
+  arrows: false
+  question: ネットワークが切れても、画面はどこから返ってくる?
+  legend:
+    - key: script
+      label: Service Worker
+      tone: violet
+      mark: SW
+    - key: cached
+      label: キャッシュ済み
+      tone: cyan
+      mark: C
+    - key: request
+      label: リクエスト
+      tone: amber
+      mark: '?'
+    - key: served
+      label: 返された画面
+      tone: green
+      mark: ○
+  zones:
+    - id: page
+      label: ページ
+      note: 表示と登録
+    - id: sw
+      label: Service Worker
+      note: 通信の仲介
+    - id: cache
+      label: キャッシュ
+      note: Cache API
+    - id: net
+      label: ネットワーク
+      note: サーバーへ
+  items:
+    - id: swjs
+      label: sw.js
+    - id: index
+      label: index.html
+    - id: appjs
+      label: app.js
+    - id: req
+      label: 画面のリクエスト
+  steps:
+    - short: 登録する
+      verdict: ページからsw.jsを登録する。HTTPSが必要(localhostは例外)
+      place:
+        swjs: page
+        index: net
+        appjs: net
+      state:
+        swjs: script
+      zoneFocus:
+        - page
+    - short: 事前に保存
+      verdict: インストール時にindex.htmlとapp.jsをキャッシュへ入れる
+      place:
+        swjs: sw
+        index: cache
+        appjs: cache
+      state:
+        index: cached
+        appjs: cached
+      highlight:
+        - index
+        - appjs
+      zoneFocus:
+        - cache
+    - short: 通信を横取り
+      verdict: ページのリクエストは、ネットワークの前にService Workerが受け取る
+      place:
+        req: sw
+      state:
+        req: request
+      highlight:
+        - req
+      zoneFocus:
+        - sw
+    - short: 返す先を選ぶ
+      verdict: ○ 保存済みならキャッシュから返す方針で、通信を省ける
+      place:
+        req: cache
+      state:
+        req: served
+      highlight:
+        - req
+        - index
+      zoneFocus:
+        - cache
+    - short: オフライン表示
+      verdict: ○ ネットワークが無くても、キャッシュから画面を返せる
+      place:
+        index: page
+      state:
+        index: served
+      highlight:
+        - index
+      zoneFocus:
+        - page
+  summary: Service Workerが通信を仲介し、キャッシュから返すことでオフラインでも表示できる。版管理をしないと古い画面が出続ける。
+tips:
+  - キャッシュに版番号を付け、更新時に古い版を消す手順を決めておく
+  - HTTPSでない環境では動かないため、検証環境のURLを先に確かめる
+  - 対象ブラウザとOSで使える機能が違うため、実機で確認する
 ---
 
 ## 概要

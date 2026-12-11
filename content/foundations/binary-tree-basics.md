@@ -12,6 +12,77 @@ operationSteps:
     note: 子ノードがなくなるか、値が一致するまで同じ比較を続ける
   - label: 見つかった位置で検索・挿入を行う
     note: この経路がO(log n)の計算量の由来になる(木がバランスしている場合)
+visual:
+  items:
+    - id: n40
+      label: '40'
+    - id: n20
+      label: '20'
+      parent: n40
+    - id: n60
+      label: '60'
+      parent: n40
+    - id: n10
+      label: '10'
+      parent: n20
+    - id: n30
+      label: '30'
+      parent: n20
+    - id: n50
+      label: '50'
+      parent: n60
+    - id: n70
+      label: '70'
+      parent: n60
+  kind: tree
+  legend:
+    - key: cur
+      label: 比較中
+      mark: ▶
+      tone: pink
+    - key: passed
+      label: 通った
+      mark: □
+      tone: amber
+    - key: found
+      label: 見つけた
+      mark: ✓
+      tone: green
+  mode: tree
+  question: 二分探索木で60を探すと、どの道をたどる?
+  steps:
+    - focus:
+        - n40
+      short: ルートと比較
+      state:
+        n40: cur
+      verdict: 60はルート40より大きい
+    - focus:
+        - n60
+      short: 右の子へ
+      state:
+        n40: passed
+        n60: cur
+      verdict: 大きいので右の子60へ進む。左の20以下は見ない
+    - focus:
+        - n60
+      short: 一致するまで
+      state:
+        n60: found
+      verdict: 60と一致。比較は2回で済んだ
+    - short: 経路の意味
+      state:
+        n10: passed
+        n20: passed
+        n30: passed
+        n50: passed
+        n70: passed
+      verdict: ○ 1段ごとに候補が半分になるのがO(log n)の由来
+  summary: 左は自分より小さく右は大きい、という約束が探索を速くする。偏ると一直線になりO(n)に悪化する。
+tips:
+  - 整列済みデータを順に挿入すると木が偏るため、実務では自己平衡木の標準実装を使うとよい
+  - 通りがけ順で走査すると昇順に取り出せる性質は、整列の代わりとして覚えておくとよい
+  - 再帰で走査を書くときは、偏った木で深さが増えることを想定して上限を確かめるとよい
 ---
 
 ## 概要

@@ -14,6 +14,63 @@ operationSteps:
     note: "u.copy(age = 20) のように、変更箇所だけ指定する"
   - label: "分解して取り出す"
     note: "val (name, age) = user のように、まとめて取り出せる"
+visual:
+  code: |-
+    data class Point(val x: Int, val y: Int)
+
+    val p1 = Point(1, 2)
+    val p2 = Point(1, 2)
+    println(p1 == p2)
+    println(p1)
+    val p3 = p1.copy(y = 99)
+    val (x, y) = p1
+  kind: trace
+  language: kotlin
+  panes:
+    - vars
+    - output
+  question: Point(1, 2)同士を比べたりcopyしたりすると、どうなる?
+  steps:
+    - line: 1
+      short: data宣言
+      verdict: dataを付けると値の入れ物として宣言できる
+    - line: 3
+      set:
+        p1: Point(x=1, y=2)
+      short: プロパティ
+      verdict: 主コンストラクタのxとyが生成の元になる
+    - line: 5
+      output: |-
+        true
+        Point(x=1, y=2)
+      set:
+        p2: Point(x=1, y=2)
+      short: 自動生成
+      verdict: ○ p1 == p2はtrueで、表示もPoint(x=1, y=2)になる
+    - line: 7
+      set:
+        p3: Point(x=1, y=99)
+      short: copy
+      verdict: ○ copy(y = 99)はyだけ変えた複製で、p1はそのまま
+    - line: 8
+      set:
+        xy: 1, 2
+      short: 分解
+      verdict: val (x, y) = p1でx=1、y=2をまとめて取り出せる
+  summary: data classは主コンストラクタのプロパティからequals・hashCode・toString・copyを自動生成する。
+  vars:
+    - id: p1
+      label: p1
+    - id: p2
+      label: p2
+    - id: p3
+      label: p3
+    - id: xy
+      label: x, y
+tips:
+  - 比較に含めたい値は主コンストラクタに置く。外に足したvarはequalsの対象にならない
+  - copy()は浅いコピーなので、可変リストを持つ場合は複製側でも中身を分けるか確かめる
+  - 継承で広げる設計には使わず、値の入れ物に限定すると生成メソッドの前提が崩れない
 ---
 
 ## 概要

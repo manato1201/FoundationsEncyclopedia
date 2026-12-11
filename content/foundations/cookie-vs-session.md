@@ -12,6 +12,118 @@ operationSteps:
     menuPath: "Set-Cookie: session_id=abc123"
   - label: 以降のリクエストで自動的に送信される
     note: ブラウザがCookieを付与し、サーバーがセッションIDから実データを参照する
+visual:
+  kind: sequence
+  question: ログインしたことは、次回のリクエストでどう伝わる?
+  legend:
+    - key: req
+      label: リクエスト
+      tone: blue
+      mark: →
+    - key: id
+      label: セッションID
+      tone: amber
+      mark: ID
+    - key: data
+      label: 実データ
+      tone: violet
+      mark: 実
+    - key: ok
+      label: 参照できた
+      tone: green
+      mark: ○
+  actors:
+    - id: browser
+      label: ブラウザ
+      note: Cookieを保存
+    - id: server
+      label: サーバー
+      note: IDを発行
+    - id: store
+      label: セッションストア
+      note: メモリやRedis等
+  messages:
+    - id: login
+      from: browser
+      to: server
+      label: ログイン
+      note: 認証情報を送る
+      key: req
+    - id: save
+      from: server
+      to: store
+      label: ユーザー情報を保存
+      note: 'キー: session_id=abc123'
+      key: data
+    - id: setcookie
+      from: server
+      to: browser
+      label: 'Set-Cookie: session_id=abc123'
+      note: IDだけを渡す(HttpOnly)
+      key: id
+    - id: req2
+      from: browser
+      to: server
+      label: 次のリクエスト+Cookie
+      note: ブラウザが自動で付ける
+      key: req
+    - id: lookup
+      from: server
+      to: store
+      label: abc123で参照
+      note: 実データを取り出す
+      key: data
+    - id: resp
+      from: server
+      to: browser
+      label: ログイン済みの画面
+      key: ok
+  steps:
+    - short: ログイン
+      verdict: HTTPはステートレス。ログインしただけでは、次回に伝わらない
+      send:
+        - login
+    - short: IDを発行
+      verdict: ○ 実データはサーバー側のストアへ。鍵になるIDを発行する
+      send:
+        - save
+      state:
+        store: data
+    - short: IDだけ渡す
+      verdict: ○ ブラウザに渡るのはsession_id=abc123という識別子だけ
+      send:
+        - setcookie
+      state:
+        browser: id
+    - short: 自動送信
+      verdict: ○ Cookieが自動で付き、サーバーはIDから実データを参照できる
+      send:
+        - req2
+        - lookup
+        - resp
+  summary:
+    title: 保存場所の違い
+    columns:
+      - Cookie
+      - Session
+    rows:
+      - label: 保存場所
+        cells:
+          - ブラウザ
+          - サーバー側
+      - label: 中身
+        cells:
+          - セッションIDだけ
+          - ユーザー情報などの実データ
+      - label: 送られ方
+        cells:
+          - リクエストに自動で付く
+          - 送られない(IDで参照)
+    note: 複数台構成では、セッションストアへの集約かJWTのような別方式を検討する。
+tips:
+  - ログイン系CookieにはHttpOnlyを付け、開発者ツールでJSから読めないことを確かめる
+  - Cookieの中身を開発者ツールで開き、個人情報ではなく識別子だけか点検する
+  - サーバーを増やす前に、セッションの置き場所が全台で共有できるか確認する
 ---
 
 ## 概要

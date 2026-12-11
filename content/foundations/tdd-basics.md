@@ -13,6 +13,54 @@ operationSteps:
     note: 動作を変えずに重複の除去や命名の改善を行う
   - label: 次のテストへ進む
     note: このサイクルを小さく繰り返しながら機能を積み上げていく
+visual:
+  kind: trace
+  question: テストを先に書くと、実装はどう進む?
+  language: typescript
+  code: |-
+    test("複数語をAND条件で判定する", () => {
+      expect(matchesSearchQuery(entry, "C# LINQ")).toBe(true);
+    });
+
+    function matchesSearchQuery(entry, query) {
+      const terms = query.split(" ");
+      return terms.every((term) => entry.name.includes(term));
+    }
+  vars:
+    - id: terms
+      label: terms
+    - id: result
+      label: 結果
+  panes:
+    - vars
+    - output
+  steps:
+    - short: Red
+      line: 2
+      output: 'FAIL: matchesSearchQuery is not defined'
+      verdict: × まだ無い機能のテストを書き、失敗を確認する(Red)
+    - short: Green
+      line: 7
+      set:
+        terms: '["C#", "LINQ"]'
+        result: 'true'
+      output: PASS
+      verdict: ○ 通すための最小限の実装をする。きれいさより先に緑にする(Green)
+    - short: Refactor
+      line: 6
+      verdict: ○ 緑のまま重複や命名を整理する。省略すると負債が溜まる(Refactor)
+    - short: 次のテスト
+      line: 1
+      set:
+        terms: null
+        result: null
+      output: '次のケース: 空文字列は常にtrue'
+      verdict: 小さいサイクルを繰り返して機能を積み上げる。探索的なUIには向かないこともある
+  summary: Red→Green→Refactorの小さいサイクルで、期待する振る舞いを先に明文化しながら進める。
+tips:
+  - Redで本当に失敗するか確かめる。最初から緑のテストは、何も検証していないことがある
+  - Refactorを飛ばして次へ進まないよう、緑になったら整理までを1サイクルに含めるとよい
+  - 設計が固まらない探索段階では無理に先行させず、ロジックが明確な処理から使う
 ---
 
 ## 概要

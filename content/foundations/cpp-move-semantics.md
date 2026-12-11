@@ -14,6 +14,100 @@ operationSteps:
     note: "ポインタの付け替えだけで済み、複製が起きない"
   - label: "ムーブ後の値は使わない"
     note: "移動したあとの変数には、再代入するまで、中身に頼らない"
+visual:
+  kind: zones
+  question: 100万要素のvectorを渡すとき、中身は複製される?
+  legend:
+    - key: data
+      label: ヒープ上の実データ
+      tone: green
+      mark: 実
+    - key: copy
+      label: 複製されたデータ
+      tone: amber
+      mark: 複
+    - key: empty
+      label: 空(未規定の状態)
+      tone: gray
+      mark: 空
+    - key: owner
+      label: 所有している
+      tone: blue
+      mark: 所
+  zones:
+    - id: a
+      label: a
+      note: 元のvector
+    - id: b
+      label: b
+      note: 受け取るvector
+    - id: heap
+      label: ヒープ
+      note: 実データの置き場
+  items:
+    - id: data
+      label: 100万要素
+    - id: copy
+      label: 100万要素のコピー
+    - id: aState
+      label: 所有権
+  steps:
+    - short: コピーの重さ
+      place:
+        data: heap
+        copy: heap
+        aState: a
+      state:
+        data: data
+        copy: copy
+        aState: owner
+      highlight:
+        - copy
+      zoneFocus:
+        - heap
+      verdict: △ コピーすると100万要素を丸ごと複製する。メモリも時間も2倍かかる
+    - short: ムーブ
+      place:
+        copy: null
+        aState: b
+      state:
+        aState: owner
+      highlight:
+        - data
+        - aState
+      zoneFocus:
+        - b
+      verdict: std::move(a)で所有権だけがbへ移る。実データはヒープに残ったまま
+    - short: 元は空
+      place:
+        aState: a
+      state:
+        aState: empty
+      highlight:
+        - aState
+      zoneFocus:
+        - a
+      verdict: 移動後のaは有効だが中身は未規定。大きさに頼ってはいけない
+    - short: 速くなる
+      highlight:
+        - data
+      zoneFocus:
+        - heap
+      callout:
+        value: 複製0個
+        label: 付け替えたのはポインタだけ
+      verdict: ○ ポインタの付け替えだけで済み、100万要素の複製は起きない
+    - short: 使わない
+      highlight:
+        - aState
+      zoneFocus:
+        - a
+      verdict: × ムーブ後のaは再代入するまで中身を使わない。int等小さい型では効果もない
+  summary: ムーブは所有権の移動で、実データは複製されない。std::move自体はキャストで、実際の移動はムーブコンストラクタが行う。
+tips:
+  - std::moveした変数はその行以降使わないと決め、再代入してから使うとよい
+  - 自作クラスはデストラクタ等を書くとムーブが自動生成されない場合があるので確かめるとよい
+  - intのような小さい値にstd::moveを付けても速くならないので、付けないとよい
 ---
 
 ## 概要

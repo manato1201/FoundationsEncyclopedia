@@ -14,6 +14,65 @@ operationSteps:
     note: "StructやEnumを、変数の型として使う"
   - label: "分岐に使う"
     note: "Enumの値で、Switchなどの分岐を行う"
+visual:
+  code: |-
+    enum class EEnemyState { Idle, Attack, Dead };
+    struct FStats { int32 Hp = 100; float Speed = 300.f; };
+    FStats Stats;
+    EEnemyState State = EEnemyState::Idle;
+    State = EEnemyState::Attack;
+    switch (State) {
+      case EEnemyState::Attack: Chase(); break;
+      default: Wait(); break;
+    }
+  kind: trace
+  language: cpp
+  panes:
+    - vars
+  question: 敵の状態がAttackになると、分岐はどうなる?
+  steps:
+    - line: 2
+      set:
+        hp: '100'
+        speed: '300'
+      short: 値を見つける
+      verdict: 体力100と速度300はいつも一緒に扱う値だと分かる
+    - line: 3
+      set:
+        hp: '100'
+        speed: '300'
+      short: Struct化
+      verdict: FStatsとして1つの変数Statsにまとめる
+    - line: 1
+      set:
+        state: Idle / Attack / Dead
+      short: Enum化
+      verdict: 状態は3つの選択肢だけに限る
+    - line: 4
+      set:
+        state: Idle
+      short: 変数として使う
+      verdict: Stateは待機Idleから始まる
+    - line: 7
+      set:
+        action: Chase()
+        state: Attack
+      short: 分岐
+      verdict: ○ Attackに変わるとChase()の分岐が選ばれる
+  summary: Structは一緒に扱う値の束、Enumは決まった選択肢。文字列より綴り違いを防げる。
+  vars:
+    - id: hp
+      label: Stats.Hp
+    - id: speed
+      label: Stats.Speed
+    - id: state
+      label: State
+    - id: action
+      label: 選ばれた行動
+tips:
+  - 状態を文字列で持たずEnumにすると、綴り違いによる分岐漏れを防げる
+  - BlueprintのStructを変更する前に、参照している場所への影響を確かめる
+  - いつも一緒に渡す値が増えたら、引数を並べずStructへまとめるとよい
 ---
 
 ## 概要

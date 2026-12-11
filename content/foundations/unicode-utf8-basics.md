@@ -23,6 +23,112 @@ quiz:
       - "2バイト"
     answer: 1
     explanation: "「あ」(U+3042)は、UTF-8で3バイト。ASCII範囲は1バイト、絵文字などは4バイトになることが多い。"
+visual:
+  kind: grid
+  question: 「Aあ😀」は、UTF-8では何バイトになる?
+  legend:
+    - key: b1
+      label: 1バイト(ASCII)
+      tone: green
+      mark: '1'
+    - key: b2
+      label: 2バイト
+      tone: cyan
+      mark: '2'
+    - key: b3
+      label: 3バイト(ひらがな等)
+      tone: amber
+      mark: '3'
+    - key: b4
+      label: 4バイト(絵文字等)
+      tone: pink
+      mark: '4'
+    - key: broken
+      label: 文字化け
+      tone: gray
+      mark: ×
+  rows:
+    - A
+    - é
+    - あ
+    - 😀
+  cols:
+    - 番号
+    - 1バイト目
+    - 2バイト目
+    - 3バイト目
+    - 4バイト目
+  rowLabel: 文字
+  colLabel: UTF-8のバイト列→
+  steps:
+    - short: 番号を振る
+      values:
+        0,0: U+0041
+        1,0: U+00E9
+        2,0: U+3042
+        3,0: U+1F600
+      focus:
+        - 0,0
+        - 2,0
+      verdict: Unicodeは文字に番号を割り当てる。「A」はU+0041、「あ」はU+3042
+    - short: 符号化
+      cells:
+        0,1: b1
+        1,1: b2
+        1,2: b2
+        2,1: b3
+        2,2: b3
+        2,3: b3
+        3,1: b4
+        3,2: b4
+        3,3: b4
+        3,4: b4
+      values:
+        0,1: '41'
+        1,1: C3
+        1,2: A9
+        2,1: E3
+        2,2: '81'
+        2,3: '82'
+        3,1: F0
+        3,2: 9F
+        3,3: '98'
+        3,4: '80'
+      callout:
+        value: 1+3+4=8バイト
+        label: 「Aあ😀」のバイト数
+      verdict: UTF-8は番号の大きさで1〜4バイト。文字数3でもバイト数は8になる
+    - short: 保存・通信
+      focus:
+        - 2,1
+        - 2,2
+        - 2,3
+      verdict: ディスクやネットワークに流れるのは文字ではなくバイト列
+    - short: 復号
+      focus:
+        - 0,1
+        - 2,1
+        - 3,1
+      verdict: UTF-8で書いたものをUTF-8で読めば、元の文字に戻る
+    - short: 文字化け
+      cells:
+        2,1: broken
+        2,2: broken
+        2,3: broken
+      values:
+        2,1: ã
+        2,2: ・
+        2,3: ‚
+      focus:
+        - 2,1
+        - 2,2
+        - 2,3
+      verdict: × 別の符号化で読むと意味のない文字になる。双方でUTF-8に揃える
+  summary: Unicodeは番号表、UTF-8はその番号をバイトにする書き方。文字数とバイト数は一致しない。
+tips:
+  - 文字数の制限とバイト数の制限を取り違えないよう、どちらかを確認するとよい
+  - 文字化けしたら、ファイル・DB・HTTPヘッダーの符号化がUTF-8で揃っているか確かめる
+  - 見た目1文字でも複数コードポイントのことがあるので、長さの数え方を確認するとよい
 ---
 
 ## 概要

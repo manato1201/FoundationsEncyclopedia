@@ -14,6 +14,111 @@ operationSteps:
     note: "implements で、必要なメソッドを実装する(複数可)"
   - label: "多態性で同じ呼び出しをする"
     note: "親やインターフェースの型で受けて、実際の型の動きをさせる"
+visual:
+  kind: graph
+  directed: true
+  question: Bossは、Damageableとして扱える?
+  legend:
+    - key: iface
+      label: インターフェース(契約)
+      tone: cyan
+      mark: 契
+    - key: cls
+      label: クラス(状態と実装)
+      tone: blue
+      mark: 類
+    - key: inst
+      label: インスタンス
+      tone: green
+      mark: 実
+    - key: link
+      label: 継承・実装
+      tone: gray
+      mark: —
+  nodes:
+    - id: dmg
+      label: Damageable
+      x: 50
+      'y': 0
+      hidden: true
+    - id: enemy
+      label: Enemy
+      x: 30
+      'y': 40
+      hidden: true
+    - id: boss
+      label: Boss
+      x: 70
+      'y': 40
+      hidden: true
+    - id: e1
+      label: 敵1 hp100
+      x: 20
+      'y': 85
+      hidden: true
+    - id: b1
+      label: ボス hp100
+      x: 70
+      'y': 85
+      hidden: true
+  edges:
+    - from: enemy
+      to: dmg
+      hidden: true
+    - from: boss
+      to: enemy
+      hidden: true
+    - from: e1
+      to: enemy
+      hidden: true
+    - from: b1
+      to: boss
+      hidden: true
+  steps:
+    - short: 設計図
+      nodes:
+        enemy: cls
+      focus:
+        - enemy
+      verdict: EnemyクラスがhpというフィールドとtakeDamageメソッドを持つ
+    - short: new
+      nodes:
+        e1: inst
+      edges:
+        e1>enemy: link
+      focus:
+        - e1
+      verdict: new Enemy()でhp100のインスタンスが作られる
+    - short: 継承
+      nodes:
+        boss: cls
+      edges:
+        boss>enemy: link
+      focus:
+        - boss
+      verdict: BossはEnemyをextendsし機能を引き継ぐ。親クラスは1つだけ
+    - short: 契約
+      nodes:
+        dmg: iface
+      edges:
+        enemy>dmg: link
+      focus:
+        - dmg
+      verdict: EnemyはDamageableをimplementsする。インターフェースは複数実装できる
+    - short: 多態性
+      nodes:
+        b1: inst
+      edges:
+        b1>boss: link
+      focus:
+        - b1
+        - dmg
+      verdict: ○ BossもDamageable型で受けてtakeDamageを呼べる。実際の動きはBoss側の実装
+  summary: クラスは状態と実装、インターフェースは契約。継承は1つ、実装は複数で、多態性で同じ呼び出しができる。
+tips:
+  - 共通処理を複数箇所で使いたいときは、多重継承の代わりに委譲やデフォルトメソッドを検討する
+  - 状態を持たせたいかどうかで、抽象クラスとインターフェースのどちらにするか決めるとよい
+  - オーバーライドには@Overrideを付け、メソッド名のタイプミスをコンパイル時に見つける
 ---
 
 ## 概要

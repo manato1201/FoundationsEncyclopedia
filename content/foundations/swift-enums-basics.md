@@ -23,6 +23,102 @@ quiz:
       - "何も起きない"
     answer: 0
     explanation: "Swiftのswitchは網羅的であることが求められる。書き漏らしを、実行前に発見できる。"
+visual:
+  kind: compare
+  question: circle・rect・Levelは、switchでどう扱われる?
+  columns:
+    - id: circle
+      label: circle
+      tag: CASE
+      tone: blue
+      units:
+        count: 4
+        cols: 2
+    - id: rect
+      label: rect
+      tag: CASE
+      tone: green
+      units:
+        count: 4
+        cols: 2
+    - id: level
+      label: Level
+      tag: RAW
+      tone: amber
+      units:
+        count: 4
+        cols: 2
+  steps:
+    - short: 列挙
+      cells:
+        circle:
+          lit: 1
+          text: case circle
+        rect:
+          lit: 1
+          text: case rect
+        level:
+          lit: 3
+          text: easy/normal/hard
+      verdict: 取りうる場合だけをcaseとして列挙する
+    - short: 関連値
+      cells:
+        circle:
+          lit: 2
+          text: 'radius: Double'
+        rect:
+          lit: 2
+          text: width・height
+        level:
+          lit: 1
+          text: 関連値なし
+      verdict: ○ caseごとに違う種類の値を付けられる
+    - short: switch
+      cells:
+        circle:
+          lit: 3
+          text: .circle(let r)で取り出す
+        rect:
+          lit: 3
+          text: 2×3=6.0
+          mark: good
+        level:
+          lit: 2
+          text: caseで分岐
+      verdict: switchで中身を取り出し、rectは面積6.0になる
+    - short: 網羅
+      cells:
+        circle:
+          lit: 4
+          text: 書けば通る
+          mark: good
+        rect:
+          lit: 4
+          text: 漏らすとエラー
+          mark: poor
+        level:
+          lit: 3
+          text: defaultは漏れを隠す
+          mark: fair
+      verdict: × caseを1つ漏らすとコンパイルエラーになる
+    - short: rawValue
+      cells:
+        circle:
+          lit: 2
+          text: 関連値とは別
+        rect:
+          lit: 2
+          text: 関連値とは別
+        level:
+          lit: 4
+          text: hard=3、逆引きはOptional
+          mark: good
+      verdict: ○ Level.hard.rawValueは3で、allCasesは3件になる
+  summary: enumは場合の一覧+関連値。switchの網羅性で扱い漏れを実行前に見つける。
+tips:
+  - caseを後から足すときはdefaultを外し、コンパイルエラーで扱い漏れのあるswitchを洗い出すとよい
+  - 状態を文字列や真偽値の組み合わせで表す前に、取りうる場合をenumのcaseにできないか確かめる
+  - rawValueで逆引きした結果はOptionalなので、存在しない値が来た場合の扱いを決めておくとよい
 ---
 
 ## 概要

@@ -14,6 +14,60 @@ operationSteps:
     note: "ループカットなどで、辺を近づけると、角が締まる"
   - label: "スムーズに表示して確認する"
     note: "滑らかな見え方を確認し、形を整える"
+visual:
+  kind: bars
+  question: レベルを1上げると、面の数はどう増える?
+  max: 400
+  unit: 面
+  scaleLabel: 立方体の面数(レベルごとに4倍)
+  bars:
+    - id: view
+      label: ビューポート
+      tone: cyan
+    - id: render
+      label: レンダー
+      tone: violet
+  steps:
+    - short: 粗い形
+      values:
+        view: 6
+        render: 6
+      verdict: 立方体は6面。粗いメッシュで大まかな形を作る
+    - short: モディファイア追加
+      values:
+        view: 24
+        render: 24
+      verdict: サブディビジョンを付けるとレベル1で24面になり、角が丸まり始める
+    - short: レベルを決める
+      values:
+        view: 96
+        render: 384
+      verdict: 作業用はレベル2(96面)、レンダー用はレベル3(384面)と分けて設定できる
+    - short: 角を締める
+      values:
+        view: 96
+        render: 384
+      focus:
+        - view
+      verdict: 丸まりすぎる角は、近くにループカットで辺を寄せると締まる
+    - short: 確認
+      values:
+        view: 96
+        render: 384
+      state:
+        view: done
+        render: done
+      verdict: ○ 少ない頂点のまま滑らかな曲面になる。上げすぎると面数が急増して重い
+  summary: レベルごとに面数は4倍。ビューポートとレンダーで細かさを分け、角は辺を寄せて締める。
+  legend:
+    - key: done
+      label: 確定
+      tone: green
+      mark: 済
+tips:
+  - レベルは上げるほど面数が4倍になるので、作業用とレンダー用を分けて重さを抑える。
+  - 角が丸まりすぎたら、レベルを上げるのではなく近くに辺を追加して締める。
+  - 滑らかさの確認はスムーズ表示で行い、粗い元の形と見比べながら整える。
 ---
 
 ## 概要

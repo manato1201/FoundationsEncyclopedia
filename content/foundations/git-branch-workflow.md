@@ -4,6 +4,122 @@ category: IT知識
 subcategory: バージョン管理
 masteryBadge: done
 summary: 機能追加のたびにブランチを切り、変更を積み重ねてから本流に統合する基本ワークフロー。
+operationSteps:
+  - label: mainからブランチを作る
+    note: git checkout -b feature/add-login で、mainから分岐して移動する
+  - label: ファイルを編集してaddする
+    note: ログイン画面のファイルを書き、git add . でステージに入れる
+  - label: ブランチにコミットする
+    note: 変更をfeatureブランチの履歴に記録する。mainはまだ変わらない
+  - label: mainへ戻る
+    note: git checkout main で本流に戻る。featureの変更はまだ入っていない
+  - label: mergeで統合する
+    note: git merge feature/add-login で変更をmainに取り込む
+visual:
+  kind: graph
+  directed: true
+  question: featureブランチの変更は、mainにどう入る?
+  legend:
+    - key: main
+      label: mainのコミット
+      tone: blue
+      mark: M
+    - key: feature
+      label: featureのコミット
+      tone: amber
+      mark: F
+    - key: merged
+      label: マージコミット
+      tone: green
+      mark: ✓
+  nodes:
+    - id: m1
+      label: 初期
+      x: 12
+      'y': 30
+    - id: m2
+      label: 土台
+      x: 38
+      'y': 30
+    - id: f1
+      label: 画面
+      x: 62
+      'y': 72
+      hidden: true
+    - id: f2
+      label: 認証
+      x: 82
+      'y': 72
+      hidden: true
+    - id: m3
+      label: 統合
+      x: 88
+      'y': 30
+      hidden: true
+  edges:
+    - from: m1
+      to: m2
+    - from: m2
+      to: f1
+      hidden: true
+    - from: f1
+      to: f2
+      hidden: true
+    - from: m2
+      to: m3
+      hidden: true
+    - from: f2
+      to: m3
+      hidden: true
+  steps:
+    - short: 分岐
+      nodes:
+        m1: main
+        m2: main
+      notes:
+        m2: feature/add-login を作成
+      focus:
+        - m2
+      verdict: mainの「土台」からfeature/add-loginを切る。main自体は動かない
+    - short: 編集とadd
+      notes:
+        m2: 編集+add(未コミット)
+      focus:
+        - m2
+      verdict: ファイルを編集してaddしても、まだコミットは増えていない
+    - short: コミット
+      nodes:
+        f1: feature
+        f2: feature
+      edges:
+        m2>f1: feature
+        f1>f2: feature
+      notes:
+        m2: mainはここ
+        f2: ログイン画面を追加
+      focus:
+        - f2
+      verdict: 「画面」「認証」の2コミットがfeature側にだけ積まれる
+    - short: mainへ戻る
+      focus:
+        - m2
+      verdict: git checkout main。mainは「土台」のままで、ログイン機能は入っていない
+    - short: merge
+      nodes:
+        m3: merged
+      edges:
+        m2>m3: merged
+        f2>m3: merged
+      notes:
+        m3: mainの先端
+      focus:
+        - m3
+      verdict: ○ mergeで統合され、featureの履歴を残したままmainが進む
+  summary: ブランチで並行作業し、完成したらmergeで本流へ。mainを直接触らないのが基本形。
+tips:
+  - 作業を始める前にgit branch --show-currentで、いまmainにいないか確かめる習慣が事故を防ぐ。
+  - 同じ箇所を両方で触るとコンフリクトになるので、長引くブランチはmainをこまめに取り込むとよい。
+  - mergeは履歴を残しrebaseは積み直す。共有ブランチでは履歴を書き換えるrebaseを避けるとよい。
 ---
 
 ## 概要

@@ -14,6 +14,96 @@ operationSteps:
     note: "トレイトを実装した型を、同じ呼び出しで扱える"
   - label: "既定の実装を持てる"
     note: "トレイトの中で、既定の動きを書ける"
+visual:
+  kind: graph
+  directed: true
+  question: Enemy と Slime を、同じ print_description で扱えるのはなぜ?
+  legend:
+    - key: trait
+      label: トレイト(振る舞いの約束)
+      tone: violet
+      mark: 約
+    - key: impl
+      label: 実装した型
+      tone: green
+      mark: 型
+    - key: func
+      label: トレイト境界の関数
+      tone: blue
+      mark: fn
+    - key: dyn
+      label: dyn Traitで混ぜる
+      tone: amber
+      mark: dyn
+  nodes:
+    - id: desc
+      label: Describable
+      x: 50
+      'y': 8
+    - id: enemy
+      label: Enemy
+      x: 18
+      'y': 48
+    - id: slime
+      label: Slime
+      x: 82
+      'y': 48
+      hidden: true
+    - id: print
+      label: print
+      x: 50
+      'y': 92
+  edges:
+    - from: enemy
+      to: desc
+      hidden: true
+    - from: slime
+      to: desc
+      hidden: true
+    - from: print
+      to: desc
+      hidden: true
+  steps:
+    - short: 振る舞いを定義
+      nodes:
+        desc: trait
+      focus:
+        - desc
+      verdict: trait Describable は describe(&self) -> String という約束だけを並べる
+    - short: 型に実装
+      nodes:
+        enemy: impl
+      edges:
+        enemy>desc: impl
+      focus:
+        - enemy
+      verdict: 'impl Describable for Enemy で中身を書く。describe() は「名前(HP: 値)」を返す'
+    - short: 境界で受け取る
+      nodes:
+        print: func
+      edges:
+        print>desc: func
+      focus:
+        - print
+      verdict: print_description(&impl Describable) は、約束を守る型だけを受け取る
+    - short: 同じように扱う
+      nodes:
+        slime: impl
+      edges:
+        slime>desc: impl
+      focus:
+        - enemy
+        - slime
+      verdict: ○ EnemyもSlimeも同じ呼び出しで扱える。違う型を同じVecに入れるなら dyn Trait
+    - short: 既定の実装
+      focus:
+        - desc
+      verdict: △ トレイト側に既定の動きも書ける。型に合わないまま使っていないか確かめる
+  summary: トレイトは振る舞いの約束。implで型ごとに中身を書き、トレイト境界の関数が同じ呼び出しで扱う。
+tips:
+  - 外部の型に外部のトレイトは実装できないので、孤児ルールに当たったら自前の型で包むとよい。
+  - 違う型を同じVecに入れたいときだけ dyn Trait にし、それ以外は impl Trait を使うとよい。
+  - 既定メソッドを使うときは、その型にとって正しい動きか一度確かめるとよい。
 ---
 
 ## 概要

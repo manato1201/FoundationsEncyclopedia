@@ -13,6 +13,145 @@ operationSteps:
     note: 新しいサーバーが起動し、ロードバランサーに組み込まれる
   - label: 負荷が下がればスケールインする
     note: 不要になったサーバーを減らしてコストを抑える
+visual:
+  approx: 数値は説明用の推移
+  duration: 60
+  events:
+    - hidden: true
+      id: over
+      label: 目標70%を超えた
+      t: 20
+      track: cpu
+    - hidden: true
+      id: joined
+      label: 新サーバーが参加
+      t: 30
+      track: rep
+  kind: timeline
+  legend:
+    - key: cpu
+      label: CPU使用率
+      mark: C
+      tone: amber
+    - key: rep
+      label: サーバー台数
+      mark: 台
+      tone: blue
+  question: CPU使用率が上がり続けると、台数はどうなる?
+  steps:
+    - keys:
+        cpu:
+          - t: 0
+            v: 40
+          - t: 10
+            v: 55
+          - label: 85%
+            t: 20
+            v: 85
+        rep:
+          - label: 2台
+            t: 0
+            v: 2
+          - t: 20
+            v: 2
+      playhead: 20
+      short: 計測
+      verdict: CPU使用率を継続的に計測する。負荷が増えて85%まで上がった
+    - callout:
+        label: 目標の使用率
+        value: 70%
+      focus:
+        - over
+      reveal:
+        - over
+      short: 判定
+      verdict: △ 目標70%を超えたので増やす判断になる。ただし起動には時間がかかる
+    - interp:
+        rep: step
+      keys:
+        cpu:
+          - t: 0
+            v: 40
+          - t: 10
+            v: 55
+          - t: 20
+            v: 85
+          - t: 30
+            v: 60
+          - label: 50%
+            t: 40
+            v: 50
+        rep:
+          - t: 0
+            v: 2
+          - t: 25
+            v: 2
+          - label: 4台
+            t: 30
+            v: 4
+          - t: 40
+            v: 4
+      playhead: 40
+      reveal:
+        - joined
+      short: 増やす
+      verdict: ○ 2台から4台へ増え、負荷が分散して1台あたり50%まで下がった
+    - keys:
+        cpu:
+          - t: 0
+            v: 40
+          - t: 10
+            v: 55
+          - t: 20
+            v: 85
+          - t: 30
+            v: 60
+          - t: 40
+            v: 50
+          - t: 50
+            v: 35
+          - label: 45%
+            t: 60
+            v: 45
+        rep:
+          - t: 0
+            v: 2
+          - t: 25
+            v: 2
+          - t: 30
+            v: 4
+          - t: 50
+            v: 4
+          - label: 2台
+            t: 55
+            v: 2
+          - t: 60
+            v: 2
+      playhead: 60
+      short: 減らす
+      verdict: 負荷が下がれば2台へ戻し、余分な台数の費用を止める
+  summary: 指標を見て台数を増減させる。増やす判断から実際に使えるまでの遅れと、消えるサーバーに状態を持たせない設計が要る。
+  tick: 10
+  tracks:
+    - curve: true
+      id: cpu
+      label: CPU使用率(%)
+      range:
+        - 0
+        - 100
+      tone: amber
+    - curve: true
+      id: rep
+      label: 台数(2〜10)
+      range:
+        - 0
+        - 10
+      tone: blue
+  unit: 分
+tips:
+  - 増やす条件と減らす条件に差を付け、台数が小刻みに増減しないか負荷テストで確かめるとよい
+  - 上限台数を決めるときは、増えた台数が接続するDB側の上限も一緒に確かめる
+  - 急な集中が読める日は、事前に台数を増やしておくと起動の遅れを避けられる
 ---
 
 ## 概要

@@ -12,6 +12,105 @@ operationSteps:
     note: 集計済みの値等をあえて重複して持たせる
   - label: 更新時の同期コストを受け入れる
     note: 非正規化した列は、元データが変わるたびに同期する仕組みが必要になる
+visual:
+  kind: grid
+  question: 注文の合計を表に持たせると、読み取りと更新はどう変わる?
+  legend:
+    - key: calc
+      label: JOINして計算
+      tone: blue
+      mark: 計
+    - key: stored
+      label: 保存済みの合計
+      tone: green
+      mark: ○
+    - key: stale
+      label: 同期漏れで古い
+      tone: pink
+      mark: ×
+  rows:
+    - 注文101
+    - 注文102
+    - 注文103
+  cols:
+    - 明細の合計
+    - orders.total
+    - 読み方
+  rowLabel: 注文
+  colLabel: '左: 明細から計算 / 中: 重複して持つ列'
+  steps:
+    - short: 正規化
+      cells:
+        0,0: calc
+        1,0: calc
+        2,0: calc
+      values:
+        0,0: '3000'
+        0,1: —
+        0,2: JOIN
+        1,0: '1200'
+        1,1: —
+        1,2: JOIN
+        2,0: '5800'
+        2,1: —
+        2,2: JOIN
+      verdict: 合計は明細にだけある。重複がないので、価格を変えても不整合にならない
+    - short: JOINが増える
+      focus:
+        - 0,2
+        - 1,2
+        - 2,2
+      callout:
+        value: 3件ともJOIN
+        label: 一覧を出すたびに結合と集計
+      verdict: △ 一覧のたびに明細と結合してSUMする。読み取りが多いと重くなる
+    - short: 非正規化
+      cells:
+        0,1: stored
+        1,1: stored
+        2,1: stored
+      values:
+        0,1: '3000'
+        0,2: 列を読む
+        1,1: '1200'
+        1,2: 列を読む
+        2,1: '5800'
+        2,2: 列を読む
+      focus:
+        - 0,1
+        - 1,1
+        - 2,1
+      verdict: ○ 合計をorders.totalに持たせると、SELECT id, totalだけで読める
+    - short: 同期コスト
+      cells:
+        0,0: calc
+        0,1: stale
+      values:
+        0,0: '3300'
+        0,1: '3000'
+        0,2: 食い違い
+      focus:
+        - 0,0
+        - 0,1
+      verdict: × 明細が3300に変わってもtotalが3000のままだと食い違う。トリガー等の同期が要る
+  summary:
+    columns:
+      - 読み取り
+      - 更新
+    rows:
+      - label: 正規化
+        cells:
+          - △ JOINして計算
+          - ○ 1か所だけ直す
+      - label: 非正規化
+        cells:
+          - ○ 列を読むだけ
+          - △ 同期の仕組みが要る
+    note: 全か無かではなく、読み取りの多い列だけ部分的に非正規化する
+tips:
+  - 非正規化する前に、まず索引やクエリの見直しで読み取りが足りるか実測してから決める
+  - 重複列を持たせたら、明細と合計が食い違う行を定期的に数える検査クエリも一緒に用意する
+  - 更新頻度の高い列は非正規化の対象から外し、確定後に変わらない値から選ぶ
 ---
 
 ## 概要

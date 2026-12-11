@@ -15,6 +15,79 @@ operationSteps:
     note: "null や undefined の可能性があれば、確認が要る"
   - label: "バグを早く見つける"
     note: "実行前に、問題を、検出できる"
+visual:
+  kind: grid
+  question: strictを有効にすると、どのコードがエラーになる?
+  legend:
+    - key: 'on'
+      label: 有効
+      tone: green
+      mark: 有
+    - key: err
+      label: エラーになる
+      tone: pink
+      mark: ×
+    - key: 'off'
+      label: 無効
+      tone: gray
+      mark: 無
+  rows:
+    - noImplicitAny
+    - strictNullChecks
+    - strictFunctionTypes
+    - alwaysStrict
+  cols:
+    - 検査内容
+    - 引っかかる例
+  initial:
+    - - 暗黙のanyを禁止
+      - ''
+    - - nullの代入を制限
+      - ''
+    - - 関数の引数を厳密に
+      - ''
+    - - '"use strict"を付与'
+      - ''
+  steps:
+    - short: 有効化
+      cells:
+        0,0: 'on'
+        1,0: 'on'
+        2,0: 'on'
+        3,0: 'on'
+      verdict: 'tsconfig.jsonの"strict": trueで検査群をまとめて有効にする'
+    - short: 一括有効
+      focus:
+        - 0,0
+        - 1,0
+        - 2,0
+        - 3,0
+      verdict: ○ 4つの検査が一度に有効になり、個別に並べなくてよい
+    - short: 暗黙any
+      cells:
+        0,1: err
+      values:
+        0,1: 型注釈なしの引数
+      verdict: × 型が決まらない暗黙のanyはエラーになる
+    - short: null厳格
+      cells:
+        1,1: err
+      values:
+        1,1: value.length (nullかも)
+      verdict: × string|nullのlengthは、null確認なしではエラーになる
+    - short: 早く見つける
+      cells:
+        2,1: err
+        3,1: 'on'
+      values:
+        2,1: 引数の型違い
+        3,1: 出力JSに付与
+      verdict: ○ 実行前に問題を検出できる。ただし実行時の安全性までは保証しない
+  summary: strictは厳格な検査の一括スイッチ。型の抜けをコンパイル時に見つける。
+tips:
+  - 既存プロジェクトへ後から入れる場合は、noImplicitAnyだけ先に有効化するなど段階的に進めるとよい
+  - strictでもasやanyを多用すると型安全性は失われるので、キャストの箇所を洗い出して減らすとよい
+  - 有効化で大量にエラーが出たら、自分のコードか依存ライブラリの型定義との不整合かを切り分けるとよい
 ---
 
 ## 概要

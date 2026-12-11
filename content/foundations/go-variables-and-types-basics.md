@@ -15,6 +15,66 @@ operationSteps:
     note: "静的型付けなので、型の変換は明示する"
   - label: "使わない変数はエラー"
     note: "宣言したのに使わない変数は、コンパイルエラーになる"
+visual:
+  kind: trace
+  question: var count int とだけ書くと、count には何が入る?
+  language: go
+  code: |-
+    var score int = 100
+    count := 10
+    message := "Hello"
+
+    var hp int
+    var name string
+    var active bool
+    fmt.Println(hp, name, active)
+
+    // score = "100"  // 型が合わずエラー
+    // unused := 1    // 使わない変数はエラー
+  vars:
+    - id: score
+      label: score
+    - id: count
+      label: count
+    - id: hp
+      label: hp
+    - id: name
+      label: name
+    - id: active
+      label: active
+  panes:
+    - vars
+    - output
+  steps:
+    - short: varで宣言
+      line: 1
+      set:
+        score: 100 (int)
+      verdict: var score int = 100 と、型を明示して宣言できる
+    - short: ':=で短く'
+      line: 2
+      set:
+        count: 10 (int)
+      verdict: count := 10 は型推論つきの短縮宣言。関数の中でのみ使える
+    - short: ゼロ値
+      line: 8
+      set:
+        hp: '0'
+        name: '""'
+        active: 'false'
+      output: 0  false
+      verdict: ○ 初期化しなくてもゼロ値が入る。int は 0、string は空、bool は false
+    - short: 型違いはエラー
+      line: 10
+      verdict: × score = "100" は int に文字列を入れるのでコンパイルエラーになる
+    - short: 未使用はエラー
+      line: 11
+      verdict: × 宣言したのに使わない変数もコンパイルエラー。消し忘れにすぐ気づける
+  summary: Go は静的型付けで、:= による型推論を多用する。未初期化でもゼロ値が入り、型違いと未使用変数はコンパイルエラー。
+tips:
+  - パッケージレベルでは := が使えないので、関数の外では var で書いているか確かめる
+  - 既存の変数へ := を使うと新しい変数を作ることがあるので、外側の変数が更新されるか確かめる
+  - ゼロ値のまま使ってよいか迷う変数は、宣言と同時に初期値を書いて意図を示すとよい
 ---
 
 ## 概要

@@ -14,6 +14,88 @@ operationSteps:
     note: "頂点の間の、ピクセルへ、値が補間される"
   - label: "フラグメントシェーダーで受け取る"
     note: "ピクセルごとの、補間された値を使う"
+visual:
+  kind: compare
+  question: 同じ色の値を、UniformとVaryingで渡すと何が違う?
+  columns:
+    - id: uni
+      label: Uniform
+      tag: 全体で一定
+      tone: blue
+      units:
+        count: 9
+        cols: 3
+        label: ピクセルごとの値
+    - id: vary
+      label: Varying
+      tag: 補間される
+      tone: amber
+      units:
+        count: 9
+        cols: 3
+        label: ピクセルごとの値
+  steps:
+    - short: 渡し方2つ
+      cells:
+        uni:
+          lit: 0
+          text: CPUから1回設定
+        vary:
+          lit: 0
+          text: 頂点ごとに出力
+      verdict: 値の経路はUniformとVaryingの2つある
+    - short: Uniformは一定
+      cells:
+        uni:
+          lit: 9
+          order: all
+          text: 全ピクセルで同じ値
+          note: '例: 基本色'
+        vary:
+          lit: 0
+          text: まだ頂点だけ
+      verdict: Uniformは1回の描画の間、すべての頂点・ピクセルで同じ値
+    - short: 頂点で出力
+      cells:
+        uni:
+          lit: 9
+          order: all
+          text: 全ピクセルで同じ値
+        vary:
+          lit: 3
+          order: row
+          text: 3頂点が別の値を持つ
+          note: '例: UVや色'
+      verdict: Varyingは頂点シェーダーが頂点ごとの値を出力する
+    - short: 補間される
+      cells:
+        uni:
+          lit: 9
+          order: all
+          text: 全ピクセルで同じ値
+        vary:
+          lit: 9
+          order: diagonal
+          text: 間がなめらかにつながる
+      verdict: ラスタライズで頂点の間のピクセルへ値が補間される
+    - short: 受け取る
+      cells:
+        uni:
+          lit: 9
+          order: all
+          mark: good
+          text: どこでも同じ
+        vary:
+          lit: 9
+          order: diagonal
+          mark: good
+          text: ピクセルごとに違う
+      verdict: ○ 一定ならUniform、場所で変えたいならVaryingと使い分ける
+  summary: Uniformは描画全体で一定、Varyingは頂点の値が補間されてピクセルごとに変わる。
+tips:
+  - IDのように補間されると壊れる値は、Varyingで渡さないようにする
+  - 頂点ごとに変えたい値はUniformでは渡せないので、Attribute側で渡すとよい
+  - HLSLやWGSLでは名前が違っても、定数バッファと補間される出力という概念で読み替えるとよい
 ---
 
 ## 概要

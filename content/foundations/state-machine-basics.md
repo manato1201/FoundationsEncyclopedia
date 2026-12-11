@@ -4,6 +4,108 @@ category: Framework
 subcategory: ゲームエンジン基盤
 masteryBadge: done
 summary: 「今どの状態にあるか」を明確にし、状態ごとに許された遷移だけを行えるようにする設計手法。
+operationSteps:
+  - label: 状態を定義する
+    note: Idle・Walk・Jumpなど、取りうる状態を明確にする
+  - label: 遷移の条件を決める
+    note: どの条件で、どの状態へ移るかをあらかじめ定義する
+  - label: 入力で遷移する
+    note: 移動入力やジャンプ入力で、許された遷移だけを行う
+  - label: 定義外の遷移は起きない
+    note: Jumpから直接Attackのような、定義していない移り方はできない
+  - label: 増えたら階層化する
+    note: 状態が増えたらサブステートマシンに分けて把握しやすくする
+visual:
+  kind: graph
+  question: 空中で攻撃ボタンを押しても、なぜ攻撃が出ないことがある?
+  legend:
+    - key: cur
+      label: 現在の状態
+      tone: green
+      mark: 今
+    - key: idle
+      label: 待機
+      tone: gray
+      mark: 待
+    - key: walk
+      label: 歩行
+      tone: blue
+      mark: 歩
+    - key: jump
+      label: 跳躍
+      tone: amber
+      mark: 跳
+  directed: true
+  nodes:
+    - id: idle
+      label: Idle
+      x: 15
+      'y': 50
+    - id: walk
+      label: Walk
+      x: 50
+      'y': 50
+    - id: jump
+      label: Jump
+      x: 85
+      'y': 50
+  edges:
+    - from: idle
+      to: walk
+      hidden: true
+    - from: walk
+      to: idle
+      hidden: true
+    - from: walk
+      to: jump
+      hidden: true
+    - from: jump
+      to: idle
+      hidden: true
+    - from: idle
+      to: jump
+      hidden: true
+  steps:
+    - short: 状態を定義
+      nodes:
+        idle: cur
+        walk: walk
+        jump: jump
+      focus:
+        - idle
+      verdict: Idle・Walk・Jumpの3状態を定義し、現在はIdle
+    - short: 遷移を決める
+      edges:
+        idle>walk: walk
+        walk>idle: idle
+        walk>jump: jump
+        jump>idle: idle
+        idle>jump: jump
+      verdict: 移動入力でWalk、ジャンプ入力でJump、着地でIdleへ、と条件を決める
+    - short: 入力で遷移
+      nodes:
+        idle: idle
+        walk: cur
+      focus:
+        - walk
+      verdict: ○ 移動入力でIdleからWalkへ移った。現在の状態は1つだけ
+    - short: 定義外は不可
+      nodes:
+        walk: walk
+        jump: cur
+      focus:
+        - jump
+      verdict: × JumpからAttackへの遷移は定義していないので、空中攻撃は起きない
+    - short: 階層化
+      nodes:
+        jump: jump
+        idle: cur
+      verdict: 着地でIdleへ戻る。状態が増えたらサブステートマシンに分ける
+  summary: 状態と遷移を明示すれば、許された移り方だけが起きる。if文の羅列より、遷移の全体像を把握しやすい。
+tips:
+  - if文の羅列で遷移が追えなくなったら、状態と遷移を図に書き出して定義外の移り方がないか確かめるとよい
+  - 遷移の最中に別の条件が満たされると二重遷移になるので、遷移中は受け付けないか優先順位を決めるとよい
+  - 状態が増えたら関連するものをサブステートマシンにまとめると、組み合わせを把握しやすくなる
 ---
 
 ## 概要

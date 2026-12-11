@@ -15,6 +15,101 @@ operationSteps:
     note: "メッシュ・コリジョン・ライトなどを、組み合わせる"
   - label: "Blueprintで振る舞いを書く"
     note: "イベントグラフで、Actorの動きを作る"
+visual:
+  items:
+    - id: actor
+      label: BP_Door(Actor)
+      note: ワールドに置ける入れ物
+    - hidden: true
+      id: root
+      label: SceneComponent
+      parent: actor
+      tag: ROOT
+    - hidden: true
+      id: mesh
+      label: StaticMeshComponent
+      note: ドアの見た目
+      parent: root
+    - hidden: true
+      id: collision
+      label: BoxCollision
+      note: 当たり判定
+      parent: root
+    - hidden: true
+      id: light
+      label: PointLight
+      note: 上のランプ
+      parent: root
+    - hidden: true
+      id: graph
+      label: イベントグラフ
+      note: 開く動き
+      parent: actor
+  kind: tree
+  legend:
+    - key: root
+      label: ルート(位置の基準)
+      mark: 根
+      tone: amber
+    - key: part
+      label: 部品
+      mark: 部
+      tone: blue
+    - key: logic
+      label: 振る舞い
+      mark: 動
+      tone: green
+  mode: tree
+  question: Actorを動かすと、付けた部品はどうなる?
+  steps:
+    - reveal:
+        - actor
+      short: 配置
+      values:
+        actor: (0, 0, 0)
+      verdict: Actorは位置・回転・スケールを持つ入れ物で、まだ見た目はない
+    - reveal:
+        - mesh
+        - collision
+      short: 部品追加
+      state:
+        collision: part
+        mesh: part
+      values:
+        collision: (0, 0, 100)
+        mesh: (0, 0, 100)
+      verdict: メッシュと当たり判定を付けると、見えて当たるドアになる
+    - focus:
+        - root
+      reveal:
+        - root
+      short: ルート決定
+      state:
+        root: root
+      verdict: ルートがActorの位置の基準で、子は相対位置で追従する
+    - reveal:
+        - light
+      short: 組み合わせ
+      state:
+        light: part
+      values:
+        actor: (500, 0, 0)
+      verdict: ○ Actorを500動かすと、メッシュも判定もライトも一緒に付いてくる
+    - reveal:
+        - graph
+      run:
+        - graph
+        - mesh
+      short: 振る舞い
+      state:
+        graph: logic
+      verdict: ○ イベントグラフがメッシュを回すと、ドアが開く動きになる
+  summary: Actor=入れ物、Component=部品。ルートを基準に子が追従するので、部品の組み合わせで機能を作る。
+  valueLabel: 相対位置
+tips:
+  - 部品を増やす前に、その機能は別Actorに分けたほうが再利用しやすくないか確かめるとよい
+  - 意図しない位置に追従したら、ルートと親子関係と相対座標を最初に確かめる
+  - CharacterやPawnで足りるなら素のActorから作らず、既存クラスの機能を使うとよい
 ---
 
 ## 概要

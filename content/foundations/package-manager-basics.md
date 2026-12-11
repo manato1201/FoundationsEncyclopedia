@@ -23,6 +23,106 @@ quiz:
       - "apt autoremove"
     answer: 0
     explanation: "updateは一覧の更新、upgradeは入っているものの更新。"
+visual:
+  items:
+    - id: catalog
+      label: パッケージ一覧
+    - id: git
+      label: git
+    - id: lib1
+      label: 依存ライブラリA
+    - id: lib2
+      label: 依存ライブラリB
+    - id: oldpkg
+      label: 古い版のパッケージ
+  kind: zones
+  legend:
+    - key: catalog
+      label: 一覧の情報
+      mark: 覧
+      tone: gray
+    - key: wanted
+      label: 入れたいもの
+      mark: 主
+      tone: blue
+    - key: dep
+      label: 依存パッケージ
+      mark: 依
+      tone: cyan
+    - key: installed
+      label: インストール済み
+      mark: ○
+      tone: green
+    - key: old
+      label: 古い版・不要
+      mark: △
+      tone: amber
+  question: apt install git のとき、git 以外に何が入ってくる?
+  steps:
+    - place:
+        catalog: list
+        git: repo
+        lib1: repo
+        lib2: repo
+        oldpkg: system
+      short: 一覧更新
+      state:
+        catalog: catalog
+        git: wanted
+        lib1: dep
+        lib2: dep
+        oldpkg: old
+      verdict: apt update で入手できるものの最新情報を手元へ取り込む
+      zoneFocus:
+        - list
+    - highlight:
+        - git
+      short: 探す
+      verdict: apt search git で、目的のパッケージが一覧にあるか探す
+      zoneFocus:
+        - repo
+    - highlight:
+        - git
+        - lib1
+        - lib2
+      place:
+        git: system
+        lib1: system
+        lib2: system
+      short: インストール
+      state:
+        git: installed
+        lib1: installed
+        lib2: installed
+      verdict: ○ apt install git で、依存する2つもまとめて入る
+      zoneFocus:
+        - system
+    - highlight:
+        - oldpkg
+      short: 更新
+      state:
+        oldpkg: installed
+      verdict: apt upgrade で、入っているものを新しい版へ上げる
+    - place:
+        lib2: null
+        oldpkg: null
+      short: 削除
+      verdict: apt remove で消し、使わなくなった依存は autoremove で整理する
+  summary: パッケージマネージャーは入手・更新・削除を依存関係ごと管理する。update は一覧の更新、upgrade は入っているものの更新。
+  zones:
+    - id: repo
+      label: リポジトリ
+      note: 公式の配布元
+    - id: list
+      label: 手元の一覧
+      note: apt update で更新
+    - id: system
+      label: このマシン
+      note: sudo が必要
+tips:
+  - install で見つからないときは、まず apt update をして一覧を新しくするとよい
+  - sudo を付ける前に、入れるパッケージ名と出所が公式か確かめるとよい
+  - 削除のあとは autoremove を実行して、残った依存を整理するとよい
 ---
 
 ## 概要

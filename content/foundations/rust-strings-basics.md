@@ -15,6 +15,97 @@ operationSteps:
     note: "&str から String は to_string()、String から &str は & で借りる"
   - label: "文字単位で扱う"
     note: "chars() で、文字ごとに、取り出す"
+visual:
+  kind: zones
+  question: String と &str では、文字列の持ち主は誰になる?
+  legend:
+    - key: owned
+      label: String(所有する)
+      tone: green
+      mark: 所有
+    - key: borrow
+      label: '&str(借用)'
+      tone: amber
+      mark: 借
+    - key: literal
+      label: リテラル(&str)
+      tone: blue
+      mark: 文
+    - key: chars
+      label: chars()の1文字
+      tone: violet
+      mark: 字
+  zones:
+    - id: heap
+      label: ヒープ(String)
+      note: 伸び縮みできる。持ち主がいる
+    - id: borrowed
+      label: 借用(&str)
+      note: 持ち主は別。読むだけ
+    - id: program
+      label: プログラム埋め込み
+      note: 文字列リテラルの置き場
+  items:
+    - id: owned
+      label: owned
+    - id: s2
+      label: '"Hello"'
+    - id: view
+      label: '&owned'
+    - id: ch
+      label: こ
+  steps:
+    - short: 2つの型
+      place:
+        owned: heap
+        s2: program
+      state:
+        owned: owned
+        s2: literal
+      highlight:
+        - owned
+        - s2
+      verdict: Stringは所有権を持つ型、&strは借用した文字列スライス。別の型として区別される
+    - short: リテラルは&str
+      highlight:
+        - s2
+      zoneFocus:
+        - program
+      verdict: '"Hello" というリテラルは &str。プログラムに埋め込まれたデータへの借用'
+    - short: Stringは伸びる
+      highlight:
+        - owned
+      zoneFocus:
+        - heap
+      callout:
+        value: '"Hello, World!"'
+        label: push_str後
+      verdict: ○ mutなStringは push_str(", World!") で伸ばせる。&strにはできない
+    - short: 相互に変換
+      place:
+        view: borrowed
+      state:
+        view: borrow
+      highlight:
+        - view
+        - owned
+      verdict: Stringから&strは & で借りるだけ。逆は to_string() で明示的に作る
+    - short: 文字単位
+      place:
+        ch: borrowed
+      state:
+        ch: chars
+      highlight:
+        - ch
+      callout:
+        value: 5文字 / 15バイト
+        label: 「こんにちは」
+      verdict: ○ s[0] では取れない。chars() で1文字ずつ取り出し、数えると5文字
+  summary: Stringは所有して伸び縮みし、&strは借用して読むだけ。引数は &str が柔軟。文字単位は chars() で扱う。
+tips:
+  - 関数の引数は &str にすると、Stringもリテラルも同じ関数で受け取れる。
+  - 文字数を数えるときは len() ではなく chars().count() で確かめるとよい。
+  - '&strからStringを作る変換はコピーが起きるので、必要な場所だけで行うとよい。'
 ---
 
 ## 概要

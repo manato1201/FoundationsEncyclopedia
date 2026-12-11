@@ -15,6 +15,83 @@ operationSteps:
     note: "ターゲットを動かすと、追従するかを確かめる"
   - label: "ウェイトで影響を調整する"
     note: "複数のターゲットがあるときは、影響の割合を調整する"
+visual:
+  kind: graph
+  question: ターゲットを動かすと、追従する側はどうなる?
+  directed: true
+  legend:
+    - key: target
+      label: ターゲット
+      tone: amber
+      mark: T
+    - key: follower
+      label: 追従側
+      tone: cyan
+      mark: F
+    - key: goal
+      label: 移動先
+      tone: gray
+      mark: →
+  nodes:
+    - id: t1
+      label: 手
+      x: 20
+      'y': 30
+    - id: f1
+      label: 剣
+      x: 20
+      'y': 70
+    - id: t2
+      label: 手'
+      x: 75
+      'y': 30
+      hidden: true
+    - id: f2
+      label: 剣'
+      x: 75
+      'y': 70
+      hidden: true
+  edges:
+    - from: t1
+      to: f1
+    - from: t2
+      to: f2
+      hidden: true
+  steps:
+    - short: 役割を決める
+      nodes:
+        t1: target
+        f1: follower
+      notes:
+        t1: 位置(0,10)
+        f1: 位置(0,8)
+      verdict: 手をターゲット、剣を追従側に決める
+    - short: 種類を選ぶ
+      focus:
+        - f1
+      verdict: 位置と回転の両方を追うParent Constraintを選ぶ
+    - short: 順に選ぶ
+      focus:
+        - t1
+        - f1
+      verdict: ターゲットの手→剣の順に選んで作る。順序を逆にすると主従が入れ替わる
+    - short: 動かして確認
+      nodes:
+        t2: goal
+        f2: goal
+      notes:
+        t2: 位置(50,30)
+        f2: 位置(50,28)
+      verdict: 手を右上へ動かすと、剣も同じだけ付いてくる
+    - short: ウェイト調整
+      notes:
+        f1: 手0.5/腰0.5
+      verdict: ○ ターゲットを2つにし重みを半々にすると、剣は中間の姿勢を取る
+  summary: コンストレイントは親子でなく接続による追従。種類と重みで追い方を調整できる。
+tips:
+  - 選択の順序で主従が決まるので、ターゲットを先に選んでから実行する
+  - AimとOrientを重ねると回転が競合しやすいので、回転の担当を1つに絞る
+  - 追従側を直接キーで動かしても上書きされるので、重み自体をアニメーションさせる
 ---
 
 ## 概要

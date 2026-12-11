@@ -14,6 +14,159 @@ operationSteps:
     note: "レポートで、テストされていない箇所を見つける"
   - label: "数値だけで判断しない"
     note: "割合が高くても、内容の確認が足りない場合がある。重要な箇所を重視する"
+visual:
+  kind: grid
+  question: カバレッジ80%は、どこまで確かめたことになる?
+  legend:
+    - key: hit
+      label: 実行された行
+      tone: green
+      mark: 済
+    - key: miss
+      label: 実行されていない行
+      tone: pink
+      mark: 未
+    - key: noassert
+      label: 実行だけ・検証なし
+      tone: amber
+      mark: △
+  rows:
+    - 検索
+    - 並び替え
+    - 絞り込み
+    - 表示
+  cols:
+    - '1'
+    - '2'
+    - '3'
+    - '4'
+    - '5'
+    - '6'
+    - '7'
+    - '8'
+    - '9'
+    - '10'
+  rowLabel: 関数
+  colLabel: 行
+  initial:
+    - - ''
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+    - - ''
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+    - - ''
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+    - - ''
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+  steps:
+    - short: テストを実行
+      cells:
+        0,0: hit
+        0,1: hit
+        0,2: hit
+        0,3: hit
+        0,4: hit
+        0,5: hit
+        0,6: hit
+        0,7: hit
+        0,8: hit
+        0,9: hit
+        1,0: hit
+        1,1: hit
+        1,2: hit
+        1,3: hit
+        1,4: hit
+        1,5: hit
+        1,6: hit
+        1,7: hit
+      verdict: 計測を有効にしてテストを実行する。検索と並び替えが動いた
+    - short: 実行行を記録
+      cells:
+        2,0: hit
+        2,1: hit
+        2,2: hit
+        2,3: hit
+        2,4: hit
+        2,5: hit
+        2,6: hit
+        2,7: hit
+        2,8: hit
+        3,0: hit
+        3,1: hit
+        3,2: hit
+        3,3: hit
+        3,4: hit
+      verdict: どの行・分岐が実行されたかを記録する
+    - short: 割合を求める
+      cells:
+        1,8: miss
+        1,9: miss
+        2,9: miss
+        3,5: miss
+        3,6: miss
+        3,7: miss
+        3,8: miss
+        3,9: miss
+      callout:
+        value: 32/40 = 80%
+        label: 行カバレッジ
+      verdict: ○ 全40行中32行が実行され80%。ただし網羅範囲の数値でしかない
+    - short: 未実行を探す
+      focus:
+        - 3,5
+        - 3,9
+      verdict: レポートで表示関数の後半など、テストされていない箇所を見つける
+    - short: 数値で判断しない
+      cells:
+        0,0: noassert
+        0,1: noassert
+        0,2: noassert
+        0,3: noassert
+        0,4: noassert
+        0,5: noassert
+        0,6: noassert
+        0,7: noassert
+        0,8: noassert
+        0,9: noassert
+      focus:
+        - 0,0
+      verdict: △ expectのないテストは実行されてもバグを検出できない。100%でも品質は別
+  summary: カバレッジは実行された割合であり、検証の質ではない。薄い箇所を見つける手がかりとして使う。
+tips:
+  - 数値目標を追う前に、expectのないテストが混ざっていないか確かめるとよい
+  - 未実行の箇所は、重要な処理かどうかで優先順位を付け、防御的なコードは後回しにする
+  - 分岐カバレッジも見ると、ifの片側だけ通っている箇所に気づける
 ---
 
 ## 概要

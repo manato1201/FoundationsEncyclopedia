@@ -15,6 +15,58 @@ operationSteps:
     note: "null のときの、既定の値を指定する"
   - label: "コンパイル時に検出される"
     note: "null の可能性があるまま使うと、エラーになる"
+visual:
+  code: |-
+    var name: String = "Player"
+    var nickname: String? = null
+    val length = nickname?.length
+    val displayName = nickname ?: "名無し"
+    println(displayName)
+  kind: trace
+  language: kotlin
+  panes:
+    - vars
+    - output
+  question: nicknameがnullのとき、?.と?:を通すと表示名はどうなる?
+  steps:
+    - line: 1
+      set:
+        name: '"Player"'
+      short: 非nullが既定
+      verdict: String型のnameにはnullを入れられない
+    - line: 2
+      set:
+        nickname: 'null'
+      short: '?で許容'
+      verdict: String?と書いたnicknameだけがnullを持てる
+    - line: 3
+      set:
+        length: 'null'
+      short: '?.で安全に'
+      verdict: ○ nicknameがnullなのでlengthもnullで、例外にならない
+    - line: 4
+      set:
+        display: '"名無し"'
+      short: '?:で代わり'
+      verdict: ○ nullの代わりに「名無し」がdisplayNameに入る
+    - line: 5
+      output: 名無し
+      short: コンパイル検出
+      verdict: ○ nullの可能性を残したまま使うコードは実行前に弾かれる
+  summary: 型にnullの可否を書くことで、?.と?:の安全な扱いをコンパイル時に強制できる。
+  vars:
+    - id: name
+      label: 'name: String'
+    - id: nickname
+      label: 'nickname: String?'
+    - id: length
+      label: length
+    - id: display
+      label: displayName
+tips:
+  - '!!で黙らせる前に、?.や?:でnullの場合の値を決められないか先に考える'
+  - JavaのAPIの戻り値はプラットフォーム型になるので、境界でnullでないか確かめる
+  - '?.letの入れ子が深くなったら、早めに既定値を決めて通常の分岐に書き換えるとよい'
 ---
 
 ## 概要

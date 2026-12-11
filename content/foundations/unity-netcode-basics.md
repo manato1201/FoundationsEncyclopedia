@@ -17,6 +17,76 @@ operationSteps:
     note: "サーバーやクライアントの、関数を呼び出す"
   - label: "接続して確認する"
     note: "複数のクライアントで、同期を確かめる"
+visual:
+  actors:
+    - id: a
+      label: クライアントA
+    - id: s
+      label: サーバー(ホスト)
+    - id: b
+      label: クライアントB
+  kind: sequence
+  legend:
+    - key: auth
+      label: 権威を持つ
+      mark: 権
+      tone: green
+  messages:
+    - from: a
+      id: connect
+      label: 接続する
+      to: s
+    - from: s
+      id: spawn
+      label: NetworkObjectを生成・同期
+      to: b
+    - from: a
+      id: rpc
+      label: TakeDamageServerRpc(30)
+      to: s
+    - from: s
+      id: calc
+      label: 'hp.Value: 100 → 70'
+      to: s
+    - from: s
+      id: sync
+      label: NetworkVariable hp=70 を同期
+      to: b
+    - from: s
+      id: fx
+      label: ClientRpcで演出だけ再生
+      to: a
+  question: クライアントがダメージを与えたとき、HPの確定はどこで行われる?
+  steps:
+    - short: 役割決定
+      state:
+        s: auth
+      verdict: ホストをサーバー役に決め、信頼すべき計算はサーバー側に置く
+    - send:
+        - connect
+      short: Manager設定
+      verdict: NetworkManager が接続を受け付け、クライアントAが参加する
+    - send:
+        - spawn
+      short: Object同期
+      verdict: NetworkObject を付けた敵が、全クライアントに生成・同期される
+    - send:
+        - rpc
+        - calc
+      short: 状態同期
+      verdict: ○ ダメージは ServerRpc で依頼し、hp の確定はサーバーだけが行う(100→70)
+    - send:
+        - sync
+        - fx
+      short: RPC呼び出し
+      verdict: hp=70 は NetworkVariable で全員へ同期され、演出は ClientRpc で再生される
+    - short: 接続確認
+      verdict: 複数クライアントで hp=70 が一致するか、遅延を入れた状態でも確かめる
+  summary: 判定と状態の確定はサーバー、クライアントは依頼と演出。同期は NetworkVariable と RPC で分ける。
+tips:
+  - 当たり判定や勝敗の確定をクライアントだけで決めず、サーバー側で計算して結果だけを同期する
+  - ローカルの遅延ゼロ環境だけで試さず、遅延をシミュレートして動きのカクつきを確かめる
+  - 演出は ClientRpc、状態の確定は NetworkVariable と分けると、同期の食い違いを追いやすい
 ---
 
 ## 概要

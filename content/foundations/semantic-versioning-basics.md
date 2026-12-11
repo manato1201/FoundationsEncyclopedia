@@ -15,6 +15,117 @@ operationSteps:
     note: 既存の使い方が動かなくなる可能性がある変更
   - label: 利用者がバージョン番号から影響範囲を判断する
     note: 番号を見ただけで、更新しても安全かどうかをある程度予測できる
+visual:
+  kind: compare
+  question: 1.4.2の次は、変更の種類でどう上がる?
+  legend:
+    - key: digit
+      label: 上がる桁
+      tone: blue
+      mark: ↑
+  columns:
+    - id: patch
+      label: PATCH
+      tag: バグ修正
+      tone: green
+      units:
+        count: 3
+        cols: 3
+        label: MAJOR.MINOR.PATCH
+    - id: minor
+      label: MINOR
+      tag: 機能追加
+      tone: amber
+      units:
+        count: 3
+        cols: 3
+        label: MAJOR.MINOR.PATCH
+    - id: major
+      label: MAJOR
+      tag: 破壊的変更
+      tone: pink
+      units:
+        count: 3
+        cols: 3
+        label: MAJOR.MINOR.PATCH
+  steps:
+    - short: PATCH
+      cells:
+        patch:
+          lit: 3
+          mark: good
+          text: 1.4.2 → 1.4.3
+          note: 互換性を保つ修正
+        minor:
+          lit: 2
+          text: MINORは据え置き
+        major:
+          lit: 1
+          text: MAJORは据え置き
+      verdict: ○ バグ修正だけならPATCHを上げて1.4.3。利用者は安心して更新できる
+    - short: MINOR
+      cells:
+        patch:
+          lit: 0
+          text: PATCHは0に戻る
+        minor:
+          lit: 2
+          mark: good
+          text: 1.4.2 → 1.5.0
+          note: 互換性を保つ追加
+        major:
+          lit: 1
+          text: MAJORは据え置き
+      verdict: ○ 互換性を保った機能追加ならMINORを上げて1.5.0、下の桁は0に戻る
+    - short: MAJOR
+      cells:
+        patch:
+          lit: 0
+          text: PATCHは0に戻る
+        minor:
+          lit: 0
+          text: MINORも0に戻る
+        major:
+          lit: 1
+          mark: poor
+          text: 1.4.2 → 2.0.0
+          note: 既存の使い方が壊れうる
+      verdict: △ 破壊的変更ならMAJORを上げて2.0.0。利用者は移行の確認が要る
+    - short: 利用者の判断
+      cells:
+        patch:
+          lit: 3
+          mark: good
+          text: ^や~の範囲で更新可
+        minor:
+          lit: 2
+          mark: fair
+          text: ^なら自動更新の範囲
+        major:
+          lit: 1
+          mark: poor
+          text: 範囲外。手で確認
+      verdict: 番号を見るだけで、更新して安全かどうかをある程度予測できる
+  summary:
+    columns:
+      - PATCH
+      - MINOR
+      - MAJOR
+    rows:
+      - label: 変更
+        cells:
+          - バグ修正
+          - 機能追加
+          - 破壊的変更
+      - label: 互換性
+        cells:
+          - ○ 保つ
+          - ○ 保つ
+          - × 壊れうる
+tips:
+  - 作者が規約を守るとは限らないので、ロックファイルで実際のバージョンを固定しておくとよい。
+  - ^はMAJORが変わらない範囲、~はMINORが変わらない範囲と、記号の違いを確かめてから書くとよい。
+  - 0.x.x系はMINOR更新でも破壊的変更が入りうるので、更新前に変更履歴を確かめるとよい。
 ---
 
 ## 概要

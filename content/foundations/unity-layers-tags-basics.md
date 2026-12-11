@@ -14,6 +14,99 @@ operationSteps:
     note: 物理の設定で、どのレイヤーどうしが衝突するかを決める
   - label: スクリプトで使う
     note: CompareTagでタグを判定し、LayerMaskでRaycastの対象を絞る
+visual:
+  kind: grid
+  question: 弾は敵に当たってほしいが、味方には当たってほしくない。どう分ける?
+  legend:
+    - key: tag
+      label: タグ(何者か)
+      tone: blue
+      mark: 札
+    - key: layer
+      label: レイヤー(扱い)
+      tone: violet
+      mark: 層
+    - key: hit
+      label: 衝突する
+      tone: green
+      mark: ○
+    - key: pass
+      label: すり抜ける
+      tone: gray
+      mark: ×
+  rows:
+    - プレイヤー
+    - 敵
+    - 壁
+    - 弾
+  cols:
+    - タグ
+    - レイヤー
+    - 敵と衝突
+    - 味方と衝突
+  rowLabel: オブジェクト
+  steps:
+    - short: 目的を決める
+      values:
+        0,0: '?'
+        1,0: '?'
+        2,0: '?'
+        3,0: '?'
+      verdict: 見分けたいのか、衝突や描画の扱いを変えたいのかを分ける
+    - short: タグを付ける
+      cells:
+        0,0: tag
+        1,0: tag
+        2,0: tag
+        3,0: tag
+      values:
+        0,0: Player
+        1,0: Enemy
+        2,0: Wall
+        3,0: Bullet
+      focus:
+        - 0,0
+        - 1,0
+      verdict: タグは名札。CompareTag("Player")で何者かを判定する
+    - short: レイヤーに入れる
+      cells:
+        0,1: layer
+        1,1: layer
+        2,1: layer
+        3,1: layer
+      values:
+        0,1: Player層
+        1,1: Enemy層
+        2,1: Wall層
+        3,1: Bullet層
+      focus:
+        - 3,1
+      verdict: レイヤーは扱いのグループ。弾はBullet層に入れる
+    - short: 衝突を設定
+      cells:
+        3,2: hit
+        3,3: pass
+        0,2: hit
+        1,3: pass
+      values:
+        3,2: ○ 当たる
+        3,3: × 抜ける
+        0,2: ○ 当たる
+        1,3: × 抜ける
+      focus:
+        - 3,2
+        - 3,3
+      verdict: ○ 衝突マトリクスでBullet×Enemyは○、Bullet×Playerは×にする
+    - short: スクリプトで使う
+      focus:
+        - 0,0
+        - 3,1
+      verdict: ○ CompareTagで判定し、LayerMaskでRaycastの対象を絞る。役割が分かれている
+  summary: タグは「何者か」の名札、レイヤーは「どう扱うか」のグループ。どちらも1オブジェクトに1つだけ。
+tips:
+  - ぶつからないときは、Physicsの衝突マトリクスでそのレイヤー同士が有効か確かめる
+  - タグ判定は==ではなくCompareTagを使うと、安全で効率もよい
+  - 存在しないタグ名を指定するとエラーになるので、名前の綴りをプロジェクト設定で確かめる
 ---
 
 ## 概要

@@ -23,6 +23,109 @@ quiz:
       - "何もしない"
     answer: 0
     explanation: "資料を検索して渡せば、更新もすぐ反映できる。"
+visual:
+  columns:
+    - id: rag
+      label: RAG
+      tag: 検索して渡す
+      tone: green
+      units:
+        cols: 4
+        count: 12
+        label: 資料の断片
+    - id: ft
+      label: ファインチューニング
+      tag: 追加学習
+      tone: violet
+      units:
+        cols: 4
+        count: 12
+        label: 学習の例
+  kind: compare
+  question: 最新の社内資料で答えさせたいとき、どちらが向く?
+  steps:
+    - cells:
+        ft:
+          lit: 6
+          order: row
+          text: 形式・話し方を変えたい
+        rag:
+          lit: 6
+          order: row
+          text: 知識・最新情報を使いたい
+      short: 目的を分ける
+      verdict: まず「知識がほしい」のか「出力の傾向を変えたい」のかを分ける
+    - cells:
+        ft:
+          lit: 6
+          mark: fair
+          order: row
+          text: 覚えさせても正確に思い出すとは限らない
+        rag:
+          lit: 12
+          mark: good
+          order: all
+          text: 資料を検索して渡す。更新がすぐ反映
+      short: 知識ならRAG
+      verdict: ○ 社内の最新資料に基づく回答は、まずRAGを検討する
+    - cells:
+        ft:
+          lit: 12
+          mark: good
+          order: all
+          text: 例で追加学習し、出力の傾向を変える
+        rag:
+          lit: 6
+          mark: fair
+          order: row
+          text: 指示で寄せられるが傾向までは変わりにくい
+      short: 形式なら学習
+      verdict: ○ 口調や形式をそろえたいときはファインチューニングが候補になる
+    - cells:
+        ft:
+          lit: 8
+          order: row
+          text: 学習データと計算が要る。更新は再学習
+        rag:
+          lit: 8
+          order: row
+          text: 検索の仕組みが要る
+      short: 費用と手間
+      verdict: △ どちらもタダではない。資料更新の頻度と見積りで比べる
+    - cells:
+        ft:
+          lit: 12
+          mark: good
+          order: all
+          text: 形式は学習でそろえる
+        rag:
+          lit: 12
+          mark: good
+          order: all
+          text: 根拠は検索で渡す
+      short: 組み合わせ
+      verdict: ○ 目的が両方あるなら併用もできる。役割を分けるのが要点
+  summary:
+    columns:
+      - RAG
+      - ファインチューニング
+    rows:
+      - cells:
+          - 資料に基づく回答・最新情報
+          - 形式・口調・作業への適応
+        label: 得意
+      - cells:
+          - 検索対象の更新で反映
+          - 再学習が必要
+        label: 更新
+      - cells:
+          - 検索の仕組み
+          - 学習データと計算
+        label: 必要なもの
+tips:
+  - 事実の正確さが要る用途では、学習で覚えさせる前に根拠を渡す方法を先に試すとよい。
+  - 学習データを使う前に、誤りや偏りが混ざっていないかを抽出して確かめる。
+  - 資料の更新頻度が高いほど再学習の手間が効くので、頻度を数えてから選ぶとよい。
 ---
 
 ## 概要

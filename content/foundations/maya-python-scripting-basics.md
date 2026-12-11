@@ -17,6 +17,76 @@ operationSteps:
     note: "`cmds.ls(selection=True)` で、選択中のものを取得する"
   - label: "処理をまとめて自動化する"
     note: "関数にして、繰り返し使う"
+visual:
+  kind: trace
+  language: python
+  question: 選択したものは、どう複製される?
+  code: |-
+    import maya.cmds as cmds
+
+    selected = cmds.ls(selection=True)
+    for obj in selected:
+        cmds.duplicate(obj, name=f"{obj}_copy")
+
+    cube = cmds.polyCube(width=2, height=2, depth=2)[0]
+    cmds.move(0, 5, 0, cube)
+    print(cmds.getAttr(cube + ".translateY"))
+  panes:
+    - vars
+    - output
+  steps:
+    - short: Pythonタブ
+      line: 1
+      set:
+        タブ: Python
+      verdict: スクリプトエディタでPythonのタブを選ぶ
+    - short: cmds読込
+      line: 1
+      set:
+        cmds: maya.cmds
+      verdict: ○ importでコマンドを使えるようにする
+    - short: オブジェクト作成
+      line: 7
+      set:
+        cube: pCube1
+      verdict: polyCubeで一辺2の立方体pCube1を作る
+    - short: 属性の読み書き
+      line: 8
+      set:
+        cube.translateY: '5'
+      verdict: moveで高さを5へ変え、getAttrで読み戻せる
+    - short: 選択を扱う
+      line: 3
+      set:
+        selected: '[''pCube1'']'
+      verdict: ls(selection=True)で選択中の名前一覧が取れる
+    - short: 自動化
+      line: 5
+      set:
+        obj: pCube1
+        複製: pCube1_copy
+      output: '5.0'
+      verdict: ○ 関数にまとめれば、選択の複製を繰り返し使える
+  summary: maya.cmdsはMELと同等の操作をPythonの文法で書けるAPIで、選択取得と属性の読み書きが基本になる。
+  vars:
+    - id: タブ
+      label: タブ
+    - id: cmds
+      label: cmds
+    - id: cube
+      label: cube
+    - id: cube.translateY
+      label: cube.translateY
+    - id: selected
+      label: selected
+    - id: obj
+      label: obj
+    - id: 複製
+      label: 複製
+tips:
+  - 選択が空のまま実行しないよう、lsの結果を先に表示して確かめるとよい
+  - 反映されないときはrefreshの呼び忘れと、選択取得のタイミングを疑うとよい
+  - 古いスクリプトは内蔵Pythonの版の違いで構文エラーになるため、版を確かめてから使うとよい
 ---
 
 ## 概要

@@ -15,6 +15,109 @@ operationSteps:
     note: "`${name}さん` のように、値を埋め込む"
   - label: "サロゲートペアに注意する"
     note: "絵文字などは、1文字でも、length が2になる場合がある"
+visual:
+  kind: grid
+  question: name[0]を取り出したり書き換えたりすると、どうなる?
+  legend:
+    - key: char
+      label: 1文字の文字列
+      tone: blue
+      mark: 字
+    - key: changed
+      label: 書き換え後
+      tone: green
+      mark: 新
+    - key: surrogate
+      label: 2単位分
+      tone: pink
+      mark: '2'
+  rows:
+    - name
+    - chars
+    - modified
+    - 絵文字
+  cols:
+    - '0'
+    - '1'
+    - '2'
+    - '3'
+    - '4'
+    - '5'
+  initial:
+    - - P
+      - l
+      - a
+      - 'y'
+      - e
+      - r
+    - - ''
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+    - - ''
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+    - - ''
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+  steps:
+    - short: char型なし
+      cells:
+        0,0: char
+        0,1: char
+        0,2: char
+        0,3: char
+        0,4: char
+        0,5: char
+      verdict: 1文字も長さ1の文字列で、専用のchar型はない
+    - short: 1文字取得
+      focus:
+        - 0,0
+      verdict: ○ name[0]は"P"というstring型で取り出せる
+    - short: 不変
+      cells:
+        1,0: changed
+        1,1: changed
+        1,2: changed
+        1,3: changed
+        1,4: changed
+        1,5: changed
+      values:
+        1,0: X
+        1,1: l
+        1,2: a
+        1,3: 'y'
+        1,4: e
+        1,5: r
+        2,0: Xlayer
+      verdict: △ 直接書き換えは効かず、配列に分けてjoinした"Xlayer"が新しい文字列になる
+    - short: 組み立て
+      cells:
+        2,1: changed
+      values:
+        2,1: Aliceさんのスコアは90点です
+      verdict: ○ テンプレートリテラルで値を埋め込んで組み立てられる
+    - short: サロゲート
+      cells:
+        3,0: surrogate
+        3,1: surrogate
+      values:
+        3,0: 絵文字
+        3,1: length=2
+      verdict: × 絵文字は見た目1文字でもlengthが2になる場合がある
+  summary: 1文字も文字列で、文字列自体は不変。lengthは見た目の文字数とずれることがある。
+tips:
+  - 文字列を書き換えたつもりで変わっていないときは、splitしてjoinするなど新しい文字列を作る形に直すとよい
+  - 文字数を数える場面では絵文字でlengthが2になる場合を想定し、見た目の文字数と一致するか確かめる
+  - 連結が増えて読みにくくなったら、テンプレートリテラルで値を埋め込む形に寄せるとよい
 ---
 
 ## 概要

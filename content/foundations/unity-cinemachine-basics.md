@@ -14,6 +14,108 @@ operationSteps:
     note: メインカメラに付く Cinemachine Brain が、使う仮想カメラを選び、滑らかに切り替える
   - label: 優先度で切り替える
     note: 複数の仮想カメラを置き、優先度(Priority)の高いほうを有効にして、カメラを切り替える
+visual:
+  kind: graph
+  directed: true
+  question: 仮想カメラが2台あるとき、画面を映すのはどちら?
+  legend:
+    - key: vcam
+      label: 仮想カメラ
+      tone: blue
+      mark: 仮
+    - key: active
+      label: 有効(Priority高)
+      tone: green
+      mark: ●
+    - key: link
+      label: Follow / Look At
+      tone: amber
+      mark: →
+    - key: main
+      label: メインカメラ(Brain)
+      tone: pink
+      mark: 実
+  nodes:
+    - id: player
+      label: プレイヤー
+      x: 10
+      'y': 20
+    - id: boss
+      label: ボス
+      x: 10
+      'y': 80
+    - id: vcamA
+      label: 追従Cam
+      x: 45
+      'y': 20
+      hidden: true
+    - id: vcamB
+      label: ボスCam
+      x: 45
+      'y': 80
+      hidden: true
+    - id: main
+      label: メインCam
+      x: 85
+      'y': 50
+      hidden: true
+  edges:
+    - from: vcamA
+      to: player
+      hidden: true
+    - from: vcamB
+      to: boss
+      hidden: true
+    - from: main
+      to: vcamA
+      hidden: true
+    - from: main
+      to: vcamB
+      hidden: true
+  steps:
+    - short: 導入する
+      focus:
+        - player
+        - boss
+      verdict: Package ManagerからCinemachineを入れる。対象はプレイヤーとボス
+    - short: 仮想カメラ作成
+      nodes:
+        vcamA: vcam
+        vcamB: vcam
+      focus:
+        - vcamA
+        - vcamB
+      verdict: 「どう映すか」を記録した仮想カメラを2台置く。まだ画面は映していない
+    - short: 対象を設定
+      edges:
+        vcamA>player: link
+        vcamB>boss: link
+      verdict: 追従CamはプレイヤーをFollow/Look Atし、ボスCamはボスを見る
+    - short: Brainが選ぶ
+      nodes:
+        main: main
+        vcamA: active
+      edges:
+        main>vcamA: link
+      focus:
+        - main
+        - vcamA
+      verdict: 実際に映すのはメインカメラ1台。BrainがPriorityの高い追従Cam(10)を選ぶ
+    - short: 優先度で切替
+      nodes:
+        vcamA: vcam
+        vcamB: active
+      edges:
+        main>vcamB: link
+      focus:
+        - vcamB
+        - main
+      verdict: ○ ボスCamのPriorityを20に上げると、Brainが滑らかに切り替える
+  summary: 仮想カメラは映し方の設定、メインカメラのBrainが優先度で1台を選んで映す。切り替えは優先度の上げ下げ。
+tips:
+  - 仮想カメラの設定が反映されないときは、メインカメラにBrainが付いているか確かめる
+  - 切り替えはPriorityの数値で決まるので、どのカメラがいくつか一覧で確かめるとよい
+  - 版でコンポーネント名が変わることがあるので、使っている版のドキュメントで名前を確かめる
 ---
 
 ## 概要

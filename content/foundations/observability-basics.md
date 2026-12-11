@@ -23,6 +23,133 @@ quiz:
       - "トレース"
     answer: 2
     explanation: "トレースは、1つのリクエストの流れを、サービスをまたいで追うための記録。"
+visual:
+  approx: 数値は説明用の推移
+  duration: 60
+  events:
+    - hidden: true
+      id: alert
+      label: アラート
+      t: 25
+      track: err
+    - hidden: true
+      id: logline
+      label: 決済失敗のログ
+      t: 40
+      track: log
+  kind: timeline
+  legend:
+    - key: metric
+      label: メトリクス
+      mark: 数
+      tone: amber
+    - key: trace
+      label: トレース
+      mark: 流
+      tone: cyan
+    - key: log
+      label: ログ
+      mark: 録
+      tone: violet
+  question: エラー率が跳ね上がったとき、原因はどう絞る?
+  spans:
+    - from: 22
+      hidden: true
+      id: gw
+      label: ゲートウェイ
+      to: 26
+      tone: cyan
+      track: trace
+    - from: 26
+      hidden: true
+      id: order
+      label: 注文
+      to: 31
+      tone: blue
+      track: trace
+    - from: 31
+      hidden: true
+      id: pay
+      label: 決済(長い)
+      to: 48
+      tone: pink
+      track: trace
+  steps:
+    - keys:
+        err:
+          - t: 0
+            v: 1
+          - t: 20
+            v: 1
+          - label: 15%
+            t: 25
+            v: 15
+          - t: 30
+            v: 14
+      playhead: 25
+      reveal:
+        - alert
+      short: 気づく
+      verdict: メトリクスで異常に気づく。エラー率が1%から15%へ跳ね上がった
+    - focus:
+        - alert
+      playhead: 30
+      short: 範囲を絞る
+      verdict: 25分ごろから、決済まわりのエンドポイントだけが悪いと絞る
+    - focus:
+        - pay
+      playhead: 40
+      reveal:
+        - gw
+        - order
+        - pay
+      short: トレース
+      verdict: △ 1つのリクエストの流れでは、決済の区間だけが長く伸びている
+    - focus:
+        - logline
+      reveal:
+        - logline
+      short: ログ
+      verdict: 同じリクエストIDのログで、決済失敗の内容と入力を確かめる
+    - keys:
+        err:
+          - t: 0
+            v: 1
+          - t: 20
+            v: 1
+          - t: 25
+            v: 15
+          - t: 40
+            v: 13
+          - t: 50
+            v: 2
+          - label: 1%
+            t: 60
+            v: 1
+      playhead: 60
+      short: 直して確認
+      verdict: ○ 修正後、エラー率が1%へ戻ったことをメトリクスで確かめる
+  summary: メトリクスで気づき、トレースで場所を絞り、ログで詳細を見る。同じリクエストIDで3つを結びつけると調べやすい。
+  tick: 10
+  tracks:
+    - curve: true
+      id: err
+      label: エラー率(%)
+      range:
+        - 0
+        - 20
+      tone: amber
+    - id: trace
+      label: トレース
+      tone: cyan
+    - id: log
+      label: ログ
+      tone: violet
+  unit: 分
+tips:
+  - ログとトレースに同じリクエストIDを付けておくと、異常の時間帯から詳細へすぐ移れる
+  - アラートの条件は、利用者に影響する数値に寄せると不要な通知が減る
+  - ログに出す項目を決め、パスワードや個人情報が混ざっていないか定期的に確かめる
 ---
 
 ## 概要

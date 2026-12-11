@@ -23,6 +23,96 @@ quiz:
       - "何も確認しない"
     answer: 0
     explanation: "どこにかかっているかを把握するのが、最初の一歩。"
+visual:
+  approx: 金額は説明用の例
+  bars:
+    - id: compute
+      label: 計算(稼働時間)
+      tone: blue
+    - id: storage
+      label: 保管(データ量)
+      tone: cyan
+    - id: transfer
+      label: 通信(転送量)
+      tone: violet
+    - id: budget
+      label: 予算の上限
+      tone: amber
+  kind: bars
+  legend:
+    - key: use
+      label: 使われている分
+      mark: 使
+      tone: blue
+    - key: waste
+      label: 無駄が見つかった分
+      mark: 無
+      tone: pink
+    - key: cap
+      label: 予算の上限
+      mark: 予
+      tone: amber
+  max: 100
+  question: 月額の費用は、見直すとどうなる?
+  scaleLabel: 月額費用の内訳
+  steps:
+    - callout:
+        label: 合計/月
+        value: 125千円
+      labels:
+        budget: 未設定
+      short: 課金の単位
+      state:
+        compute: use
+        storage: use
+        transfer: use
+      values:
+        budget: 0
+        compute: 60
+        storage: 25
+        transfer: 40
+      verdict: 費用は稼働時間・保管量・転送量の単位で積み上がる
+    - focus:
+        - compute
+        - transfer
+      short: 見える化
+      verdict: 内訳にすると、計算60千円と通信40千円が大きいと分かる
+    - focus:
+        - compute
+        - storage
+      short: 無駄探し
+      state:
+        compute: waste
+        storage: waste
+      verdict: △ 止め忘れたテスト環境と、不要なデータが無駄として見つかった
+    - callout:
+        label: 合計/月
+        value: 90千円
+      short: 見直し
+      state:
+        compute: use
+        storage: use
+      values:
+        compute: 35
+        storage: 15
+        transfer: 40
+      verdict: ○ 使わない時間は止め、サイズを下げて125千円から90千円へ
+    - focus:
+        - budget
+      labels:
+        budget: 100千円で通知
+      short: 上限と通知
+      state:
+        budget: cap
+      values:
+        budget: 100
+      verdict: 予算100千円を超えそうな時点で通知が来るようにする
+  summary: 従量課金は、内訳を見える化して無駄を止め、上限と通知で守る。割引は使用量が安定してから検討する。
+  unit: 千円/月
+tips:
+  - テスト用環境には作成時に期限を付け、期限が来たら止める運用にすると止め忘れを防げる
+  - 費用が急に増えたら、まず外へ出る転送量の内訳を確かめると原因に当たりやすい
+  - 予算通知は上限の手前にも置き、超える前に気づける段階を作るとよい
 ---
 
 ## 概要

@@ -23,6 +23,86 @@ quiz:
       - "誰にも出さない"
     answer: 0
     explanation: "影響を小さく抑えながら、本番で確かめられる。"
+visual:
+  bars:
+    - id: v1
+      label: v1への通信
+      tone: blue
+    - id: v2
+      label: v2への通信
+      tone: amber
+    - id: err
+      label: v2のエラー率
+      tone: pink
+  kind: bars
+  legend:
+    - key: stable
+      label: 元の版v1
+      mark: '1'
+      tone: blue
+    - key: canary
+      label: 新しい版v2
+      mark: '2'
+      tone: amber
+    - key: err
+      label: エラー率
+      mark: '!'
+      tone: pink
+  max: 100
+  question: 新しい版v2への通信の割合は、どう変わる?
+  scaleLabel: 通信の割合とエラー率
+  steps:
+    - labels:
+        err: —
+      short: 用意
+      state:
+        err: err
+        v1: stable
+        v2: canary
+      values:
+        err: 0
+        v1: 100
+        v2: 0
+      verdict: v2を本番に置くが、通信はまだ100%がv1へ行く
+    - focus:
+        - v2
+      short: 5%流す
+      values:
+        v1: 95
+        v2: 5
+      verdict: 全体の5%だけをv2へ振り分ける。影響は一部の利用者にとどまる
+    - focus:
+        - err
+      labels:
+        err: 8%(v1は1%)
+      short: 様子見
+      values:
+        err: 8
+      verdict: △ エラー率がv1の1%に対しv2は8%。問題の兆候として拾える
+    - labels:
+        err: 1%
+      short: 広げる
+      values:
+        err: 1
+        v1: 50
+        v2: 50
+      verdict: ○ 指標が正常なら5%→25%→50%と段階的に広げる(図は50%時点)
+    - focus:
+        - v1
+      labels:
+        err: —
+      short: 戻す
+      values:
+        err: 0
+        v1: 100
+        v2: 0
+      verdict: 異常があれば割合を0%へ戻すだけ。全員へ出した後より影響が小さい
+  summary: 割合を少しずつ上げ、指標で判断する。広げる段と戻す段はどちらか一方を選ぶ分岐で、新旧が同時に動く間の互換性が前提になる。
+  unit: '%'
+tips:
+  - 広げる前に、エラー率や応答時間の合格基準と観察時間を決めておくと判断で迷わない
+  - 5%では通信が少なく異常が見えないことがあるため、件数が集まるまで段を止めるとよい
+  - 戻す操作を先に試しておき、割合を0%にする手順を誰でも実行できる形にしておく
 ---
 
 ## 概要

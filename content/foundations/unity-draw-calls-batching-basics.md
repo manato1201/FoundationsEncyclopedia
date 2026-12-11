@@ -14,6 +14,73 @@ operationSteps:
     note: "SRP Batcher・GPUインスタンシング・静的バッチングなどを使う"
   - label: "測って効果を確認する"
     note: "変更の前後で、ドローコールの数と、フレーム時間を比べる"
+visual:
+  kind: bars
+  approx: true
+  question: 同じ岩を60個置いたら、描画の命令は何回出る?
+  max: 60
+  unit: 回
+  scaleLabel: ドローコール数(目安)
+  legend:
+    - key: bad
+      label: まとめられていない
+      tone: pink
+      mark: ×
+    - key: good
+      label: まとまっている
+      tone: green
+      mark: ✓
+  bars:
+    - id: calls
+      label: ドローコール
+      tone: amber
+    - id: mats
+      label: マテリアルの種類
+      tone: blue
+  steps:
+    - short: 命令とは
+      values:
+        calls: 60
+        mats: 60
+      state:
+        calls: bad
+      focus:
+        - calls
+      verdict: 岩60個に別々のマテリアルだと、CPUからGPUへの命令も約60回
+    - short: 数を確認
+      values:
+        calls: 60
+        mats: 60
+      focus:
+        - calls
+        - mats
+      verdict: Frame Debuggerで、どの描画が何回呼ばれているか内訳を見る
+    - short: 素材を共通化
+      values:
+        calls: 12
+        mats: 1
+      focus:
+        - mats
+      verdict: マテリアルを1種類に共通化すると、まとめて描画できるようになる
+    - short: 仕組みを使う
+      values:
+        calls: 1
+        mats: 1
+      state:
+        calls: good
+      focus:
+        - calls
+      verdict: ○ GPUインスタンシングなら、同じメッシュ60個を1回の命令で描ける
+    - short: 測って確認
+      values:
+        calls: 1
+        mats: 1
+      verdict: 変更前後のドローコール数とフレーム時間を比べ、効果があったか確かめる
+  summary: 命令の数はオブジェクト数ではなく、まとめられるかどうかで決まる。マテリアルの共通化が入口。
+tips:
+  - 遅いと感じたら、まずFrame Debuggerでドローコールの数と内訳を確かめる
+  - マテリアルを少し変えるたびに複製するとまとめられなくなるので、共通化できないか確かめる
+  - バッチングの条件はパイプラインで違うので、実際にまとまったかFrame Debuggerで確かめる
 ---
 
 ## 概要

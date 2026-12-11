@@ -15,6 +15,110 @@ operationSteps:
     note: "結果が返ったら、awaitの次の行から再開する"
   - label: "例外の扱いを確認する"
     note: "非同期の中の例外も、try-catch で受け取れる"
+visual:
+  kind: sequence
+  question: await で待っている間、呼び出し元のスレッドはどうなる?
+  legend:
+    - key: call
+      label: 呼び出し
+      tone: blue
+      mark: →
+    - key: wait
+      label: 待ち(制御を返す)
+      tone: amber
+      mark: 待
+    - key: done
+      label: 完了・再開
+      tone: green
+      mark: ○
+    - key: err
+      label: 例外
+      tone: pink
+      mark: ×
+  actors:
+    - id: ui
+      label: ボタン処理
+      note: UIスレッド
+    - id: fetch
+      label: FetchDataAsync
+      note: asyncメソッド
+    - id: net
+      label: ネットワーク
+      note: 時間のかかる処理
+  messages:
+    - id: find
+      from: ui
+      to: ui
+      label: 通信の待ちを見つける
+      key: call
+    - id: call
+      from: ui
+      to: fetch
+      label: await FetchDataAsync()
+      note: 戻り値は Task<string>
+      key: call
+    - id: req
+      from: fetch
+      to: net
+      label: GetStringAsync で要求
+      key: call
+    - id: ret
+      from: fetch
+      to: ui
+      label: await で制御を返す
+      note: スレッドは止まらない
+      key: wait
+    - id: resp
+      from: net
+      to: fetch
+      label: 応答が返る
+      key: done
+    - id: resume
+      from: fetch
+      to: ui
+      label: 結果を渡して再開
+      note: await の次の行から
+      key: done
+    - id: exc
+      from: fetch
+      to: ui
+      label: 失敗時は例外が届く
+      note: try-catch で受け取れる
+      key: err
+  steps:
+    - short: 見つける
+      send:
+        - find
+      verdict: ネットワーク通信のような、結果を待つ処理が非同期化の対象になる
+    - short: asyncにする
+      send:
+        - call
+      verdict: async を付け、戻り値を Task<string> にして呼び出す
+    - short: awaitで待つ
+      send:
+        - req
+        - ret
+      state:
+        ui: wait
+      verdict: ○ await で制御が呼び出し元に戻り、UIスレッドは他の仕事を続けられる
+    - short: 再開する
+      send:
+        - resp
+        - resume
+      state:
+        ui: done
+      verdict: 応答が返ると await の次の行から再開し、結果を表示できる
+    - short: 例外
+      send:
+        - exc
+      state:
+        ui: err
+      verdict: 非同期の中の例外も try-catch で受け取れる。async void だと受け取れない
+  summary: await はスレッドを止めずに制御を返し、完了後に続きを再開する。例外は try-catch で受け取れる形にしておく。
+tips:
+  - async void はイベントハンドラ以外では使わず、Task を返して例外を受け取れる形にするとよい。
+  - await を書き忘れた Task がないか、呼び出し箇所を検索して確かめるとよい。
+  - 複数の待ちは Task.WhenAll でまとめて待つと、順番に待つより早く終わるか確かめるとよい。
 ---
 
 ## 概要

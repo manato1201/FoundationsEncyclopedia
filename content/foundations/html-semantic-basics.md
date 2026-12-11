@@ -23,6 +23,138 @@ quiz:
       - "<span>"
     answer: 1
     explanation: "button は、キーボード操作や読み上げに最初から対応している。div や span では、自分で用意する必要がある。"
+visual:
+  kind: tree
+  mode: tree
+  question: 同じ見た目のページでも、要素の意味で何が変わる?
+  valueLabel: 意味
+  legend:
+    - key: region
+      label: 領域
+      tone: blue
+      mark: 域
+    - key: heading
+      label: 見出し
+      tone: amber
+      mark: 見
+    - key: content
+      label: 内容
+      tone: green
+      mark: 内
+    - key: alt
+      label: 代替情報
+      tone: cyan
+      mark: 代
+  items:
+    - id: body
+      label: body
+    - id: header
+      label: header
+      parent: body
+      hidden: true
+    - id: h1
+      label: h1
+      parent: header
+      hidden: true
+    - id: nav
+      label: nav
+      parent: header
+      hidden: true
+    - id: main
+      label: main
+      parent: body
+      hidden: true
+    - id: article
+      label: article
+      parent: main
+      hidden: true
+    - id: h2
+      label: h2
+      parent: article
+      hidden: true
+    - id: p
+      label: p
+      parent: article
+      hidden: true
+    - id: img
+      label: img
+      parent: article
+      hidden: true
+    - id: button
+      label: button
+      parent: article
+      hidden: true
+    - id: footer
+      label: footer
+      parent: body
+      hidden: true
+  steps:
+    - short: 領域を決める
+      verdict: ヘッダー・ナビ・本文・フッターと、役割ごとの区分を考える
+      reveal:
+        - header
+        - main
+        - footer
+      state:
+        header: region
+        main: region
+        footer: region
+      values:
+        header: 見出し部
+        main: 主な内容
+        footer: 末尾
+    - short: 領域で囲む
+      verdict: ○ header・main・footerで意味が付く。mainは1ページに1つ
+      state:
+        body: region
+      focus:
+        - main
+      values:
+        main: 主な内容(1つだけ)
+    - short: 見出し階層
+      verdict: h1からh2へ、文書の構造に沿って付ける。大きさで選ばない
+      reveal:
+        - h1
+        - h2
+      state:
+        h1: heading
+        h2: heading
+      values:
+        h1: サイト名
+        h2: 記事のタイトル
+      run:
+        - h1
+        - h2
+    - short: 内容の要素
+      verdict: 段落はp、操作はbutton、移動はa。意味に合う要素を選ぶ
+      reveal:
+        - nav
+        - article
+        - p
+        - img
+        - button
+      state:
+        nav: region
+        article: content
+        p: content
+        button: content
+      values:
+        nav: 主要なナビ
+        p: 本文
+        button: その場で実行
+    - short: 代替情報
+      verdict: ○ imgにalt、フォームにlabel。見えなくても内容が伝わる
+      state:
+        img: alt
+      focus:
+        - img
+      values:
+        img: alt=売上の折れ線グラフ
+  summary: 要素は見た目でなく意味で選ぶ。読み上げ・検索・保守が構造を理解できるようになる。
+tips:
+  - 見出しレベルを飛ばしたくなったら、大きさはCSSで変え階層は保つ
+  - 飾りだけの画像はaltを空にし、内容を伝える画像には説明文を書く
+  - クリック部品はdivでなくbuttonにし、キーボード操作を最初から得る
 ---
 
 ## 概要

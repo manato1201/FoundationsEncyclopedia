@@ -14,6 +14,79 @@ operationSteps:
   - label: ウェイトペイントで影響範囲を調整する
     menuPath: Weight Paint モード
     note: 関節周辺の不自然な変形を、頂点ごとの影響度を塗って補正する
+visual:
+  kind: tree
+  mode: tree
+  question: ボーンの親子関係は、メッシュの動きにどう効く?
+  valueLabel: ウェイト(影響度)
+  legend:
+    - key: done
+      label: 追従する
+      tone: green
+      mark: ✓
+  items:
+    - id: pelvis
+      label: 腰
+      note: ルートボーン
+    - id: spine
+      label: 背骨
+      parent: pelvis
+    - id: head
+      label: 頭
+      parent: spine
+    - id: upperarm
+      label: 上腕
+      parent: spine
+    - id: forearm
+      label: 前腕
+      parent: upperarm
+    - id: thigh
+      label: 太もも
+      parent: pelvis
+    - id: shin
+      label: すね
+      parent: thigh
+    - id: mesh
+      label: メッシュ
+      note: アーマチュアモディファイア
+      hidden: true
+  steps:
+    - short: アーマチュア追加
+      reveal:
+        - pelvis
+      focus:
+        - pelvis
+      verdict: Add > Armature で、骨組みの入れ物を用意する
+    - short: ボーン配置
+      reveal:
+        - spine
+        - head
+        - upperarm
+        - forearm
+        - thigh
+        - shin
+      verdict: 関節ごとにボーンを置き、腰→背骨→頭のように親子関係でつなぐ
+    - short: モディファイア
+      reveal:
+        - mesh
+      state:
+        mesh: done
+      focus:
+        - mesh
+      verdict: メッシュにアーマチュアモディファイアを付けると、ボーンの動きに追従する
+    - short: ウェイト調整
+      values:
+        upperarm: 肘付近 0.5
+        forearm: 手首付近 1.0
+      state:
+        forearm: done
+        upperarm: done
+      verdict: ○ 関節付近はウェイトをなだらかに塗り、実際に曲げながら破綻を確かめる
+  summary: ボーンの階層が動きの伝わり方を決め、ウェイトが各頂点への影響度を決める。
+tips:
+  - ボーンのロール(回転の向き)を先に揃えると、ポーズ付けで関節が変な向きに曲がらない。
+  - ウェイトは静止ポーズでなく、腕を大きく曲げた状態で確認すると破綻に気づける。
+  - リギング前にモデリングを確定させると、頂点移動でウェイトがずれる事故を避けられる。
 ---
 
 ## 概要

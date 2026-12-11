@@ -15,6 +15,112 @@ operationSteps:
     note: 完成したものをステークホルダーに見せる
   - label: 振り返り(レトロスペクティブ)
     note: 次のスプリントに向けて改善点を話し合う
+visual:
+  kind: zones
+  question: 選んだタスクは、2週間のスプリントでどこまで進む?
+  legend:
+    - key: todo
+      label: 未着手
+      tone: gray
+      mark: ・
+    - key: selected
+      label: 今スプリントで作る
+      tone: blue
+      mark: 選
+    - key: blocked
+      label: 障害で止まっている
+      tone: amber
+      mark: '!'
+    - key: doing
+      label: 開発中
+      tone: cyan
+      mark: ▶
+    - key: done
+      label: 完成
+      tone: green
+      mark: ○
+    - key: carry
+      label: 次へ持ち越し
+      tone: pink
+      mark: →
+  zones:
+    - id: backlog
+      label: バックログ
+      note: 作りたいものの一覧
+    - id: sprint
+      label: 今スプリント
+      note: 1〜4週間で作る分
+    - id: doing
+      label: 開発中
+    - id: done
+      label: 完成・レビュー
+  items:
+    - id: login
+      label: ログイン
+    - id: search
+      label: 検索
+    - id: notify
+      label: 通知
+    - id: payment
+      label: 決済(大きい)
+    - id: fix
+      label: 表示崩れ修正
+  steps:
+    - short: 計画
+      place:
+        login: sprint
+        search: sprint
+        fix: sprint
+        payment: backlog
+        notify: backlog
+      state:
+        login: selected
+        search: selected
+        fix: selected
+        payment: todo
+        notify: todo
+      zoneFocus:
+        - sprint
+      verdict: ○ 2週間で終わる3件だけ選ぶ。大きい決済は分割してから入れる
+    - short: デイリー
+      state:
+        search: blocked
+      highlight:
+        - search
+      verdict: △ 検索は外部APIの仕様待ちで止まっている、と毎日共有して障害を表に出す
+    - short: 開発
+      place:
+        login: doing
+        fix: doing
+      state:
+        login: doing
+        fix: doing
+      zoneFocus:
+        - doing
+      verdict: ログインと表示崩れ修正を実際に作る。検索は障害が解けるまで着手しない
+    - short: レビュー
+      place:
+        login: done
+        fix: done
+        search: sprint
+      state:
+        login: done
+        fix: done
+        search: carry
+      zoneFocus:
+        - done
+      verdict: ○ 完成した2件を見せる。終わらなかった検索は完成扱いにしない
+    - short: 振り返り
+      place:
+        search: backlog
+      highlight:
+        - search
+      verdict: 検索の見積もりが甘かったと振り返り、次は外部依存を先に確かめる
+  summary: 短いスプリントで計画・開発・レビュー・振り返りを繰り返し、終わらなかったものは持ち越して次に活かす。
+tips:
+  - スプリントに入れる前に、外部APIや他チームへの依存がないか確かめると止まりにくい
+  - 終わらなかったタスクは完成扱いにせず、理由を振り返りで1つ言語化するとよい
+  - 会議の名前より、誰に何を見せて何を決める場かを先に決めると形式化を防げる
 ---
 
 ## 概要

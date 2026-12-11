@@ -15,6 +15,76 @@ operationSteps:
     note: "引数に既定値を持たせられる"
   - label: "可変長引数を受け取る"
     note: "*args と **kwargs で、任意の数の引数を受ける"
+visual:
+  code: |-
+    def add(a, b):
+        return a + b
+
+    def greet(name, greeting="こんにちは"):
+        return f"{greeting}、{name}さん"
+
+    def total(*args):
+        return sum(args)
+
+    print(add(2, 3))
+    print(greet(name="A", greeting="やあ"))
+    print(greet("B"))
+    print(total(1, 2, 3))
+  kind: trace
+  language: python
+  panes:
+    - vars
+    - stack
+    - output
+  question: 引数の渡し方を変えると、関数の中では何を受け取る?
+  steps:
+    - line: 1
+      short: 定義
+      stack:
+        - fn: <module>
+      verdict: def add(a, b) で関数を定義する。型宣言は不要
+    - line: 2
+      output: '5'
+      set:
+        result: '5'
+      short: return
+      stack:
+        - fn: add
+          note: a=2, b=3
+        - fn: <module>
+          note: 10行目
+      verdict: add(2, 3) は return a + b で 5 を返す。return がなければ None になる
+    - line: 11
+      output: やあ、Aさん
+      set:
+        result: '''やあ、Aさん'''
+      short: キーワード引数
+      verdict: greet(name="A", greeting="やあ") のように名前で渡せる
+    - line: 4
+      output: こんにちは、Bさん
+      set:
+        result: '''こんにちは、Bさん'''
+      short: デフォルト値
+      verdict: greet("B") は greeting を省略でき、既定値「こんにちは」が使われる
+    - line: 7
+      output: '6'
+      set:
+        result: '6'
+      short: 可変長
+      stack:
+        - fn: total
+          note: args = (1, 2, 3)
+        - fn: <module>
+          note: 13行目
+      verdict: ○ total(1, 2, 3) の *args はタプル (1, 2, 3) になり、合計6を返す
+  summary: 関数は def で定義し return で返す。位置引数・キーワード引数・デフォルト値・*args/**kwargs で柔軟に受け取れる。
+  vars:
+    - id: result
+      label: 戻り値
+tips:
+  - デフォルト引数に[]や{}を置かず、Noneにして関数の中で新しいリストや辞書を作るとよい。
+  - 引数が多い関数は呼び出し側でキーワード引数にし、どの値が何かを名前で示す。
+  - 型ヒントは実行時に強制されないので、型の誤りを防ぎたいなら静的解析ツールで確かめる。
 ---
 
 ## 概要

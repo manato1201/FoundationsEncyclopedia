@@ -14,6 +14,69 @@ operationSteps:
     note: 実際には内側のwrapper関数が呼ばれ、前後に処理が差し込まれる
   - label: 前後の処理を含めた結果が返る
     note: ログ出力や実行時間計測など、本来のロジックとは別の関心事が挟み込まれる
+visual:
+  code: |-
+    from functools import wraps
+
+    def log(func):
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            print("開始")
+            result = func(*args, **kwargs)
+            print("終了")
+            return result
+        return wrapper
+
+    @log
+    def load():
+        return "data"
+
+    print(load())
+  kind: trace
+  language: python
+  panes:
+    - vars
+    - stack
+    - output
+  question: '@log を付けた load() を呼ぶと、実行順はどうなる?'
+  steps:
+    - line: 3
+      short: 定義
+      stack:
+        - fn: <module>
+      verdict: log は関数を受け取り、前後に処理を足した wrapper を返す関数
+    - line: 12
+      set:
+        load: wrapper(元のloadを包む)
+      short: 適用
+      verdict: '@log は load = log(load) と同じ。名前 load は wrapper を指すようになる'
+    - line: 6
+      output: 開始
+      short: 呼び出し
+      stack:
+        - fn: wrapper
+          note: 前処理
+        - fn: <module>
+          note: 16行目
+      verdict: load() を呼ぶと実際は wrapper が動き、まず「開始」が出力される
+    - line: 9
+      output: |-
+        終了
+        data
+      set:
+        result: '''data'''
+      short: 結果
+      verdict: ○ 元の load が "data" を返し、「終了」の後にそのまま呼び出し元へ返る
+  summary: デコレータは関数を包む新しい関数に置き換える。元のロジックを変えずに、ログや計測のような前後処理を差し込める。
+  vars:
+    - id: load
+      label: load の中身
+    - id: result
+      label: result
+tips:
+  - wrapperには@wraps(func)を付け、元の関数名やdocstringが残るようにする。
+  - デコレータを重ねるときは、適用が下から上であることを意識して順序を確かめる。
+  - 引数を取るデコレータは一段深くなるので、まず引数なしの形で書けないか検討する。
 ---
 
 ## 概要

@@ -14,6 +14,78 @@ operationSteps:
     note: "内側の関数が、外側の変数を、覚えている(クロージャ)"
   - label: "状態を隠して保持できる"
     note: "カウンターなど、外から直接触れない状態を持てる"
+visual:
+  code: |-
+    function createCounter() {
+      let count = 0;
+      return { increment() { count += 1; return count; } };
+    }
+    const counter = createCounter();
+    console.log(counter.increment());
+    console.log(counter.increment());
+    const other = createCounter();
+    console.log(other.increment());
+  kind: trace
+  language: javascript
+  panes:
+    - vars
+    - stack
+    - output
+  question: createCounter が終わった後も、count はなぜ増え続けられる?
+  steps:
+    - line: 2
+      set:
+        count1: '0'
+      short: 変数を持つ
+      stack:
+        - fn: createCounter
+        - fn: <module>
+      verdict: 外側の createCounter の中で count = 0 を宣言する
+    - line: 3
+      short: 内側が使う
+      verdict: 内側の increment が、外側の count を参照して増やす
+    - line: 5
+      set:
+        counter: '{ increment }'
+      short: 外へ返す
+      stack:
+        - fn: <module>
+      verdict: increment を持つオブジェクトが counter として外へ返る
+    - line: 7
+      output: |-
+        1
+        2
+      set:
+        count1: '2'
+      short: 変数が残る
+      stack:
+        - fn: increment
+          note: countを覚えている
+        - fn: <module>
+      verdict: createCounter は終わっても count は残り、呼ぶたび 1、2 と増える
+    - line: 9
+      output: '1'
+      set:
+        count2: '1'
+        other: '{ increment }'
+      short: 状態を隠す
+      stack:
+        - fn: <module>
+      verdict: ○ other の count は別に 1 から始まり、外からは直接触れない
+  summary: 内側の関数が外側の変数を覚えているため、外側の実行後も状態を隠して保持できる。
+  vars:
+    - id: count1
+      label: count(counter側)
+    - id: counter
+      label: counter
+    - id: count2
+      label: count(other側)
+    - id: other
+      label: other
+tips:
+  - ループでクロージャを作るときはvarでなくletを使い、値が分かれるか確かめるとよい
+  - 不要になったクロージャへの参照は外し、捕捉した変数が解放されるようにする
+  - イベントリスナーは登録と解除を対にし、大きな要素を捕捉し続けないようにする
 ---
 
 ## 概要

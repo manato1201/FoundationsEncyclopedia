@@ -13,6 +13,105 @@ operationSteps:
     note: 垂直スケール中心か、水平スケールが必要かを考える
   - label: 要件に合わせて選ぶ
     note: 在庫管理等はRDB、大量書き込みが必要な用途はNoSQLが向くことが多い
+visual:
+  kind: compare
+  question: 在庫管理と大量の書き込み、どちらにどちらを選ぶ?
+  columns:
+    - id: rdb
+      label: RDB
+      tag: 表と厳格なスキーマ
+      tone: blue
+      units:
+        count: 6
+        cols: 3
+        label: 表の行(列はそろう)
+    - id: nosql
+      label: NoSQL
+      tag: 柔軟な形式
+      tone: green
+      units:
+        count: 6
+        cols: 3
+        label: ドキュメント(形は自由)
+  steps:
+    - short: 構造を検討
+      cells:
+        rdb:
+          lit: 6
+          order: all
+          text: id・name・emailの列がそろう
+          note: 厳格なスキーマ
+        nosql:
+          lit: 4
+          order: row
+          text: preferencesをネストして保存
+          note: 形を変えやすい
+      verdict: 表形式に収まるか、柔軟なドキュメント形式が要るかを見る
+    - short: 整合性を検討
+      cells:
+        rdb:
+          lit: 6
+          order: all
+          mark: good
+          text: ACIDで強い整合性
+          note: 在庫・決済向き
+        nosql:
+          lit: 4
+          order: row
+          mark: fair
+          text: 結果整合性のものもある
+          note: 一時的に古い値が見える
+      verdict: 複数の表にまたがる強い整合性が要るかを見極める
+    - short: スケールを検討
+      cells:
+        rdb:
+          lit: 6
+          order: all
+          mark: fair
+          text: 垂直スケールが中心
+          note: 1台を強くする
+        nosql:
+          lit: 6
+          order: all
+          mark: good
+          text: 水平スケールしやすい
+          note: 台数を増やす
+      verdict: 書き込み量を台数で受けたいなら、水平方向の伸ばしやすさが効く
+    - short: 要件で選ぶ
+      cells:
+        rdb:
+          lit: 6
+          order: all
+          mark: good
+          text: 在庫管理・決済はこちら
+        nosql:
+          lit: 6
+          order: all
+          mark: good
+          text: 大量書き込み・形が変わるはこちら
+      verdict: ○ 新しい方が優れているのではなく、要件に合わせた適材適所で選ぶ
+  summary:
+    columns:
+      - RDB
+      - NoSQL
+    rows:
+      - label: 構造
+        cells:
+          - 厳格な表形式
+          - 柔軟なドキュメント等
+      - label: 整合性
+        cells:
+          - ○ ACIDで強い
+          - △ 結果整合性の場合あり
+      - label: スケール
+        cells:
+          - △ 垂直が中心
+          - ○ 水平に伸ばしやすい
+    note: JOINが無い・制限されるNoSQLに、正規化した設計をそのまま持ち込まない
+tips:
+  - 選ぶ前に、実際に発行するクエリを書き出して、JOINなしで引ける形か確かめる
+  - 結果整合性を許容できる画面と、できない画面を分けてから採用を決める
+  - スキーマが柔軟でも、アプリ側で形の検証を持たないと壊れたデータがたまる
 ---
 
 ## 概要

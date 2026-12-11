@@ -23,6 +23,123 @@ quiz:
       - "画面の見た目"
     answer: 0
     explanation: "データベースがクエリをどう実行するかが分かる。"
+visual:
+  kind: grid
+  question: user_id=100の注文を探すとき、表の何行を読む?
+  legend:
+    - key: scan
+      label: 読んだが合わない
+      tone: gray
+      mark: ・
+    - key: hit
+      label: 条件に合う行
+      tone: green
+      mark: ○
+    - key: plan
+      label: 計画の表示
+      tone: amber
+      mark: 計
+  rows:
+    - 行1
+    - 行2
+    - 行3
+    - 行4
+    - 行5
+    - 行6
+    - 行7
+    - 行8
+  cols:
+    - id
+    - user_id
+    - 計画
+  rowLabel: orders
+  colLabel: WHERE user_id = 100
+  steps:
+    - short: 遅いクエリ
+      cells:
+        0,1: hit
+        1,1: scan
+        2,1: scan
+        3,1: hit
+        4,1: scan
+        5,1: hit
+        6,1: scan
+        7,1: scan
+      values:
+        0,0: '1'
+        1,0: '2'
+        2,0: '3'
+        3,0: '4'
+        4,0: '5'
+        5,0: '6'
+        6,0: '7'
+        7,0: '8'
+        0,1: '100'
+        1,1: '201'
+        2,1: '202'
+        3,1: '100'
+        4,1: '204'
+        5,1: '100'
+        6,1: '206'
+        7,1: '207'
+      callout:
+        value: 8行すべて
+        label: 合うのは3行だけなのに全行を読む
+      verdict: 遅いSQLをログや監視から見つける。合う行は3行だけのはず
+    - short: EXPLAIN
+      cells:
+        0,2: plan
+        1,2: plan
+      values:
+        0,2: Seq Scan
+        1,2: on orders
+      focus:
+        - 0,2
+      verdict: SQLの前にEXPLAINを付けると、どう実行されるかの計画が出る
+    - short: 読み方を見る
+      focus:
+        - 0,2
+        - 0,1
+        - 3,1
+        - 5,1
+      verdict: × Seq Scanは全表スキャン。インデックスを使わず8行すべてを読んでいる
+    - short: 行数の見積もり
+      cells:
+        2,2: plan
+      values:
+        2,2: rows=8
+      focus:
+        - 2,2
+      verdict: 見積もり行数rows=8が想定の3行とずれている。読む量の多さが遅さの正体
+    - short: 直して再確認
+      cells:
+        0,1: hit
+        3,1: hit
+        5,1: hit
+        1,1: scan
+        2,1: scan
+        4,1: scan
+        6,1: scan
+        7,1: scan
+        0,2: plan
+        1,2: plan
+        2,2: plan
+      values:
+        0,2: Index Scan
+        1,2: using idx
+        2,2: rows=3
+      focus:
+        - 0,2
+        - 2,2
+      callout:
+        value: 3行
+        label: 読む行(改善後)
+      verdict: ○ インデックスを足して再度EXPLAIN。Index Scan・rows=3に変わったことを確かめる
+  summary: EXPLAINで読み方(全表スキャンか索引か)と見積もり行数を見て、直したら計画が変わったことを再確認する。
+tips:
+  - 計画はデータ量や偏りで変わるため、開発の少量データではなく本番に近い量で確かめる
+  - 列に関数をかけた条件は索引が使われないことがあるので、条件の書き方も一緒に見る
+  - 表示形式は製品ごとに違うため、Seq Scanなど自製品の用語の意味を先に押さえる
 ---
 
 ## 概要

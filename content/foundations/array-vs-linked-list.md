@@ -13,6 +13,98 @@ operationSteps:
     note: 配列は後ろの要素を全てずらす必要があるが、連結リストはポインタの繋ぎ替えだけで済む
   - label: メモリ上の配置を比較する
     note: 配列は連続領域でキャッシュに乗りやすく、連結リストは散らばりやすい
+visual:
+  columns:
+    - id: array
+      label: 配列
+      tag: 連続メモリ
+      tone: blue
+      units:
+        cols: 8
+        count: 8
+    - id: list
+      label: 連結リスト
+      tag: ポインタで繋ぐ
+      tone: violet
+      units:
+        cols: 8
+        count: 8
+  kind: compare
+  legend:
+    - key: touch
+      label: 触った要素
+      mark: ●
+      tone: amber
+  question: 5番目の要素を取り出す・真ん中に挿入する、配列と連結リストはどちらが何回触る?
+  steps:
+    - cells:
+        array:
+          lit: 1
+          mark: good
+          text: 先頭+5×サイズを計算して直接読む
+        list:
+          lit: 5
+          mark: poor
+          text: 先頭からポインタを5回辿る
+      short: 5番目にアクセス
+      verdict: 配列は計算で直接1回、リストは先頭から5回辿る
+    - cells:
+        array:
+          lit: 1
+          mark: good
+          text: 空き枠に書くだけ(容量内なら)
+        list:
+          lit: 1
+          mark: good
+          text: 末尾の次に繋ぐだけ
+      short: 末尾に追加
+      verdict: 末尾追加はどちらもほぼ1回で済む
+    - cells:
+        array:
+          lit: 4
+          mark: poor
+          text: 後ろの要素を全部1つずつずらす
+        list:
+          lit: 2
+          mark: good
+          text: 前後のポインタを繋ぎ替えるだけ
+      short: 真ん中に挿入
+      verdict: 配列は後ろ4個をずらし、リストは繋ぎ替え2回だけ
+    - cells:
+        array:
+          lit: 8
+          mark: good
+          order: row
+          text: 連続領域。まとめてキャッシュに乗る
+        list:
+          lit: 8
+          mark: fair
+          order: diagonal
+          text: ノードが散らばり、辿るたび読み直し
+      short: メモリ配置
+      verdict: ○ 配列は連続でキャッシュに乗り、リストは散らばる
+  summary:
+    columns:
+      - 配列
+      - 連結リスト
+    note: 理論上リストが速い場面でも、キャッシュ効率で配列が勝つことが多い。
+    rows:
+      - cells:
+          - ○ O(1)
+          - × O(n)
+        label: ランダムアクセス
+      - cells:
+          - × O(n)ずらす
+          - ○ O(1)繋ぎ替え
+        label: 中間への挿入
+      - cells:
+          - ○ 連続
+          - △ 散らばる
+        label: キャッシュ効率
+tips:
+  - 迷ったらまず可変長配列(Listやvector)を選び、挿入が頻繁な具体例が出てから連結リストを検討するとよい
+  - 可変長配列の末尾追加は、容量を先に確保しておくと再確保のコピーを避けられる
+  - 中間挿入が多い設計では、挿入位置までの探索コストも含めて測ってから構造を決めるとよい
 ---
 
 ## 概要

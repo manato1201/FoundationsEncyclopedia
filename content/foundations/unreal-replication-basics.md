@@ -17,6 +17,95 @@ operationSteps:
     note: "クライアントからサーバーへ、操作を依頼する"
   - label: "通知で見た目を更新する"
     note: "値が変わったときに、クライアント側の表示を更新する"
+visual:
+  actors:
+    - id: clientA
+      label: クライアントA
+      note: 操作する側
+    - id: server
+      label: サーバー
+      note: 正しい状態
+    - id: clientB
+      label: クライアントB
+      note: 見る側
+  kind: sequence
+  legend:
+    - key: authority
+      label: 正しい状態を持つ
+      mark: 正
+      tone: violet
+    - key: synced
+      label: 同期済み
+      mark: 同
+      tone: green
+  messages:
+    - from: server
+      id: m1
+      key: authority
+      label: Health=100を保持
+      to: server
+    - from: clientA
+      id: m2
+      key: authority
+      label: ServerFire RPC
+      note: 発射を依頼
+      to: server
+    - from: server
+      id: m3
+      key: synced
+      label: Health=80を同期
+      to: clientA
+    - from: server
+      id: m4
+      key: synced
+      label: Health=80を同期
+      to: clientB
+    - from: clientA
+      id: m5
+      key: synced
+      label: 体力バーを80へ更新
+      to: clientA
+    - from: clientB
+      id: m6
+      key: synced
+      label: 体力バーを80へ更新
+      to: clientB
+  question: サーバーで体力が80になると、各クライアントはどうなる?
+  steps:
+    - send:
+        - m1
+      short: サーバーが正
+      state:
+        server: authority
+      verdict: Health100の正しい状態はサーバーが持つ
+    - short: Replicated
+      state:
+        server: authority
+      verdict: HealthへReplicatedを付け、登録も忘れずに行う
+    - short: 同期対象
+      state:
+        clientA: synced
+        clientB: synced
+      verdict: Actorのレプリケーションを有効にして同期対象にする
+    - send:
+        - m3
+        - m4
+      short: 送られる
+      verdict: ○ サーバーで80になったHealthが両クライアントへ送られる
+    - send:
+        - m2
+      short: RPC
+      verdict: クライアントは直接変えず、RPCでサーバーへ発射を依頼する
+    - send:
+        - m5
+        - m6
+      short: 見た目更新
+      verdict: ○ 通知を受けて両画面の体力バーが80へ変わる
+  summary: 状態はサーバーが決めて配り、クライアントの操作はRPCで依頼する。
+tips:
+  - Replicatedを付けたらGetLifetimeReplicatedPropsへの登録まで済んだか確かめる
+  - 位置のような頻繁な送信はUnreliable、重要な一度きりの出来事はReliableと使い分けるとよい
+  - 二重処理や無反応が出たらHasAuthorityで、どちら側で実行されているか確かめる
 ---
 
 ## 概要

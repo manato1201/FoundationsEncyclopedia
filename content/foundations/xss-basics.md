@@ -45,6 +45,10 @@ visual:
       send: ["steal"]
       verdict: "× Cookie の窃取や、意図しない操作の実行につながる"
   summary: "本質的な対策は、表示する瞬間のエスケープ(textContent など)。入力の制限だけでは防げない。CSP で被害を減らせる。"
+tips:
+  - ユーザー入力を表示するときは、innerHTMLではなくtextContentで入れるとよい
+  - dangerouslySetInnerHTMLには信頼できるコンテンツだけを渡し、ユーザー入力を渡さないとよい
+  - 表示箇所を洗うときは、フォームだけでなくクエリパラメータやリファラーも含めるとよい
 ---
 
 ## 概要

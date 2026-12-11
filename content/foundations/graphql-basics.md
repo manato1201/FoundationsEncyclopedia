@@ -23,6 +23,110 @@ quiz:
       - "データを取得できない"
     answer: 0
     explanation: "指定した項目だけを、まとめて取得できる。"
+visual:
+  kind: compare
+  approx: true
+  question: 画面に要るのは名前と記事タイトルだけ。何が返ってくる?
+  columns:
+    - id: rest
+      label: REST
+      tag: PER RESOURCE
+      tone: amber
+      units:
+        count: 8
+        cols: 4
+        label: 返ってくる項目(模式)
+    - id: gql
+      label: GraphQL
+      tag: ONE ENDPOINT
+      tone: violet
+      units:
+        count: 8
+        cols: 4
+        label: 返ってくる項目(模式)
+  steps:
+    - short: スキーマ定義
+      verdict: GraphQLはサーバーが型と取得できる項目をスキーマで定義する
+      cells:
+        rest:
+          lit: 0
+          text: 項目はサーバー側で決まる
+        gql:
+          lit: 0
+          text: スキーマで型を定義
+          note: user / posts / title
+    - short: クエリを書く
+      verdict: クライアントが欲しい項目だけを入れ子で指定する
+      cells:
+        rest:
+          lit: 0
+          text: 指定はできない
+        gql:
+          lit: 3
+          order: row
+          text: user { name posts { title } }
+          note: 3項目だけ指定
+    - short: 1つの入口へ
+      verdict: RESTはリソースごとのURL、GraphQLは通常1つのURLへ送る
+      cells:
+        rest:
+          lit: 8
+          order: row
+          text: 複数のURLを呼ぶ
+          note: /users/1 と /users/1/posts
+        gql:
+          lit: 3
+          order: all
+          text: 1回のリクエスト
+    - short: 指定どおり返る
+      verdict: ○ 指定した3項目だけが、同じ形のJSONで返る
+      cells:
+        rest:
+          lit: 8
+          order: all
+          mark: fair
+          text: 不要な項目も含めて返る
+        gql:
+          lit: 3
+          order: all
+          mark: good
+          text: nameとtitleだけ返る
+    - short: 過剰取得なし
+      verdict: 過剰な取得と複数回の取得を避けられる。ただし重いクエリの制限は要る
+      cells:
+        rest:
+          lit: 8
+          order: all
+          mark: fair
+          text: 画面ごとに複数回になりやすい
+        gql:
+          lit: 3
+          order: all
+          mark: good
+          text: 必要な分だけ1回で
+  summary:
+    title: RESTとの違い
+    columns:
+      - REST
+      - GraphQL
+    rows:
+      - label: 入口
+        cells:
+          - リソースごとのURL
+          - 通常は1つのURL
+      - label: 取得項目
+        cells:
+          - サーバー側で決まる
+          - クライアントが指定
+      - label: 型の定義
+        cells:
+          - 別途(OpenAPIなど)
+          - スキーマが標準
+    note: キャッシュはURLごとのRESTより工夫が要る。用途に合うほうを選ぶ。
+tips:
+  - 公開前に、深い入れ子クエリへの深さ・量の制限があるか確かめる
+  - 画面で使う項目だけをクエリに書き、返ってきたJSONと見比べる
+  - 単純な取得だけのAPIは、RESTのままのほうが運用しやすいか比べる
 ---
 
 ## 概要

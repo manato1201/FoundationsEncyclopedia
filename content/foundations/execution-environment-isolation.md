@@ -23,6 +23,166 @@ quiz:
       - "何も分離しない"
     answer: 1
     explanation: "コンテナは環境の定義をファイルにでき、再現しやすい。"
+operationSteps:
+  - label: 守りたい範囲を決める
+    note: ファイル・ネットワーク・OSのどこまで切り離したいか
+  - label: 軽い方式から候補を見る
+    note: サンドボックス系はDocker不要で手間が小さい
+  - label: 環境の再現ならコンテナを選ぶ
+    note: Devコンテナは依存を含む開発環境をコードで定義できる
+  - label: 強い隔離が要るなら仮想マシン
+    note: OSごと分ける代わりに準備と起動は重い
+  - label: 許可した共有範囲を確認する
+    note: 分離しても、共有したフォルダやネットワークの中では操作が実行される
+visual:
+  approx: true
+  columns:
+    extra: Docker
+    value: 手間
+  gaps:
+    - after: runtime
+      id: g1
+      label: ここから環境一式の分離になる
+    - after: custom
+      id: g2
+      label: OSごと分けるのは仮想マシンだけ
+  kind: tiers
+  legend:
+    - key: light
+      label: 手間が小さい
+      mark: 小
+      tone: green
+    - key: mid
+      label: 手間が中くらい
+      mark: 中
+      tone: blue
+    - key: heavy
+      label: 手間が大きい
+      mark: 大
+      tone: amber
+    - key: chosen
+      label: 目的に合う候補
+      mark: ○
+      tone: cyan
+  question: 分離を強くすると、手間はどうなる?
+  scale:
+    label: 手間の目安
+    ticks:
+      - 小
+      - 中
+      - 大
+  steps:
+    - reveal:
+        - bash
+        - runtime
+        - cloud
+        - dev
+        - custom
+        - vm
+      short: 範囲を決める
+      verdict: 守りたいのがコマンドの範囲か、開発環境一式か、OSごとかで、候補が変わる
+    - focus:
+        - bash
+        - runtime
+      short: 軽い方式
+      state:
+        bash: chosen
+        runtime: chosen
+      verdict: ○ コマンド実行のファイル・ネットワーク範囲だけなら、Docker不要のサンドボックス系で手間は小さい
+    - focus:
+        - dev
+      gaps:
+        - g1
+      short: 環境の再現
+      state:
+        bash: light
+        dev: chosen
+        runtime: light
+      verdict: 同じ依存関係をチームで再現したいなら、環境をコードで定義できるDevコンテナが候補になる
+    - focus:
+        - vm
+      gaps:
+        - g2
+      short: 強い隔離
+      state:
+        dev: mid
+        vm: chosen
+      verdict: △ OSごと分ける仮想マシンは隔離が強い代わりに、準備と起動の手間が一番大きい
+    - focus:
+        - cloud
+      short: 共有範囲
+      state:
+        cloud: chosen
+        vm: heavy
+      verdict: × どの方式でも、共有を許可したフォルダやネットワークの中では操作が実行される。分離=絶対安全ではない
+  summary:
+    columns:
+      - 分離されるもの
+      - 手間
+      - 向く場面
+    note: 表は一般的な整理。各ツールの最新仕様は公式ドキュメントで確認する。
+    rows:
+      - cells:
+          - コマンド・プロセスの範囲
+          - 小
+          - 手軽に切り離したい
+        label: サンドボックス系
+      - cells:
+          - 依存を含む環境一式
+          - 中〜大
+          - 環境を再現・共有したい
+        label: コンテナ系
+      - cells:
+          - OSごと
+          - 大
+          - 強い隔離が要る
+        label: 仮想マシン
+      - cells:
+          - 手元とは別の環境
+          - 小〜中
+          - 手元を汚したくない
+        label: クラウドセッション
+  tiers:
+    - bar: 12
+      extra: 不要
+      id: bash
+      key: light
+      label: サンドボックス化Bash
+      value: 小
+    - bar: 18
+      extra: 不要
+      id: runtime
+      key: light
+      label: サンドボックスランタイム
+      value: 小
+    - bar: 35
+      extra: 不要
+      id: cloud
+      key: mid
+      label: クラウドセッション
+      value: 小〜中
+    - bar: 50
+      extra: 通常必要
+      id: dev
+      key: mid
+      label: Devコンテナ
+      value: 中
+    - bar: 68
+      extra: 通常必要
+      id: custom
+      key: heavy
+      label: カスタムコンテナ
+      value: 中〜大
+    - bar: 92
+      extra: 別の仮想化ソフト
+      id: vm
+      key: heavy
+      label: 仮想マシン
+      value: 大
+tips:
+  - 方式を選ぶ前に、守りたいのがファイルかネットワークかOSかを書き出すと過不足なく選べる
+  - 共有フォルダやネットワークの許可範囲を確かめ、要らない共有は切っておくとよい
+  - 比較表の手間の目安は環境で変わるので、採用前に公式ドキュメントで仕様を確かめる
 ---
 
 ## 概要

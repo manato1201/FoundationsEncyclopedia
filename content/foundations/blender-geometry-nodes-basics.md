@@ -14,6 +14,87 @@ operationSteps:
     note: 数値やスライダーを変えて、形がどう変わるかを確かめる
   - label: 入力値として公開する
     note: ノードの値をモディファイアの入力として公開すると、ノードを開かずに調整できる
+visual:
+  kind: nodes
+  question: 数を増やすと、木のインスタンスはどう増える?
+  legend:
+    - key: live
+      label: 結果に反映される
+      tone: green
+      mark: ✓
+  nodes:
+    - id: gin
+      label: Group Input
+      col: 0
+      tag: INPUT
+      tone: amber
+      outputs:
+        - Geometry
+        - 数
+    - id: inst
+      label: Instance on Points
+      col: 1
+      tag: PROCESS
+      tone: cyan
+      inputs:
+        - Points
+        - Instance
+      outputs:
+        - Instances
+    - id: gout
+      label: Group Output
+      col: 2
+      tag: OUTPUT
+      tone: pink
+      inputs:
+        - Geometry
+  edges:
+    - id: e1
+      from: gin.Geometry
+      to: inst.Points
+    - id: e2
+      from: inst.Instances
+      to: gout.Geometry
+  steps:
+    - short: モディファイア追加
+      show:
+        - gin
+        - gout
+      verdict: オブジェクトにジオメトリノードのモディファイアを追加し、編集画面を開く
+    - short: 入出力をつなぐ
+      verdict: 元の形が入る入力と、結果が出る出力が土台になる。出力へつながっていない処理は結果に効かない
+    - short: 処理を追加
+      show:
+        - inst
+      connect:
+        - e1
+        - e2
+      flow:
+        - e1
+        - e2
+      values:
+        gin.数: '10'
+      verdict: 複製(インスタンス化)のノードをつなぐと、点の位置に木が10本並ぶ
+    - short: 調整する
+      flow:
+        - e1
+        - e2
+      values:
+        gin.数: '100'
+      focus:
+        - inst
+      verdict: 数を100に変えるだけで形が作り直される。手作業で100本置く必要はない
+    - short: 入力値として公開
+      state:
+        gin: live
+        inst: live
+        gout: live
+      verdict: ○ 数をモディファイアの入力として公開すると、ノードを開かずに調整できる
+  summary: 入力→処理→出力に処理を挟み、パラメーターで形を作り直す。元のメッシュは書き換わらない。
+tips:
+  - 結果が変わらないときは、処理が出力までつながっているか最初に確かめる
+  - 大量の複製はインスタンスとして扱うと、要素が増えても軽く済む
+  - 結果を固定したいときだけモディファイアを適用し、それまでは非破壊のまま調整する
 ---
 
 ## 概要

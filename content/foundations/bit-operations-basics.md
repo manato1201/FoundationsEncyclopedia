@@ -23,6 +23,131 @@ quiz:
       - "(n & (n - 1)) == 0"
     answer: 2
     explanation: "2のべき乗は、立っているビットが1つだけ。n - 1 にすると、そのビットが落ちて下位がすべて1になるので、AND は 0 になる。"
+visual:
+  colLabel: ビット
+  cols:
+    - 8の桁
+    - 4の桁
+    - 2の桁
+    - 1の桁
+  initial:
+    - - '0'
+      - '1'
+      - '0'
+      - '1'
+    - - '0'
+      - '1'
+      - '1'
+      - '0'
+    - - ''
+      - ''
+      - ''
+      - ''
+  kind: grid
+  legend:
+    - key: one
+      label: 1の桁
+      mark: '1'
+      tone: amber
+    - key: res
+      label: 結果の1
+      mark: ✓
+      tone: green
+  question: 5と6にAND・OR・XORをかけると、各桁はどうなる?
+  rowLabel: 数
+  rows:
+    - '5'
+    - '6'
+    - 結果
+  steps:
+    - cells:
+        0,1: one
+        0,3: one
+        1,1: one
+        1,2: one
+      short: 2進数で見る
+      verdict: 5=0101、6=0110。各桁が0か1のスイッチ
+    - cells:
+        2,1: res
+      focus:
+        - 2,1
+      short: AND
+      values:
+        2,0: '0'
+        2,1: '1'
+        2,2: '0'
+        2,3: '0'
+      verdict: 5&6=0100=4。両方1の4の桁だけ残る
+    - cells:
+        2,2: res
+        2,3: res
+      focus:
+        - 2,2
+        - 2,3
+      short: OR
+      values:
+        2,0: '0'
+        2,1: '1'
+        2,2: '1'
+        2,3: '1'
+      verdict: 5|6=0111=7。どちらか1なら1になる
+    - cells:
+        2,1: one
+      focus:
+        - 2,1
+      short: XOR
+      values:
+        2,0: '0'
+        2,1: '0'
+        2,2: '1'
+        2,3: '1'
+      verdict: 5^6=0011=3。違う桁だけ1になる
+    - callout:
+        label: フラグの位置を作る定番
+        value: 1 << 3 = 8
+      cells:
+        0,0: one
+        2,0: res
+        2,2: one
+        2,3: one
+      focus:
+        - 2,0
+      short: シフト
+      values:
+        0,0: '1'
+        0,1: '0'
+        0,2: '0'
+        0,3: '0'
+        2,0: '1'
+        2,1: '0'
+        2,2: '0'
+        2,3: '0'
+      verdict: ○ 1<<3=1000=8。左へ1桁で2倍になる
+  summary:
+    columns:
+      - 結果
+      - 使いどころ
+    rows:
+      - cells:
+          - 5&6=4
+          - フラグの確認
+        label: AND &
+      - cells:
+          - 5|6=7
+          - フラグを立てる
+        label: OR |
+      - cells:
+          - 5^6=3
+          - フラグの反転
+        label: XOR ^
+      - cells:
+          - 1<<3=8
+          - フラグの位置
+        label: 左シフト <<
+tips:
+  - フラグ確認は(x & FLAG) != 0とかっこを付け、優先順位の取り違えを避けるとよい
+  - '&と&&、|と||は別物なので、条件式の中で書き間違えていないか確かめるとよい'
+  - 高速化目的のビット演算は可読性を落とすため、フラグ管理など意味がある場面に絞るとよい
 ---
 
 ## 概要

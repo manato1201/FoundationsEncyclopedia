@@ -23,6 +23,53 @@ quiz:
       - "テストを削除して、コードを短くすること"
     answer: 1
     explanation: "外から見た動きは変えず、読みやすさや保守しやすさのために、内部の作りを直す。"
+visual:
+  kind: trace
+  question: 名前を直しても、計算結果は同じままだと言える?
+  language: python
+  code: |-
+    def f(a, b):
+        return a * b * 1.1
+
+    TAX_RATE = 1.1
+
+    def price_with_tax(unit_price, quantity):
+        return unit_price * quantity * TAX_RATE
+
+    assert price_with_tax(100, 10) == 1100
+    print(price_with_tax(100, 10))
+  vars:
+    - id: result
+      label: price_with_tax(100, 10)
+  panes:
+    - vars
+    - output
+  steps:
+    - short: テストを用意
+      line: 2
+      set:
+        result: 1100(期待値)
+      verdict: 先に現在の動きを確かめる。100×10×1.1=1100が期待値
+    - short: 小さく直す
+      line: 4
+      verdict: まず1.1をTAX_RATEという名前の定数に切り出すだけにする
+    - short: テストを実行
+      line: 9
+      set:
+        result: '1100'
+      output: '1100'
+      verdict: ○ 名前を変えても結果は1100のまま。動きが変わっていない
+    - short: コミット
+      line: 6
+      verdict: 通ったら小さな単位でコミットし、戻しやすくしておく
+    - short: 機能追加と分ける
+      line: 10
+      verdict: 割引機能の追加は別変更にする。混ぜると確認が難しくなる
+  summary: テストで動きが変わっていないことを確かめながら、小さく直してコミットする。機能追加とは分ける。
+tips:
+  - テストがない部分は、先に現在の結果を記録するテストを書くと安全に直せる
+  - 一度に大きく直さず、名前変更など1つずつ行ってそのたびテストするとよい
+  - リファクタリングと機能追加は別コミットにすると、レビューと切り戻しが楽になる
 ---
 
 ## 概要

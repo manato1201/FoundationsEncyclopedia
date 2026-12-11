@@ -4,6 +4,69 @@ category: プログラミング言語
 subcategory: TypeScript
 masteryBadge: done
 summary: TypeScriptの配列は可変長で、要素の型を型注釈で固定できる。JavaScriptの緩さに型の安全性を追加している。
+operationSteps:
+  - label: 型を指定して宣言する
+    note: number[] のように、要素の型を固定する
+  - label: pushで末尾に追加する
+    note: 可変長なので、後から要素を足せる
+  - label: インデックスで読み書きする
+    note: 0始まり。範囲外は undefined が返る
+  - label: sliceで部分を取り出す
+    note: 元の配列を変更せず、コピーを返す
+  - label: filterとmapで変換する
+    note: 条件で絞ってから、各要素を変換する
+visual:
+  kind: trace
+  question: push・slice・filterのあと、scoresはどうなる?
+  language: typescript
+  code: |-
+    const scores: number[] = [90, 80, 70];
+    scores.push(60);
+    scores[0] = 100;
+    const sliced = scores.slice(1, 3);
+    const doubled = scores
+      .filter((s) => s >= 70)
+      .map((s) => s * 2);
+  vars:
+    - id: scores
+      label: scores
+    - id: sliced
+      label: sliced
+    - id: doubled
+      label: doubled
+  panes:
+    - vars
+  steps:
+    - short: 宣言
+      line: 1
+      set:
+        scores: '[90, 80, 70]'
+      verdict: number[]で要素は数値だけに固定される
+    - short: push
+      line: 2
+      set:
+        scores: '[90, 80, 70, 60]'
+      verdict: ○ pushで末尾に60が足され、長さは4になる
+    - short: 読み書き
+      line: 3
+      set:
+        scores: '[100, 80, 70, 60]'
+      verdict: △ 0始まりでscores[0]を100に書き換えた。範囲外はundefinedが返る
+    - short: slice
+      line: 4
+      set:
+        sliced: '[80, 70]'
+      verdict: ○ slice(1,3)は[80,70]を返し、scoresは変わらない
+    - short: filter/map
+      line: 7
+      set:
+        doubled: '[200, 160, 140]'
+      verdict: ○ 70以上を2倍した新しい配列ができ、元のscoresはそのまま
+  summary: pushは元を変える破壊的、slice/filter/mapは新しい配列を返す非破壊的。
+tips:
+  - 元を変えたくない場面ではpushやspliceではなくsliceやmapなど新しい配列を返す側を選ぶとよい
+  - 範囲外アクセスは例外にならずundefinedが返るので、添字が範囲内か使う前に確かめる
+  - readonlyで受けた配列でも別の参照から変えられる場合があるため、不変の保証範囲を確かめる
 ---
 
 ## 概要

@@ -15,6 +15,123 @@ operationSteps:
     note: "存在しない名前の呼び出しを、動的に処理できる"
   - label: "使いすぎに注意する"
     note: "読みにくく、デバッグしにくくなる。必要な場面に絞る"
+visual:
+  kind: tree
+  mode: tree
+  question: get_nameを定義していないのに、なぜ呼べてしまう?
+  legend:
+    - key: defined
+      label: 定義済みメソッド
+      tone: blue
+      mark: 定
+    - key: generated
+      label: 実行時に生成
+      tone: green
+      mark: 生
+    - key: missing
+      label: 未定義の呼び出し
+      tone: pink
+      mark: 未
+  items:
+    - id: cls
+      label: AttributeBuilder
+      note: クラスも実行時のオブジェクト
+    - id: name
+      label: name / name=
+      parent: cls
+      hidden: true
+    - id: hp
+      label: hp / hp=
+      parent: cls
+      hidden: true
+    - id: mp
+      label: mp / mp=
+      parent: cls
+      hidden: true
+    - id: getname
+      label: get_name(未定義)
+      parent: cls
+      hidden: true
+    - id: mm
+      label: method_missing
+      parent: cls
+      hidden: true
+      note: 受け止めて処理
+  valueLabel: 由来
+  steps:
+    - short: 実行時
+      verdict: ○ クラス定義自体が実行されるコードなので操作できる
+      state:
+        cls: defined
+      values:
+        cls: class定義
+      focus:
+        - cls
+    - short: define_method
+      verdict: ○ [:name,:hp,:mp]を回して読み書きメソッドを生成する
+      reveal:
+        - name
+        - hp
+        - mp
+      state:
+        name: generated
+        hp: generated
+        mp: generated
+      values:
+        name: define_method
+        hp: define_method
+        mp: define_method
+      run:
+        - name
+        - hp
+        - mp
+    - short: send
+      verdict: ○ sendならメソッド名を変数で指定して呼べる
+      values:
+        name: send(:name)でも呼べる
+      focus:
+        - name
+    - short: method_missing
+      verdict: △ get_nameは未定義でもmethod_missingが受けて"nameの値"を返す
+      reveal:
+        - getname
+        - mm
+      state:
+        getname: missing
+        mm: defined
+      values:
+        getname: 定義なし
+        mm: get_を捕捉
+      focus:
+        - getname
+        - mm
+    - short: 注意
+      verdict: △ 静的に読めなくなる代償があるので、必要な場面に絞る
+      state:
+        cls: missing
+      values:
+        cls: 補完・ジャンプが効かない
+      focus:
+        - cls
+  summary:
+    title: 動的に作る2つの手
+    columns:
+      - define_method
+      - method_missing
+    rows:
+      - label: メソッドは実在するか
+        cells:
+          - ○ 生成後は実在
+          - △ 実在しない
+      - label: 読みやすさ
+        cells:
+          - △ 生成箇所を探す
+          - × 静的に読めない
+    note: 対応できない名前はsuperでNoMethodErrorに戻す
+tips:
+  - method_missingでは対応できない名前を必ずsuperへ流し、エラーを握りつぶさないとよい。
+  - 通常の定義で済むものは動的生成にせず、DSLなど必要な場面だけに絞るとよい。
+  - 生成したメソッドは、respond_to?やmethodsで実在するか確かめてから使うとよい。
 ---
 
 ## 概要

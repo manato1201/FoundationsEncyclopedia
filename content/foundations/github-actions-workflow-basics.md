@@ -23,6 +23,96 @@ quiz:
       - "リポジトリの .git/"
     answer: 1
     explanation: "GitHub は、.github/workflows/ の下のYAMLファイルを、ワークフローとして読み込む。"
+visual:
+  kind: tree
+  mode: tree
+  question: YAMLの3段(on・jobs・steps)は、どう実行される?
+  valueLabel: 書く内容
+  items:
+    - id: wf
+      label: ci.yml
+      tag: workflow
+    - id: 'on'
+      label: 'on'
+      parent: wf
+      tag: きっかけ
+    - id: job
+      label: testジョブ
+      parent: wf
+      tag: job
+    - id: runner
+      label: ubuntu-latest
+      parent: job
+      tag: runner
+    - id: s1
+      label: checkout
+      parent: job
+      tag: uses
+    - id: s2
+      label: setup-node
+      parent: job
+      tag: uses
+    - id: s3
+      label: npm test
+      parent: job
+      tag: run
+  steps:
+    - short: YAMLを置く
+      reveal:
+        - wf
+      values:
+        wf: .github/workflows/ci.yml
+      focus:
+        - wf
+      verdict: .github/workflows/の下に置いてコミットすると読み込まれる
+    - short: onを決める
+      reveal:
+        - 'on'
+      values:
+        'on': push / pull_request
+      focus:
+        - 'on'
+      verdict: いつ実行するかをonに書く。pushとPRがきっかけになる
+    - short: ジョブと環境
+      reveal:
+        - job
+        - runner
+      values:
+        job: jobs.test
+        runner: runs-on
+      focus:
+        - job
+        - runner
+      verdict: ジョブごとに新しいマシンが用意され、ファイルは引き継がれない
+    - short: stepsを並べる
+      reveal:
+        - s1
+        - s2
+        - s3
+      values:
+        s1: actions/checkout@v4
+        s2: 'node-version: 22'
+        s3: npm ci && npm test
+      focus:
+        - s1
+        - s3
+      verdict: usesで部品を呼び、runでコマンドを実行する。順に上から動く
+    - short: 結果を確認
+      state:
+        s3: done
+      focus:
+        - job
+      verdict: ○ Actionsタブに各手順のログと成否が出る。失敗した手順で止まる
+  summary: きっかけ(on)・ジョブ(jobs)・手順(steps)の3段で書く。秘密の値はYAMLに書かずSecretsに登録する。
+  legend:
+    - key: done
+      label: 成功
+      tone: green
+      mark: 済
+tips:
+  - インデントずれで読み込まれないことが多いため、YAMLの字下げはエディタの補助で揃えるとよい
+  - ジョブ間でファイルを渡す必要があるときは、成果物のアップロードを使う前提で設計する
+  - usesの部品は版を固定し、APIキーはSecretsに登録してYAMLに直接書かない
 ---
 
 ## 概要

@@ -12,6 +12,115 @@ operationSteps:
     note: 読み取り専用のクエリをレプリカに振り分け、負荷を分散する
   - label: プライマリが故障したらレプリカを昇格させる
     note: フェイルオーバーにより可用性を維持する
+visual:
+  kind: sequence
+  question: プライマリに書いた直後、レプリカから読むとどうなる?
+  legend:
+    - key: write
+      label: 書き込み
+      tone: pink
+      mark: 書
+    - key: copy
+      label: 複製の伝播
+      tone: cyan
+      mark: 複
+    - key: read
+      label: 読み取り
+      tone: blue
+      mark: 読
+    - key: old
+      label: まだ古い値
+      tone: amber
+      mark: 旧
+    - key: promoted
+      label: 昇格した新プライマリ
+      tone: green
+      mark: 新
+  actors:
+    - id: app
+      label: アプリ
+      note: 読み書きを振り分ける
+    - id: pri
+      label: プライマリ
+      note: 書き込みはここだけ
+    - id: rep1
+      label: レプリカ1
+      note: 読み取り専用
+    - id: rep2
+      label: レプリカ2
+      note: 読み取り専用
+  messages:
+    - id: w
+      from: app
+      to: pri
+      label: 在庫を9に更新
+      note: 書き込みは常にプライマリへ
+      key: write
+    - id: c1
+      from: pri
+      to: rep1
+      label: 変更を伝播
+      note: 非同期だと少し遅れる
+      key: copy
+    - id: c2
+      from: pri
+      to: rep2
+      label: 変更を伝播
+      key: copy
+    - id: r1
+      from: app
+      to: rep1
+      label: 在庫を読む
+      key: read
+    - id: r2
+      from: app
+      to: rep2
+      label: 在庫を読む
+      key: read
+    - id: old
+      from: rep2
+      to: app
+      label: 在庫10(古い)
+      note: 伝播前だと古い値が返る
+      key: old
+    - id: fo
+      from: rep1
+      to: rep1
+      label: プライマリに昇格
+      note: フェイルオーバー
+      key: promoted
+  steps:
+    - short: 書き込む
+      send:
+        - w
+      verdict: 在庫10→9の更新はプライマリだけに書く
+    - short: 伝播する
+      send:
+        - c1
+        - c2
+      state:
+        rep1: copy
+      verdict: 変更がレプリカへ複製される。非同期では反映まで少し遅れる(ラグ)
+    - short: 読みを分散
+      send:
+        - r1
+        - r2
+        - old
+      state:
+        rep2: old
+      verdict: △ 読み取りはレプリカに分散できるが、直後は古い在庫10が見えることがある
+    - short: 昇格させる
+      send:
+        - fo
+      state:
+        pri: old
+        rep1: promoted
+      verdict: ○ プライマリ故障時はレプリカ1を昇格させて書き込みを続ける
+  summary: 書き込みはプライマリ、読み取りはレプリカへ分散する。非同期のラグと、書き込み性能は増えない点に注意する。
+tips:
+  - 書き込み直後に本人が読む画面だけはプライマリから読み、古い値が見える不具合を避ける
+  - レプリカを増やす前に、詰まっているのが読み取りか書き込みかを分けて測る
+  - フェイルオーバーは本番前に実際に切り替えて、アプリの接続先が追随するか確かめる
 ---
 
 ## 概要

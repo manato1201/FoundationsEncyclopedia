@@ -15,6 +15,137 @@ operationSteps:
     note: "近いセルだけを、ロードし、離れたセルはアンロードする"
   - label: "データレイヤーで分ける"
     note: "必要に応じて、データを、レイヤーで切り替える"
+visual:
+  colLabel: ワールドの列
+  cols:
+    - 西2
+    - 西1
+    - 中央
+    - 東1
+    - 東2
+  initial:
+    - - ''
+      - ''
+      - ''
+      - ''
+      - ''
+    - - ''
+      - ''
+      - ''
+      - ''
+      - ''
+    - - ''
+      - ''
+      - ''
+      - ''
+      - ''
+    - - ''
+      - ''
+      - ''
+      - ''
+      - ''
+    - - ''
+      - ''
+      - ''
+      - ''
+      - ''
+  kind: grid
+  legend:
+    - key: loaded
+      label: ロード済みセル
+      mark: 載
+      tone: green
+    - key: unloaded
+      label: アンロード済みセル
+      mark: 空
+      tone: gray
+    - key: player
+      label: プレイヤーの位置
+      mark: P
+      tone: amber
+    - key: layer
+      label: データレイヤーで切替
+      mark: 夜
+      tone: violet
+  question: 広大なワールドのうち、メモリに載っているのはどこ?
+  rowLabel: ワールドの行
+  rows:
+    - 北1
+    - 北2
+    - 中央
+    - 南1
+    - 南2
+  steps:
+    - cells:
+        2,2: player
+      short: 有効にする
+      values:
+        2,2: P
+      verdict: レベルをWorld Partitionとして設定する。手動でサブレベルに分ける必要はない
+    - cells:
+        0,0: unloaded
+        0,1: unloaded
+        0,2: unloaded
+        0,3: unloaded
+        0,4: unloaded
+        1,0: unloaded
+        1,1: unloaded
+        1,2: unloaded
+        1,3: unloaded
+        1,4: unloaded
+        2,0: unloaded
+        2,1: unloaded
+        2,3: unloaded
+        2,4: unloaded
+        3,0: unloaded
+        3,1: unloaded
+        3,2: unloaded
+        3,3: unloaded
+        3,4: unloaded
+        4,0: unloaded
+        4,1: unloaded
+        4,2: unloaded
+        4,3: unloaded
+        4,4: unloaded
+      short: グリッド分割
+      verdict: ワールドが自動で5×5=25のグリッドセルに分かれる
+    - short: Actorを割り当て
+      values:
+        0,4: 城
+        1,1: 家
+        1,3: 塔
+        3,1: 店
+        3,3: 橋
+      verdict: 配置したActorが、位置に応じたセルへ入る。城は遠い北東のセル
+    - callout:
+        label: プレイヤー周囲だけロード
+        value: 9/25 セル
+      cells:
+        1,1: loaded
+        1,2: loaded
+        1,3: loaded
+        2,1: loaded
+        2,3: loaded
+        3,1: loaded
+        3,2: loaded
+        3,3: loaded
+      focus:
+        - 2,2
+      short: 周囲だけロード
+      verdict: ○ プレイヤーの周囲9セルだけロードし、離れたセルはアンロードする
+    - cells:
+        1,1: layer
+        3,1: layer
+      short: データレイヤー
+      values:
+        1,1: 家(夜)
+        3,1: 店(夜)
+      verdict: データレイヤーで、昼/夜など条件に応じて表示するActorの集合を切り替えられる
+  summary: World Partitionはワールドを自動でグリッド分割し、プレイヤーの周囲のセルだけをロードする。データレイヤーで条件別の表示切替もできる。
+tips:
+  - 境界を行き来してちらつくときは、ロードとアンロードの距離をずらすヒステリシスを持たせるとよい
+  - 特定のActorへの参照が取れないときは、参照先がまだロードされていない可能性を疑って確かめる
+  - 小〜中規模のレベルでは複雑さが勝つことがあるので、本当に広大なワールドが要るか先に確かめる
 ---
 
 ## 概要

@@ -15,6 +15,78 @@ operationSteps:
     note: "すべての型を扱っているかを、コンパイラが確認する"
   - label: "型を追加すると警告が出る"
     note: "新しい型を足すと、扱いが漏れた場所が、分かる"
+visual:
+  items:
+    - id: state
+      label: FetchState
+      note: sealed class
+    - id: loading
+      label: Loading
+      note: 読み込み中
+      parent: state
+    - id: error
+      label: Error
+      note: messageを持つ
+      parent: state
+    - id: ready
+      label: Ready
+      note: itemsを持つ
+      parent: state
+    - hidden: true
+      id: auth
+      label: AuthError
+      note: 後から追加
+      parent: state
+  kind: tree
+  legend:
+    - key: known
+      label: whenで扱い済み
+      mark: 済
+      tone: green
+    - key: missing
+      label: 扱いが漏れた型
+      mark: 漏
+      tone: pink
+  mode: tree
+  question: FetchStateに新しい型を足すと、when式はどうなる?
+  steps:
+    - focus:
+        - state
+      short: sealedで限定
+      verdict: サブクラスは同じモジュールの中だけに限られる
+    - focus:
+        - loading
+        - error
+        - ready
+      short: 型を列挙
+      verdict: 取りうる型はLoading・Error・Readyの3つに定まる
+    - run:
+        - loading
+        - error
+        - ready
+      short: whenで分岐
+      state:
+        error: known
+        loading: known
+        ready: known
+      verdict: when式で3型それぞれの処理を書く
+    - focus:
+        - state
+      short: 網羅性チェック
+      verdict: ○ elseなしでも全型を扱えているとコンパイラが確認する
+    - focus:
+        - auth
+      reveal:
+        - auth
+      short: 型を追加
+      state:
+        auth: missing
+      verdict: × AuthErrorを足すと、扱い漏れのwhenがコンパイルエラーになる
+  summary: sealedは取りうる型を閉じることで、whenの網羅性チェックと追加時の漏れ検出を可能にする。
+tips:
+  - when式にはelseを付けない。付けると新しい型が黙って吸収され漏れに気づけない
+  - 外部の利用者に型を足させる設計ではsealedにせず、open classやインターフェースにする
+  - 状態の種類が増えたら、コンパイルエラーの出たwhenを順に直すと対応漏れを潰せる
 ---
 
 ## 概要

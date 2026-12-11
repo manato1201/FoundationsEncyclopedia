@@ -14,6 +14,149 @@ operationSteps:
     note: "アニメーションを再生して、取り付けた物が追従するかを確かめる"
   - label: "位置を調整する"
     note: "ずれていれば、ソケットの位置や向きを、直す"
+visual:
+  kind: mesh
+  legend:
+    - key: socket
+      label: ソケット位置
+      mark: 付
+      tone: amber
+    - key: weapon
+      label: 取り付けた剣
+      mark: 剣
+      tone: cyan
+  lines:
+    - - hip
+      - chest
+    - - chest
+      - head
+    - - chest
+      - shoulder
+    - - shoulder
+      - elbow
+    - - elbow
+      - hand
+  question: 手の骨に付けた剣は、腕を振るとどうなる?
+  steps:
+    - select:
+        verts:
+          - hand
+      short: 位置を決める
+      verdict: 剣を持たせる右手の位置を決める
+    - add:
+        verts:
+          socket:
+            - 1.85
+            - 0.55
+            - 0
+      select:
+        verts:
+          - socket
+      short: ソケット作成
+      verdict: 手の骨へhand_r_socketを作り向きを調整する
+    - add:
+        faces:
+          sword:
+            - grip
+            - tip
+            - guard
+        verts:
+          grip:
+            - 1.85
+            - 0.55
+            - 0
+          guard:
+            - 2
+            - 0.75
+            - 0
+          tip:
+            - 2.7
+            - 0.1
+            - 0
+      select:
+        faces:
+          - sword
+      short: 取り付ける
+      state:
+        sword: weapon
+      verdict: ○ ソケット名を指定して剣を取り付けた
+    - move:
+        elbow:
+          - 1.2
+          - 1.5
+          - 0
+        grip:
+          - 1.75
+          - 2.15
+          - 0
+        guard:
+          - 1.9
+          - 1.95
+          - 0
+        hand:
+          - 1.7
+          - 2.1
+          - 0
+        socket:
+          - 1.75
+          - 2.15
+          - 0
+        tip:
+          - 2.6
+          - 2.7
+          - 0
+      select:
+        faces:
+          - sword
+      short: 動かす
+      verdict: ○ 腕を振り上げると剣も手に追従して上がる
+    - move:
+        guard:
+          - 1.95
+          - 2
+          - 0
+        tip:
+          - 2.75
+          - 2.55
+          - 0
+      select:
+        faces:
+          - sword
+        verts:
+          - socket
+      short: 調整
+      verdict: 刃の向きがずれた分だけソケットの回転を直す
+  summary: ソケットは骨に付いた取り付け位置。骨が動けば、付けた物も同じだけ動く。
+  verts:
+    chest:
+      - 0
+      - 1.2
+      - 0
+    elbow:
+      - 1.3
+      - 1
+      - 0
+    hand:
+      - 1.8
+      - 0.6
+      - 0
+    head:
+      - 0
+      - 1.9
+      - 0
+    hip:
+      - 0
+      - 0
+      - 0
+    shoulder:
+      - 0.7
+      - 1.5
+      - 0
+  view: front
+tips:
+  - 取り付けに失敗したら、ソケット名の綴りがコードとメッシュで一致するか確かめる
+  - 持たせ方がずれる場合は、物の原点とソケットの向きを分けて調整するとよい
+  - 静止画だけで決めず、アニメーション再生中に追従と向きを確かめる
 ---
 
 ## 概要

@@ -14,6 +14,126 @@ operationSteps:
     note: 最終的な見た目を決める各入力ピンへ計算結果をつなぐ
   - label: Material Instanceで数値だけ調整する
     note: 再コンパイルなしで、色味等の微調整を高速に行える
+visual:
+  edges:
+    - from: tex.RGB
+      id: e1
+      to: mul.A
+    - from: tint.色
+      id: e2
+      to: mul.B
+    - from: mul.結果
+      id: e3
+      to: mat.Base Color
+    - from: mat.親構造
+      id: e4
+      label: 親子
+      to: inst.Tint
+  kind: nodes
+  legend:
+    - key: flow
+      label: 値が流れる
+      mark: 流
+      tone: cyan
+    - key: adjust
+      label: 数値だけ調整
+      mark: 調
+      tone: green
+  nodes:
+    - col: 0
+      id: tex
+      label: Texture Sample
+      outputs:
+        - RGB
+      tag: TEXTURE
+    - col: 0
+      id: tint
+      label: Tint Color
+      outputs:
+        - 色
+      row: 1
+      tag: CONSTANT
+    - col: 1
+      id: mul
+      inputs:
+        - A
+        - B
+      label: Multiply
+      outputs:
+        - 結果
+      tag: MATH
+    - col: 2
+      id: mat
+      inputs:
+        - Base Color
+        - Roughness
+      label: Material
+      tag: OUTPUT
+      outputs:
+        - 親構造
+    - col: 3
+      id: inst
+      inputs:
+        - Tint
+      label: Material Instance
+      tag: INSTANCE
+  question: テクスチャに色味を掛けると、Base Colorはどうなる?
+  steps:
+    - connect: []
+      focus:
+        - tex
+      short: テクスチャ
+      show:
+        - tex
+      values:
+        tex.RGB: 木目テクスチャ
+      verdict: Texture Sampleで木目の色を読み込む
+    - connect:
+        - e1
+        - e2
+      flow:
+        - e1
+        - e2
+      focus:
+        - mul
+      short: 加工
+      show:
+        - tint
+        - mul
+      values:
+        mul.結果: 木目×茶色
+        tint.色: 薄い茶色
+      verdict: Multiplyで木目に薄い茶色を掛けて色味を寄せる
+    - connect:
+        - e3
+      flow:
+        - e3
+      focus:
+        - mat
+      short: 接続
+      show:
+        - mat
+      values:
+        mat.Base Color: 茶色い木目
+        mat.Roughness: '0.8'
+      verdict: ○ 結果をBase Colorへつなぎ、Roughnessは0.8にする
+    - connect:
+        - e4
+      focus:
+        - inst
+      short: インスタンス
+      show:
+        - inst
+      state:
+        inst: adjust
+      values:
+        inst.Tint: 濃い茶色へ変更
+      verdict: ○ 色味だけならInstanceで変え、再コンパイルを避ける
+  summary: ノード構造は親マテリアル、頻繁に変える数値はMaterial Instanceへ分ける。
+tips:
+  - 色味の調整でマテリアルを複製せず、パラメーター化してInstance側で変えるとよい
+  - 法線や粗さの見た目が崩れたら、テクスチャのカラースペース設定を先に確かめる
+  - 繰り返すノードのまとまりはマテリアル関数へ切り出し、後から読める形に保つ
 ---
 
 ## 概要

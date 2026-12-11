@@ -14,6 +14,96 @@ operationSteps:
     note: "Test Runnerの画面で、テストを実行して、結果を見る"
   - label: "失敗を直して繰り返す"
     note: "失敗したテストの原因を直し、もう一度実行する"
+visual:
+  columns:
+    - id: edit
+      label: Edit Mode
+      tag: EDIT
+      tone: green
+      units:
+        cols: 4
+        count: 8
+        label: ロジックの単体テスト
+    - id: play
+      label: Play Mode
+      tag: PLAY
+      tone: amber
+      units:
+        cols: 4
+        count: 8
+        label: 実行中の動き
+  kind: compare
+  question: Edit ModeとPlay Modeでは、テストで確かめられる範囲はどう違う?
+  steps:
+    - cells:
+        edit:
+          lit: 1
+          text: 置き場所を用意
+        play:
+          lit: 1
+          text: 置き場所を用意
+      short: アセンブリ
+      verdict: テスト専用のフォルダとアセンブリを用意する
+    - cells:
+        edit:
+          lit: 4
+          mark: good
+          text: ダメージ計算を検証
+        play:
+          lit: 2
+          text: まだ書いていない
+      short: テスト作成
+      verdict: '[Test] を付け、hp100から30引いて70になるか Assert で確かめる'
+    - cells:
+        edit:
+          lit: 6
+          mark: good
+          text: 実行せず高速
+        play:
+          lit: 4
+          mark: fair
+          text: △ 実行が必要
+      short: モード選択
+      verdict: ロジックだけなら Edit Mode、実行中の動きなら Play Mode を選ぶ
+    - cells:
+        edit:
+          lit: 8
+          mark: good
+          text: 全件パス
+        play:
+          lit: 6
+          mark: fair
+          text: △ 時間がかかる
+      short: 実行
+      verdict: Test Runner で実行し、結果を一覧で見る
+    - cells:
+        edit:
+          lit: 8
+          mark: good
+          text: 再実行も高速
+        play:
+          lit: 8
+          mark: good
+          text: 動きを検証済み
+      short: 失敗修正
+      verdict: 失敗の原因を直して再実行する。Play Mode は重要な部分に絞る
+  summary:
+    columns:
+      - Edit Mode
+      - Play Mode
+    rows:
+      - cells:
+          - ○ ロジック
+          - ○ 実行中の動き
+        label: 対象
+      - cells:
+          - ○ 高速
+          - △ 遅くなりやすい
+        label: 速さ
+tips:
+  - ロジックを MonoBehaviour から分けておくと、Edit Mode で高速にテストしやすくなる
+  - Play Mode テストは遅くなりやすいので、重要な部分に絞って本数を抑えるとよい
+  - 失敗したら Test Runner の結果から原因を特定し、直して同じテストを再実行して確かめる
 ---
 
 ## 概要

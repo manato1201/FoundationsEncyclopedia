@@ -11,6 +11,95 @@ operationSteps:
     note: GET/POST/PUT/DELETEのいずれかで操作を表す
   - label: リクエストを送信する
   - label: レスポンスのステータスコードとボディを確認する
+visual:
+  kind: sequence
+  question: エントリ123番の取得は、URLとメソッドでどう表す?
+  legend:
+    - key: design
+      label: 設計の判断
+      tone: gray
+      mark: 設
+    - key: req
+      label: リクエスト
+      tone: blue
+      mark: →
+    - key: resp
+      label: レスポンス
+      tone: green
+      mark: ○
+  actors:
+    - id: client
+      label: クライアント
+      note: URLとメソッドを選ぶ
+    - id: server
+      label: サーバー
+      note: リソースを返す
+  messages:
+    - id: url
+      from: client
+      to: client
+      label: リソースをURLに
+      note: /api/entries/123(名詞)
+      key: design
+    - id: method
+      from: client
+      to: client
+      label: 操作はメソッドに
+      note: 取得ならGET、作成ならPOST
+      key: design
+    - id: send
+      from: client
+      to: server
+      label: GET /api/entries/123
+      key: req
+    - id: resp
+      from: server
+      to: client
+      label: 200+JSON
+      note: ステータスとボディを確認
+      key: resp
+  steps:
+    - short: URLで表現
+      verdict: URLは名詞のリソース。/api/getEntriesのような動詞は避ける
+      send:
+        - url
+    - short: メソッド選択
+      verdict: 操作はGET・POST・PUT・DELETEのメソッドで表す
+      send:
+        - method
+    - short: 送信
+      verdict: ○ GET /api/entries/123で、123番の取得を表せる
+      send:
+        - send
+    - short: 応答確認
+      verdict: ステータスコードとボディを見て、結果を判断する
+      send:
+        - resp
+      state:
+        client: resp
+  summary:
+    title: URLとメソッドの組み合わせ
+    columns:
+      - 一覧
+      - 123番
+    rows:
+      - label: GET
+        cells:
+          - 一覧を取得
+          - 123番を取得
+      - label: POST
+        cells:
+          - 新規作成
+          - '-'
+      - label: PUT / DELETE
+        cells:
+          - '-'
+          - 更新 / 削除
+    note: 複数リソースを組み合わせる画面では、複数回のリクエストが要る場合がある。
+tips:
+  - ネストしたURLの流儀をプロジェクトで1つに決め、利用者が予測できるようにする
+  - 画面に必要なリソース数を数え、リクエストが増えすぎるなら設計を見直す
+  - URLに動詞が入っていないか、エンドポイント一覧で点検する
 ---
 
 ## 概要

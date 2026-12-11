@@ -12,6 +12,91 @@ operationSteps:
     note: オブジェクトキーがそのままアクセスパスの一部になる
   - label: 公開範囲を設定する
     note: デフォルトは非公開にし、必要な範囲だけ明示的に公開する
+visual:
+  items:
+    - id: photo
+      label: images/2026/08/photo.png
+    - id: backup
+      label: backup/db.dump
+    - id: visitor
+      label: 閲覧者の要求
+  kind: zones
+  legend:
+    - key: obj
+      label: オブジェクト
+      mark: O
+      tone: cyan
+    - key: priv
+      label: 非公開
+      mark: 鍵
+      tone: gray
+    - key: pub
+      label: 公開した範囲
+      mark: 開
+      tone: green
+    - key: req
+      label: アクセス要求
+      mark: '?'
+      tone: amber
+  question: アップロードした photo.png は、どこにどう置かれる?
+  steps:
+    - place:
+        backup: local
+        photo: local
+      short: バケット作成
+      state:
+        backup: obj
+        photo: obj
+      verdict: まず入れ物であるバケット my-app-assets を用意する。中身はまだ空
+      zoneFocus:
+        - bucket
+    - highlight:
+        - photo
+      place:
+        backup: bucket
+        photo: bucket
+      short: アップロード
+      state:
+        backup: priv
+        photo: priv
+      verdict: キーは images/2026/08/photo.png という文字列。フォルダではなく名前の一部
+    - highlight:
+        - visitor
+        - photo
+      place:
+        visitor: web
+      short: URLアクセス
+      state:
+        visitor: req
+      verdict: △ キーがそのままURLのパスになるが、非公開の間は閲覧者には返らない
+      zoneFocus:
+        - web
+        - bucket
+    - callout:
+        label: 公開したオブジェクト
+        value: 1個だけ
+      highlight:
+        - photo
+        - backup
+      short: 公開範囲
+      state:
+        photo: pub
+      verdict: ○ images/ 配下だけ公開し、backup/db.dump は非公開のままにする
+  summary: バケットの中に、キーという文字列の名前でオブジェクトを平らに置く。既定は非公開にし、必要な範囲だけ明示的に開ける。
+  zones:
+    - id: local
+      label: 手元
+      note: アップロード元
+    - id: bucket
+      label: バケット my-app-assets
+      note: オブジェクトの入れ物
+    - id: web
+      label: インターネット
+      note: URLでアクセス
+tips:
+  - 公開設定を変えたら、ログインしていない状態でURLを開いて意図通りか確かめるとよい
+  - 消えて困るデータは関数のローカルに置かず、最初からストレージかDBへ書く形にする
+  - 小さいファイルが大量にあるときは、1件ごとの要求の手間を見積もってCDN併用を検討する
 ---
 
 ## 概要

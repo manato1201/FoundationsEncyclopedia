@@ -23,6 +23,92 @@ quiz:
       - "同じ質問を一度だけして、答えをそのまま使う"
     answer: 1
     explanation: "文章の自然さは正しさの根拠にならない。確認できる部分を確かめてから使う。"
+visual:
+  items:
+    - id: fn
+      label: 関数名 fetch_all()
+    - id: date
+      label: 発売日 2024-03-01
+    - id: code
+      label: add(2,3)のコード
+  kind: zones
+  legend:
+    - key: claim
+      label: 未確認の主張
+      mark: '?'
+      tone: gray
+    - key: ok
+      label: 確認できた
+      mark: ○
+      tone: green
+    - key: ng
+      label: 根拠なし
+      mark: ×
+      tone: pink
+  question: 自然な文章の答えは、そのまま使ってよい?
+  steps:
+    - place:
+        code: answer
+        date: answer
+        fn: answer
+      short: 答えが出る
+      state:
+        code: claim
+        date: claim
+        fn: claim
+      verdict: 関数名・日付・コードを含む答えが返った。もっともらしさは正しさではない
+      zoneFocus:
+        - answer
+    - place:
+        code: check
+        date: check
+        fn: check
+      short: 事実を取り出す
+      verdict: 固有名詞・日付・数値・コードなど、確認できる部分を洗い出す
+      zoneFocus:
+        - check
+    - highlight:
+        - fn
+        - code
+      short: 出典と実行で確認
+      state:
+        code: ok
+        date: ok
+        fn: ng
+      verdict: △ コードはテストが通り、日付は公式資料と一致。関数名は出典に無かった
+      zoneFocus:
+        - check
+    - place:
+        code: adopt
+        date: adopt
+        fn: drop
+      short: 根拠なしは使わない
+      verdict: ○ 確認できた2つだけ採用し、存在しない関数名は使わない
+      zoneFocus:
+        - adopt
+        - drop
+    - short: 確認できる形で頼む
+      verdict: 資料を渡して根拠の箇所を示させると、次からは確認が楽になる
+      zoneFocus:
+        - answer
+  summary: 答えを主張ごとに分け、出典や実行結果で確認できたものだけ採用する。根拠を示させる頼み方にすると確認の手間が減る。
+  zones:
+    - id: answer
+      label: AIの答え
+      note: 文章は自然でも正しいとは限らない
+    - id: check
+      label: 確認
+      note: 出典・実行・テストで確かめる
+    - id: adopt
+      label: 採用
+      note: 根拠が示せるものだけ
+    - id: drop
+      label: 使わない
+      note: 根拠が見つからないもの
+tips:
+  - 答えの中の固有名詞・日付・数値を先に抜き出し、出典で確かめてから使うとよい。
+  - AIが書いたコードは、説明が自然でもテストを通してから採用する。
+  - 資料を渡して根拠の箇所を示させると、読み違いを人が確かめやすくなる。
 ---
 
 ## 概要

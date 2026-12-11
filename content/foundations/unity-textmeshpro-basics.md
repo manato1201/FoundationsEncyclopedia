@@ -14,6 +14,158 @@ operationSteps:
     note: "大きさ・色・縁取り・揃えなどを設定する"
   - label: "スクリプトから値を変える"
     note: "TMP_Textのtextプロパティで、表示する文字を変更する"
+visual:
+  colLabel: 文字の画像データ
+  cols:
+    - '1'
+    - '2'
+    - '3'
+    - '4'
+    - '5'
+    - '6'
+    - '7'
+    - '8'
+  initial:
+    - - ''
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+    - - ''
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+    - - ''
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+    - - ''
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+  kind: grid
+  legend:
+    - key: atlas
+      label: アセットに入っている文字
+      mark: 入
+      tone: blue
+    - key: used
+      label: 画面で使っている文字
+      mark: 使
+      tone: green
+    - key: missing
+      label: 入っていない文字(豆腐)
+      mark: □
+      tone: pink
+  question: 表示したい文字は、フォントアセットの中にどうなる?
+  rowLabel: フォントアセット
+  rows:
+    - 行1
+    - 行2
+    - 行3
+    - 行4
+  steps:
+    - callout:
+        label: アセットの中身
+        value: 0文字
+      short: TMPを導入
+      verdict: TextMeshProを使うと決めただけでは、文字の画像データはまだ無い
+    - callout:
+        label: 入れた文字(例)
+        value: 16文字
+      cells:
+        0,0: atlas
+        0,1: atlas
+        0,2: atlas
+        0,3: atlas
+        0,4: atlas
+        0,5: atlas
+        0,6: atlas
+        0,7: atlas
+        1,0: atlas
+        1,1: atlas
+        1,2: atlas
+        1,3: atlas
+        1,4: atlas
+        1,5: atlas
+        1,6: atlas
+        1,7: atlas
+      short: アセット作成
+      values:
+        0,0: ス
+        0,1: コ
+        0,2: ア
+        0,3: ':'
+        0,4: '0'
+        0,5: '1'
+        0,6: '2'
+        0,7: '3'
+        1,0: '4'
+        1,1: '5'
+        1,2: '6'
+        1,3: '7'
+        1,4: '8'
+        1,5: '9'
+        1,6: 点
+        1,7: 数
+      verdict: フォントから専用アセットを作り、使う文字の画像を入れる。日本語は文字数が多いので絞り込みが効く
+    - cells:
+        0,0: used
+        0,1: used
+        0,2: used
+        0,3: used
+        0,4: used
+      focus:
+        - 0,0
+        - 0,1
+        - 0,2
+        - 0,3
+        - 0,4
+      short: テキスト配置
+      verdict: '○ UIに「スコア: 0」と置くと、アセットの文字が使われて鮮明に表示される'
+    - cells:
+        0,0: used
+        0,1: used
+        0,2: used
+        0,3: used
+        0,4: used
+      focus:
+        - 0,0
+        - 0,1
+        - 0,2
+      short: 見た目を整える
+      verdict: 大きさ・色・縁取り・揃えを変えても、使う文字そのものはアセットのまま
+    - cells:
+        0,4: atlas
+        1,0: used
+        2,0: missing
+      focus:
+        - 1,0
+        - 2,0
+      short: 値を変える
+      values:
+        2,0: □
+      verdict: '△ label.text = "スコア: 4" は表示できるが、アセットに無い文字は豆腐(□)になる'
+  summary: TMPの表示はフォントアセットに入っている文字だけ。使う文字を先に決めてアセットを作り、無い文字は豆腐になる。
+tips:
+  - 表示が豆腐になったら、まずその文字がフォントアセットに含まれているか確かめる
+  - 日本語を使うときは、実際に使う文字に絞ってアセットを作ると、サイズを抑えられる
+  - スコアなど変わる値は、TMP_Textの参照を持ってtextプロパティで書き換えるとよい
 ---
 
 ## 概要

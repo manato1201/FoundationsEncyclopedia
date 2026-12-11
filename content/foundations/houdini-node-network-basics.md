@@ -15,6 +15,121 @@ operationSteps:
     note: "どのノードの結果を見るか、出力とするかを決める"
   - label: "上流を変えて結果を確認する"
     note: "上流を直すと、下流の結果も自動で更新される"
+visual:
+  kind: nodes
+  question: 上流の箱を大きくすると、下流の結果はどうなる?
+  legend:
+    - key: flow
+      label: データの流れ
+      tone: blue
+      mark: 流
+    - key: changed
+      label: 変更した上流
+      tone: amber
+      mark: 変
+    - key: result
+      label: 最終結果
+      tone: green
+      mark: 結
+  nodes:
+    - id: box
+      label: Box
+      col: 0
+      inputs: []
+      outputs:
+        - geo
+      tag: size 1
+    - id: scatter
+      label: Scatter
+      col: 1
+      inputs:
+        - geo
+      outputs:
+        - pts
+      tag: 点100
+    - id: copy
+      label: Copy
+      col: 2
+      inputs:
+        - pts
+      outputs:
+        - geo
+      tag: 木を配置
+    - id: out
+      label: 'Null'
+      col: 3
+      inputs:
+        - geo
+      outputs: []
+      tag: 表示
+  edges:
+    - id: e1
+      from: box.geo
+      to: scatter.geo
+    - id: e2
+      from: scatter.pts
+      to: copy.pts
+    - id: e3
+      from: copy.geo
+      to: out.geo
+  steps:
+    - short: 入力を作る
+      verdict: ○ Boxが最初のジオメトリを作る
+      show:
+        - box
+      values:
+        box.geo: 1×1の箱
+      focus:
+        - box
+    - short: つないで処理
+      verdict: ○ データは上流から下流へ一方向に流れる
+      show:
+        - scatter
+        - copy
+        - out
+      connect:
+        - e1
+        - e2
+        - e3
+      state:
+        scatter: flow
+        copy: flow
+      flow:
+        - e1
+        - e2
+        - e3
+    - short: パラメーター調整
+      verdict: ○ Scatterの点数を100から200へ変える
+      values:
+        scatter.pts: 点200
+      state:
+        scatter: changed
+      flow:
+        - e2
+        - e3
+    - short: フラグ
+      verdict: ○ Nullに表示フラグを付け、最終結果を見る
+      state:
+        out: result
+      focus:
+        - out
+    - short: 上流を変更
+      verdict: △ Boxを2倍にすると下流全部が再計算され、木の範囲も広がる
+      values:
+        box.geo: 2×2の箱
+        copy.geo: 広い範囲に配置
+      state:
+        box: changed
+        out: result
+      flow:
+        - e1
+        - e2
+        - e3
+  summary: ノードは入力を受けて1つの操作をし、下流へ渡す。上流の変更は下流へ伝わる。
+tips:
+  - 結果が意図と違う場合は、配線を上流へたどってデータの流れを確かめる
+  - 重い再計算が走る場合は、どの上流変更が下流全体に効いているか確かめる
+  - 見えている形とレンダリング結果が違う場合は、表示とレンダーのフラグを比べる
 ---
 
 ## 概要

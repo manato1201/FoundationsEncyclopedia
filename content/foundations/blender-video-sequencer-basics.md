@@ -14,6 +14,81 @@ operationSteps:
     note: "切り替えの効果や、音声の調整を加える"
   - label: "動画として書き出す"
     note: "出力の設定をして、動画ファイルにレンダリングする"
+visual:
+  kind: timeline
+  question: 素材を並べると、1本の動画はどう組み上がる?
+  duration: 30
+  tick: 5
+  unit: 秒
+  tracks:
+    - id: v
+      label: 映像
+      tone: cyan
+    - id: a
+      label: 音声
+      tone: amber
+  spans:
+    - id: clip1
+      from: 0
+      to: 12
+      label: クリップA
+      track: v
+      tone: cyan
+      hidden: true
+    - id: clip2
+      from: 12
+      to: 30
+      label: クリップB
+      track: v
+      tone: blue
+      hidden: true
+    - id: bgm
+      from: 0
+      to: 30
+      label: BGM
+      track: a
+      tone: amber
+      hidden: true
+    - id: fade
+      from: 10
+      to: 14
+      label: 切り替え効果
+      track: v
+      tone: pink
+      hidden: true
+  steps:
+    - short: 素材を読み込む
+      playhead: 0
+      verdict: 動画・画像・音声をシーケンサーへ追加する
+    - short: 時間軸に並べる
+      reveal:
+        - clip1
+        - clip2
+      focus:
+        - clip1
+        - clip2
+      verdict: クリップA(0〜12秒)の後にクリップBを置き、順につなぐ
+    - short: 長さを調整
+      playhead: 12
+      focus:
+        - clip2
+      verdict: 切り詰めや位置の移動で、12秒のつなぎ目を整える
+    - short: 効果と音
+      reveal:
+        - fade
+        - bgm
+      focus:
+        - fade
+        - bgm
+      verdict: つなぎ目に切り替え効果を付け、BGMを下のチャンネルに敷く
+    - short: 書き出す
+      playhead: 30
+      verdict: ○ 出力形式・解像度・フレームレートを素材に合わせて、動画にレンダリングする
+  summary: ストリップをチャンネルに並べ、つなぎと音を整えて書き出すのが基本の流れ。
+tips:
+  - 出力の解像度とフレームレートは、素材に合わせてからレンダリングすると崩れにくい。
+  - 本格的な編集ソフトと機能が違うので、簡単なつなぎと音付けに用途を絞ると迷わない。
+  - つなぎ目は再生して確かめ、切り詰め位置をフレーム単位で詰める。
 ---
 
 ## 概要

@@ -14,6 +14,136 @@ operationSteps:
     note: "ビューポートやレンダリングで、質感を確認する"
   - label: "マテリアルを調整する"
     note: "色・粗さ・テクスチャなどを調整する"
+visual:
+  kind: mesh
+  question: グループにマテリアルを割り当てると、どこが変わる?
+  legend:
+    - key: plain
+      label: 未割り当て
+      tone: gray
+      mark: 無
+    - key: roof
+      label: 屋根材
+      tone: pink
+      mark: 屋
+    - key: wall
+      label: 壁材
+      tone: amber
+      mark: 壁
+  verts:
+    a:
+      - 0
+      - 0
+      - 0
+    b:
+      - 4
+      - 0
+      - 0
+    c:
+      - 4
+      - 0
+      - 3
+    d:
+      - 0
+      - 0
+      - 3
+    e:
+      - 0
+      - 2
+      - 0
+    f:
+      - 4
+      - 2
+      - 0
+    g:
+      - 4
+      - 2
+      - 3
+    h:
+      - 0
+      - 2
+      - 3
+    r:
+      - 2
+      - 3.2
+      - 1.5
+  faces:
+    front:
+      - a
+      - b
+      - f
+      - e
+    side:
+      - b
+      - c
+      - g
+      - f
+    roofL:
+      - e
+      - f
+      - r
+    roofR:
+      - f
+      - g
+      - r
+    roofB:
+      - g
+      - h
+      - r
+    roofF:
+      - h
+      - e
+      - r
+  view: iso
+  steps:
+    - short: マテリアルを作る
+      verdict: ○ 色と質感を持つ屋根材・壁材を用意する
+      state:
+        front: plain
+        side: plain
+        roofL: plain
+        roofR: plain
+        roofB: plain
+        roofF: plain
+    - short: 範囲を決める
+      verdict: ○ 屋根の4面はグループ roof、壁は全体と決める
+      select:
+        faces:
+          - roofL
+          - roofR
+          - roofB
+          - roofF
+    - short: 割り当てる
+      verdict: ○ Materialノードで roof に屋根材を指定する
+      state:
+        roofL: roof
+        roofR: roof
+        roofB: roof
+        roofF: roof
+        front: wall
+        side: wall
+    - short: 見た目を確認
+      verdict: ○ 屋根だけ色が変わり、壁は壁材のままか見る
+      select:
+        faces:
+          - roofL
+          - front
+    - short: 調整する
+      verdict: ○ 粗さや色を変えると、割り当てた面だけが追随する
+      state:
+        roofL: roof
+        roofR: roof
+        roofB: roof
+        roofF: roof
+      select:
+        faces:
+          - roofR
+          - roofB
+  summary: マテリアルは作ることと、グループやパスで範囲を指定して割り当てることが別作業。
+tips:
+  - 反映されない場合は、グループ名やパスの指定が対象と合っているか確かめる
+  - 使うレンダラーに対応したマテリアルか、割り当て前に確かめるとよい
+  - 全体に1つ、部分に別の材、の順で割り当てると上書きの関係を追いやすい
 ---
 
 ## 概要

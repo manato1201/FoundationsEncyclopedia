@@ -15,6 +15,112 @@ operationSteps:
     note: "Clientにすると、その分のコードが、ブラウザへ送られる"
   - label: "できるだけServerを使う"
     note: "Clientは、必要な部分に限り、全体を軽く保つ"
+visual:
+  columns:
+    - id: server
+      label: Server Component
+      tag: 既定
+      tone: blue
+      units:
+        cols: 8
+        count: 8
+        label: ブラウザへ送るJS
+    - id: client
+      label: Client Component
+      tag: '"use client"'
+      tone: amber
+      units:
+        cols: 8
+        count: 8
+        label: ブラウザへ送るJS
+  kind: compare
+  question: 同じ部品をServerとClientのどちらに置くと、何が変わる?
+  steps:
+    - cells:
+        client:
+          lit: 0
+          note: 入力・クリック
+          text: 操作への反応が中心
+        server:
+          lit: 0
+          note: fs・DB・秘密の値
+          text: データ取得が中心
+      short: 役割を考える
+      verdict: ○ 取得中心か操作中心かで置き場所を決める
+    - cells:
+        client:
+          lit: 0
+          text: まだ使わない
+        server:
+          lit: 0
+          mark: good
+          note: HTMLだけ送る
+          text: サーバーで実行
+      short: 既定はServer
+      verdict: ○ 何も書かなければServerでJSは送られない
+    - cells:
+        client:
+          lit: 4
+          mark: good
+          note: '"use client"を付ける'
+          text: useState・onClick可
+        server:
+          lit: 0
+          mark: poor
+          note: フックが使えない
+          text: useState・onClick不可
+      short: 操作はClient
+      verdict: △ 状態やイベントが要る部品だけClientにする
+    - cells:
+        client:
+          lit: 8
+          mark: fair
+          note: import先も巻き込む
+          order: row
+          text: 部品分のJSを送信
+        server:
+          lit: 0
+          mark: good
+          note: 結果のHTMLのみ
+          text: 送るJSは0
+      short: JSが送られる
+      verdict: △ Clientの境界が広いほど送るJSが増える
+    - cells:
+        client:
+          lit: 2
+          mark: good
+          note: 必要な部分だけ
+          text: 検索窓など最小限
+        server:
+          lit: 0
+          mark: good
+          note: propsで値を渡す
+          text: ページの大半はこちら
+      short: Serverを基本に
+      verdict: ○ Clientは最小限にし全体を軽く保つ
+  summary:
+    columns:
+      - Server
+      - Client
+    note: ServerからClientへpropsでデータを渡せる
+    rows:
+      - cells:
+          - ○ 使える
+          - × 持ち込むとエラー
+        label: fs・DB・秘密の値
+      - cells:
+          - × 使えない
+          - ○ 使える
+        label: useState・onClick
+      - cells:
+          - ○ 送らない
+          - △ 部品分を送る
+        label: ブラウザへ送るJS
+    title: できること
+tips:
+  - '"use client"はページ全体でなく、操作が要る末端の部品だけに付けるとよい'
+  - ビルドエラーが出たら、fs等のサーバー専用APIをClientへ持ち込んでいないか確かめる
+  - Clientからimportした部品もJSに含まれるため、境界の位置で確かめる
 ---
 
 ## 概要

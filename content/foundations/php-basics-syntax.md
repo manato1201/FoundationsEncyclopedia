@@ -14,6 +14,98 @@ operationSteps:
     note: "HTMLの中に、PHPのコードを混ぜられる"
   - label: "サーバーで実行される"
     note: "サーバー側で実行され、結果が、ブラウザへ送られる"
+visual:
+  kind: zones
+  question: <?php ?>で囲んだ部分は、どこで実行されて何がブラウザに届く?
+  legend:
+    - key: code
+      label: PHPコード
+      tone: violet
+      mark: P
+    - key: html
+      label: HTML
+      tone: blue
+      mark: H
+    - key: out
+      label: 出力された文字
+      tone: green
+      mark: 出
+  zones:
+    - id: file
+      label: ファイルの中
+      note: index.php
+    - id: server
+      label: サーバー
+      note: PHPが実行
+    - id: browser
+      label: ブラウザ
+      note: 受け取るだけ
+  items:
+    - id: tag
+      label: <?php … ?>
+    - id: var
+      label: $name = "World"
+    - id: echo
+      label: echo / <?= ?>
+    - id: h1
+      label: <h1>…</h1>
+    - id: result
+      label: こんにちは、Worldさん
+  steps:
+    - short: 囲む
+      verdict: ○ コードは<?php ?>の中、HTMLはその外に混在する
+      place:
+        tag: file
+        h1: file
+      state:
+        tag: code
+        h1: html
+      highlight:
+        - tag
+    - short: 変数
+      verdict: ○ $nameに"World"が入る。$が変数の印
+      place:
+        var: server
+      state:
+        var: code
+      highlight:
+        - var
+      zoneFocus:
+        - server
+    - short: echo
+      verdict: ○ echoと<?= ?>は文字列を出力する命令
+      place:
+        echo: server
+      state:
+        echo: code
+      highlight:
+        - echo
+    - short: 埋め込み
+      verdict: ○ <h1><?= greet($name) ?></h1>のようにHTMLへ差し込める
+      place:
+        h1: server
+      highlight:
+        - h1
+        - echo
+    - short: 実行
+      verdict: ○ ブラウザに届くのは実行結果のHTMLだけで、PHPコードは残らない
+      place:
+        result: browser
+        h1: browser
+        tag: null
+        var: null
+        echo: null
+      state:
+        result: out
+      highlight:
+        - result
+      zoneFocus:
+        - browser
+  summary: PHPはサーバーで実行され、ブラウザには結果のHTMLだけが届く
+tips:
+  - 比較は===を基本にし、0や空文字と比べる箇所は緩い==の結果を疑って確かめるとよい。
+  - 表示用ファイルでは<?= ?>だけに寄せ、計算は別の場所へ分けておくと保守しやすくなる。
+  - 関数の中で外の変数が見えないときは、globalの追加より引数で渡す形に直すとよい。
 ---
 
 ## 概要

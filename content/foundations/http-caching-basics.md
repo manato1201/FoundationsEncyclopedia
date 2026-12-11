@@ -23,6 +23,106 @@ quiz:
       - "ページを空にする"
     answer: 0
     explanation: "304は「内容は変わっていない」という意味で、ブラウザは保存した内容を使う。"
+visual:
+  kind: timeline
+  question: max-age=3600の画像は、次にいつ通信する?
+  duration: 120
+  unit: 分
+  tick: 30
+  tracks:
+    - id: cache
+      label: ブラウザの保存
+      tone: cyan
+    - id: net
+      label: ネットワーク
+      tone: amber
+  spans:
+    - id: fresh
+      from: 0
+      to: 60
+      label: max-age内(使い回せる)
+      track: cache
+      tone: green
+      hidden: true
+    - id: stale
+      from: 60
+      to: 120
+      label: 期限切れ(確認が要る)
+      track: cache
+      tone: amber
+      hidden: true
+  events:
+    - id: first
+      t: 0
+      label: 200+本文
+      track: net
+      hidden: true
+    - id: hit
+      t: 30
+      label: 通信なしで表示
+      track: cache
+      hidden: true
+    - id: reval
+      t: 60
+      label: If-None-Match
+      track: net
+      hidden: true
+    - id: notmod
+      t: 61
+      label: '304'
+      track: net
+      hidden: true
+  steps:
+    - short: 初回取得
+      verdict: 'サーバーが本文とCache-Control: max-age=3600、ETagを返す'
+      playhead: 0
+      reveal:
+        - first
+      focus:
+        - first
+      callout:
+        value: '200'
+        label: 本文つき
+    - short: 保存する
+      verdict: ブラウザが内容を保存する。60分間は使い回せる
+      playhead: 0
+      reveal:
+        - fresh
+      focus:
+        - fresh
+    - short: 期間内は無通信
+      verdict: ○ 30分後の表示は、問い合わせず保存した内容をそのまま使う
+      playhead: 30
+      reveal:
+        - hit
+      focus:
+        - hit
+      callout:
+        value: 0回
+        label: この表示の通信
+    - short: 期限後に確認
+      verdict: 60分を過ぎたらETagを添えて、変わったかを問い合わせる
+      playhead: 60
+      reveal:
+        - stale
+        - reval
+      focus:
+        - reval
+    - short: 304で使い回す
+      verdict: ○ 変わっていなければ304。本文を送り直さず保存分を使う
+      playhead: 61
+      reveal:
+        - notmod
+      focus:
+        - notmod
+      callout:
+        value: '304'
+        label: Not Modified
+  summary: max-ageの間は無通信、過ぎたらETagで確認し、変わっていなければ304で使い回す。no-cacheは確認必須、no-storeが保存禁止。
+tips:
+  - 更新が反映されないときは、ファイル名にハッシュを入れて別ファイルとして扱わせる
+  - ログイン後の個人データが共有キャッシュに置かれる設定になっていないか確かめる
+  - no-cacheとno-storeを取り違えていないか、レスポンスヘッダで確認する
 ---
 
 ## 概要

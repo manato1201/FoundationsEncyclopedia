@@ -41,6 +41,8 @@ export interface FoundationsFrontmatter extends ContentFrontmatterBase {
    * 使う側は必ず usableVisual(visual, operationSteps.length) を通す(壊れていれば手順トラックへフォールバック)。
    */
   visual?: unknown;
+  /** 章のTIPS(実務で効く短い助言を2〜3件)。NOTES欄のTIPSカードに出す */
+  tips?: string[];
 }
 
 /**

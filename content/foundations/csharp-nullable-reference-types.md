@@ -15,6 +15,51 @@ operationSteps:
     note: "if や ?. で、null でないことを確かめる"
   - label: "実行前に問題を見つける"
     note: "NullReferenceException を、事前に減らせる"
+visual:
+  kind: trace
+  language: csharp
+  question: string? の nickname をそのまま使うと、どうなる?
+  code: |-
+    #nullable enable
+    string name = "Player";
+    string? nickname = null;
+    // nickname.Length は警告が出る
+    if (nickname != null)
+    {
+        Console.WriteLine(nickname.Length);
+    }
+  vars:
+    - id: name
+      label: name(string)
+    - id: nickname
+      label: nickname(string?)
+  panes:
+    - vars
+    - output
+  steps:
+    - short: 有効にする
+      line: 1
+      verdict: '#nullable enable で、null 許容の注釈と警告が有効になる'
+    - short: '?を付ける'
+      line: 3
+      set:
+        name: '"Player"'
+        nickname: 'null'
+      verdict: string の name は非null、string? の nickname は null を許す型になる
+    - short: 警告する
+      line: 4
+      verdict: △ null の可能性がある nickname.Length をそのまま使うと、コンパイラが警告する
+    - short: 確認して使う
+      line: 5
+      verdict: if (nickname != null) の中では null でないことが分かり、警告なしで使える
+    - short: 事前に防ぐ
+      line: 7
+      verdict: ○ 実行時の NullReferenceException の芽を、コンパイル時の警告で減らせる
+  summary: string と string? を区別し、null チェックなしの参照に警告を出す。静的解析なので、! で握りつぶすと効果は消える。
+tips:
+  - 警告を ! で消す前に、本当に null でない根拠があるか確かめるとよい。
+  - 既存プロジェクトではファイル単位で段階的に有効化すると、警告の山を少しずつ減らせる。
+  - 注釈のない古い外部APIの戻り値は、非null型でも null が返りうる前提で受けるとよい。
 ---
 
 ## 概要

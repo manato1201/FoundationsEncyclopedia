@@ -13,6 +13,91 @@ operationSteps:
     note: 成功ならresolve(結果)、失敗ならreject(エラー)が呼ばれ状態が確定する
   - label: thenまたはcatchが実行される
     note: "fulfilled状態ならthen()、rejected状態ならcatch()に登録したコールバックが呼ばれる"
+visual:
+  actors:
+    - id: caller
+      label: 呼び出し元
+      note: then/catchを登録
+    - id: promise
+      label: Promise
+      note: 将来の結果
+    - id: task
+      label: 非同期処理
+      note: fetch・タイマー
+  kind: sequence
+  legend:
+    - key: pending
+      label: pending(実行中)
+      mark: 待
+      tone: amber
+    - key: settled
+      label: 確定済み
+      mark: 済
+      tone: green
+  messages:
+    - from: caller
+      id: create
+      label: new Promise(...)
+      note: pendingで作られる
+      to: promise
+    - from: promise
+      id: start
+      label: 処理を開始
+      note: 裏側で進む
+      to: task
+    - from: task
+      id: settle
+      label: resolve(結果) / reject(エラー)
+      note: 状態が確定
+      to: promise
+    - from: promise
+      id: deliver
+      label: then / catch を実行
+      note: 結果を受け取る
+      to: caller
+  question: pending の Promise は、どうやって then か catch に届く?
+  steps:
+    - send:
+        - create
+      short: 生成する
+      state:
+        promise: pending
+      verdict: Promise は pending(実行中)状態で作られ、結果はまだ無い
+    - send:
+        - start
+      short: 処理が進む
+      verdict: fetch やタイマーなど、時間のかかる処理が裏側で進む
+    - send:
+        - settle
+      short: 状態が確定
+      state:
+        promise: settled
+      verdict: 成功なら resolve、失敗なら reject が呼ばれ、状態が確定する
+    - send:
+        - deliver
+      short: then/catch
+      verdict: ○ fulfilled なら then、rejected なら catch のコールバックが呼ばれる
+  summary:
+    columns:
+      - 状態
+      - 呼ばれるもの
+    rows:
+      - cells:
+          - 実行中
+          - まだ呼ばれない
+        label: pending
+      - cells:
+          - 成功
+          - then
+        label: fulfilled
+      - cells:
+          - 失敗
+          - catch
+        label: rejected
+tips:
+  - thenの中で新しいPromiseをreturnし忘れていないか、チェーンの順序で確かめるとよい
+  - 一部が失敗しても結果が要るなら、Promise.allでなくallSettledを使う
+  - async関数の戻り値はPromiseなので、中身が要る場所ではawaitして確かめる
 ---
 
 ## 概要

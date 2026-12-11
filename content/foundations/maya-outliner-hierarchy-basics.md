@@ -14,6 +14,69 @@ operationSteps:
     note: "分かりやすい名前を付けて、探しやすくする"
   - label: "階層を使ってアニメーションする"
     note: "親を動かして全体を動かし、子で細かい動きを加える"
+visual:
+  kind: tree
+  mode: tree
+  question: 親の車を動かすと、子の車輪の値はどう見える?
+  valueLabel: 位置の値
+  items:
+    - id: car
+      label: car
+      tag: 親
+    - id: wheels
+      label: wheels
+      tag: グループ
+      hidden: true
+    - id: wl
+      label: wheelL
+      tag: 子
+    - id: wr
+      label: wheelR
+      tag: 子
+    - id: body
+      label: body
+      tag: 子
+  steps:
+    - short: 一覧で確認
+      values:
+        car: (0,0,0)
+        wl: (-1,0,2)
+        wr: (1,0,2)
+        body: (0,1,0)
+      verdict: アウトライナに車・車輪・車体が階層として並ぶ
+    - short: グループ化
+      parent:
+        wl: wheels
+        wr: wheels
+      reveal:
+        - wheels
+      focus:
+        - wheels
+      verdict: 左右の車輪をwheelsグループにまとめる
+    - short: 親子を作る
+      parent:
+        wheels: car
+        body: car
+      values:
+        wl: 親から見て(-1,0,2)
+      verdict: carを親にすると、子の値は親から見た相対の値になる
+    - short: 名前を整える
+      focus:
+        - car
+        - wheels
+        - body
+      verdict: pCube1のような初期名を、役割の分かる名前に変える
+    - short: 階層で動かす
+      values:
+        car: (10,0,0)
+        wl: 相対(-1,0,2)のまま
+        wr: 相対(1,0,2)のまま
+      verdict: ○ 親をX=10へ動かすと全体が動き、子で細かい動きを足せる
+  summary: 親を動かせば子も動く。子の値は親から見た相対値で、アウトライナで整理する。
+tips:
+  - 子の値は親から見た相対値なので、世界での位置と取り違えないよう確かめる
+  - 初期名のまま増やすと探しにくいので、作った時点で役割の分かる名前に変える
+  - まとめて動かすものは先にグループ化し、親子は後から組み替えにくい点を意識する
 ---
 
 ## 概要

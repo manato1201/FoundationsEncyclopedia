@@ -15,6 +15,58 @@ operationSteps:
   - label: 途中で失敗すれば取り消す
     menuPath: "ROLLBACK;"
     note: 1つでも失敗した場合、全ての変更がなかったことになる
+visual:
+  kind: trace
+  language: sql
+  question: 送金の途中で失敗したら、2つの残高はどうなる?
+  code: |-
+    BEGIN;
+    UPDATE accounts SET balance = balance - 100 WHERE id = 1;
+    UPDATE accounts SET balance = balance + 100 WHERE id = 2;
+    COMMIT;
+  vars:
+    - id: a
+      label: Aの残高(id=1)
+    - id: b
+      label: Bの残高(id=2)
+    - id: st
+      label: 状態
+  panes:
+    - vars
+    - output
+  steps:
+    - short: 開始
+      line: 1
+      set:
+        a: '1000'
+        b: '500'
+        st: 未確定
+      verdict: BEGINで、引き落としと入金を1つの単位にまとめる
+    - short: 2つの更新
+      line: 3
+      set:
+        a: '900'
+        b: '600'
+      verdict: A 1000→900、B 500→600。ただしCOMMITまではまだ確定していない
+    - short: 確定
+      line: 4
+      set:
+        st: 確定済み
+      output: COMMIT
+      verdict: ○ 全て成功してCOMMIT。900と600が確定し、障害が起きても失われない
+    - short: 失敗なら取消
+      line: 2
+      set:
+        a: '1000'
+        b: '500'
+        st: 取り消し
+      output: ROLLBACK
+      verdict: ○ 途中で失敗すればROLLBACKで両方とも元に戻る。片方だけ進んだ状態にならない
+  summary: 複数操作を全て成功か全て取消の単位にする(原子性)。トランザクションは短く保ち、例外時のロールバックを忘れない。
+tips:
+  - トランザクションの中で外部APIの応答待ちをしない。ロックを握ったまま長引く原因になる
+  - 例外が起きたら自動でロールバックされる仕組みかどうかを、使うフレームワークで確かめる
+  - 分離レベルを上げる前に、ダーティリードで実際に困る場面があるか具体例で判断する
 ---
 
 ## 概要

@@ -15,6 +15,129 @@ operationSteps:
     note: "for range は、runeごとに、取り出す"
   - label: "[]runeに変換して加工する"
     note: "文字単位で加工するときは、[]rune へ変換する"
+visual:
+  kind: grid
+  question: '"こんにちは" の len は、5 と 15 のどちらになる?'
+  legend:
+    - key: byte
+      label: 1バイト
+      tone: blue
+      mark: B
+    - key: rune
+      label: 1文字(rune)の先頭
+      tone: green
+      mark: 字
+    - key: hit
+      label: 注目
+      tone: amber
+      mark: →
+  rows:
+    - バイト
+    - 文字
+  cols:
+    - '0'
+    - '1'
+    - '2'
+    - '3'
+    - '4'
+    - '5'
+    - '6'
+    - '7'
+    - '8'
+    - '9'
+    - '10'
+    - '11'
+    - '12'
+    - '13'
+    - '14'
+  rowLabel: ''
+  colLabel: バイト位置
+  initial:
+    - - E3
+      - '81'
+      - '93'
+      - E3
+      - '82'
+      - '93'
+      - E3
+      - '81'
+      - AB
+      - E3
+      - '81'
+      - A1
+      - E3
+      - '81'
+      - AF
+    - - こ
+      - ''
+      - ''
+      - ん
+      - ''
+      - ''
+      - に
+      - ''
+      - ''
+      - ち
+      - ''
+      - ''
+      - は
+      - ''
+      - ''
+  steps:
+    - short: バイト列
+      cells:
+        0,0: byte
+        0,1: byte
+        0,2: byte
+        0,3: byte
+        0,4: byte
+        0,5: byte
+        0,6: byte
+        0,7: byte
+        0,8: byte
+        0,9: byte
+        0,10: byte
+        0,11: byte
+        0,12: byte
+        0,13: byte
+        0,14: byte
+      focus:
+        - 0,0
+      verdict: 文字列は UTF-8 のバイト列。こ は E3 81 93 の3バイトで表される
+    - short: lenはバイト数
+      callout:
+        value: len = 15
+        label: 5文字 × 3バイト
+      verdict: △ len("こんにちは") は文字数5ではなく、バイト数15を返す
+    - short: runeで1文字
+      cells:
+        1,0: rune
+        1,3: rune
+        1,6: rune
+        1,9: rune
+        1,12: rune
+      focus:
+        - 1,0
+      verdict: rune は Unicode の1文字を表す型。先頭は位置 0、3、6、9、12 にある
+    - short: rangeで回る
+      cells:
+        1,6: hit
+      focus:
+        - 1,6
+      callout:
+        value: i=6, r='に'
+        label: range の3回目
+      verdict: for range は rune ごとに取り出し、i はバイト位置(0、3、6…)を返す
+    - short: '[]rune変換'
+      callout:
+        value: len([]rune) = 5
+        label: 文字数
+      verdict: ○ []rune に変換すれば、要素数がそのまま文字数5になる
+  summary: Go の文字列は UTF-8 バイト列で、len はバイト数。1文字単位の処理は range か []rune 変換で行う。
+tips:
+  - 文字数を数えるときは len ではなく []rune 変換後の長さを使っているか確かめる
+  - s[0] は1バイトしか返らないので、日本語の1文字目が欲しいときは range で取るとよい
+  - 文字列の連結を繰り返す場面では、strings.Builder に寄せられないか確かめる
 ---
 
 ## 概要

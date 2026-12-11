@@ -23,6 +23,82 @@ quiz:
       - "メッシュが削除される"
     answer: 0
     explanation: "原点だけが動き、メッシュは、見た目の位置のまま。(メッシュの方を原点に合わせるのは、別の操作)"
+visual:
+  kind: mesh
+  question: 原点を蝶番へ移すと、扉の回り方はどう変わる?
+  view: front
+  verts:
+    a:
+      - 0
+      - 0
+      - 0
+    b:
+      - 2
+      - 0
+      - 0
+    c:
+      - 2
+      - 0
+      - 3
+    d:
+      - 0
+      - 0
+      - 3
+    o:
+      - 1
+      - 0
+      - 1.5
+  faces:
+    door:
+      - a
+      - b
+      - c
+      - d
+  legend:
+    - key: done
+      label: 原点
+      tone: amber
+      mark: ●
+  steps:
+    - short: 原点を確認
+      select:
+        verts:
+          - o
+      verdict: 黄色い点が原点。いまは扉の中心にあり、回転はここを中心に行われる
+    - short: 置き場所を決める
+      select:
+        verts:
+          - a
+          - d
+      verdict: 扉なら蝶番の辺、キャラなら足元と、動かしやすい位置を決める
+    - short: カーソルを置く
+      move:
+        o:
+          - 0
+          - 0
+          - 1.5
+      select:
+        verts:
+          - o
+      verdict: Shift+右クリックで3Dカーソルを蝶番の位置に置く(原点の移動先)
+    - short: Set Origin
+      verdict: Origin to 3D Cursor で原点だけが蝶番へ移る。扉の見た目の位置は動かない
+    - short: 回転で確かめる
+      move:
+        b:
+          - 1.4
+          - 1.4
+          - 0
+        c:
+          - 1.4
+          - 1.4
+          - 3
+      verdict: ○ Rで回すと蝶番を中心に開く。中心が原点のままだと大きく振り回される
+  summary: Set Originはメッシュを動かさず基準点だけを移す。名前の向き(A to B)で項目を選ぶ。
+tips:
+  - 「メッシュを原点へ」か「原点をメッシュへ」かは、項目名のA to Bの向きで確認してから選ぶ。
+  - 書き出し先では原点がモデルの基準になるので、足元や蝶番など意味のある位置に整えておく。
+  - 原点を移したあとはRやSで実際に回して、期待した点を中心に動くか確かめる。
 ---
 
 ## 概要

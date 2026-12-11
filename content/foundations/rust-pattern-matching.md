@@ -15,6 +15,120 @@ operationSteps:
     note: "すべての場合を書かないと、コンパイルエラー"
   - label: "値を取り出して使う"
     note: "パターンの中で、中身を、変数に束縛できる"
+visual:
+  kind: compare
+  question: FetchState が Error のとき、describe は何を返す?
+  columns:
+    - id: loading
+      label: Loading
+      tag: FETCHSTATE
+      tone: gray
+      units:
+        count: 2
+        cols: 2
+        label: 持つ値
+    - id: error
+      label: Error(String)
+      tag: FETCHSTATE
+      tone: pink
+      units:
+        count: 2
+        cols: 2
+        label: 持つ値
+    - id: ready
+      label: Ready(Vec)
+      tag: FETCHSTATE
+      tone: green
+      units:
+        count: 2
+        cols: 2
+        label: 持つ値
+  steps:
+    - short: matchで調べる
+      cells:
+        loading:
+          lit: 0
+          order: row
+          text: 値を持たない場合
+        error:
+          lit: 1
+          order: row
+          text: 理由の文字列を持つ
+        ready:
+          lit: 1
+          order: row
+          text: 一覧を持つ
+      verdict: match state で、値の形に応じて分岐する
+    - short: 各パターン
+      cells:
+        loading:
+          lit: 0
+          order: row
+          text: '=> "読み込み中"'
+        error:
+          lit: 1
+          order: row
+          text: '=> format!("エラー: {}", message)'
+        ready:
+          lit: 1
+          order: row
+          text: '=> format!("{}件", items.len())'
+      verdict: パターン => 式 を並べる。match全体が式として値を返す
+    - short: 上から照合
+      cells:
+        loading:
+          lit: 0
+          order: all
+          mark: fair
+          text: Errorには合わない
+        error:
+          lit: 1
+          order: all
+          mark: good
+          text: 最初に合ったここが実行
+        ready:
+          lit: 1
+          order: row
+          text: ここまで来ない
+      verdict: '○ Error("接続失敗") は2番目のアームに合い、「エラー: 接続失敗」を返す'
+    - short: 網羅性
+      cells:
+        loading:
+          lit: 0
+          order: all
+          text: 書いてある
+        error:
+          lit: 1
+          order: all
+          text: 書いてある
+        ready:
+          lit: 1
+          order: all
+          mark: poor
+          text: 消すとコンパイルエラー
+      verdict: × 全場合を書かないとコンパイルエラー。バリアント追加時の漏れも見つかる
+    - short: 値を取り出す
+      cells:
+        loading:
+          lit: 0
+          order: row
+          text: 取り出すものなし
+        error:
+          lit: 1
+          order: all
+          mark: good
+          text: messageに束縛される
+        ready:
+          lit: 1
+          order: all
+          mark: good
+          text: itemsに束縛される
+      verdict: ○ パターンの中で中身を変数に束縛できる。Some(v)/Noneも同じ形
+  summary: matchは上から照合し、最初に合ったアームの式が値になる。全場合の網羅がコンパイラに強制される。
+tips:
+  - 残りを _ で受ける前に、将来増えるバリアントを見逃さないか確かめるとよい。
+  - 1パターンだけ見たいときは if let、それ以外はmatchと使い分けるとよい。
+  - enumにバリアントを足したら、コンパイルエラーの出たmatchから直すとよい。
 ---
 
 ## 概要

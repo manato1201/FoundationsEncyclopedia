@@ -14,6 +14,81 @@ operationSteps:
     note: "戻り値の参照を使って、初期設定を行う"
   - label: "不要になったら破棄する"
     note: "使い終わったら、Destroy Actorで消す"
+visual:
+  items:
+    - id: bullet
+      label: 弾Actor
+    - id: enemy
+      label: 敵Actor
+  kind: zones
+  legend:
+    - key: ready
+      label: 生成できる
+      mark: 可
+      tone: cyan
+    - key: alive
+      label: ワールドにいる
+      mark: 在
+      tone: green
+    - key: gone
+      label: 破棄済み
+      mark: 消
+      tone: gray
+  question: 弾を生成して撃ち終えると、Actorはどうなる?
+  steps:
+    - place:
+        bullet: class
+        enemy: class
+      short: クラス決定
+      state:
+        bullet: ready
+        enemy: ready
+      verdict: 生成する弾と敵のクラスを決める
+      zoneFocus:
+        - class
+    - highlight:
+        - bullet
+      short: Transform
+      verdict: 弾は銃口の位置・前方向きで出すと決める
+      zoneFocus:
+        - class
+    - place:
+        bullet: world
+      short: Spawn実行
+      state:
+        bullet: alive
+      verdict: ○ クラスとTransformを渡して弾がワールドへ出る
+      zoneFocus:
+        - world
+    - highlight:
+        - bullet
+      short: 参照を受け取る
+      verdict: 戻り値の参照で弾の速度など初期設定を行う
+      zoneFocus:
+        - world
+    - place:
+        bullet: removed
+      short: 破棄
+      state:
+        bullet: gone
+      verdict: ○ 命中後にDestroy Actorで弾を消す
+      zoneFocus:
+        - removed
+  summary: クラスとTransformを渡して生成し、参照で初期設定し、不要になったら破棄する。
+  zones:
+    - id: class
+      label: クラス定義
+      note: 弾のBlueprint
+    - id: world
+      label: ワールド
+      note: 実行中の世界
+    - id: removed
+      label: 破棄後
+      note: Destroy Actor
+tips:
+  - 何も生成されないときは、クラスが空になっていないか最初に確かめる
+  - 物体と重なる場所へ出す場合は、Collision Handlingの設定を確かめてから生成する
+  - 生成した参照を保持し、初期設定と破棄の担当が曖昧にならないようにするとよい
 ---
 
 ## 概要

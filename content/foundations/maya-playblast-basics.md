@@ -14,6 +14,78 @@ operationSteps:
     note: 動きのタイミングや、ポーズを確認する。レンダリングより、ずっと速く確認できる
   - label: 修正して、繰り返す
     note: 直して、再びPlayblastで確認する。仕上げの品質が必要なときだけ、レンダリングする
+visual:
+  kind: timeline
+  question: 動きの確認は、どこまでを動画にする?
+  duration: 48
+  unit: フレーム
+  tick: 12
+  tracks:
+    - id: anim
+      label: 動き(高さ)
+      curve: true
+      range:
+        - 0
+        - 10
+    - id: out
+      label: Playblast
+  spans:
+    - id: range
+      from: 1
+      to: 48
+      label: 再生範囲 1〜48
+      track: out
+      tone: blue
+      hidden: true
+  steps:
+    - short: 範囲を決める
+      keys:
+        anim:
+          - t: 1
+            v: 0
+            label: 開始
+          - t: 24
+            v: 10
+            label: 頂点
+          - t: 48
+            v: 0
+            label: 終了
+      playhead: 1
+      verdict: 確認したい動きは1〜48フレーム、頂点は24フレーム目
+    - short: カメラを整える
+      playhead: 24
+      focus:
+        - anim
+      verdict: カメラと表示要素を整え、頂点のポーズが見える画にする
+    - short: 実行
+      reveal:
+        - range
+      playhead: 48
+      focus:
+        - range
+      verdict: ○ 1〜48フレームを連続記録して動画にする
+    - short: 再生して確認
+      playhead: 24
+      verdict: 頂点が24フレーム目にあるか、タイミングを動画で確かめる
+    - short: 修正して繰り返す
+      keys:
+        anim:
+          - t: 1
+            v: 0
+            label: 開始
+          - t: 20
+            v: 10
+            label: 頂点
+          - t: 48
+            v: 0
+            label: 終了
+      playhead: 20
+      verdict: ○ 頂点を20フレーム目へ早め、再びPlayblastで比べる
+  summary: Playblastはビューポート表示をそのまま動画にし、レンダリングより速くタイミングを確認できる。
+tips:
+  - 実行前に再生範囲の開始と終了を確かめると、長すぎる動画を防げる
+  - グリッドやUIを消してから撮ると、動きだけに集中して確認できる
+  - 最終的な見た目はレンダリングで確かめ、Playblastはタイミング確認に絞るとよい
 ---
 
 ## 概要

@@ -91,9 +91,16 @@ export default async function FoundationsDetailPage({ params }: FoundationsDetai
   const watchTexts = [entry.claim, guide.watch].filter((text): text is string => Boolean(text));
   const cautionHtml = sections.cautionHtml ? stripLeadingHeading(sections.cautionHtml) : null;
   const hasCaution = Boolean(cautionHtml || guide.caution || guide.misconception);
-  const hasNotes = watchTexts.length > 0 || hasCaution;
+  const tips = (entry.tips ?? []).filter((text) => typeof text === "string" && text.trim());
+  const hasNotes = watchTexts.length > 0 || hasCaution || tips.length > 0;
   const notesTitle =
-    watchTexts.length > 0 && hasCaution ? "NOTES · 見る所と注意" : hasCaution ? "NOTES · 使うときの注意" : "NOTES · 見るポイント";
+    watchTexts.length > 0 && hasCaution
+      ? "NOTES · 見る所と注意"
+      : hasCaution
+        ? "NOTES · 使うときの注意"
+        : tips.length > 0 && watchTexts.length === 0
+          ? "NOTES · TIPS"
+          : "NOTES · 見るポイント";
   // METHODS: 本文の「実装例(コード)」
   const methodsHtml = sections.exampleHtml ? stripLeadingHeading(sections.exampleHtml) : null;
   // SPEC の数値チップ: 図に目安として書かれた数値だけ
@@ -323,6 +330,24 @@ export default async function FoundationsDetailPage({ params }: FoundationsDetai
                             {guide.misconception}
                           </p>
                         ) : null}
+                      </section>
+                    ) : null}
+                    {tips.length > 0 ? (
+                      <section className={d.card} aria-labelledby="notes-tips">
+                        <h3 id="notes-tips" className={d.cardTitle}>
+                          <span className="bp-balloon" aria-hidden="true">
+                            {(watchTexts.length > 0 ? 1 : 0) + (hasCaution ? 1 : 0) + 1}
+                          </span>
+                          <span className={`${d.cardTag} bp-tag`}>TIPS</span>
+                          覚えておくと得する点
+                        </h3>
+                        <ul className={d.tipsList}>
+                          {tips.map((text) => (
+                            <li key={text} className={d.cardText}>
+                              {text}
+                            </li>
+                          ))}
+                        </ul>
                       </section>
                     ) : null}
                   </div>

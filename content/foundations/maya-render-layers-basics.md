@@ -14,6 +14,160 @@ operationSteps:
     note: "レイヤーごとの、画像を出力する"
   - label: "後工程で合成する"
     note: "出力した画像を、コンポジットソフトで合成して調整する"
+visual:
+  kind: compare
+  question: 同じシーンを、分けて出すと何が得られる?
+  columns:
+    - id: char
+      label: キャラクター
+      tag: LAYER 1
+      tone: cyan
+      units:
+        count: 16
+        cols: 4
+        label: 描画する要素
+    - id: bg
+      label: 背景
+      tag: LAYER 2
+      tone: green
+      units:
+        count: 16
+        cols: 4
+    - id: shadow
+      label: 影パス
+      tag: LAYER 3
+      tone: violet
+      units:
+        count: 16
+        cols: 4
+    - id: refl
+      label: 反射パス
+      tag: LAYER 4
+      tone: amber
+      units:
+        count: 16
+        cols: 4
+  steps:
+    - cells:
+        char:
+          lit: 16
+          order: all
+          mark: fair
+          text: 全部入り
+        bg:
+          lit: 16
+          order: all
+          mark: fair
+          text: 全部入り
+        shadow:
+          lit: 16
+          order: all
+          mark: fair
+          text: 全部入り
+        refl:
+          lit: 16
+          order: all
+          mark: fair
+          text: 全部入り
+      short: 要素を決める
+      verdict: △ 1枚に全部入っていると、後から個別に直せない
+    - cells:
+        char:
+          lit: 6
+          order: all
+          mark: good
+          text: キャラだけ
+        bg:
+          lit: 10
+          order: all
+          mark: good
+          text: 背景だけ
+        shadow:
+          lit: 4
+          order: all
+          mark: good
+          text: 影だけ
+        refl:
+          lit: 3
+          order: all
+          mark: good
+          text: 反射だけ
+      short: レイヤー作成
+      verdict: ○ 要素ごとにレイヤーを作って割り当てる
+    - cells:
+        char:
+          lit: 6
+          order: all
+          mark: good
+          text: ライト強め
+        bg:
+          lit: 10
+          order: all
+          mark: fair
+          text: 露出を下げる
+        shadow:
+          lit: 4
+          order: all
+          mark: good
+          text: 濃さを調整
+        refl:
+          lit: 3
+          order: all
+          mark: fair
+          text: 反射を弱める
+      short: 設定を変える
+      verdict: マテリアルやライトをレイヤーごとに上書きできる
+    - cells:
+        char:
+          lit: 6
+          order: all
+          mark: good
+          text: 画像1
+        bg:
+          lit: 10
+          order: all
+          mark: good
+          text: 画像2
+        shadow:
+          lit: 4
+          order: all
+          mark: good
+          text: 画像3
+        refl:
+          lit: 3
+          order: all
+          mark: good
+          text: 画像4
+      short: 分けて出力
+      verdict: レイヤーごとに別々の画像を出力する
+    - cells:
+        char:
+          lit: 16
+          order: all
+          mark: good
+          text: 合成後
+        bg:
+          lit: 16
+          order: all
+          mark: good
+          text: 合成後
+        shadow:
+          lit: 16
+          order: all
+          mark: good
+          text: 合成後
+        refl:
+          lit: 16
+          order: all
+          mark: good
+          text: 合成後
+      short: 合成
+      verdict: ○ 合成側で濃さや色を調整できる自由度が残る
+  summary: 分けるほど後工程の自由度は上がるが、レンダリング時間も分割数だけ増える。
+tips:
+  - 分ける粒度は、後工程でどこまで調整したいかから決めるとよい
+  - レイヤー単体でなく、合成結果を見ながら露出を合わせるとよい
+  - 影や反射のパスはレンダラーごとに設定が違うため、使用中の文書で確かめるとよい
 ---
 
 ## 概要

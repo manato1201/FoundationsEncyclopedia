@@ -23,6 +23,121 @@ quiz:
       - "更新を禁止する"
     answer: 0
     explanation: "バージョンが変わっていれば、他の人が先に更新したと分かる。"
+visual:
+  kind: sequence
+  question: 2人が同じ残高1000を同時に書き換えたら、どうなる?
+  legend:
+    - key: read
+      label: 読む
+      tone: blue
+      mark: 読
+    - key: lost
+      label: 更新の消失
+      tone: pink
+      mark: ×
+    - key: lock
+      label: 悲観的ロック
+      tone: amber
+      mark: 錠
+    - key: ver
+      label: バージョン確認
+      tone: cyan
+      mark: 版
+    - key: retry
+      label: 読み直して再試行
+      tone: green
+      mark: ○
+  actors:
+    - id: a
+      label: 処理A
+      note: 100円引く
+    - id: b
+      label: 処理B
+      note: 200円引く
+    - id: db
+      label: 口座の行
+      note: 残高1000
+  messages:
+    - id: ra
+      from: a
+      to: db
+      label: 残高1000を読む
+      key: read
+    - id: rb
+      from: b
+      to: db
+      label: 残高1000を読む
+      key: read
+    - id: wa
+      from: a
+      to: db
+      label: 900と書く
+      key: lost
+    - id: wb
+      from: b
+      to: db
+      label: 800と書く
+      note: Aの更新が消える
+      key: lost
+    - id: lk
+      from: a
+      to: db
+      label: FOR UPDATEで押さえる
+      note: Bは待たされる
+      key: lock
+    - id: vr
+      from: b
+      to: db
+      label: version=3を覚える
+      key: ver
+    - id: vc
+      from: b
+      to: db
+      label: version=3のときだけ更新
+      note: 既に4なら0行更新
+      key: ver
+    - id: rt
+      from: b
+      to: db
+      label: 読み直してやり直す
+      key: retry
+  steps:
+    - short: 同時更新
+      send:
+        - ra
+        - rb
+        - wa
+        - wb
+      state:
+        db: lost
+      verdict: × 両方が1000を読んで書くと、最後の800だけが残りAの100円引きが消える
+    - short: 悲観的
+      send:
+        - lk
+      state:
+        db: lock
+      verdict: 読む時点で押さえればBは待つ。衝突が多い・失敗が許されない場面向き
+    - short: 楽観的
+      send:
+        - vr
+      state:
+        db: ver
+      verdict: 押さえずにversion=3を覚えておく。待たせない代わりに確認は後回し
+    - short: 版を確認
+      send:
+        - vc
+      verdict: 更新時にversionが3のままか確かめる。4に変わっていれば他の人が先に更新した
+    - short: やり直す
+      send:
+        - rt
+      state:
+        db: retry
+      verdict: ○ 衝突したら拒否して読み直す。やり直しの処理まで用意して初めて完成する
+  summary: 悲観的ロックは先に押さえて待たせ、楽観的ロックはバージョンで後から衝突を見つけてやり直す。
+tips:
+  - 複数の行をロックするときは取る順序を全処理でそろえ、デッドロックを避ける
+  - 楽観的ロックの更新結果が0行だった場合の扱いを決め、無言で成功扱いにしない
+  - 衝突の頻度を測ってから方式を選ぶ。多いのに楽観的にすると再試行だらけになる
 ---
 
 ## 概要

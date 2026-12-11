@@ -14,6 +14,80 @@ operationSteps:
     note: 位置(P)や色(Cd)など、各要素の値を、1行ずつ確認する
   - label: 想定と比べて原因を探す
     note: 値が想定とずれていれば、手前のノードへさかのぼって、原因を探す
+visual:
+  kind: grid
+  question: 見た目では分からない値の異常は、表でどう見つかる?
+  legend:
+    - key: ok
+      label: 想定どおり
+      tone: blue
+      mark: 値
+    - key: bad
+      label: 想定と違う
+      tone: pink
+      mark: 異
+    - key: prim
+      label: 面の値
+      tone: violet
+      mark: 面
+  rows:
+    - 点0
+    - 点1
+    - 点2
+    - 点3
+  cols:
+    - P
+    - Cd
+    - pscale
+  steps:
+    - short: ノードを選ぶ
+      verdict: ○ 中身を見たいノードを選ぶ。表はその出力の中身
+      cells:
+        0,0: ok
+        1,0: ok
+        2,0: ok
+        3,0: ok
+      values:
+        0,0: 0,0,0
+        1,0: 1,0,0
+        2,0: 2,0,0
+        3,0: 3,0,0
+    - short: 表を開く
+      verdict: ○ 1行が1点、1列が1属性として並ぶ
+      cells:
+        0,1: ok
+        1,1: ok
+        2,1: ok
+        3,1: ok
+      values:
+        0,1: 1,1,1
+        1,1: 1,1,1
+        2,1: 1,0,0
+        3,1: 1,1,1
+    - short: 要素を切り替える
+      verdict: ○ 面に切り替えると行の意味が変わる。点と面を取り違えない
+      cells:
+        0,2: prim
+      values:
+        0,2: 面0
+      focus:
+        - 0,2
+    - short: 値を読む
+      verdict: △ 点2だけCdが赤い。色が付いた原因はこの列にある
+      cells:
+        2,1: bad
+      focus:
+        - 2,1
+    - short: 原因を探す
+      verdict: ○ 手前のノードへさかのぼり、Cdを書いた場所を特定する
+      focus:
+        - 2,1
+        - 2,0
+  summary: スプレッドシートは要素×属性の表。異常な行と列から原因のノードへさかのぼる。
+tips:
+  - 表が想定と違う場合は、まず選んでいるノードが確認したい出力か確かめる
+  - 属性名は大文字小文字を区別するので、Pとpのような取り違えを疑うとよい
+  - 行が多い場合は並べ替えや絞り込みで、異常な値の行だけを見るとよい
 ---
 
 ## 概要

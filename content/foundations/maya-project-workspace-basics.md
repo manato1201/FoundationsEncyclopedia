@@ -23,6 +23,81 @@ quiz:
       - "scenes"
     answer: 0
     explanation: "sourceimages がテクスチャなどの素材用。images はレンダリング結果の出力先、scenes はシーンファイルの置き場。"
+visual:
+  kind: tree
+  question: テクスチャは、どのフォルダから探される?
+  legend:
+    - key: set
+      label: 設定中
+      tone: green
+      mark: 設
+    - key: ref
+      label: 相対パス参照
+      tone: blue
+      mark: 参
+  items:
+    - id: proj
+      label: myProject
+      note: プロジェクトのルート
+      hidden: true
+    - id: scenes
+      label: scenes
+      parent: proj
+      note: シーンファイル
+      hidden: true
+    - id: sourceimages
+      label: sourceimages
+      parent: proj
+      note: テクスチャ素材
+      hidden: true
+    - id: images
+      label: images
+      parent: proj
+      note: レンダー結果
+      hidden: true
+    - id: data
+      label: data
+      parent: proj
+      note: 書き出したデータ
+      hidden: true
+  steps:
+    - short: 新規作成
+      reveal:
+        - proj
+      focus:
+        - proj
+      verdict: Project Windowで名前と置き場所を決めて作る
+    - short: フォルダ構成
+      reveal:
+        - scenes
+        - sourceimages
+        - images
+        - data
+      verdict: ○ scenes・sourceimages・images・dataがそろう
+    - short: プロジェクト設定
+      state:
+        proj: set
+      focus:
+        - proj
+      verdict: Set Projectでこのフォルダを基準に決める
+    - short: シーン保存
+      state:
+        scenes: set
+      focus:
+        - scenes
+      verdict: 保存先の既定は設定中プロジェクトのscenesになる
+    - short: 相対パス参照
+      state:
+        sourceimages: ref
+      focus:
+        - sourceimages
+      verdict: ○ テクスチャはsourceimagesからの相対パスで記録される
+  summary: プロジェクトを設定してから開くと、相対パスの参照が保たれリンク切れが起きにくい。
+  mode: tree
+tips:
+  - シーンを開く前に、いま設定中のプロジェクトを毎回確かめるとよい
+  - 素材はsourceimagesへ置き、imagesはレンダー結果用に分けると迷わない
+  - 渡すときはシーンファイル単体でなく、プロジェクトのフォルダごと渡すとよい
 ---
 
 ## 概要

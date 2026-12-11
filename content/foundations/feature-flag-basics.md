@@ -15,6 +15,70 @@ operationSteps:
     note: "問題がなければ、対象を広げる"
   - label: "不要になったフラグを消す"
     note: "公開が済んだら、フラグを、コードから取り除く"
+visual:
+  kind: bars
+  question: デプロイ済みの新UIは、誰に見えるようになる?
+  max: 100
+  unit: '%'
+  scaleLabel: 利用者の割合
+  legend:
+    - key: new
+      label: 新UIが見える
+      tone: green
+      mark: 新
+    - key: old
+      label: 旧UIのまま
+      tone: gray
+      mark: 旧
+  bars:
+    - id: newui
+      label: 新UIが見える利用者
+      tone: green
+    - id: oldui
+      label: 旧UIのままの利用者
+      tone: gray
+  steps:
+    - short: フラグで囲む
+      values:
+        newui: 0
+        oldui: 100
+      focus:
+        - newui
+      verdict: 新機能をフラグの分岐で囲む。まだ誰にも見えない
+    - short: 無効でデプロイ
+      values:
+        newui: 0
+        oldui: 100
+      verdict: ○ コードは本番にあるが機能は見えない。デプロイと公開が分かれた
+    - short: 一部だけ有効
+      values:
+        newui: 10
+        oldui: 90
+      focus:
+        - newui
+      callout:
+        value: 10%
+        label: まず一部の利用者で試す
+      verdict: 社内や10%の利用者だけ有効にして様子を見る
+    - short: 広げる
+      values:
+        newui: 50
+        oldui: 50
+      focus:
+        - newui
+      verdict: 問題がなければ対象を広げる。再デプロイなしで切り替えられる
+    - short: フラグを消す
+      values:
+        newui: 100
+        oldui: 0
+      focus:
+        - newui
+      verdict: ○ 全員に公開したらフラグと旧分岐をコードから取り除く
+  summary: デプロイと公開を切り離し、割合を上げながら段階的に出す。役目を終えたフラグは速やかに消す。
+tips:
+  - フラグには期限と担当を決めておき、公開完了後に消す作業までを1セットにすると残骸が溜まらない
+  - 緊急停止に使うフラグは、キャッシュで反映が遅れないか事前に確かめておくとよい
+  - 組み合わせ爆発を避けるため、同時に有効化するフラグの数を絞ってテストする
 ---
 
 ## 概要

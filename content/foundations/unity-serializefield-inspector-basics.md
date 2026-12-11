@@ -23,6 +23,68 @@ quiz:
       - "[HideInInspector]"
     answer: 0
     explanation: "SerializeField は、private のまま保存・表示の対象にする。HideInInspector は逆で、public でも表示を隠す。"
+visual:
+  items:
+    - id: speed
+      label: speed
+    - id: target
+      label: target参照
+  kind: zones
+  legend:
+    - key: hidden
+      label: 非表示
+      mark: 隠
+      tone: gray
+    - key: shown
+      label: 表示・保存対象
+      mark: 示
+      tone: green
+  question: Inspectorで変えた speed=8 は、どこに保存される?
+  steps:
+    - place:
+        speed: code
+        target: code
+      short: 変数宣言
+      state:
+        speed: hidden
+        target: hidden
+      verdict: private float speed = 5f と宣言しただけでは Inspector に出ない
+    - place:
+        speed: inspector
+        target: inspector
+      short: 属性付与
+      state:
+        speed: shown
+        target: shown
+      verdict: ○ [SerializeField] で private のまま Inspector に表示される
+    - highlight:
+        - speed
+      short: 値の調整
+      verdict: Inspector で speed を5から8へ変え、target をドラッグして結び付ける
+    - place:
+        speed: scene
+        target: scene
+      short: 保存
+      verdict: × 変えた8はコードではなくシーンや Prefab のファイルに保存される
+    - short: 属性で整える
+      verdict: '[Header]・[Range(0,10)]・[Tooltip] で見出しとスライダーを付ける'
+      zoneFocus:
+        - inspector
+  summary: SerializeField は private のまま表示と保存の対象にする。値はシーン側に残る。
+  zones:
+    - id: code
+      label: コード
+      note: 初期値 speed=5
+    - id: inspector
+      label: Inspector
+      note: 欄として表示
+    - id: scene
+      label: シーン/Prefab
+      note: 保存先ファイル
+tips:
+  - コードの初期値を変えても反映されないときは、Inspector の保存済み値を疑い Reset で戻すか確かめる
+  - 参照の結び付け忘れに備え、Awake で null を確認して警告を出す書き方にするとよい
+  - フィールド名を変えるときは [FormerlySerializedAs] を付け、保存済みの値を失わないようにする
 ---
 
 ## 概要

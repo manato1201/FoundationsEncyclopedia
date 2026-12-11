@@ -13,6 +13,101 @@ operationSteps:
     note: Errなら即座に呼び出し元へエラーを返し、Okなら中身を取り出して続行する
   - label: 呼び出し元も同様にエラーを処理する
     note: "?を使う関数自体もResult(またはOption)を返す必要がある"
+visual:
+  kind: sequence
+  question: divide(10.0, 0.0) の失敗は、誰がどう受け取る?
+  legend:
+    - key: call
+      label: 呼び出し
+      tone: blue
+      mark: 呼
+    - key: ok
+      label: Ok(成功)
+      tone: green
+      mark: ○
+    - key: err
+      label: Err(失敗)
+      tone: pink
+      mark: ×
+    - key: prop
+      label: '?で伝播'
+      tone: amber
+      mark: '?'
+  actors:
+    - id: main
+      label: 呼び出し側
+      note: matchで分岐する
+    - id: divide
+      label: divide
+      note: Result<f64, String>
+    - id: read
+      label: read_config
+      note: '?を使う関数'
+  messages:
+    - id: callDiv
+      from: main
+      to: divide
+      label: divide(10.0, 0.0)
+      key: call
+    - id: errDiv
+      from: divide
+      to: main
+      label: Err("ゼロ除算はできません")
+      note: 例外ではなく戻り値
+      key: err
+    - id: matchIt
+      from: main
+      to: main
+      label: matchでErr側を実行
+      note: 未使用だと警告が出る
+      key: err
+    - id: callRead
+      from: main
+      to: read
+      label: read_config()
+      key: call
+    - id: qProp
+      from: read
+      to: main
+      label: '? がErrをそのまま返す'
+      note: Okなら中身を取り出して続行
+      key: prop
+    - id: handle
+      from: main
+      to: main
+      label: 呼び出し元もResultで処理
+      note: mainもResultを返す形にできる
+      key: ok
+  steps:
+    - short: Resultを返す
+      send:
+        - callDiv
+        - errDiv
+      verdict: 成功はOk(T)、失敗はErr(E)。divide(10.0, 0.0) はErrを返す
+    - short: matchで分岐
+      send:
+        - matchIt
+      state:
+        main: err
+      verdict: ○ 呼び出し側はOkとErrの両方を書く。処理を忘れると警告が出る
+    - short: '?で伝播'
+      send:
+        - callRead
+        - qProp
+      state:
+        read: prop
+      verdict: read_to_string(path)? は、Errなら即return、Okなら中身を取り出して続行
+    - short: 呼び出し元も処理
+      send:
+        - handle
+      state:
+        main: ok
+      verdict: '?を使う関数自体もResultを返す必要がある。失敗は型のまま上へ伝わる'
+  summary: 例外はなく、失敗はResultのErrとして返る。matchで分岐するか、?で呼び出し元へ伝播させる。
+tips:
+  - unwrap() を見つけたら、本番では match か ? に置き換えられないか確かめるとよい。
+  - '? が使えないと怒られたら、その関数自体がResultを返す形になっているか確かめる。'
+  - 値が無いのが正常ならOption、失敗として伝えたいならResultと使い分けるとよい。
 ---
 
 ## 概要

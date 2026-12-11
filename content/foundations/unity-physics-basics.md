@@ -15,6 +15,122 @@ operationSteps:
     note: "FixedUpdateで、力を加える"
   - label: "質量や摩擦を調整する"
     note: "動きの手応えを、調整する"
+visual:
+  columns:
+    - id: static
+      label: Colliderのみ
+      tag: STATIC
+      tone: gray
+      units:
+        cols: 3
+        count: 6
+        label: 静的な障害物
+    - id: dynamic
+      label: Rigidbody+Collider
+      tag: DYNAMIC
+      tone: green
+      units:
+        cols: 3
+        count: 6
+        label: 物理で動く
+    - id: trigger
+      label: Is Trigger
+      tag: TRIGGER
+      tone: cyan
+      units:
+        cols: 3
+        count: 6
+        label: 重なり検知のみ
+  kind: compare
+  question: Colliderだけ、Rigidbody付き、Triggerでは、ぶつかったとき何が起きる?
+  steps:
+    - cells:
+        dynamic:
+          lit: 2
+          text: 形だけある
+        static:
+          lit: 2
+          text: 形だけある
+        trigger:
+          lit: 2
+          text: 形だけある
+      short: 形を決める
+      verdict: Collider で当たり判定の形を決める。この時点ではまだ動かない
+    - cells:
+        dynamic:
+          lit: 6
+          mark: good
+          text: 落下・跳ね返る
+        static:
+          lit: 2
+          mark: fair
+          text: △ 動かない壁
+        trigger:
+          lit: 2
+          mark: fair
+          text: △ すり抜ける
+      short: 物理を与える
+      verdict: ○ Rigidbody を付けたものだけが重力や力に反応して落下する
+    - cells:
+        dynamic:
+          lit: 6
+          mark: good
+          text: OnCollisionEnter
+        static:
+          lit: 3
+          text: 相手を押し返す
+        trigger:
+          lit: 4
+          mark: good
+          text: OnTriggerEnter
+      short: 衝突検知
+      verdict: ぶつかると OnCollisionEnter、重なると OnTriggerEnter が呼ばれる
+    - cells:
+        dynamic:
+          lit: 6
+          mark: good
+          text: AddForceで加速
+        static:
+          lit: 2
+          text: 力は効かない
+        trigger:
+          lit: 2
+          text: 押し返しなし
+      short: FixedUpdate
+      verdict: 力は FixedUpdate で加える。Update で加えるとフレームレートで効きが変わる
+    - cells:
+        dynamic:
+          lit: 6
+          mark: good
+          text: 重さで動きが変わる
+        static:
+          lit: 3
+          text: 摩擦の相手になる
+        trigger:
+          lit: 4
+          text: 検知だけ調整
+      short: 質量・摩擦
+      verdict: 質量と摩擦で手応えを調整する。高速な弾は Continuous でトンネリングを防ぐ
+  summary:
+    columns:
+      - Colliderのみ
+      - Rigidbody+Collider
+      - Is Trigger
+    rows:
+      - cells:
+          - × 静止
+          - ○ 物理で動く
+          - △ すり抜ける
+        label: 動き
+      - cells:
+          - △ 相手側で検知
+          - ○ OnCollisionEnter
+          - ○ OnTriggerEnter
+        label: 通知
+tips:
+  - Rigidbody付きの位置を transform.position で直接書き換えず、AddForce や MovePosition で動かす
+  - 物理のコードは FixedUpdate に置き、フレームレートが変わっても挙動がぶれないか確かめる
+  - 高速な弾が薄い壁をすり抜けるときは、Collision Detection を Continuous にして負荷と見比べる
 ---
 
 ## 概要

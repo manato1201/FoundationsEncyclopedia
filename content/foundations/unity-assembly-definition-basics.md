@@ -14,6 +14,104 @@ operationSteps:
     note: 変更したまとまりと、それに依存するものだけが再コンパイルされる。待ち時間が短くなる
   - label: 循環する参照を避ける
     note: AがBを、BがAを参照するような循環は設定できない。依存の向きを整理する
+visual:
+  kind: graph
+  directed: true
+  question: Gameplayのスクリプトを1行直したら、どこまで再コンパイルされる?
+  legend:
+    - key: asm
+      label: アセンブリ
+      tone: blue
+      mark: 塊
+    - key: ref
+      label: 参照(使う向き)
+      tone: amber
+      mark: →
+    - key: recomp
+      label: 再コンパイル
+      tone: pink
+      mark: 再
+    - key: bad
+      label: 循環(設定不可)
+      tone: gray
+      mark: ×
+  nodes:
+    - id: core
+      label: Core
+      x: 15
+      'y': 50
+    - id: game
+      label: Gameplay
+      x: 50
+      'y': 20
+    - id: ui
+      label: UI
+      x: 85
+      'y': 50
+    - id: editor
+      label: Editor専用
+      x: 50
+      'y': 85
+  edges:
+    - from: game
+      to: core
+      hidden: true
+    - from: ui
+      to: core
+      hidden: true
+    - from: ui
+      to: game
+      hidden: true
+    - from: editor
+      to: game
+      hidden: true
+    - from: core
+      to: game
+      hidden: true
+  steps:
+    - short: まとまりを決める
+      nodes:
+        core: asm
+        game: asm
+        ui: asm
+        editor: asm
+      verdict: 機能ごとにフォルダを分け、Core・Gameplay・UI・Editor専用の4つにする
+    - short: .asmdefを作る
+      focus:
+        - core
+        - game
+        - ui
+        - editor
+      verdict: 各フォルダに.asmdefを置くと、そのフォルダ以下が1つのアセンブリになる
+    - short: 依存を設定
+      edges:
+        game>core: ref
+        ui>core: ref
+        ui>game: ref
+        editor>game: ref
+      verdict: GameplayはCoreを、UIはCoreとGameplayを参照する。参照がないと型が見つからない
+    - short: 変更した分だけ
+      nodes:
+        game: recomp
+        ui: recomp
+        editor: recomp
+      focus:
+        - game
+        - ui
+        - editor
+      verdict: ○ Gameplayを直すと、Gameplayとそれに依存するUI・Editorだけ再コンパイル。Coreは待たない
+    - short: 循環を避ける
+      edges:
+        core>game: bad
+      focus:
+        - core
+        - game
+      verdict: × CoreがGameplayも参照する循環は設定できない。共通部分をCore側へ寄せる
+  summary: 参照の向きが再コンパイルの範囲を決める。変更した塊と、それに依存する塊だけが作り直される。
+tips:
+  - 型が見つからないエラーが出たら、まず相手のアセンブリへの参照が設定されているか確かめる
+  - 循環参照になったら、両方が使う共通部分を下位のアセンブリに切り出すとよい
+  - 細かく分けすぎると管理が重くなるので、コンパイル待ちが問題になってから導入するとよい
 ---
 
 ## 概要

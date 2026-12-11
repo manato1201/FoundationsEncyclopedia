@@ -15,6 +15,88 @@ operationSteps:
     note: "独自のツールのウィンドウを作る"
   - label: "ビルドに含めない"
     note: "エディタ専用のコードは、ビルドから除かれる"
+visual:
+  kind: zones
+  question: エディタ用に書いたコードは、ビルドに入る?
+  legend:
+    - key: editor
+      label: エディタ専用
+      tone: violet
+      mark: 編
+    - key: out
+      label: ビルドから除外
+      tone: gray
+      mark: ×
+  zones:
+    - id: assets
+      label: Assets
+      note: 通常のスクリプト置き場
+    - id: editor
+      label: Editorフォルダ
+      note: エディタ専用コード
+    - id: build
+      label: ビルド
+      note: 実機で動くもの
+  items:
+    - id: tool
+      label: MyTool(MenuItem)
+    - id: insp
+      label: EnemyStatsEditor
+    - id: win
+      label: 独自ウィンドウ
+    - id: game
+      label: ゲーム本体のコード
+  steps:
+    - short: Editorに置く
+      place:
+        tool: editor
+        insp: assets
+        win: assets
+        game: assets
+      state:
+        tool: editor
+      highlight:
+        - tool
+      zoneFocus:
+        - editor
+      verdict: エディタ専用コードはEditorフォルダに置く。ここが分かれ目になる
+    - short: インスペクター
+      place:
+        insp: editor
+      state:
+        insp: editor
+      highlight:
+        - insp
+      verdict: Editorクラスを継承し、EnemyStatsの表示にリセットボタンを足す
+    - short: メニュー追加
+      highlight:
+        - tool
+      zoneFocus:
+        - editor
+      verdict: '[MenuItem]でToolsメニューに「名前を一括変更」を足し、選択中へ一括処理する'
+    - short: 画面を作る
+      place:
+        win: editor
+      state:
+        win: editor
+      highlight:
+        - win
+      verdict: EditorWindowで独自ツールの画面を作る。描画は即時モード(IMGUI)の流儀
+    - short: ビルドに含めない
+      place:
+        game: build
+      state:
+        tool: out
+        insp: out
+        win: out
+      zoneFocus:
+        - build
+      verdict: ○ ビルドに入るのはゲーム本体だけ。Editorフォルダの3つは除かれる
+  summary: 置き場所が運命を決める。Editorフォルダのコードはエディタでだけ動き、ビルドには入らない。
+tips:
+  - UnityEditorを使うコードはEditorフォルダに入れないと、ビルド時にコンパイルエラーになる
+  - 自作する前に、Unity標準機能や既存ツールで済まないか確かめると車輪の再発明を避けられる
+  - 一括処理のツールは、実行前にUndoできるか、対象の件数を表示するか確かめると安全
 ---
 
 ## 概要

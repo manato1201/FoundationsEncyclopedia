@@ -23,6 +23,133 @@ quiz:
       - "O(n²)"
     answer: 0
     explanation: "探す範囲が毎回半分になるので、O(log n)。"
+visual:
+  colLabel: 添字
+  cols:
+    - '0'
+    - '1'
+    - '2'
+    - '3'
+    - '4'
+    - '5'
+    - '6'
+    - '7'
+    - '8'
+    - '9'
+    - '10'
+    - '11'
+    - '12'
+    - '13'
+    - '14'
+  initial:
+    - - '3'
+      - '7'
+      - '11'
+      - '15'
+      - '19'
+      - '24'
+      - '28'
+      - '33'
+      - '37'
+      - '42'
+      - '48'
+      - '53'
+      - '59'
+      - '64'
+      - '71'
+  kind: grid
+  legend:
+    - key: in
+      label: 探す範囲
+      mark: □
+      tone: amber
+    - key: mid
+      label: 真ん中
+      mark: ▶
+      tone: pink
+    - key: out
+      label: 捨てた範囲
+      mark: ×
+      tone: gray
+    - key: found
+      label: 見つけた
+      mark: ✓
+      tone: green
+  question: 整列済みの15個から42を探すと、範囲はどう半分になる?
+  rowLabel: ''
+  rows:
+    - 値
+  steps:
+    - cells:
+        0,0: in
+        0,1: in
+        0,10: in
+        0,11: in
+        0,12: in
+        0,13: in
+        0,14: in
+        0,2: in
+        0,3: in
+        0,4: in
+        0,5: in
+        0,6: in
+        0,7: in
+        0,8: in
+        0,9: in
+      short: 整列を確認
+      verdict: 昇順に整列済み。範囲は添字0〜14の15個
+    - callout:
+        label: 真ん中と目標の比較
+        value: 33 < 42
+      cells:
+        0,7: mid
+      focus:
+        - 0,7
+      short: 両端を決める
+      verdict: low=0、high=14。真ん中は添字7の33
+    - callout:
+        label: 残り7個。次は添字11の53
+        value: 範囲 8〜14
+      cells:
+        0,0: out
+        0,1: out
+        0,11: mid
+        0,2: out
+        0,3: out
+        0,4: out
+        0,5: out
+        0,6: out
+        0,7: out
+      focus:
+        - 0,11
+      short: 真ん中と比べる
+      verdict: 33より42は大きいので、左半分を捨てる
+    - callout:
+        label: 残り3個
+        value: 範囲 8〜10
+      cells:
+        0,11: out
+        0,12: out
+        0,13: out
+        0,14: out
+        0,9: mid
+      focus:
+        - 0,9
+      short: 半分を捨てる
+      verdict: 53より42は小さいので、右側を捨てて添字9を見る
+    - cells:
+        0,10: out
+        0,8: out
+        0,9: found
+      focus:
+        - 0,9
+      short: 見つかる
+      verdict: ○ 添字9の42を発見。15個でも比較は3回
+  summary: 毎回範囲が半分になるのでO(log n)。100万個でも約20回の比較で済む。整列が前提。
+tips:
+  - 範囲の端はlow<=highとmid±1で書き、要素1個・不在の2ケースで必ず確かめるとよい
+  - midはlow+(high-low)/2と書くと、大きな配列でも整数の桁あふれを避けられる
+  - 1回だけ探すなら整列コストが無駄になるため、線形探索と比べてから選ぶとよい
 ---
 
 ## 概要

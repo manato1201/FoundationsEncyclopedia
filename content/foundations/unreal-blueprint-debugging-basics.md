@@ -23,6 +23,122 @@ quiz:
       - "F10"
     answer: 1
     explanation: "F9 は、ブレークポイントの切り替え。F10 は次のノードへ進む(ステップオーバー)。"
+visual:
+  edges:
+    - from: hit.実行
+      id: e1
+      to: dmg.実行
+    - from: dmg.実行
+      id: e2
+      to: set.実行
+    - from: dmg.結果
+      id: e3
+      to: set.値
+    - from: set.実行
+      id: e4
+      to: print.実行
+  kind: nodes
+  legend:
+    - key: stop
+      label: ブレークポイントで停止
+      mark: ●
+      tone: pink
+    - key: done
+      label: 実行された
+      mark: ✓
+      tone: green
+  nodes:
+    - col: 0
+      id: hit
+      label: Event Hit
+      outputs:
+        - 実行
+      tag: EVENT
+      tone: pink
+    - col: 1
+      id: dmg
+      inputs:
+        - 実行
+        - Health
+      label: Health - 10
+      outputs:
+        - 実行
+        - 結果
+      tag: MATH
+      tone: amber
+    - col: 2
+      id: set
+      inputs:
+        - 実行
+        - 値
+      label: Set Health
+      outputs:
+        - 実行
+      tag: SET
+      tone: violet
+    - col: 3
+      id: print
+      inputs:
+        - 実行
+        - 文字列
+      label: Print String
+      outputs: []
+      tag: DEBUG
+      tone: cyan
+  question: Healthが減らないとき、どこで止めて何を見る?
+  steps:
+    - connect:
+        - e1
+        - e2
+        - e3
+        - e4
+      flow:
+        - e4
+      short: Printで表示
+      show:
+        - hit
+        - dmg
+        - set
+        - print
+      values:
+        print.文字列: Health=100
+      verdict: Print Stringで画面とOutput LogにHealth=100が出る
+    - focus:
+        - dmg
+      short: 印を置く
+      state:
+        dmg: stop
+      verdict: 疑わしいノードを選んでF9を押すと、赤い印が付く
+    - flow:
+        - e1
+      short: 実行して止める
+      state:
+        hit: done
+      verdict: Playすると、そのノードの実行直前で止まり流れが光る
+    - focus:
+        - dmg
+      short: 値を見る
+      values:
+        dmg.Health: '100'
+        dmg.結果: '90'
+      verdict: ピンにHealth=100、結果=90と出る。計算は合っている
+    - flow:
+        - e2
+        - e3
+        - e4
+      short: 1つずつ進める
+      state:
+        dmg: done
+        print: done
+        set: done
+      values:
+        print.文字列: Health=90
+      verdict: ○ F10で進めるとSetが通り、Health=90が表示される
+  summary: Printで通ったかを見て、ブレークポイントで止めて値を見る。推測せず事実で探す。
+tips:
+  - ブレークポイントで止まらないこと自体が、そこに到達していないという情報として使える
+  - 同じBlueprintの複数インスタンスがあるときは、Debug Objectで見たい対象を選んでから確かめる
+  - Print Stringは確認が終わったら消し、出荷に残らないよう検索して確かめるとよい
 ---
 
 ## 概要

@@ -14,6 +14,52 @@ operationSteps:
     note: "対象の型の変数から、ドットでつないで呼べる"
   - label: "既存の型は変更されない"
     note: "実際には静的メソッドで、元の型のコードは変わらない"
+visual:
+  kind: trace
+  language: csharp
+  question: string に無い IsNullOrBlank は、どうして呼べる?
+  code: |-
+    using MyExtensions;
+    public static class StringExtensions
+    {
+        public static bool IsNullOrBlank(this string? value)
+            => string.IsNullOrWhiteSpace(value);
+    }
+    string input = "  ";
+    bool blank = input.IsNullOrBlank();
+  vars:
+    - id: input
+      label: input
+    - id: blank
+      label: blank
+  panes:
+    - vars
+    - output
+  steps:
+    - short: 機能を決める
+      line: 7
+      set:
+        input: '"  "'
+      verdict: 空白だけの文字列を判定する処理を、string に足したい
+    - short: 静的メソッド
+      line: 4
+      verdict: static class の static メソッドで、第一引数の this string が拡張対象を示す
+    - short: usingする
+      line: 1
+      verdict: 拡張メソッドを含む名前空間を using で読み込むと、候補に現れる
+    - short: 呼び出す
+      line: 8
+      set:
+        blank: 'true'
+      verdict: ○ input.IsNullOrBlank() とメンバーのように呼べて、空白だけなので true になる
+    - short: 型は不変
+      line: 8
+      verdict: 実体は静的メソッド呼び出しで、string 自体は変わらず private メンバーにも触れない
+  summary: 拡張メソッドは this 付き第一引数を持つ静的メソッド。using した範囲でメンバーのように呼べるが、元の型は変更されない。
+tips:
+  - 呼べないときは、まず拡張メソッドの名前空間を using しているか確かめるとよい。
+  - 同じ名前の拡張メソッドが複数あると using 次第で変わるので、名前の衝突を検索して確かめるとよい。
+  - プロジェクト固有の都合の処理は、拡張メソッドより通常のヘルパー関数に置く方が責務が見えやすい。
 ---
 
 ## 概要

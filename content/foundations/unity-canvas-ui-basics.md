@@ -14,6 +14,141 @@ operationSteps:
     note: "画面サイズが変わっても、大きさをそろえる"
   - label: "EventSystemで入力を受け取る"
     note: "クリックなどが、UIへ届くようにする"
+visual:
+  kind: compare
+  question: HPバーは、画面に貼るか、頭上に置くかで何が変わる?
+  columns:
+    - id: overlay
+      label: Overlay
+      tag: SCREEN SPACE
+      tone: blue
+      units:
+        count: 6
+        cols: 3
+        label: 画面(上=最前面)
+    - id: camera
+      label: Camera
+      tag: SCREEN SPACE
+      tone: cyan
+      units:
+        count: 6
+        cols: 3
+        label: 画面(カメラからの距離)
+    - id: world
+      label: World Space
+      tag: 3D空間
+      tone: amber
+      units:
+        count: 6
+        cols: 3
+        label: 3D空間の中
+  steps:
+    - short: Canvasを作る
+      cells:
+        overlay:
+          lit: 6
+          order: all
+          text: UIの土台はCanvas
+        camera:
+          lit: 6
+          order: all
+          text: UIの土台はCanvas
+        world:
+          lit: 6
+          order: all
+          text: UIの土台はCanvas
+      verdict: ボタンもテキストも、必ずどれかのCanvasの子として置く
+    - short: モードを選ぶ
+      cells:
+        overlay:
+          lit: 3
+          order: row
+          text: 常に画面の最前面
+          note: HUD向き
+        camera:
+          lit: 4
+          order: row
+          text: カメラからの距離で描画
+          note: 3Dと組み合わせやすい
+        world:
+          lit: 2
+          order: diagonal
+          text: 3D空間内の1オブジェクト
+          note: 頭上のHPバー向き
+      verdict: 描画モードは3つ。HPバーを頭上に出すならWorld Space
+    - short: 要素を配置
+      cells:
+        overlay:
+          lit: 3
+          order: row
+          mark: good
+          text: スコアやメニューを置く
+        camera:
+          lit: 4
+          order: row
+          mark: fair
+          text: 演出と重ねて置く
+        world:
+          lit: 2
+          order: diagonal
+          mark: good
+          text: 敵の頭上にHPバーを置く
+      verdict: ○ 用途で置き場所が決まる。最前面に出したいポップアップは専用Canvasに分ける
+    - short: Scalerで対応
+      cells:
+        overlay:
+          lit: 3
+          order: row
+          text: 画面サイズで大きさをそろえる
+        camera:
+          lit: 4
+          order: row
+          text: 画面サイズで大きさをそろえる
+        world:
+          lit: 2
+          order: diagonal
+          text: 空間の大きさのまま
+          note: 近づくと大きく見える
+      verdict: △ Canvas Scalerを怠ると、端末の画面サイズでレイアウトが崩れる
+    - short: 入力を受け取る
+      cells:
+        overlay:
+          lit: 3
+          order: row
+          mark: good
+          text: クリックが届く
+        camera:
+          lit: 4
+          order: row
+          mark: good
+          text: クリックが届く
+        world:
+          lit: 2
+          order: diagonal
+          mark: good
+          text: クリックが届く
+      verdict: ○ どのモードでも、EventSystemがあって初めてクリックがUIへ届く
+  summary:
+    columns:
+      - Overlay
+      - Camera
+      - World Space
+    rows:
+      - label: 描画
+        cells:
+          - 常に最前面
+          - カメラからの距離
+          - 3D空間の中
+      - label: 向く用途
+        cells:
+          - HUD・メニュー
+          - 3D演出との合成
+          - 頭上のHPバー
+    note: 頻繁に変わるUIは別Canvasに分けると、再構築の巻き込みを抑えられる。
+tips:
+  - ポップアップは専用Canvasに分けてSort Orderを上げると、重なり順で悩まなくなる
+  - 毎フレーム変わるHPバーなどは、静的なメニューとCanvasを分けて再構築の巻き込みを防ぐとよい
+  - 実機で崩れる前に、Canvas Scalerの設定を複数の画面サイズで確かめる
 ---
 
 ## 概要

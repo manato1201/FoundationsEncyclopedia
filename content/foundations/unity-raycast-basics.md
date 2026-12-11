@@ -14,6 +14,76 @@ operationSteps:
     note: "RaycastHitから、当たったオブジェクトや、位置・法線を取得する"
   - label: "結果に応じて処理する"
     note: "当たったものに応じて、選択・攻撃・移動などの処理を行う"
+visual:
+  cols:
+    - '1'
+    - '2'
+    - '3'
+    - '4'
+    - '5'
+    - '6'
+    - '7'
+    - '8'
+    - '9'
+    - '10'
+  kind: grid
+  legend:
+    - key: ray
+      label: 光線
+      mark: 線
+      tone: amber
+    - key: hit
+      label: 当たった物
+      mark: 当
+      tone: pink
+    - key: wall
+      label: 壁
+      mark: 壁
+      tone: gray
+  question: 光線を飛ばすと、壁の向こうの敵には当たる?
+  rows:
+    - '1'
+    - '2'
+    - '3'
+    - '4'
+    - '5'
+  steps:
+    - cells:
+        2,5: wall
+      short: 始点と向き
+      values:
+        2,0: 自分
+        2,8: 敵
+      verdict: 始点をプレイヤー、向きを前方に決める。壁の向こうに敵がいる
+    - focus:
+        - 2,0
+      short: 距離とレイヤー
+      verdict: 最大距離20と対象レイヤーを決め、自分のコライダーは除外する
+    - cells:
+        2,1: ray
+        2,2: ray
+        2,3: ray
+        2,4: ray
+        2,5: hit
+      focus:
+        - 2,5
+      short: 実行
+      verdict: Physics.Raycast が光線を飛ばし、最初に当たるものを探す
+    - cells:
+        2,5: hit
+      short: 結果取得
+      values:
+        2,5: 壁
+      verdict: × 当たったのは敵ではなく手前の壁。RaycastHit は壁の位置と法線を返す
+    - focus:
+        - 2,8
+      short: 処理
+      verdict: 結果に応じて処理する。敵に当てたいなら壁のない位置から撃つ
+  summary: Raycast が返すのは最初に当たったコライダー。遮蔽物があると向こうには届かない。
+tips:
+  - 当たらないときは、対象にコライダーが付いているかとレイヤーの指定をまず確かめる
+  - 自分自身に当たる場合は、レイヤーで自分のコライダーを除外してから撃つとよい
+  - 毎フレーム撃つ箇所は RaycastNonAlloc で確保なしにし、GC Alloc が増えていないか確かめる
 ---
 
 ## 概要

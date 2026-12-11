@@ -4,6 +4,114 @@ category: プログラミング言語
 subcategory: Python
 masteryBadge: done
 summary: Pythonには固定長の「配列」型が言語標準にはなく、可変長のlistが配列の役割を担う。
+operationSteps:
+  - label: リストを作る
+    note: scores = [90, 80, 70] のように、値を並べて作る
+  - label: appendで末尾に足す
+    note: 可変長なので、後から要素を増やせる
+  - label: 書き換えとinsert
+    note: scores[0] = 100 で書き換え、insertで途中へ差し込む
+  - label: removeで値を消す
+    note: 値を指定して削除し、後ろが前に詰まる
+  - label: スライスで一部を取り出す
+    note: scores[1:3] はコピーを新しく作る
+visual:
+  colLabel: インデックス
+  cols:
+    - '0'
+    - '1'
+    - '2'
+    - '3'
+    - '4'
+  kind: grid
+  legend:
+    - key: val
+      label: 要素
+      mark: 値
+      tone: blue
+    - key: new
+      label: 増えた・変わった
+      mark: 新
+      tone: green
+    - key: gone
+      label: 消えた
+      mark: 消
+      tone: pink
+    - key: copy
+      label: スライスのコピー
+      mark: 写
+      tone: amber
+  question: append・insert・remove・スライスで、scores はどう変わる?
+  rowLabel: リスト
+  rows:
+    - scores
+    - sliced
+  steps:
+    - cells:
+        0,0: val
+        0,1: val
+        0,2: val
+      short: 作る
+      values:
+        0,0: '90'
+        0,1: '80'
+        0,2: '70'
+      verdict: scores = [90, 80, 70]。インデックスは0始まりで長さは3
+    - cells:
+        0,3: new
+      focus:
+        - 0,3
+      short: append
+      values:
+        0,3: '60'
+      verdict: append(60) で末尾に増え、[90, 80, 70, 60] の長さ4になる
+    - cells:
+        0,0: new
+        0,1: new
+        0,2: val
+        0,3: val
+        0,4: val
+      focus:
+        - 0,0
+        - 0,1
+      short: 書き換え・insert
+      values:
+        0,0: '100'
+        0,1: '95'
+        0,2: '80'
+        0,3: '70'
+        0,4: '60'
+      verdict: scores[0] = 100 と insert(1, 95) で [100, 95, 80, 70, 60] になる
+    - cells:
+        0,4: gone
+      focus:
+        - 0,4
+      short: remove
+      values:
+        0,0: '100'
+        0,1: '95'
+        0,2: '80'
+        0,3: '70'
+        0,4: 60→消
+      verdict: remove(60) は値を指定して消し、[100, 95, 80, 70] の長さ4に戻る
+    - cells:
+        0,4: val
+        1,0: copy
+        1,1: copy
+      focus:
+        - 1,0
+        - 1,1
+      short: スライス
+      values:
+        0,4: ''
+        1,0: '95'
+        1,1: '80'
+      verdict: ○ scores[1:3] は [95, 80] のコピー。sliced を変えても scores には影響しない
+  summary: list は可変長で、append・insert・remove で伸縮し、インデックスで読み書きする。スライスは参照ではなくコピーを作る。
+tips:
+  - 末尾への追加はappend、途中への挿入はinsertと、増やす場所で使い分ける。
+  - スライスはコピーなので、元のリストも変えたいときはスライス結果を代入し直す。
+  - 型が混ざっても実行時まで気づけないので、要素の型は入れる側でそろえておく。
 ---
 
 ## 概要

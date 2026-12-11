@@ -60,6 +60,10 @@ visual:
       zoneFocus: [repo]
       verdict: "○ 記録されるのはステージにあった a.txt だけ。b.txt の変更は作業ツリーに残る"
   summary: "commit に入るのは add でステージした変更だけ。作業ツリーの残りの変更は、次の add まで待つ。"
+tips:
+  - 関係ない変更が混ざったらgit add -pで、部分ごとにステージへ入れるか選ぶとよい。
+  - ステージから外したいだけならgit restore --stagedを使い、編集内容は残すとよい。
+  - コミット前にgit diff --stagedを読み、入れるつもりの変更だけか確かめるとよい。
 ---
 
 ## 概要

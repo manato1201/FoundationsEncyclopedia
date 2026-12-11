@@ -14,6 +14,103 @@ operationSteps:
     note: "チェーンのどこかで、見つかれば、その値を使う"
   - label: "チェーンの終わりまで探す"
     note: "最後(null)まで見つからなければ、undefined"
+visual:
+  directed: true
+  edges:
+    - from: dog
+      label: 原型
+      to: animal
+    - from: animal
+      label: 原型
+      to: obj
+    - from: obj
+      label: 終わり
+      to: 'null'
+  kind: graph
+  legend:
+    - key: own
+      label: 自分にある
+      mark: 自
+      tone: green
+    - key: search
+      label: 探索中
+      mark: 探
+      tone: amber
+    - key: found
+      label: 見つけた
+      mark: 見
+      tone: blue
+    - key: none
+      label: 見つからない
+      mark: 無
+      tone: gray
+  nodes:
+    - id: dog
+      label: dog
+      x: 14
+      'y': 50
+    - id: animal
+      label: animal
+      x: 40
+      'y': 50
+    - id: obj
+      label: Object
+      x: 66
+      'y': 50
+    - id: 'null'
+      label: 'null'
+      x: 88
+      'y': 50
+  question: dog に無い speak は、どこをたどって見つかる?
+  steps:
+    - focus:
+        - dog
+      nodes:
+        dog: own
+      notes:
+        dog: name="ポチ"
+        obj: .prototype
+      short: 作る
+      verdict: dog は name="ポチ" を持ち、animal をプロトタイプに持つ
+    - focus:
+        - dog
+      nodes:
+        dog: search
+      notes:
+        dog: speakを探す
+      short: まず自分を探す
+      verdict: dog.speak() は、まず dog 自身に speak があるか調べる
+    - edges:
+        dog>animal: search
+      focus:
+        - animal
+      nodes:
+        animal: search
+      short: 原型をたどる
+      verdict: dog に無いので、プロトタイプの animal へたどって探す
+    - focus:
+        - animal
+      nodes:
+        animal: found
+      notes:
+        animal: speak()あり
+      short: 見つけた値を使う
+      verdict: animal の speak が見つかり、this は dog のまま「ポチが鳴く」になる
+    - edges:
+        animal>obj: search
+        obj>null: none
+      focus:
+        - 'null'
+      nodes:
+        'null': none
+        obj: search
+      short: 終わりまで探す
+      verdict: ○ どこにも無ければ null までたどり、結果は undefined になる
+  summary: プロパティは自分→プロトタイプ→その先とたどって探し、null まで無ければ undefined になる。
+tips:
+  - 自分のプロパティか原型由来かはhasOwnPropertyで確かめるとよい
+  - Object.prototypeやArray.prototypeへの直接の書き換えは避けるとよい
+  - チェーンが深いと探索のコストが増えるので、継承の段数を確かめて使う
 ---
 
 ## 概要

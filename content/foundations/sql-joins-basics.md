@@ -15,6 +15,74 @@ operationSteps:
     note: "右に、対応がなければ、NULLで埋める"
   - label: "結果の行数を確認する"
     note: "意図しない重複が、ないかを確かめる"
+visual:
+  kind: grid
+  question: 注文のないユーザーは、INNERとLEFTでどう違う?
+  legend:
+    - key: match
+      label: 一致した行
+      tone: green
+      mark: ○
+    - key: 'null'
+      label: NULLで埋めた行
+      tone: amber
+      mark: 空
+  rows:
+    - 結果1
+    - 結果2
+    - 結果3
+  cols:
+    - users.name
+    - orders.total
+  rowLabel: 結合結果
+  colLabel: '列(users: A,B,C / orders: A=500, A=300)'
+  steps:
+    - short: 2表を決める
+      values:
+        0,0: A
+        0,1: '500'
+        1,0: A
+        1,1: '300'
+        2,0: B
+        2,1: —
+      verdict: users(A,B,C)とorders(Aの注文2件)を結びつける
+    - short: 条件を書く
+      focus:
+        - 0,0
+        - 1,0
+      verdict: ON users.id=orders.user_idで、どの列どうしを結ぶか決める
+    - short: INNER JOIN
+      cells:
+        0,0: match
+        0,1: match
+        1,0: match
+        1,1: match
+      values:
+        2,0: (消える)
+        2,1: ''
+      callout:
+        value: 2 行
+      verdict: △ 両方にある行だけ残る。注文のないBとCは結果から消える
+    - short: LEFT JOIN
+      cells:
+        2,0: 'null'
+        2,1: 'null'
+      values:
+        2,0: B
+        2,1: 'NULL'
+      callout:
+        value: 3 行以上
+      verdict: 左の行は全て残り、対応がなければNULLで埋まる
+    - short: 行数を確認
+      focus:
+        - 0,1
+        - 1,1
+      verdict: ○ Aは注文2件で2行になる。意図しない重複がないか行数を確かめる
+  summary: INNERは両方にある行だけ、LEFTは左を全て残してNULLで埋める。
+tips:
+  - 注文のないユーザーも出したい一覧では、INNERで消えていないか先に確かめる
+  - 行数が爆発したときは、ONの条件が直積になっていないか疑うとよい
+  - 結合を重ねるときは、1段ごとに結果の行数を確認しながら足すとよい
 ---
 
 ## 概要

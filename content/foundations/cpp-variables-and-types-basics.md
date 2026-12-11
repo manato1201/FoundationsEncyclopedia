@@ -15,6 +15,83 @@ operationSteps:
     note: "静的型付けなので、型が合わない代入は、エラーまたは変換になる"
   - label: "sizeofで大きさを確認する"
     note: "型の大きさは、環境によって異なる場合がある"
+visual:
+  kind: bars
+  approx: true
+  question: int と double と char は、メモリをどれだけ使う?
+  max: 8
+  unit: バイト
+  scaleLabel: 型の大きさ(目安)
+  legend:
+    - key: ok
+      label: 初期化済み
+      tone: green
+      mark: ○
+    - key: undef
+      label: 未初期化(不定)
+      tone: pink
+      mark: '?'
+    - key: fixed
+      label: サイズ保証つき
+      tone: blue
+      mark: 固
+  bars:
+    - id: grade
+      label: char grade
+    - id: score
+      label: int score
+    - id: health
+      label: double health
+    - id: count
+      label: auto count
+  steps:
+    - short: 宣言する
+      values:
+        grade: 1
+        score: 4
+        health: 8
+        count: 4
+      labels:
+        grade: '''A'''
+        score: '100'
+        health: '99.5'
+        count: '10'
+      verdict: 型を指定して宣言する。auto count=10はintと推論される
+    - short: メモリ確保
+      focus:
+        - health
+      callout:
+        value: 8バイト
+        label: double health(目安)
+      verdict: 型ごとに領域が確保される。doubleはintのおよそ2倍
+    - short: 初期化
+      state:
+        grade: ok
+        score: ok
+        health: ok
+        count: undef
+      labels:
+        count: 初期化し忘れると不定
+      verdict: △ 初期化しないローカル変数は不定な値になる。宣言と同時に初期化する
+    - short: 型の一致
+      state:
+        count: ok
+      labels:
+        count: 10(int)
+      verdict: 静的型付けなので、合わない型の代入はエラーか変換になる
+    - short: sizeof
+      state:
+        score: fixed
+      labels:
+        score: int32_t=4
+      focus:
+        - score
+      verdict: ○ 大きさは環境で変わりうる。保証が要る場面はint32_t等で確かめる
+  summary: 変数は宣言時に型とメモリ領域が確定する。大きさは型と環境で決まるため、移植性が要る場面ではサイズ保証つき型を使う。
+tips:
+  - ローカル変数は宣言と同時に初期化し、不定な値を使う事故を防ぐとよい
+  - 大きさが決まってほしい整数はint32_tやuint8_tなど<cstdint>の型で書くとよい
+  - autoは型推論であって動的型付けではないので、推論結果の型を意識するとよい
 ---
 
 ## 概要

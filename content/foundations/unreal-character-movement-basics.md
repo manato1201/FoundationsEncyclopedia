@@ -14,6 +14,102 @@ operationSteps:
     note: "ジャンプの高さや、重力の強さを調整する"
   - label: "移動モードを理解する"
     note: "歩行・落下・飛行・水泳などの、移動モードを使い分ける"
+visual:
+  duration: 2
+  kind: timeline
+  question: 入力を与えると、速さと高さはどう変わる?
+  spans:
+    - from: 0
+      id: walk
+      label: 歩行
+      to: 1
+      tone: cyan
+      track: mode
+    - from: 1
+      hidden: true
+      id: fall
+      label: 落下
+      to: 2
+      tone: pink
+      track: mode
+  steps:
+    - keys:
+        height:
+          - t: 0
+            v: 0
+          - t: 2
+            v: 0
+        speed:
+          - t: 0
+            v: 0
+          - t: 2
+            v: 0
+      playhead: 0
+      short: Characterを使う
+      verdict: Characterは移動コンポーネントを最初から持ち、速さ0で立っている
+    - keys:
+        speed:
+          - t: 0
+            v: 0
+          - t: 0.5
+            v: 300
+          - t: 1
+            v: 600
+          - t: 2
+            v: 600
+      playhead: 0.5
+      short: 入力を与える
+      verdict: Add Movement Inputは入力を与えるだけで、実際の移動は部品が計算する
+    - focus:
+        - speed
+      playhead: 1
+      short: 速さと加速
+      verdict: Max Walk Speed=600まで、加速しながら速さが上がる
+    - keys:
+        height:
+          - t: 0
+            v: 0
+          - t: 1
+            v: 0
+          - t: 1.5
+            v: 180
+          - t: 2
+            v: 0
+      playhead: 1.5
+      reveal:
+        - fall
+      short: ジャンプと重力
+      verdict: ジャンプの初速で高さ180まで上がり、重力で落ちてくる
+    - focus:
+        - mode
+      playhead: 2
+      short: モード切替
+      verdict: ○ 歩行から落下へモードが切り替わり、着地で歩行に戻る
+  summary: 入力は与えるだけ、移動の計算はコンポーネント。速さ・加速・重力の設定で手応えが決まる。
+  tick: 0.5
+  tracks:
+    - curve: true
+      id: speed
+      label: 速さ
+      range:
+        - 0
+        - 600
+      tone: blue
+    - curve: true
+      id: height
+      label: 高さ
+      range:
+        - 0
+        - 200
+      tone: green
+    - id: mode
+      label: 移動モード
+      tone: amber
+  unit: 秒
+tips:
+  - 思ったように動かないときは、入力が届いているかと移動モードのどちらか切り分けて確かめる
+  - 手触りは最高速度だけでなく加速と減速でも変わるので、操作しながら調整するとよい
+  - ジャンプの高さは初速と重力の組み合わせで決まるため、片方だけ変えて比べるとよい
 ---
 
 ## 概要

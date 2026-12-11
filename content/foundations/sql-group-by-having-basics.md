@@ -23,6 +23,119 @@ quiz:
       - "HAVING"
     answer: 2
     explanation: "WHERE は集計の前に働くため、集計関数(SUM など)は使えない。集計後の条件は HAVING に書く。"
+visual:
+  kind: grid
+  question: 注文5件から「合計1000以上の顧客」はどう残る?
+  legend:
+    - key: keep
+      label: 残る行
+      tone: green
+      mark: ○
+    - key: drop
+      label: 落ちる行
+      tone: gray
+      mark: ×
+    - key: g1
+      label: 顧客1のグループ
+      tone: blue
+      mark: '1'
+    - key: g3
+      label: 顧客3のグループ
+      tone: amber
+      mark: '3'
+  rows:
+    - 注文1
+    - 注文2
+    - 注文3
+    - 注文4
+    - 注文5
+  cols:
+    - customer
+    - amount
+    - status
+  rowLabel: orders
+  colLabel: 列
+  steps:
+    - short: WHEREで絞る
+      values:
+        0,0: '1'
+        0,1: '600'
+        0,2: paid
+        1,0: '1'
+        1,1: '700'
+        1,2: paid
+        2,0: '2'
+        2,1: '300'
+        2,2: paid
+        3,0: '2'
+        3,1: '900'
+        3,2: cancelled
+        4,0: '3'
+        4,1: '1500'
+        4,2: paid
+      cells:
+        0,0: keep
+        0,1: keep
+        0,2: keep
+        1,0: keep
+        1,1: keep
+        1,2: keep
+        2,0: keep
+        2,1: keep
+        2,2: keep
+        3,0: drop
+        3,1: drop
+        3,2: drop
+        4,0: keep
+        4,1: keep
+        4,2: keep
+      callout:
+        value: 5→4 行
+      verdict: WHERE status='paid'で取り消しの注文4が先に落ちる
+    - short: GROUP BY
+      cells:
+        0,0: g1
+        0,1: g1
+        1,0: g1
+        1,1: g1
+        4,0: g3
+        4,1: g3
+      verdict: 同じcustomer_idの行がかたまりになる。顧客1は2行、顧客3は1行
+    - short: 集計する
+      values:
+        0,1: 合計1300
+        1,1: 2件
+        2,1: 合計300
+        4,1: 合計1500
+      callout:
+        value: 1300 / 300 / 1500
+      verdict: SUM(amount)は顧客1が1300、顧客2が300、顧客3が1500
+    - short: HAVINGで絞る
+      cells:
+        2,0: drop
+        2,1: drop
+        2,2: drop
+      focus:
+        - 0,1
+        - 4,1
+      verdict: △ HAVING SUM>=1000で顧客2(300)が落ち、顧客1と3が残る
+    - short: ORDER BY
+      values:
+        0,0: 顧客3
+        0,1: '1500'
+        1,0: 顧客1
+        1,1: '1300'
+      cells:
+        0,0: g3
+        0,1: g3
+        1,0: g1
+        1,1: g1
+      verdict: ○ 結果は顧客3(1500)、顧客1(1300)の順。1行が1グループ
+  summary: WHEREは行を、HAVINGは集計後のグループを絞る。結果の1行は1グループに対応する。
+tips:
+  - 集計結果で絞る条件はWHEREに書けないので、HAVINGに書く癖を付けるとよい
+  - 行を先に絞れる条件はWHEREに書くと、処理する行が減って速くなることが多い
+  - 件数が合わないときは、COUNT(*)とCOUNT(列名)でNULLの扱いが違うことを確かめる
 ---
 
 ## 概要

@@ -23,6 +23,119 @@ quiz:
       - "IDは作られない"
     answer: 1
     explanation: "変更をコピーして新しいコミットを作るため、IDは元と別になる。"
+visual:
+  kind: graph
+  directed: true
+  question: 修正コミットだけを、releaseブランチへどう持っていく?
+  legend:
+    - key: feature
+      label: feature側
+      tone: amber
+      mark: F
+    - key: release
+      label: release側
+      tone: blue
+      mark: R
+    - key: copied
+      label: コピーされた修正
+      tone: green
+      mark: ✓
+    - key: conflict
+      label: 競合中
+      tone: pink
+      mark: '!'
+  nodes:
+    - id: base
+      label: 共通
+      x: 10
+      'y': 50
+    - id: fa
+      label: 機能A
+      x: 38
+      'y': 24
+    - id: fix
+      label: 修正
+      x: 64
+      'y': 24
+    - id: fb
+      label: 機能B
+      x: 88
+      'y': 24
+    - id: r1
+      label: v1.0
+      x: 38
+      'y': 76
+    - id: r2
+      label: 保守
+      x: 64
+      'y': 76
+    - id: copy
+      label: 修正'
+      x: 88
+      'y': 76
+      hidden: true
+  edges:
+    - from: base
+      to: fa
+    - from: fa
+      to: fix
+    - from: fix
+      to: fb
+    - from: base
+      to: r1
+    - from: r1
+      to: r2
+    - from: r2
+      to: copy
+      hidden: true
+  steps:
+    - short: 探す
+      nodes:
+        base: release
+        fa: feature
+        fix: feature
+        fb: feature
+        r1: release
+        r2: release
+      notes:
+        fix: a1b2c3d
+      focus:
+        - fix
+      verdict: git logで、feature側の「修正」コミットa1b2c3dを見つける。機能A・Bは要らない
+    - short: 移る
+      focus:
+        - r2
+      notes:
+        r2: いまここ(release)
+      verdict: git switch releaseで取り込み先へ移る
+    - short: 実行
+      nodes:
+        copy: copied
+      edges:
+        r2>copy: copied
+      notes:
+        copy: x9y8z7(新ID)
+      focus:
+        - copy
+      verdict: git cherry-pick a1b2c3dで、修正だけがreleaseの先端に新しいコミットとして付く
+    - short: 競合解決
+      nodes:
+        copy: conflict
+      focus:
+        - copy
+      verdict: △ 変更が重なれば競合する。直してgit cherry-pick --continueで続行する
+    - short: 確認
+      nodes:
+        copy: copied
+      focus:
+        - copy
+        - fix
+      verdict: ○ 内容は同じでもIDはa1b2c3dとx9y8z7で別物。履歴で確かめる
+  summary: mergeはブランチ全体、cherry-pickは選んだコミットだけをコピーする。多用すると追跡が難しくなる。
+tips:
+  - 取り込む前に、その修正が前のコミットに依存していないかgit showで確かめると競合を減らせる。
+  - 後でmergeする予定のブランチ同士では、同じ変更が二重に見えるのでcherry-pickを控えるとよい。
+  - 中止したくなったらgit cherry-pick --abortで、始める前の状態に戻れることを覚えておくとよい。
 ---
 
 ## 概要

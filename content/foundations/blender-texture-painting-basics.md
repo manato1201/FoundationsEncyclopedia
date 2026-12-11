@@ -14,6 +14,178 @@ operationSteps:
     note: 色・大きさ・強さを変えて、細部を描き込む
   - label: 画像を保存する
     note: 塗った結果は、画像として保存しないと失われる。保存を忘れない
+visual:
+  kind: grid
+  question: モデルに塗った色は、画像のどこに記録される?
+  legend:
+    - key: uv
+      label: UVの島(未塗装)
+      tone: gray
+      mark: ・
+    - key: paint
+      label: 塗った色
+      tone: pink
+      mark: 塗
+  rows:
+    - 上
+    - 中上
+    - 中下
+    - 下
+  cols:
+    - '1'
+    - '2'
+    - '3'
+    - '4'
+    - '5'
+    - '6'
+  colLabel: テクスチャ画像(UVの対応先)
+  steps:
+    - short: UVを確認
+      cells:
+        0,0: uv
+        0,1: uv
+        0,2: uv
+        0,3: uv
+        0,4: uv
+        0,5: uv
+        1,0: uv
+        1,1: uv
+        1,2: uv
+        1,3: uv
+        1,4: uv
+        1,5: uv
+        2,0: uv
+        2,1: uv
+        2,2: uv
+        2,3: uv
+        2,4: uv
+        2,5: uv
+        3,0: uv
+        3,1: uv
+        3,2: uv
+        3,3: uv
+        3,4: uv
+        3,5: uv
+      verdict: UV展開された面が、画像のどのマスに対応するかを確認する
+    - short: 画像を作る
+      cells:
+        0,0: uv
+        0,1: uv
+        0,2: uv
+        0,3: uv
+        0,4: uv
+        0,5: uv
+        1,0: uv
+        1,1: uv
+        1,2: uv
+        1,3: uv
+        1,4: uv
+        1,5: uv
+        2,0: uv
+        2,1: uv
+        2,2: uv
+        2,3: uv
+        2,4: uv
+        2,5: uv
+        3,0: uv
+        3,1: uv
+        3,2: uv
+        3,3: uv
+        3,4: uv
+        3,5: uv
+      focus:
+        - 0,0
+        - 3,5
+      verdict: '塗るための画像(例: 2048×2048)を作ってマテリアルに設定する'
+    - short: ペイントモード
+      cells:
+        0,0: uv
+        0,1: uv
+        0,2: uv
+        0,3: uv
+        0,4: uv
+        0,5: uv
+        1,0: uv
+        1,1: uv
+        1,2: paint
+        1,3: paint
+        1,4: uv
+        1,5: uv
+        2,0: uv
+        2,1: uv
+        2,2: paint
+        2,3: paint
+        2,4: uv
+        2,5: uv
+        3,0: uv
+        3,1: uv
+        3,2: uv
+        3,3: uv
+        3,4: uv
+        3,5: uv
+      focus:
+        - 1,2
+        - 2,3
+      verdict: モデルの表面を塗ると、対応するUVのマスに色が記録される
+    - short: ブラシ調整
+      cells:
+        0,0: uv
+        0,1: uv
+        0,2: paint
+        0,3: paint
+        0,4: uv
+        0,5: uv
+        1,0: uv
+        1,1: paint
+        1,2: paint
+        1,3: paint
+        1,4: uv
+        1,5: uv
+        2,0: uv
+        2,1: uv
+        2,2: paint
+        2,3: paint
+        2,4: paint
+        2,5: uv
+        3,0: uv
+        3,1: uv
+        3,2: paint
+        3,3: paint
+        3,4: uv
+        3,5: uv
+      verdict: ブラシの大きさと強さを変えて、細部を描き込む
+    - short: 画像を保存
+      cells:
+        0,0: uv
+        0,1: uv
+        0,2: paint
+        0,3: paint
+        0,4: uv
+        0,5: uv
+        1,0: uv
+        1,1: paint
+        1,2: paint
+        1,3: paint
+        1,4: uv
+        1,5: uv
+        2,0: uv
+        2,1: uv
+        2,2: paint
+        2,3: paint
+        2,4: paint
+        2,5: uv
+        3,0: uv
+        3,1: uv
+        3,2: paint
+        3,3: paint
+        3,4: uv
+        3,5: uv
+      verdict: ○ 塗った結果は画像として保存しないと失われる。ブレンドファイルとは別に保存する
+  summary: 塗りはUVを介して画像に記録される。UVの重なりと解像度、そして保存忘れに注意する。
+tips:
+  - 塗り終わったら画像を別途保存する。ブレンドファイルを保存しただけでは塗りは残らない。
+  - UVが重なったり小さすぎたりすると色が意図しない場所に出るので、先に島の配置を確かめる。
+  - 拡大でぼやけないよう、用途に必要な解像度で画像を作ってから塗り始める。
 ---
 
 ## 概要

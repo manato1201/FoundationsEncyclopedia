@@ -15,6 +15,72 @@ operationSteps:
     note: "抜ける、次の回へ進む"
   - label: "elseで正常終了を判定する"
     note: "ループが break されずに終わったときに、else が実行される"
+visual:
+  code: |-
+    for score in [90, 80, 70]:
+        print(score)
+    for i in range(5):
+        print(i)
+    hp = 30
+    while hp > 0:
+        hp -= 10
+    print("hp:", hp)
+    for item in ["Sort", "Tree"]:
+        if item == "Tree":
+            break
+    else:
+        print("見つかりませんでした")
+  kind: trace
+  language: python
+  panes:
+    - vars
+    - output
+  question: for・range・while・for-else は、それぞれ何回回る?
+  steps:
+    - line: 2
+      output: |-
+        90
+        80
+        70
+      set:
+        score: '70'
+      short: forで取り出す
+      verdict: for score in [90, 80, 70] は要素を順に取り出し、3回回る
+    - line: 4
+      output: |-
+        0
+        1
+        2
+        3
+        4
+      set:
+        i: '4'
+      short: range
+      verdict: range(5) は 0 から 4 までの5個。5自体は含まれない
+    - line: 7
+      output: 'hp: 0'
+      set:
+        hp: '0'
+      short: while
+      verdict: hp は 30→20→10→0 と減り、条件 hp > 0 が偽になって止まる
+    - line: 11
+      short: break
+      verdict: item が "Tree" の回で break し、ループを抜ける
+    - line: 12
+      short: else
+      verdict: ○ break で抜けたので else は実行されず、「見つかりませんでした」は出ない
+  summary: for はイテラブルから取り出し、回数は range、条件は while。for-else の else は break されずに終わったときだけ実行される。
+  vars:
+    - id: score
+      label: score
+    - id: i
+      label: i
+    - id: hp
+      label: hp
+tips:
+  - インデックスと値の両方が要るときはrange(len(...))ではなくenumerateで回す。
+  - for-elseは「見つからなかったとき」の処理と読み替えると、意図を取り違えにくい。
+  - ループ変数は終わった後も残るので、同名の変数を外で使うときは上書きに注意する。
 ---
 
 ## 概要

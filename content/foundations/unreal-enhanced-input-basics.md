@@ -14,6 +14,135 @@ operationSteps:
     note: アクションが入力されたときに実行する処理を、Blueprintやコードで結びつける
   - label: 状況に応じて切り替える
     note: 歩行中・乗り物に乗った状態など、状況ごとにコンテキストを切り替えられる
+visual:
+  edges:
+    - from: space.押下
+      id: k1
+      to: walkctx.キー
+    - from: pad.押下
+      id: k2
+      to: walkctx.キー
+    - from: space.押下
+      id: k3
+      to: carctx.キー
+    - from: walkctx.アクション
+      id: a1
+      to: jump.入力
+    - from: carctx.アクション
+      id: a2
+      to: brake.入力
+  kind: nodes
+  legend:
+    - key: 'on'
+      label: 有効な対応
+      mark: 有
+      tone: green
+  nodes:
+    - col: 0
+      id: space
+      label: Spaceキー
+      outputs:
+        - 押下
+      row: 0
+      tag: KEY
+      tone: gray
+    - col: 0
+      id: pad
+      label: パッドA
+      outputs:
+        - 押下
+      row: 1
+      tag: KEY
+      tone: gray
+    - col: 1
+      id: walkctx
+      inputs:
+        - キー
+      label: 歩行用Context
+      outputs:
+        - アクション
+      row: 0
+      tag: MAPPING
+      tone: cyan
+    - col: 1
+      id: carctx
+      inputs:
+        - キー
+      label: 乗り物用Context
+      outputs:
+        - アクション
+      row: 1
+      tag: MAPPING
+      tone: amber
+    - col: 2
+      id: jump
+      inputs:
+        - 入力
+      label: Jumpアクション
+      outputs: []
+      row: 0
+      tag: ACTION
+      tone: green
+    - col: 2
+      id: brake
+      inputs:
+        - 入力
+      label: Brakeアクション
+      outputs: []
+      row: 1
+      tag: ACTION
+      tone: pink
+  question: 同じボタンで、歩行中と乗り物で違う操作にできる?
+  steps:
+    - short: アクションを作る
+      show:
+        - jump
+        - brake
+      verdict: ジャンプやブレーキなど、したい操作をアクションとして作る
+    - connect:
+        - k1
+        - k2
+        - k3
+      short: 対応表を作る
+      show:
+        - space
+        - pad
+        - walkctx
+        - carctx
+      verdict: SpaceとパッドAの両方を、歩行用ContextでJumpに対応させる
+    - connect:
+        - a1
+      flow:
+        - k1
+        - a1
+      short: 有効にする
+      state:
+        walkctx: 'on'
+      verdict: 歩行用Contextを追加して有効にすると、押下がJumpに届く
+    - flow:
+        - k2
+        - a1
+      short: 処理を結ぶ
+      values:
+        jump.入力: 押された
+      verdict: アクションに処理を結びつけると、入力の瞬間にジャンプする
+    - connect:
+        - a2
+      disconnect:
+        - a1
+      flow:
+        - k3
+        - a2
+      short: 状況で切替
+      state:
+        carctx: 'on'
+        walkctx: 'on'
+      verdict: ○ 乗り物用Contextに替えると、同じSpaceがブレーキになる
+  summary: アクション=操作の単位、マッピング=キーとの対応表。有効化と切替で状況に合わせる。
+tips:
+  - キーを押しても反応しないときは、Contextを追加する処理が実行されているかまず確かめる
+  - アクションの値の種類が、押下か2次元の値かなど操作に合っているか確かめる
+  - 状況ごとの操作はContextを分けておくと、切り替えと割り当て変更が楽になる
 ---
 
 ## 概要

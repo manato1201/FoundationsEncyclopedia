@@ -13,6 +13,108 @@ operationSteps:
     menuPath: "COPY . ."
   - label: 起動コマンドを指定する
     menuPath: "CMD [\"npm\", \"start\"]"
+visual:
+  items:
+    - hidden: true
+      id: cmd
+      label: CMD ["npm", "start"]
+    - hidden: true
+      id: copyall
+      label: COPY . .
+    - hidden: true
+      id: install
+      label: RUN npm install
+    - hidden: true
+      id: copypkg
+      label: COPY package*.json ./
+    - hidden: true
+      id: from
+      label: FROM node:20-alpine
+  kind: tree
+  legend:
+    - key: base
+      label: ベースイメージ
+      mark: 土
+      tone: violet
+    - key: cached
+      label: キャッシュが効く層
+      mark: ○
+      tone: green
+    - key: volatile
+      label: 変わりやすい層
+      mark: 変
+      tone: amber
+  mode: stack
+  question: なぜpackage.jsonだけ、先にコピーする?
+  steps:
+    - result: 土台の上に積み上げる
+      reveal:
+        - from
+      short: FROM
+      state:
+        from: base
+      values:
+        from: 軽量な土台
+      verdict: FROM node:20-alpineで、軽量なAlpine上のNode.jsを土台にする
+    - focus:
+        - install
+      reveal:
+        - copypkg
+        - install
+      short: 依存を先に
+      state:
+        copypkg: cached
+        install: cached
+      values:
+        copypkg: 依存の定義だけ
+        install: 依存を入れる
+      verdict: package*.jsonだけ先にコピーしてnpm install。依存が変わらない限り、この層はキャッシュで済む
+    - focus:
+        - copyall
+      reveal:
+        - copyall
+      short: コードは後
+      state:
+        copyall: volatile
+      values:
+        copyall: アプリ全体
+      verdict: ○ 変わりやすいCOPY . .を最後に置くので、コード1行の変更でnpm installをやり直さずに済む
+    - focus:
+        - cmd
+      result: ビルド手順書の完成
+      reveal:
+        - cmd
+      short: CMD
+      values:
+        cmd: 起動コマンド
+      verdict: CMD ["npm", "start"]で起動コマンドを指定。EXPOSE 3000はポートの明示で、公開そのものではない
+  summary:
+    columns:
+      - 順序
+      - コード変更時
+      - 結果
+    note: RUNを細かく分けすぎるとレイヤーが増える。関連コマンドは&&でまとめるとよい。
+    rows:
+      - cells:
+          - package.json、install、COPY . .
+          - installはキャッシュ
+          - ○ 速い
+        label: 依存→コード
+      - cells:
+          - COPY . .、install
+          - installも再実行
+          - × 遅い
+        label: コード→依存
+      - cells:
+          - テスト用ライブラリも同梱
+          - サイズとリスク増
+          - △ マルチステージで分離
+        label: 開発物入り
+  valueLabel: 役割
+tips:
+  - Dockerfileは変わりにくい順に並べ、COPY . .は依存インストールの後ろに置くとよい
+  - 本番イメージに開発用ツールが混ざっていないか確かめ、マルチステージビルドで分けるとよい
+  - RUNが細切れになっていたら、関連するコマンドを&&で1つにまとめてレイヤーを減らすとよい
 ---
 
 ## 概要

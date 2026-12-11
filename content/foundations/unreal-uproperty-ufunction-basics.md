@@ -14,6 +14,63 @@ operationSteps:
     note: "EditAnywhere・BlueprintReadWriteなど、指定子で、できることを決める"
   - label: "コンパイルして確認する"
     note: "ビルド後、エディタに、公開した項目が表示されるか確認する"
+visual:
+  code: |-
+    UCLASS()
+    class AMyActor : public AActor
+    {
+        GENERATED_BODY()
+    public:
+        UPROPERTY(EditAnywhere, BlueprintReadWrite)
+        float Speed = 100.f;
+
+        UFUNCTION(BlueprintCallable)
+        void Boost();
+    };
+  kind: trace
+  language: cpp
+  panes:
+    - vars
+    - output
+  question: マクロを付けると、C++の変数と関数はどこから使えるようになる?
+  steps:
+    - line: 2
+      set:
+        AMyActor: UCLASS付きクラス
+      short: C++クラス
+      verdict: UCLASSのマクロを付けたクラスを作る。GENERATED_BODYも要る
+    - line: 7
+      set:
+        Speed: 100.f
+      short: UPROPERTY
+      verdict: SpeedにUPROPERTYを付けると、エンジンへ登録されエディタやBlueprintで見える
+    - line: 10
+      set:
+        Boost(): Blueprintから呼べる
+      short: UFUNCTION
+      verdict: BoostにUFUNCTIONを付けると、Blueprintから呼び出せる関数になる
+    - line: 6
+      output: |-
+        EditAnywhere: どこでも編集可
+        BlueprintReadWrite: 読み書き可
+      short: 公開範囲
+      verdict: 指定子でできることを決める。Speedは編集もBlueprintでの読み書きも許可した
+    - line: 11
+      output: エディタにSpeedとBoostが表示される
+      short: コンパイル確認
+      verdict: ○ ビルド後、エディタに公開した項目が出るか確かめる。generated.hの構成が崩れると失敗する
+  summary: UPROPERTYは変数を、UFUNCTIONは関数をエンジンへ登録する。指定子で編集・読み書きの許可を決め、ガベージコレクションの管理対象にもなる。
+  vars:
+    - id: AMyActor
+      label: AMyActor
+    - id: Speed
+      label: Speed
+    - id: Boost()
+      label: Boost()
+tips:
+  - 保持しているUObject参照が勝手に消えるときは、そのポインターにUPROPERTYが付いているか確かめる
+  - マクロを付けてもビルドに失敗するなら、generated.hを含むヘッダーの構成が正しいか先に確かめる
+  - 公開しすぎを避けるため、編集だけか読み書きまでか、指定子の範囲を用途に合わせて絞るとよい
 ---
 
 ## 概要

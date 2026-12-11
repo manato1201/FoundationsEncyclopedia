@@ -12,6 +12,104 @@ operationSteps:
     note: スワップと呼ばれる。RAMより大幅に低速
   - label: 必要になったら再び物理メモリへ読み込む
     note: スワップが多発すると全体の速度が大きく低下する(スラッシング)
+visual:
+  kind: zones
+  question: 物理メモリが足りなくなったとき、ページはどこへ行く?
+  legend:
+    - key: resident
+      label: 物理メモリにある
+      tone: green
+      mark: ■
+    - key: swapped
+      label: ディスクへ退避中
+      tone: amber
+      mark: 退
+    - key: virtual
+      label: 仮想空間に見えている
+      tone: blue
+      mark: 仮
+  zones:
+    - id: vas
+      label: プロセスの仮想空間
+      note: 自分専用の連続空間に見える
+    - id: ram
+      label: 物理メモリ(RAM)
+      note: 実際の置き場。容量に限りがある
+    - id: swap
+      label: スワップ(ディスク)
+      note: RAMより大幅に低速
+  items:
+    - id: p1
+      label: ページ1
+    - id: p2
+      label: ページ2
+    - id: p3
+      label: ページ3
+    - id: p4
+      label: ページ4
+  steps:
+    - short: 空間を割り当て
+      place:
+        p1: vas
+        p2: vas
+        p3: vas
+        p4: vas
+      state:
+        p1: virtual
+        p2: virtual
+        p3: virtual
+        p4: virtual
+      zoneFocus:
+        - vas
+      verdict: プロセスには、物理メモリの配置とは独立した仮想アドレス空間が見える
+    - short: 変換する
+      place:
+        p1: ram
+        p2: ram
+        p3: ram
+      state:
+        p1: resident
+        p2: resident
+        p3: resident
+      highlight:
+        - p1
+        - p2
+        - p3
+      zoneFocus:
+        - ram
+      verdict: ページテーブルが仮想アドレスを物理アドレスへ変換する
+    - short: 退避する
+      place:
+        p4: ram
+        p1: swap
+      state:
+        p4: resident
+        p1: swapped
+      highlight:
+        - p1
+        - p4
+      zoneFocus:
+        - swap
+      verdict: RAMが足りなければ、使っていないページをディスクへ退避する(スワップ)
+    - short: 読み戻す
+      place:
+        p1: ram
+        p2: swap
+      state:
+        p1: resident
+        p2: swapped
+      highlight:
+        - p1
+        - p2
+      zoneFocus:
+        - ram
+        - swap
+      verdict: △ 必要になったら読み戻す。これが多発すると全体が極端に遅くなる(スラッシング)
+  summary: 仮想メモリは常に働く抽象化で、スワップはその一部。RAMに収まっていればスワップは起きない。
+tips:
+  - 全体が急に遅くなったら、スワップ使用量を確認してスラッシングを疑うとよい
+  - 仮想メモリとスワップは別物なので、切り分けのときに混同しないとよい
+  - 32ビットプロセスは仮想空間が最大4GBに制限される点を思い出すとよい
 ---
 
 ## 概要

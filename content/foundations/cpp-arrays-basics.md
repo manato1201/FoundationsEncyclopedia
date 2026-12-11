@@ -4,6 +4,160 @@ category: プログラミング言語
 subcategory: C++
 masteryBadge: review
 summary: C++の生配列はサイズ情報を持たず、ポインタと密接に結びついている。実務ではstd::arrayやstd::vectorが推奨される。
+operationSteps:
+  - label: 生配列を宣言する
+    note: int scores[5] のように要素数を決める。初期化はされない
+  - label: 初期値を入れてアクセスする
+    note: インデックスは0始まり。scores[0] が先頭
+  - label: 関数に渡すと減衰する
+    note: 先頭要素へのポインタになり、サイズ情報が失われる
+  - label: 範囲外アクセスの危険を知る
+    note: 境界チェックがなく、未定義動作になりやすい
+  - label: array / vector を選ぶ
+    note: 固定長はstd::array、可変長はstd::vectorが推奨
+visual:
+  kind: compare
+  question: 要素数5の配列を関数に渡すと、サイズはどうなる?
+  columns:
+    - id: raw
+      label: 生配列 int[5]
+      tag: C由来
+      tone: amber
+      units:
+        count: 5
+        cols: 5
+        label: 要素(連続領域)
+    - id: arr
+      label: std::array<int,5>
+      tag: 固定長
+      tone: blue
+      units:
+        count: 5
+        cols: 5
+        label: 要素(サイズ情報つき)
+    - id: vec
+      label: std::vector<int>
+      tag: 可変長
+      tone: green
+      units:
+        count: 5
+        cols: 5
+        label: 要素(push_backで増える)
+  steps:
+    - short: 宣言
+      cells:
+        raw:
+          lit: 5
+          order: all
+          text: 要素5個分を確保
+          note: 中身は初期化されない
+        arr:
+          lit: 5
+          order: all
+          text: 要素5個+サイズ5を保持
+        vec:
+          lit: 0
+          order: all
+          text: 最初は空でよい
+      verdict: 生配列は連続領域を取るだけ。要素数は自分では覚えていない
+    - short: アクセス
+      cells:
+        raw:
+          lit: 1
+          order: row
+          text: scores[0]=100
+          note: 0始まり
+        arr:
+          lit: 1
+          order: row
+          text: safeScores[0]=100
+        vec:
+          lit: 1
+          order: row
+          text: push_back(100)で1個
+      verdict: どれも先頭は[0]。vectorは後から要素を足せる
+    - short: 関数へ渡す
+      cells:
+        raw:
+          lit: 1
+          order: row
+          mark: poor
+          text: 先頭へのポインタに減衰
+          note: sizeofはポインタの大きさ
+        arr:
+          lit: 5
+          order: all
+          mark: good
+          text: サイズごと渡せる
+        vec:
+          lit: 5
+          order: all
+          mark: good
+          text: 要素数を保持したまま渡せる
+      verdict: × 生配列は関数に渡すと要素数5が消え、先頭ポインタだけが残る
+    - short: 範囲外
+      cells:
+        raw:
+          lit: 5
+          order: all
+          mark: poor
+          text: scores[5]も止まらない
+          note: 未定義動作
+        arr:
+          lit: 5
+          order: all
+          mark: good
+          text: .at(5)は例外で止まる
+        vec:
+          lit: 5
+          order: all
+          mark: good
+          text: .at(5)は例外で止まる
+      verdict: △ 生配列の範囲外アクセスは検出されず、壊れたメモリを触りかねない
+    - short: 選ぶ
+      cells:
+        raw:
+          lit: 5
+          order: all
+          mark: fair
+          text: 新規コードでは避ける
+        arr:
+          lit: 5
+          order: all
+          mark: good
+          text: 固定長ならこちら
+        vec:
+          lit: 5
+          order: all
+          mark: good
+          text: 可変長ならこちら
+      verdict: ○ 固定長はstd::array、可変長はstd::vector。サイズと安全を型が持つ
+  summary:
+    columns:
+      - 生配列
+      - std::array
+      - std::vector
+    rows:
+      - label: 要素数の保持
+        cells:
+          - × 持たない
+          - ○ 型に含む
+          - ○ 実行時に保持
+      - label: 関数へ渡す
+        cells:
+          - × ポインタに減衰
+          - ○ そのまま
+          - ○ そのまま
+      - label: 範囲チェック
+        cells:
+          - × なし
+          - ○ .at()
+          - ○ .at()
+    note: 生配列のsizeofがポインタの大きさを返すのは、減衰の典型的な罠
+tips:
+  - 関数の中でsizeof(arr)を見たら減衰を疑い、要素数は別の引数で渡すとよい
+  - 範囲外が心配なアクセスは[]でなく.at()を使い、例外で気づけるようにするとよい
+  - 新規コードは固定長ならstd::array、可変長ならstd::vectorから選ぶとよい
 ---
 
 ## 概要

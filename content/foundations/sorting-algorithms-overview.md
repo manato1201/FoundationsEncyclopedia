@@ -12,6 +12,99 @@ operationSteps:
     note: 1回の走査でその区間の最大値が末尾に確定する
   - label: ソート済みになるまで繰り返す
     note: 入れ替えが1回も発生しなくなったら終了できる
+visual:
+  bars:
+    - id: p0
+      label: 位置0
+    - id: p1
+      label: 位置1
+    - id: p2
+      label: 位置2
+    - id: p3
+      label: 位置3
+  kind: bars
+  legend:
+    - key: cmp
+      label: 比較中
+      mark: ▶
+      tone: amber
+    - key: done
+      label: 確定
+      mark: ✓
+      tone: green
+  max: 5
+  question: バブルソートで[5,2,4,1]は、1周でどう変わる?
+  scaleLabel: 要素の値
+  steps:
+    - focus:
+        - p0
+        - p1
+      short: 隣を比較
+      state:
+        p0: cmp
+        p1: cmp
+      values:
+        p0: 5
+        p1: 2
+        p2: 4
+        p3: 1
+      verdict: 先頭の5と2を比べる。順序が逆
+    - focus:
+        - p1
+        - p2
+      short: 入れ替える
+      state:
+        p1: cmp
+        p2: cmp
+      values:
+        p0: 2
+        p1: 5
+      verdict: 入れ替えて[2,5,4,1]。次は5と4を比べる
+    - focus:
+        - p3
+      short: 末尾まで1周
+      state:
+        p3: done
+      values:
+        p1: 4
+        p2: 1
+        p3: 5
+      verdict: 1周で最大の5が末尾に確定し[2,4,1,5]
+    - focus:
+        - p0
+      short: 繰り返す
+      state:
+        p0: done
+        p1: done
+        p2: done
+      values:
+        p0: 1
+        p1: 2
+        p2: 4
+      verdict: ○ 周回を重ねて[1,2,4,5]。比較はO(n²)回
+  summary:
+    columns:
+      - 平均計算量
+      - 安定性
+    note: 実務では標準ライブラリのソートを使い、安定性だけ確認するのが基本。
+    rows:
+      - cells:
+          - O(n²)
+          - 安定
+        label: バブル/挿入
+      - cells:
+          - O(n log n)
+          - 安定
+        label: マージ
+      - cells:
+          - O(n log n)
+          - 不安定
+        label: クイック/ヒープ
+  unit: ''
+tips:
+  - 自分で実装せず標準ライブラリのソートを使い、安定かどうかだけ仕様で確かめるとよい
+  - 複数キーで段階的に並べ替えるときは、安定ソートでないと先の順序が壊れる点に注意するとよい
+  - 要素数が少ない場合は単純な方法が速いこともあるため、実測で確かめてから選ぶとよい
 ---
 
 ## 概要

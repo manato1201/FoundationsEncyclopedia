@@ -15,6 +15,61 @@ operationSteps:
     note: "使われる型ごとに、コンパイル時に、コードが生成される"
   - label: "型に合わない使い方はエラーになる"
     note: "必要な操作がない型を渡すと、コンパイルエラーになる"
+visual:
+  kind: trace
+  language: cpp
+  question: maxValue(3, 7) と maxValue(1.5, 2.5) で、コードはいくつ作られる?
+  code: |-
+    template <typename T>
+    T maxValue(T a, T b) {
+        return (a > b) ? a : b;
+    }
+
+    int i = maxValue(3, 7);
+    double d = maxValue(1.5, 2.5);
+  vars:
+    - id: T
+      label: T
+    - id: i
+      label: i
+    - id: d
+      label: d
+    - id: gen
+      label: 生成された関数
+  panes:
+    - vars
+  steps:
+    - short: 型をパラメータに
+      line: 1
+      set:
+        T: 未定
+      verdict: template<typename T>で、型そのものを引数にする
+    - short: 本体を書く
+      line: 3
+      verdict: '本体は(a > b) ? a : b。Tが何型かはまだ決まっていない'
+    - short: 型が決まる
+      line: 6
+      set:
+        T: int
+        i: '7'
+      verdict: maxValue(3, 7)でT=intと決まり、i=7になる
+    - short: 具体化
+      line: 7
+      set:
+        T: double
+        d: '2.5'
+        gen: int版とdouble版の2つ
+      verdict: ○ 使われた型ごとにコードが生成される。d=2.5で、関数は2つできた
+    - short: 合わない型
+      line: 3
+      set:
+        T: '> が無い型'
+      verdict: × >で比べられない型を渡すとコンパイルエラー。定義はヘッダに置く
+  summary: テンプレートは型をパラメータ化し、使われた型ごとにコンパイル時にコードを生成する。定義は原則ヘッダに書く。
+tips:
+  - テンプレートの定義はヘッダに置き、リンクエラーになったらまず置き場所を確かめるとよい
+  - エラーが長大なときは、実体化された型と最初の一行に絞って読むとよい
+  - 型を増やすほどコードが膨らむので、必要な型だけに絞るとよい
 ---
 
 ## 概要

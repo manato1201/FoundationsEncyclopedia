@@ -15,6 +15,108 @@ operationSteps:
     note: "寿命の間に、大きさや色を、変える"
   - label: "レベルに配置して再生する"
     note: "エフェクトを、置いて、確認する"
+visual:
+  items:
+    - id: system
+      label: Niagara System
+      tag: 全体
+    - hidden: true
+      id: emitter
+      label: Emitter 火花
+      parent: system
+    - hidden: true
+      id: espawn
+      label: Emitter Update
+      parent: emitter
+    - hidden: true
+      id: pspawn
+      label: Particle Spawn
+      parent: emitter
+    - hidden: true
+      id: pupdate
+      label: Particle Update
+      parent: emitter
+    - hidden: true
+      id: render
+      label: Render
+      parent: emitter
+  kind: tree
+  legend:
+    - key: spawn
+      label: 生成時だけ
+      mark: 生
+      tone: cyan
+    - key: update
+      label: 毎フレーム更新
+      mark: 更
+      tone: amber
+    - key: render
+      label: 描画
+      mark: 描
+      tone: green
+  mode: tree
+  question: 火花は、発生から消えるまでにどう変わる?
+  steps:
+    - focus:
+        - system
+      short: システム
+      values:
+        system: 火花エフェクト全体
+      verdict: Niagara Systemがエフェクト全体を持つ
+    - focus:
+        - emitter
+      reveal:
+        - emitter
+      short: エミッター
+      values:
+        emitter: 粒を出す発生源
+      verdict: 火花を出すEmitterを1つ追加する
+    - reveal:
+        - espawn
+        - pspawn
+        - pupdate
+        - render
+      run:
+        - espawn
+        - pspawn
+        - pupdate
+        - render
+      short: モジュール
+      state:
+        pspawn: spawn
+        pupdate: update
+        render: render
+      values:
+        pspawn: 初速・寿命を設定
+        pupdate: 重力で落とす
+        render: 小さいスプライト
+      verdict: 生成時の初期化と毎フレーム更新を分けて組む
+    - focus:
+        - pupdate
+      loop:
+        - pupdate
+      short: 時間変化
+      values:
+        emitter: 寿命の後半
+        pupdate: 小さく・赤から灰へ
+        render: 薄く描く
+      verdict: 寿命の間に粒は小さくなり、色も赤から灰へ変わる
+    - focus:
+        - system
+      run:
+        - emitter
+        - render
+      short: 配置再生
+      values:
+        emitter: 火花が飛ぶ
+        system: レベルで再生中
+      verdict: ○ レベルに置くと発生・更新・描画が順に回る
+  summary: Emitter Update→Particle Spawn→Particle Update→Renderの順序を押さえると、初期化と更新を取り違えない。
+  valueLabel: 粒の状態
+tips:
+  - 初期化のつもりの処理はParticle Spawnへ置き、毎フレーム実行されていないか確かめる
+  - 粒数を増やす前にGPUとCPUのどちらで処理するか決め、負荷を実機で確かめる
+  - パラメーターが多いので、プリセットやテンプレートから始めて差分だけ調整するとよい
 ---
 
 ## 概要

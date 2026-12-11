@@ -32,6 +32,71 @@ quiz:
       - "確率が高くても間違うことはあり、結果の確認や例外の扱いが必要である"
     answer: 2
     explanation: "確率はモデルの自信の目安であって、正しさの保証ではない。"
+visual:
+  approx: true
+  bars:
+    - id: a
+      label: '候補A: 返金する'
+      tone: blue
+    - id: b
+      label: '候補B: 交換する'
+      tone: blue
+    - id: c
+      label: '候補C: 担当者へ回す'
+      tone: blue
+    - id: d
+      label: '候補D: そのまま閉じる'
+      tone: blue
+  kind: bars
+  legend:
+    - key: cand
+      label: 選択肢の確率
+      mark: '%'
+      tone: blue
+    - key: picked
+      label: 選ばれた候補
+      mark: ○
+      tone: green
+  max: 100
+  question: 判断モデルは、文章の代わりに何を返す?
+  scaleLabel: 確率(モデルの自信の目安)
+  steps:
+    - short: 状態と候補
+      values:
+        a: 0
+        b: 0
+        c: 0
+        d: 0
+      verdict: 入力は「いまの状況」と「選べる候補A〜D」。文章を書かせる指示ではない
+    - labels:
+        a: 62%
+        b: 23%
+        c: 11%
+        d: 4%
+      short: 確率が返る
+      values:
+        a: 62
+        b: 23
+        c: 11
+        d: 4
+      verdict: 出力は文章ではなく、候補ごとの確率。Aが62%で一番高い
+    - focus:
+        - a
+      short: 一番高い候補
+      state:
+        a: picked
+      verdict: ○ Aを選ぶ。ただし62%は自信の目安で、正しさの保証ではない
+    - focus:
+        - a
+        - c
+      short: 生成は別担当
+      verdict: お詫び文を書くのは生成モデルの役目。判断を切り出すと検証しやすい
+  summary: 判断モデルは状態と選択肢から選択と確率を返し、文章は生成しない。確率が低いときは人が確認する逃げ道を用意する。
+  unit: '%'
+tips:
+  - 確率が低いときは自動実行せず、人に回す閾値を決めておくとよい。
+  - 選ばれた候補だけでなく確率も記録し、外れた事例を後で確かめられるようにする。
+  - 文章生成と判断を分けると、判断だけをテストデータで確かめやすくなる。
 ---
 
 ## 概要

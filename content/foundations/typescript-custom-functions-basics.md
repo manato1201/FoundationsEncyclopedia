@@ -15,6 +15,105 @@ operationSteps:
     note: "引数名に ? を付ける"
   - label: "型が合わない呼び出しはエラー"
     note: "コンパイル時に、検出される"
+visual:
+  kind: compare
+  question: 3つの書き方で、thisと巻き上げはどうなる?
+  columns:
+    - id: decl
+      label: function宣言
+      tag: DECL
+      tone: blue
+      units:
+        count: 4
+        cols: 2
+    - id: expr
+      label: 関数式
+      tag: EXPR
+      tone: green
+      units:
+        count: 4
+        cols: 2
+    - id: arrow
+      label: アロー関数
+      tag: ARROW
+      tone: amber
+      units:
+        count: 4
+        cols: 2
+  steps:
+    - short: 型を付ける
+      cells:
+        decl:
+          lit: 2
+          text: add(a:number,b:number):number
+        expr:
+          lit: 2
+          text: subtractも同じ型
+        arrow:
+          lit: 2
+          text: multiplyも同じ型
+      verdict: 引数と戻り値に型を付け、呼び出し側も検査される
+    - short: 3つの書き方
+      cells:
+        decl:
+          lit: 3
+          text: 定義前に呼べる
+          mark: good
+        expr:
+          lit: 2
+          text: 変数への代入
+        arrow:
+          lit: 3
+          text: 短く書ける
+          mark: good
+      verdict: ○ function宣言だけ巻き上げられ、定義前でも呼び出せる
+    - short: this
+      cells:
+        decl:
+          lit: 3
+          text: 呼び出し方で変わる
+          mark: fair
+        expr:
+          lit: 3
+          text: 呼び出し方で変わる
+          mark: fair
+        arrow:
+          lit: 4
+          text: 外側のthisを使う
+          mark: good
+      verdict: △ アロー関数はthisを持たず、定義時の外側のthisを使う
+    - short: 省略可能
+      cells:
+        decl:
+          lit: 3
+          text: greetingに既定値
+        expr:
+          lit: 3
+          text: '?で省略可能に'
+        arrow:
+          lit: 3
+          text: '?で省略可能に'
+      verdict: 既定値や?で、省略できる引数を表せる
+    - short: 型エラー
+      cells:
+        decl:
+          lit: 4
+          text: 文字列を渡すとエラー
+          mark: good
+        expr:
+          lit: 4
+          text: 引数不足もエラー
+          mark: good
+        arrow:
+          lit: 4
+          text: 戻り値の型違いもエラー
+          mark: good
+      verdict: ○ 型が合わない呼び出しはコンパイル時に検出される
+  summary: 書き方の違いは巻き上げとthis。型注釈は3つとも同じように付けられる。
+tips:
+  - イベントハンドラでthisがずれる不具合は、通常のfunctionかアロー関数かでthisの決まり方を確かめる
+  - 定義より前で呼んでエラーになるときは、関数式やアロー関数を巻き上げ前提で使っていないか確かめる
+  - 省略可能な引数は必須引数の後ろに置き、既定値で受ける形にすると呼び出し側が読みやすくなる
 ---
 
 ## 概要

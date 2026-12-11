@@ -23,6 +23,130 @@ quiz:
       - "点の数が偶数であること"
     answer: 0
     explanation: "負の重みの辺があると、確定した距離があとから短くなる場合があり、前提が崩れる。"
+visual:
+  edges:
+    - from: A
+      label: '2'
+      to: B
+    - from: A
+      label: '5'
+      to: C
+    - from: B
+      label: '1'
+      to: C
+    - from: B
+      label: '4'
+      to: D
+    - from: C
+      label: '1'
+      to: D
+    - from: D
+      label: '3'
+      to: E
+    - from: B
+      label: '9'
+      to: E
+  kind: graph
+  legend:
+    - key: cur
+      label: 確定させる点
+      mark: ▶
+      tone: pink
+    - key: done
+      label: 距離が確定
+      mark: ✓
+      tone: green
+    - key: cand
+      label: 候補の距離
+      mark: □
+      tone: amber
+    - key: path
+      label: 最短路の辺
+      mark: —
+      tone: blue
+  nodes:
+    - id: A
+      label: A
+      x: 8
+      'y': 50
+    - id: B
+      label: B
+      x: 38
+      'y': 15
+    - id: C
+      label: C
+      x: 38
+      'y': 85
+    - id: D
+      label: D
+      x: 68
+      'y': 50
+    - id: E
+      label: E
+      x: 92
+      'y': 50
+  question: Aから各点への最短距離は、どの順に確定する?
+  steps:
+    - focus:
+        - A
+      nodes:
+        A: cur
+      notes:
+        A: '0'
+      short: Aを0にする
+      verdict: 出発点Aの距離は0、他は未確定
+    - focus:
+        - B
+      nodes:
+        A: done
+        B: cand
+        C: cand
+      notes:
+        B: '2'
+        C: '5'
+      short: 最小を選ぶ
+      verdict: Aの隣はB=2、C=5。最小のBを選ぶ
+    - focus:
+        - C
+      nodes:
+        B: done
+        C: cand
+        D: cand
+        E: cand
+      notes:
+        C: '3'
+        D: '6'
+        E: '11'
+      short: Bを確定
+      verdict: B経由でCが5→3に短縮。次はC=3
+    - focus:
+        - D
+      nodes:
+        C: done
+        D: cand
+      notes:
+        D: '4'
+      short: 隣を更新
+      verdict: C経由でDが6→4に短縮。次はD=4
+    - edges:
+        A>B: path
+        B>C: path
+        C>D: path
+        D>E: path
+      focus:
+        - E
+      nodes:
+        D: done
+        E: done
+      notes:
+        E: '7'
+      short: 全部確定
+      verdict: ○ EはA→B→C→D→Eで7。近い順に確定した
+  summary: 未確定の中で距離が最小の点を確定していく。辺の重みが負だと前提が崩れる。
+tips:
+  - 辺の重みに負の値が混ざる問題では使わず、ベルマンフォード法など別の方法を選ぶとよい
+  - 経路そのものが必要なら、距離と一緒に直前の点も記録しておくとよい
+  - 優先度付きキューを使い、古い候補を取り出したら読み飛ばす形にすると実装が素直になる
 ---
 
 ## 概要

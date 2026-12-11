@@ -12,6 +12,7 @@ import { NodesView } from "@/components/visual-kinds/NodesView";
 import { TimelineView } from "@/components/visual-kinds/TimelineView";
 import { MeshView } from "@/components/visual-kinds/MeshView";
 import { TreeView } from "@/components/visual-kinds/TreeView";
+import { BarsView } from "@/components/visual-kinds/BarsView";
 import palette from "@/components/visual-kinds/palette.module.css";
 import styles from "./VisualStage.module.css";
 
@@ -67,5 +68,7 @@ function KindView({
       return <MeshView spec={spec} step={step} still={still} />;
     case "tree":
       return <TreeView spec={spec} step={step} still={still} />;
+    case "bars":
+      return <BarsView spec={spec} step={step} still={still} />;
   }
 }

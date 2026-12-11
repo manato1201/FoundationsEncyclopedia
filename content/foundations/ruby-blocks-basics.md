@@ -14,6 +14,65 @@ operationSteps:
     note: "ブロックの最後の式が、yield の結果になる"
   - label: "eachやmapで使う"
     note: "繰り返しや変換の、標準メソッドが、ブロックを受け取る"
+visual:
+  kind: trace
+  language: ruby
+  question: mapに渡した { |n| n * 2 } は、誰がいつ呼び出している?
+  code: |-
+    doubled = [1, 2, 3].map { |n| n * 2 }
+
+    def repeat_twice
+      yield
+      yield
+    end
+
+    repeat_twice { puts "こんにちは" }
+  vars:
+    - id: 'n'
+      label: ブロック引数 n
+    - id: doubled
+      label: doubled
+    - id: yields
+      label: yieldの回数
+  panes:
+    - vars
+    - output
+  steps:
+    - short: 渡す
+      verdict: ○ { |n| n * 2 } が名前のないコードの塊としてmapへ渡る
+      line: 1
+      set:
+        'n': (まだ)
+        doubled: (計算中)
+    - short: yield
+      verdict: ○ mapの内部が要素ごとにブロックを呼び出す
+      line: 1
+      set:
+        'n': 1 → 2 → 3
+    - short: 引数
+      verdict: ○ yieldに当たる呼び出しで、要素がnへ渡る
+      line: 1
+      set:
+        'n': 3(最後の要素)
+    - short: 結果
+      verdict: ○ ブロックの最後の式が集まって [2, 4, 6] になる
+      line: 1
+      set:
+        'n': null
+        doubled: '[2, 4, 6]'
+    - short: each/map
+      verdict: ○ 自作メソッドでもyieldで2回呼べば2回実行される
+      line: 8
+      set:
+        yields: 2回
+      output: |-
+        こんにちは
+        こんにちは
+  summary: ブロックはメソッドへ渡すコードの塊で、呼ぶ側はメソッド側(yield)
+tips:
+  - yieldの前にblock_given?で確かめ、ブロックなしで呼ばれても落ちない形にするとよい。
+  - チェーンの中で結び付きが怪しいときは、{}とdo…endを入れ替えて対象を確かめるとよい。
+  - コールバックが2つ要るときは、ブロックに押し込まずProcやlambdaを引数で渡すとよい。
 ---
 
 ## 概要

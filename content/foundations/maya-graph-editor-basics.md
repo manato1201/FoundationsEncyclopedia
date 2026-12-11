@@ -14,6 +14,53 @@ operationSteps:
     note: キーの前後の接線(タンジェント)を操作して、曲線の滑らかさや、動きの緩急を変える
   - label: 再生して動きを確かめる
     note: 動きの勢いや止まり方が、意図どおりかを再生して確認する
+visual:
+  kind: timeline
+  question: タンジェントを平らにすると、止まり方はどうなる?
+  duration: 48
+  tick: 12
+  unit: フレーム
+  tracks:
+    - id: 'y'
+      label: 位置Y
+      curve: true
+      range:
+        - 0
+        - 12
+      tone: blue
+  steps:
+    - short: キーを打つ
+      keys:
+        'y':
+          - t: 1
+            v: 0
+            label: Y=0
+          - t: 24
+            v: 10
+            label: Y=10
+      playhead: 1
+      verdict: 1フレームでY=0、24フレームでY=10のキーを打つ
+    - short: 開く
+      playhead: 12
+      interp:
+        'y': ease
+      verdict: グラフエディタでは、キーの間が時間と値の曲線で見える
+    - short: 傾きを見る
+      playhead: 12
+      verdict: 傾きが急な中盤は速く、緩やかな両端は遅く動く
+    - short: タンジェント
+      interp:
+        'y': ease
+      playhead: 24
+      verdict: 24フレームの接線をflatにすると、頂点で水平になって止まる
+    - short: 再生確認
+      playhead: 48
+      verdict: ○ 勢いよく上がって、頂点でふわりと止まる動きになる
+  summary: 曲線の傾きが速さ。止めたいところはタンジェントを水平にする。
+tips:
+  - 止めたいキーはタンジェントを水平にし、傾きが残っていないか曲線で確かめる
+  - キーが多すぎると調整しにくいので、大事なポーズのキーに絞ってから間を直す
+  - 補間の種類は目的で選ぶ。滑らか・直線・階段状で動きの性格が変わる
 ---
 
 ## 概要

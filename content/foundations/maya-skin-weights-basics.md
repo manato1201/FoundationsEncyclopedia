@@ -14,6 +14,52 @@ operationSteps:
     note: ペイントツールで、頂点ごとに、各ジョイントの影響の強さを調整する
   - label: 合計を1に保つ
     note: 1つの頂点が受ける影響の合計は1(100%)になるよう正規化される
+visual:
+  kind: bars
+  question: 肘の頂点は、どちらの骨にどれだけ引かれる?
+  approx: true
+  max: 100
+  unit: '%'
+  scaleLabel: 頂点への影響の強さ
+  bars:
+    - id: upper
+      label: 上腕ジョイント
+      tone: cyan
+    - id: fore
+      label: 前腕ジョイント
+      tone: amber
+  steps:
+    - short: バインド
+      values:
+        upper: 50
+        fore: 50
+      verdict: 頂点と2つのジョイントを結びつける
+    - short: 初期値を確認
+      values:
+        upper: 90
+        fore: 10
+      focus:
+        - upper
+      verdict: △ 近い上腕に90%と偏り、仕上がりは粗い
+    - short: 曲げて確認
+      focus:
+        - fore
+      verdict: 肘を曲げると、境目が急で折れたように見える
+    - short: ペイント調整
+      values:
+        upper: 50
+        fore: 50
+      verdict: ○ 2つの影響を半々に混ぜると滑らかに曲がる
+    - short: 合計を1に保つ
+      values:
+        upper: 40
+        fore: 60
+      verdict: ○ 40%+60%=100%、合計1を保って正規化される
+  summary: ウェイトは頂点ごとの影響の配分で、合計は常に1(100%)に正規化される。
+tips:
+  - 関節の周りは2つの影響を滑らかに混ぜ、境目を急にしないとよい
+  - 1つを増やすと他が減るため、意図しない場所へ影響が移っていないか確かめるとよい
+  - バインドをやり直す前にウェイトを書き出して保存しておくとよい
 ---
 
 ## 概要

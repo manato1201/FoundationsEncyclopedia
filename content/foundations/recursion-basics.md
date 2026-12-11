@@ -4,6 +4,84 @@ category: IT知識
 subcategory: データ構造・計算量
 masteryBadge: next
 summary: 関数が自分自身を呼び出すことで、問題をより小さな同じ形の問題に分解して解く手法。
+operationSteps:
+  - label: factorial(4)を呼ぶ
+    note: 4 * factorial(3) の形に分解し、答え待ちになる
+  - label: 小さい問題を呼ぶ
+    note: factorial(3)、factorial(2)と、同じ形で小さくしていく
+  - label: 基底ケースに届く
+    note: factorial(1)は再帰せず1を返す
+  - label: 戻りながら掛ける
+    note: 2*1=2、3*2=6と、呼び出し元へ答えが戻る
+  - label: 最終結果を得る
+    note: 4*6=24が返り、スタックが空になる
+visual:
+  code: |-
+    def factorial(n):
+        if n <= 1:
+            return 1
+        return n * factorial(n - 1)
+
+    factorial(4)
+  kind: trace
+  language: python
+  panes:
+    - vars
+    - stack
+    - output
+  question: factorial(4)は、どう分解されて24になる?
+  steps:
+    - line: 6
+      short: factorial(4)
+      stack:
+        - fn: factorial(4)
+          note: 4 * factorial(3) 待ち
+      verdict: 4 * factorial(3) に分解して答えを待つ
+    - line: 4
+      short: 小さく呼ぶ
+      stack:
+        - fn: factorial(4)
+          note: 4 * ? 待ち
+        - fn: factorial(3)
+          note: 3 * ? 待ち
+        - fn: factorial(2)
+          note: 2 * ? 待ち
+      verdict: 呼び出しが3段積まれる。まだ答えは出ていない
+    - line: 3
+      set:
+        ans: '1'
+      short: 基底ケース
+      stack:
+        - fn: factorial(4)
+          note: 4 * ? 待ち
+        - fn: factorial(3)
+          note: 3 * ? 待ち
+        - fn: factorial(2)
+          note: 2 * 1
+      verdict: factorial(1)は再帰せず1を返す
+    - line: 4
+      set:
+        ans: '6'
+      short: 戻りながら掛ける
+      stack:
+        - fn: factorial(4)
+          note: 4 * 6
+      verdict: 2*1=2、3*2=6と戻りながら掛け算が進む
+    - line: 6
+      output: '24'
+      set:
+        ans: '24'
+      short: 結果
+      stack: []
+      verdict: ○ 4*6=24。スタックが空になって終わる
+  summary: 基底ケースで止まり、戻りながら答えが組み上がる。基底ケースを忘れるとスタックオーバーフローになる。
+  vars:
+    - id: ans
+      label: 戻り値
+tips:
+  - 基底ケースと、引数が必ず小さくなることを先に書き、最小の入力で確かめるとよい
+  - 深さが数万になる再帰はループに書き換え、スタックオーバーフローを避けるとよい
+  - 同じ計算を繰り返す再帰では、結果を保存する動的計画法に切り替えると速くなる
 ---
 
 ## 概要

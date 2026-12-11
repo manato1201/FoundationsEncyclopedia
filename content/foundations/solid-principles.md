@@ -15,6 +15,126 @@ operationSteps:
     note: クライアントが使わないメソッドへの依存を強いていないか
   - label: "D: 抽象に依存しているか確認する"
     note: 上位モジュールが下位の実装ではなくインターフェースに依存しているか
+visual:
+  kind: compare
+  question: 5つの原則は、それぞれ何を防ぐ?
+  columns:
+    - id: bad
+      label: 原則に反する例
+      tag: BEFORE
+      tone: pink
+      units:
+        count: 5
+        cols: 5
+        label: 原則の数
+    - id: good
+      label: 原則に沿う例
+      tag: AFTER
+      tone: green
+      units:
+        count: 5
+        cols: 5
+        label: 原則の数
+  steps:
+    - short: S 単一責任
+      cells:
+        bad:
+          lit: 1
+          order: row
+          mark: poor
+          text: 注文クラスが保存も送信も表示もする
+        good:
+          lit: 1
+          order: row
+          mark: good
+          text: 責務ごとにクラスを分ける
+          note: 変更する理由は1つ
+      verdict: 'S: 1つのクラスは1つの責務だけを持つ'
+    - short: O 開放閉鎖
+      cells:
+        bad:
+          lit: 2
+          order: row
+          mark: poor
+          text: 種類が増えるたびifを書き足す
+        good:
+          lit: 2
+          order: row
+          mark: good
+          text: 新しいクラスを足して拡張する
+          note: 既存コードは変更しない
+      verdict: 'O: 拡張には開き、修正には閉じる'
+    - short: L 置換可能
+      cells:
+        bad:
+          lit: 3
+          order: row
+          mark: poor
+          text: サブクラスだけ例外を投げる
+        good:
+          lit: 3
+          order: row
+          mark: good
+          text: 親と置き換えても正しく動く
+      verdict: 'L: サブクラスは親クラスと置き換えても正しく動作する'
+    - short: I インターフェース分離
+      cells:
+        bad:
+          lit: 4
+          order: row
+          mark: poor
+          text: 使わないメソッドまで実装させる
+        good:
+          lit: 4
+          order: row
+          mark: good
+          text: 使う分だけの小さな口に分ける
+      verdict: 'I: 使わないメソッドへの依存を強制しない'
+    - short: D 依存性逆転
+      cells:
+        bad:
+          lit: 5
+          order: all
+          mark: poor
+          text: 具体的なローダーを直接知る
+        good:
+          lit: 5
+          order: all
+          mark: good
+          text: ContentLoaderという抽象に依存
+          note: 実装は差し替え可能
+      verdict: '○ D: 上位モジュールは実装でなく抽象に依存する'
+  summary:
+    title: SOLIDの5原則
+    columns:
+      - 原則
+      - 防ぐこと
+    rows:
+      - label: S
+        cells:
+          - 単一責任
+          - 責務の混在
+      - label: O
+        cells:
+          - 開放閉鎖
+          - 既存コードの書き換え
+      - label: L
+        cells:
+          - 置換可能
+          - 置き換えで壊れる
+      - label: I
+        cells:
+          - 分離
+          - 不要な依存の強制
+      - label: D
+        cells:
+          - 依存性逆転
+          - 実装への直接依存
+    note: 厳密に適用しすぎると細分化や過剰な抽象化になる。粒度は規模と変更頻度で決める。
+tips:
+  - クラスを変更する理由を数え、2つ以上あれば分割を検討するとよい
+  - 将来の変更に備えた抽象化は、実際に変更が必要になってから入れると過剰にならない
+  - 原則の名前より、どの変更を楽にしたいかを先に言語化すると判断しやすい
 ---
 
 ## 概要

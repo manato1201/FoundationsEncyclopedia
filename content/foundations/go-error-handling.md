@@ -14,6 +14,57 @@ operationSteps:
     note: 元のエラー情報を保持したまま文脈を追加できる
   - label: errors.Is/Asで種別を判定する
     note: ラップされていても元のエラーの種類を判定できる
+visual:
+  kind: trace
+  question: ラップされた ErrNotFound は、呼び出し元でどう判定できる?
+  language: go
+  code: |-
+    var ErrNotFound = errors.New("見つかりません")
+
+    func findEntry(id string) (*Entry, error) {
+        if !exists(id) {
+            return nil, fmt.Errorf("findEntry: %w", ErrNotFound)
+        }
+        // ...
+    }
+
+    entry, err := findEntry("x")
+    if errors.Is(err, ErrNotFound) {
+        fmt.Println("該当なしとして扱う")
+    }
+  vars:
+    - id: entry
+      label: entry
+    - id: err
+      label: err
+  panes:
+    - vars
+    - output
+  steps:
+    - short: 2値を返す
+      line: 5
+      set:
+        entry: nil
+        err: '"findEntry: 見つかりません"'
+      verdict: 見つからなければ entry は nil、err に理由が入って返る。例外は飛ばない
+    - short: err確認
+      line: 10
+      verdict: 呼び出し側は if err != nil 相当の確認を、その場で必ず行う
+    - short: ラップ
+      line: 5
+      callout:
+        value: '%w'
+        label: 元のエラーを包む書式
+      verdict: fmt.Errorf の %w で、文脈「findEntry:」を足しつつ元の ErrNotFound を保持する
+    - short: Is判定
+      line: 11
+      output: 該当なしとして扱う
+      verdict: ○ errors.Is(err, ErrNotFound) はラップの内側まで辿るので true になる
+  summary: Go に例外はなく、エラーは (結果, error) の戻り値で渡る。%w でラップすれば文脈を足しても errors.Is/As で種別判定できる。
+tips:
+  - エラーメッセージを文字列連結で作る前に、%w で包んで元の型情報を残せないか確かめる
+  - err を _ で握りつぶすコードを見つけたら、失敗が静かに進む経路になっていないか確かめる
+  - 種類ごとに対処を分けたいエラーは、文字列比較ではなく errors.Is/As で判定するとよい
 ---
 
 ## 概要

@@ -15,6 +15,101 @@ operationSteps:
     note: "もう一度 resume すると、中断した場所から続く"
   - label: "終わったら終了状態になる"
     note: "関数が終わると、dead 状態になる"
+visual:
+  actors:
+    - id: main
+      label: 呼び出し元
+      note: resumeする側
+    - id: co
+      label: コルーチンco
+      note: sequence
+  kind: sequence
+  legend:
+    - key: run
+      label: 実行中
+      mark: ▶
+      tone: green
+    - key: stop
+      label: yieldで停止
+      mark: 止
+      tone: amber
+    - key: dead
+      label: 終了(dead)
+      mark: 終
+      tone: gray
+  messages:
+    - from: main
+      id: create
+      key: stop
+      label: coroutine.create(sequence)
+      note: まだ実行されない
+      to: co
+    - from: main
+      id: r1
+      key: run
+      label: resume 1回目
+      note: ステップ1を出力
+      to: co
+    - from: co
+      id: y1
+      key: stop
+      label: yieldで戻る
+      note: その場で停止
+      to: main
+    - from: main
+      id: r2
+      key: run
+      label: resume 2回目
+      note: 続きからステップ2
+      to: co
+    - from: co
+      id: y2
+      key: stop
+      label: yieldで戻る
+      note: また停止
+      to: main
+    - from: main
+      id: r3
+      key: dead
+      label: resume 3回目
+      note: ステップ3で終了
+      to: co
+  question: resumeを繰り返すと、sequenceの出力はどう進む?
+  steps:
+    - send:
+        - create
+      short: 作る
+      state:
+        co: stop
+      verdict: createしただけではsequenceはまだ動かない
+    - send:
+        - r1
+      short: resume開始
+      state:
+        co: run
+      verdict: 1回目のresumeで「ステップ1」が出力される
+    - send:
+        - y1
+      short: yield中断
+      state:
+        co: stop
+      verdict: yieldの場所で止まり、制御が呼び出し元へ戻る
+    - send:
+        - r2
+        - y2
+      short: 続きから再開
+      verdict: ○ 2回目のresumeは最初からでなく「ステップ2」から続く
+    - send:
+        - r3
+      short: 終了
+      state:
+        co: dead
+      verdict: ○ 「ステップ3」の後に終わり、statusはdeadになる
+  summary: Luaのコルーチンはyieldで自発的に止まり、resumeで続きから再開する協調的な仕組み。
+tips:
+  - resumeの戻り値の真偽を確かめる。中のエラーは例外でなく戻り値として返ってくる
+  - 毎フレームresumeする前にcoroutine.statusがdeadでないか見ると、終了後の再開を防げる
+  - 並列に速くする目的では使わない。止まるのはyieldしたときだけで、同時実行にはならない
 ---
 
 ## 概要

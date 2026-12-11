@@ -4,6 +4,118 @@ category: プログラミング言語
 subcategory: Rust
 masteryBadge: review
 summary: Rustの配列は固定長でスタック上に確保される。可変長が必要な場合はヒープ確保のVec<T>を使う。
+operationSteps:
+  - label: 固定長配列を作る
+    note: '[i32; 3] のように、サイズが型の一部になる'
+  - label: インデックスで読む
+    note: scores[0] は0始まり。範囲外はpanicする
+  - label: Vecにpushで増やす
+    note: Vec<i32> はヒープ上で伸び縮みする
+  - label: スライスで渡す
+    note: '&[i32] なら配列もVecも同じ関数で受け取れる'
+  - label: 取り出し方を選ぶ
+    note: pop()は所有権ごと、get()は参照で覗くだけ
+visual:
+  kind: zones
+  question: 要素を増やしたいとき、配列とVecでは何が違う?
+  legend:
+    - key: fixed
+      label: 固定長配列の要素
+      tone: blue
+      mark: 固
+    - key: vec
+      label: Vecの要素
+      tone: green
+      mark: V
+    - key: panic
+      label: 範囲外(panic)
+      tone: pink
+      mark: ×
+    - key: slice
+      label: スライスとして借用
+      tone: amber
+      mark: '&'
+  zones:
+    - id: stack
+      label: スタック
+      note: '[i32; 3] サイズは型の一部'
+    - id: heap
+      label: ヒープ
+      note: Vec<i32> 伸び縮みできる
+    - id: func
+      label: sum(&[i32])
+      note: スライスを受ける関数
+  items:
+    - id: a90
+      label: '90'
+    - id: a80
+      label: '80'
+    - id: a70
+      label: '70'
+    - id: v100
+      label: '100'
+    - id: v90
+      label: '90'
+    - id: bad
+      label: scores[10]
+  steps:
+    - short: 固定長配列
+      place:
+        a90: stack
+        a80: stack
+        a70: stack
+      state:
+        a90: fixed
+        a80: fixed
+        a70: fixed
+      verdict: '[90, 80, 70] は [i32; 3]。要素数3が型の一部で、[i32; 4] とは別の型'
+    - short: インデックス
+      place:
+        bad: stack
+      state:
+        bad: panic
+      highlight:
+        - a90
+        - bad
+      verdict: scores[0] は90。scores[10] は未定義動作ではなく、実行時に必ずpanicする
+    - short: Vecにpush
+      place:
+        bad: null
+        v100: heap
+        v90: heap
+      state:
+        v100: vec
+        v90: vec
+      highlight:
+        - v100
+        - v90
+      zoneFocus:
+        - heap
+      verdict: ○ Vecはpush(100)、push(90) と末尾に増やせる。配列にはこの操作がない
+    - short: スライスで渡す
+      state:
+        a90: slice
+        a80: slice
+        a70: slice
+        v100: slice
+        v90: slice
+      highlight:
+        - a90
+        - v100
+      zoneFocus:
+        - func
+      verdict: ○ sum(&arr) も sum(&v) も &[i32] として渡せる。サイズに縛られない
+    - short: 取り出し方
+      place:
+        v90: null
+      highlight:
+        - v100
+      verdict: pop() は値を所有権ごと取り出し、get() は参照で覗くだけ。どちらか意識して選ぶ
+  summary: 固定長は [T; N]（サイズが型の一部）、可変長は Vec<T>。関数には &[T] で渡すと両方受け取れる。範囲外アクセスはpanicする。
+tips:
+  - 関数の引数は [i32; 3] ではなく &[i32] にすると、配列もVecも渡せるようになる。
+  - 範囲外で落としたくない読み取りは、添字ではなく get() で確かめるとよい。
+  - 要素数が決まっているなら配列、増減するならVecと、作る前に決めると迷わない。
 ---
 
 ## 概要

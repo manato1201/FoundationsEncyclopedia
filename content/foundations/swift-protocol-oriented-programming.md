@@ -15,6 +15,84 @@ operationSteps:
     note: "適合した型を、同じ呼び出しで扱える"
   - label: "継承より組み合わせを選ぶ"
     note: "小さなプロトコルを、組み合わせて、機能を作る"
+visual:
+  kind: tree
+  mode: tree
+  question: Describableに適合した型は、どう呼ばれる?
+  legend:
+    - key: proto
+      label: プロトコル
+      tone: violet
+      mark: 契
+    - key: own
+      label: 自前の実装
+      tone: blue
+      mark: 自
+    - key: default
+      label: 既定の実装
+      tone: green
+      mark: 既
+  valueLabel: describe()
+  items:
+    - id: desc
+      label: Describable
+      note: describe()を要求
+      tag: protocol
+    - id: enemy
+      label: Enemy
+      parent: desc
+      note: struct
+      hidden: true
+    - id: item
+      label: Item
+      parent: desc
+      note: struct
+      hidden: true
+    - id: dmg
+      label: Damageable
+      note: hpとtakeDamage
+      tag: protocol
+      hidden: true
+  steps:
+    - short: 定義
+      state:
+        desc: proto
+      focus:
+        - desc
+      verdict: Describableはdescribe()という振る舞いだけを定義する
+    - short: 適合
+      reveal:
+        - enemy
+        - item
+      state:
+        enemy: own
+        item: default
+      values:
+        enemy: '敵: スライム'
+        item: (未実装)
+      verdict: ○ structのEnemyとItemの両方が同じプロトコルに適合できる
+    - short: 既定実装
+      values:
+        item: 説明なし
+      focus:
+        - item
+      verdict: ○ 実装していないItemには拡張の既定実装「説明なし」が使われる
+    - short: 同じ呼び出し
+      run:
+        - enemy
+        - item
+      verdict: 適合した型はdescribe()という同じ呼び出しで扱える
+    - short: 組み合わせ
+      reveal:
+        - dmg
+      state:
+        dmg: proto
+      verdict: △ 継承ではなく小さなプロトコルの組み合わせで機能を作る
+  summary: 振る舞いをプロトコルで定義し、既定実装を共有しながら型ごとに上書きできる。
+tips:
+  - 複数の型で本当に共有する振る舞いがあるときだけプロトコル化し、準拠先が増えすぎていないか確かめる
+  - 既定実装が呼ばれるはずの場面では、具体型経由かプロトコル型経由かで解決先が変わらないか確かめる
+  - 継承で親クラスに寄せる前に、structへプロトコルを組み合わせる形で表せないか検討するとよい
 ---
 
 ## 概要

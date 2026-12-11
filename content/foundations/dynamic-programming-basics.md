@@ -23,6 +23,99 @@ quiz:
       - "すべての答えを毎回計算し直す"
     answer: 0
     explanation: "同じ計算の繰り返しを避けるのが、基本の考え方。"
+visual:
+  colLabel: 'n'
+  cols:
+    - '0'
+    - '1'
+    - '2'
+    - '3'
+    - '4'
+    - '5'
+    - '6'
+    - '7'
+  initial:
+    - - ''
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+      - ''
+  kind: grid
+  legend:
+    - key: calc
+      label: いま計算
+      mark: ▶
+      tone: pink
+    - key: saved
+      label: 保存済み
+      mark: 済
+      tone: green
+    - key: reuse
+      label: 使い回し
+      mark: ↩
+      tone: blue
+  question: フィボナッチ数を表に保存すると、計算はどう減る?
+  rowLabel: ''
+  rows:
+    - fib(n)
+  steps:
+    - cells:
+        0,7: calc
+      focus:
+        - 0,7
+      short: 小さい問題に分ける
+      verdict: fib(7)はfib(6)とfib(5)の和。小さく分けられる
+    - cells:
+        0,5: calc
+        0,6: calc
+      focus:
+        - 0,5
+        - 0,6
+      short: 重複に気づく
+      verdict: 再帰だけだとfib(5)以下を何度も計算し直す
+    - cells:
+        0,0: saved
+        0,1: saved
+        0,5: reuse
+        0,6: reuse
+        0,7: reuse
+      short: 保存場所を用意
+      values:
+        0,0: '0'
+        0,1: '1'
+      verdict: 最小のfib(0)=0、fib(1)=1を表に入れる
+    - cells:
+        0,2: saved
+        0,3: saved
+        0,4: saved
+      focus:
+        - 0,4
+      short: 使い回す
+      values:
+        0,2: '1'
+        0,3: '2'
+        0,4: '3'
+      verdict: fib(2)=0+1=1、fib(3)=1+1=2と保存値だけで進む
+    - cells:
+        0,5: saved
+        0,6: saved
+        0,7: saved
+      focus:
+        - 0,7
+      short: 積み上げる
+      values:
+        0,5: '5'
+        0,6: '8'
+        0,7: '13'
+      verdict: ○ fib(7)=13。各マス1回だけ計算してO(n)
+  summary: 同じ小さい問題が何度も出るなら、答えを保存して使い回す。再帰のO(2^n)が表ではO(n)になる。
+tips:
+  - 表の1マスが何を表すか(状態の定義)を先に言葉で決め、小さい例を手で埋めて確かめるとよい
+  - 直前の2つだけ使う漸化式では、表全体を持たず変数2個に絞るとメモリを節約できる
+  - 重複する小さい問題がない計算に無理に当てはめず、まず再帰の呼び出し回数を数えるとよい
 ---
 
 ## 概要

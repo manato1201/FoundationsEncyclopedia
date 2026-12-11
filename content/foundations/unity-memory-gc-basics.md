@@ -14,6 +14,124 @@ operationSteps:
     note: "毎フレームの確保を避け、使い回す(キャッシュ・プール)"
   - label: "Profilerで確認する"
     note: "GC Allocの数値が、毎フレーム増えていないかを確かめる"
+visual:
+  approx: true
+  duration: 10
+  events:
+    - hidden: true
+      id: gc
+      label: GCで一時停止
+      t: 6
+      track: frame
+  kind: timeline
+  question: 毎フレームのメモリ確保を続けると、フレーム時間はどうなる?
+  steps:
+    - keys:
+        frame:
+          - label: 16ms
+            t: 0
+            v: 16
+        heap:
+          - t: 0
+            v: 10
+      playhead: 0
+      short: 確保の場所
+      verdict: Update の new や文字列連結が、毎フレームメモリを確保する
+    - keys:
+        frame:
+          - t: 0
+            v: 16
+          - t: 4
+            v: 17
+        heap:
+          - t: 0
+            v: 10
+          - label: 溜まる
+            t: 4
+            v: 80
+      playhead: 4
+      short: ゴミが溜まる
+      verdict: 使い終わったメモリはすぐ解放されず、ゴミとして溜まっていく
+    - focus:
+        - gc
+      keys:
+        frame:
+          - t: 0
+            v: 16
+          - t: 4
+            v: 17
+          - label: 跳ね上がる
+            t: 6
+            v: 38
+          - t: 7
+            v: 16
+        heap:
+          - t: 0
+            v: 10
+          - t: 4
+            v: 80
+          - t: 6
+            v: 95
+          - label: 回収
+            t: 7
+            v: 10
+      playhead: 6
+      reveal:
+        - gc
+      short: GC停止
+      verdict: × GC が回収する間だけフレーム時間が跳ね上がり、カクつきになる
+    - keys:
+        frame:
+          - t: 0
+            v: 16
+          - t: 4
+            v: 17
+          - t: 6
+            v: 38
+          - t: 7
+            v: 16
+          - t: 10
+            v: 16
+        heap:
+          - t: 0
+            v: 10
+          - t: 4
+            v: 80
+          - t: 6
+            v: 95
+          - t: 7
+            v: 10
+          - label: 溜まらない
+            t: 10
+            v: 15
+      playhead: 8
+      short: 確保を減らす
+      verdict: ○ 事前に確保して使い回すとゴミが溜まらず、GC の山が消える
+    - playhead: 10
+      short: Profiler確認
+      verdict: Profiler の GC Alloc が毎フレーム増えていないかで、対策の効果を確かめる
+  summary: 確保そのものより、毎フレーム続いてゴミを溜めることが GC の一時停止を呼ぶ。
+  tick: 2
+  tracks:
+    - curve: true
+      id: frame
+      label: フレーム時間
+      range:
+        - 0
+        - 40
+      tone: blue
+    - curve: true
+      id: heap
+      label: 溜まったゴミ
+      range:
+        - 0
+        - 100
+      tone: amber
+  unit: フレーム
+tips:
+  - カクつきを疑ったら、まず Profiler の GC Alloc が毎フレーム増えている箇所を探すとよい
+  - 文字列連結が毎フレーム走る箇所は StringBuilder に寄せ、確保の回数を減らす
+  - 最適化は測ってから行い、GC Alloc の数値が下がったかで効果を確かめる
 ---
 
 ## 概要

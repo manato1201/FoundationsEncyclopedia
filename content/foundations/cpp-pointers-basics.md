@@ -4,6 +4,107 @@ category: プログラミング言語
 subcategory: C++
 masteryBadge: advanced
 summary: メモリ上のアドレスを直接扱う、C++の中核かつ最も難所とされる機能。値の受け渡しの柔軟性と危険性を併せ持つ。
+operationSteps:
+  - label: 変数のアドレスを知る
+    note: 値はメモリ上の場所に置かれている
+  - label: ポインタにアドレスを入れる
+    note: int* p = arr で先頭要素を指す
+  - label: 逆参照で値を読む
+    note: '*p で指し先の値を取り出す'
+  - label: ポインタ演算で進む
+    note: p + 1 は型1個分先。intなら4バイト先
+  - label: nullptrで安全を守る
+    note: 初期化し、解放後は使わない
+visual:
+  kind: grid
+  question: p + 1 は、メモリのどこを指す?
+  legend:
+    - key: elem
+      label: 配列の要素
+      tone: blue
+      mark: 値
+    - key: pointed
+      label: pが指している
+      tone: green
+      mark: →
+    - key: danger
+      label: 解放済み・範囲外
+      tone: pink
+      mark: ×
+  rows:
+    - pの指し先
+    - arr
+  cols:
+    - arr[0]
+    - arr[1]
+    - arr[2]
+    - 範囲外
+  rowLabel: ''
+  colLabel: メモリ(左から右へアドレスが増える)
+  steps:
+    - short: アドレス
+      cells:
+        1,0: elem
+        1,1: elem
+        1,2: elem
+      values:
+        1,0: '10'
+        1,1: '20'
+        1,2: '30'
+      focus:
+        - 1,0
+      verdict: arr = {10, 20, 30} はメモリに並ぶ。各要素にはアドレスがある
+    - short: 格納する
+      cells:
+        0,0: pointed
+        1,0: pointed
+      values:
+        0,0: p→
+      focus:
+        - 0,0
+        - 1,0
+      verdict: int* p = arr で、pには先頭要素arr[0]のアドレスが入る
+    - short: 逆参照
+      focus:
+        - 1,0
+      callout:
+        value: '*p = 10'
+        label: 指し先の値
+      verdict: ○ *pはアドレスの先にある値10を取り出す
+    - short: p + 1
+      cells:
+        0,0: elem
+        1,0: elem
+        0,1: pointed
+        1,1: pointed
+      values:
+        0,0: ''
+        0,1: p+1→
+      focus:
+        - 0,1
+        - 1,1
+      callout:
+        value: '*(p+1) = 20'
+        label: int1個分=4バイト先
+      verdict: p+1は1バイトでなくint1個分進み、arr[1]の20を指す
+    - short: 安全を守る
+      cells:
+        0,1: elem
+        1,1: elem
+        0,3: danger
+        1,3: danger
+      values:
+        0,1: ''
+        0,3: p=nullptr
+        1,3: 触らない
+      focus:
+        - 0,3
+      verdict: × 解放済みや範囲外を指すポインタの逆参照は危険。nullptrで初期化して確かめる
+  summary: ポインタはアドレスを持つ変数。*で値を読み、+1は型1個分進む。野良ポインタとダングリングポインタが主な事故原因。
+tips:
+  - ポインタは宣言時にnullptrで初期化し、使う前に有効か確かめるとよい
+  - deleteしたらポインタにもnullptrを入れ、解放済みを触る事故を防ぐとよい
+  - p+1の進み幅は型で決まるので、int*とdouble*で違うことを意識するとよい
 ---
 
 ## 概要

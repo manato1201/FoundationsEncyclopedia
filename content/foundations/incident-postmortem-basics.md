@@ -23,6 +23,104 @@ quiz:
       - "原因の完全な解明"
     answer: 0
     explanation: "原因の調査は、復旧のあとに行う。"
+visual:
+  kind: timeline
+  question: 障害が起きたら、原因究明と復旧のどちらを先にする?
+  duration: 120
+  unit: 分
+  tick: 20
+  tracks:
+    - id: impact
+      label: 影響を受けた利用者(%)
+      curve: true
+      range:
+        - 0
+        - 100
+      tone: pink
+    - id: work
+      label: 対応
+  events:
+    - id: detect
+      t: 10
+      label: アラートで検知
+      track: work
+    - id: contact
+      t: 20
+      label: 関係者へ連絡
+      track: work
+      hidden: true
+    - id: rollback
+      t: 40
+      label: 切り戻し
+      track: work
+      hidden: true
+    - id: recover
+      t: 60
+      label: 復旧
+      track: work
+      hidden: true
+    - id: postmortem
+      t: 110
+      label: ポストモーテム
+      track: work
+      hidden: true
+  steps:
+    - short: 検知
+      playhead: 10
+      keys:
+        impact:
+          - t: 0
+            v: 0
+          - t: 10
+            v: 80
+            label: 影響80%
+      focus:
+        - detect
+      verdict: △ 監視アラートで障害に気づく。影響は利用者の8割に及ぶ
+    - short: 影響と連絡
+      playhead: 20
+      reveal:
+        - contact
+      focus:
+        - contact
+      verdict: どの機能・どの利用者に影響があるか確認し、関係者に連絡する
+    - short: 復旧を優先
+      playhead: 40
+      reveal:
+        - rollback
+      keys:
+        impact:
+          - t: 0
+            v: 0
+          - t: 10
+            v: 80
+          - t: 40
+            v: 80
+          - t: 60
+            v: 0
+            label: 影響0%
+      focus:
+        - rollback
+      verdict: 原因が分からなくても、まず切り戻して影響を止める
+    - short: 原因を調べる
+      playhead: 70
+      reveal:
+        - recover
+      focus:
+        - recover
+      verdict: ○ 60分で復旧。そのあとログから原因を調べる
+    - short: 振り返る
+      playhead: 110
+      reveal:
+        - postmortem
+      focus:
+        - postmortem
+      verdict: 経緯・原因・再発防止を、個人を責めず仕組みの改善として記録する
+  summary: まず復旧して影響を止め、原因調査とポストモーテムはそのあと。対策には担当と期限を決める。
+tips:
+  - 原因が不明でも切り戻しで戻せるか先に考えると、影響時間を短くできる
+  - ポストモーテムの対策には担当と期限を付け、実行されたか後で確かめるとよい
+  - 時系列は対応中に時刻つきでメモすると、振り返りで正確に書ける
 ---
 
 ## 概要

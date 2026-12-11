@@ -14,6 +14,100 @@ operationSteps:
     note: "__index で、見つからないキーの扱いを決める"
   - label: "演算子などをカスタマイズする"
     note: "足し算や比較に、独自の動きを与えられる"
+visual:
+  directed: true
+  edges:
+    - from: v1
+      id: m1
+      label: setmetatable
+      to: vec
+    - from: v2
+      id: m2
+      label: setmetatable
+      to: vec
+    - from: vec
+      id: idx
+      label: __index
+      to: vec
+    - from: vec
+      id: add
+      label: __add
+      to: v3
+  kind: graph
+  legend:
+    - key: own
+      label: 自分の値
+      mark: 自
+      tone: blue
+    - key: meta
+      label: メタテーブル
+      mark: メ
+      tone: violet
+    - key: result
+      label: 演算の結果
+      mark: 結
+      tone: green
+  nodes:
+    - id: v1
+      label: v1
+      x: 15
+      'y': 30
+    - id: v2
+      label: v2
+      x: 15
+      'y': 75
+    - id: vec
+      label: Vector2
+      x: 55
+      'y': 50
+    - hidden: true
+      id: v3
+      label: v3
+      x: 88
+      'y': 50
+  question: v1 + v2や、無いキーへのアクセスは、どこを探しに行く?
+  steps:
+    - nodes:
+        v1: own
+        v2: own
+      notes:
+        v1: x=1, y=2
+        v2: x=3, y=4
+      short: テーブルを作る
+      verdict: v1とv2はxとyだけを持つ通常のテーブル
+    - edges:
+        m1: meta
+        m2: meta
+      nodes:
+        vec: meta
+      short: メタテーブル設定
+      verdict: setmetatableで両方にVector2を紐づける
+    - edges:
+        idx: meta
+      focus:
+        - vec
+      notes:
+        vec: __indexと__add
+      short: 特別なキー
+      verdict: __indexと__addが動きを決める特別なキーになる
+    - focus:
+        - v1
+        - vec
+      short: 無いキーを探す
+      verdict: v1に無いキーは__indexの先、Vector2側を探しに行く
+    - edges:
+        add: result
+      nodes:
+        v3: result
+      notes:
+        v3: x=4, y=6
+      short: 演算子を変える
+      verdict: ○ v1 + v2は__addが呼ばれ、x=4、y=6のv3になる
+  summary: メタテーブルは__indexや__addなどのメタメソッドで、無いキーや演算子の振る舞いを決める。
+tips:
+  - __indexにテーブルを置くか関数を置くかで動きが変わる。まずどちらか確かめる
+  - 振る舞いが分からないテーブルは、setmetatableの紐づけ先をたどってから中身を読む
+  - 継承の流儀はエンジンごとに違うので、Lua自体の仕様と混ぜて覚えないようにする
 ---
 
 ## 概要

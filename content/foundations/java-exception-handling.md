@@ -13,6 +13,59 @@ operationSteps:
     note: 例外の有無に関わらず必ず実行される(リソース解放等に使う)
   - label: try-with-resourcesなら自動クローズされる
     note: AutoCloseableを実装したリソースは、finallyを書かなくても自動的にクローズされる
+visual:
+  kind: trace
+  language: java
+  question: ファイルが無いとき、try・catch・finallyはどの順で動く?
+  code: |-
+    try {
+        FileReader reader = new FileReader("data.txt");
+        // 読み込み処理
+    } catch (FileNotFoundException e) {
+        System.err.println("ファイルが見つかりません");
+    } finally {
+        System.out.println("必ず実行される");
+    }
+    try (FileReader r = new FileReader("data.txt")) {
+        // 読み込み処理
+    } catch (IOException e) { }
+  vars:
+    - id: reader
+      label: reader
+    - id: state
+      label: 処理の状態
+  panes:
+    - vars
+    - output
+  steps:
+    - short: try
+      line: 2
+      set:
+        state: tryを実行中
+      verdict: data.txtが無いと、FileReaderの生成でFileNotFoundExceptionが発生する
+    - short: catch
+      line: 5
+      set:
+        state: catchへ移った
+      output: ファイルが見つかりません
+      verdict: 型が一致するcatchが実行され、tryの残りは飛ばされる
+    - short: finally
+      line: 7
+      set:
+        state: finallyを実行
+      output: 必ず実行される
+      verdict: ○ 例外の有無に関わらずfinallyは必ず実行される
+    - short: 自動クローズ
+      line: 9
+      set:
+        reader: 自動でcloseされる
+        state: try-with-resources
+      verdict: ○ AutoCloseableならfinallyを書かなくても自動でクローズされる
+  summary: tryで失敗したら型の合うcatchへ移り、finallyは必ず通る。検査例外はcatchかthrowsが必須。
+tips:
+  - catchで何もしない握りつぶしは避け、最低限ログを残すか無視する理由をコメントに書く
+  - finallyの中でreturnするとtry側の戻り値を上書きするので、後始末の副作用だけに留める
+  - 開いたリソースはtry-with-resourcesの括弧に入れ、閉じ忘れを仕組みで防ぐとよい
 ---
 
 ## 概要

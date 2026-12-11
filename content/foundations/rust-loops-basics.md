@@ -15,6 +15,80 @@ operationSteps:
     note: "loop は、break 値; の形で、値を返せる"
   - label: "ラベルで外側を抜ける"
     note: "'outer: で、入れ子のループから、一度に抜ける"
+visual:
+  kind: trace
+  language: rust
+  question: loop の break counter * 2 は、result に何を入れる?
+  code: |-
+    let scores = vec![90, 80, 70];
+    for score in &scores {
+        println!("{}", score);
+    }
+    let mut hp = 100;
+    while hp > 0 {
+        hp -= 30;
+    }
+    let mut counter = 0;
+    let result = loop {
+        counter += 1;
+        if counter == 10 {
+            break counter * 2;
+        }
+    };
+    'outer: for i in 0..5 {
+        for j in 0..5 {
+            if i * j > 6 { break 'outer; }
+        }
+    }
+  vars:
+    - id: score
+      label: score
+    - id: hp
+      label: hp
+    - id: counter
+      label: counter
+    - id: result
+      label: result
+  panes:
+    - vars
+    - output
+  steps:
+    - short: forで回す
+      line: 2
+      set:
+        score: 90 → 80 → 70
+      output: |-
+        90
+        80
+        70
+      verdict: '&scores と借りて回すので、scoresはループの後も使える。0..5 は0以上5未満'
+    - short: whileで繰り返す
+      line: 7
+      set:
+        score: null
+        hp: 100 → 70 → 40 → 10 → -20
+      verdict: 条件 hp > 0 のあいだ繰り返し、-20で条件が偽になって抜ける
+    - short: loopは無限
+      line: 11
+      set:
+        hp: null
+        counter: 1 → 2 → … → 10
+      verdict: loopに条件はない。breakに当たるまで回り続ける
+    - short: breakで値を返す
+      line: 13
+      set:
+        result: '20'
+      verdict: ○ counterが10のとき break 20。loop全体が式として20になり result に入る
+    - short: ラベルで抜ける
+      line: 19
+      set:
+        counter: null
+      verdict: i=2、j=4 で i*j=8 > 6。break 'outer で入れ子の両方から一度に抜ける
+  summary: forはイテレータ、whileは条件、loopは無限ループでbreakの値を返せる。ラベルで外側のループも抜けられる。
+tips:
+  - コレクションを後でも使うなら、for score in &scores と & を付けて借りるとよい。
+  - 0..5 と 0..=5 は終端を含むかどうかが違うので、境界の値で確かめるとよい。
+  - 探索結果をループから持ち出したいときは、loopとbreak値の形にするとよい。
 ---
 
 ## 概要

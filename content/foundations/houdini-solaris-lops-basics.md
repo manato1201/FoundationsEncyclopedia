@@ -14,6 +14,88 @@ operationSteps:
     note: ライトとカメラを置いて、見た目を調整する
   - label: レンダリングして確認する
     note: レンダラーを通して仕上がりを確認し、必要なら出力する
+visual:
+  kind: tree
+  mode: stack
+  question: 元のデータを書き換えずに、見た目を変えるにはどうなる?
+  legend:
+    - key: base
+      label: 読み込んだ元データ
+      tone: gray
+      mark: 元
+    - key: over
+      label: 上に重ねた変更
+      tone: amber
+      mark: 変
+  valueLabel: この層の役割
+  items:
+    - id: camera
+      label: カメラ・ライト
+      hidden: true
+      note: 見た目の調整
+    - id: material
+      label: マテリアル変更
+      hidden: true
+      note: 色を上書き
+    - id: layout
+      label: 配置(レイアウト)
+      hidden: true
+      note: 位置を決める
+    - id: model
+      label: モデル(USD)
+      note: 元のデータ
+  steps:
+    - short: 読み込み
+      state:
+        model: base
+      values:
+        model: 元データ
+      focus:
+        - model
+      verdict: モデルをUSDとして読み込んだ。元はそのまま
+    - short: 層を積む
+      reveal:
+        - layout
+        - material
+      state:
+        layout: over
+        material: over
+      values:
+        layout: 配置
+        material: 色
+      focus:
+        - layout
+        - material
+      verdict: LOPノードで配置とマテリアルを層として積む
+    - short: 上書き
+      values:
+        material: 色を赤に上書き
+      focus:
+        - material
+      verdict: ○ 変更は上の層だけ。元のモデルは書き換わらない
+    - short: ライト
+      reveal:
+        - camera
+      state:
+        camera: over
+      values:
+        camera: ライトとカメラ
+      focus:
+        - camera
+      verdict: ライトとカメラも層として上に足す
+    - short: レンダー
+      run:
+        - model
+        - layout
+        - material
+        - camera
+      result: ステージ全体をレンダリング
+      verdict: ○ 積み重なった層全体がステージとして描かれる
+  summary: Solarisは元データを壊さず、変更を層で重ねる。外したい変更は、その層を外せばよい。
+tips:
+  - 同じパスへの上書きはノードの並び順で結果が決まるので、順序を変えたら見た目を確かめる
+  - 変更を1つの層に詰め込まず、配置・マテリアル・ライトで層を分けると外しやすくなる
+  - SOPの感覚で元を直そうとせず、まず上に変更の層を足す形で考えるとよい
 ---
 
 ## 概要

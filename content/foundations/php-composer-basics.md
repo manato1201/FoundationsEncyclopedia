@@ -14,6 +14,105 @@ operationSteps:
     note: "vendor/autoload.php を、require する"
   - label: "クラスを使う"
     note: "useで、クラスを呼び出して、使う"
+visual:
+  kind: sequence
+  question: composer.jsonに書いた版の範囲は、どうやって全員の環境で同じ版になる?
+  legend:
+    - key: decl
+      label: 宣言・記録
+      tone: blue
+      mark: 書
+    - key: fetch
+      label: 取得
+      tone: amber
+      mark: 取
+    - key: use
+      label: 利用
+      tone: green
+      mark: 使
+  actors:
+    - id: dev
+      label: 開発者
+    - id: composer
+      label: Composer
+    - id: vendor
+      label: vendor/
+    - id: app
+      label: アプリ
+  messages:
+    - id: m1
+      from: dev
+      to: composer
+      label: 'composer.json: guzzle ^7.0'
+      note: 範囲で宣言
+      key: decl
+    - id: m2
+      from: composer
+      to: vendor
+      label: composer install
+      note: ライブラリを取得
+      key: fetch
+    - id: m3
+      from: composer
+      to: dev
+      label: composer.lockに正確な版を記録
+      key: decl
+    - id: m4
+      from: app
+      to: vendor
+      label: require vendor/autoload.php
+      key: use
+    - id: m5
+      from: app
+      to: app
+      label: use GuzzleHttp\Client; new Client()
+      key: use
+  steps:
+    - short: 宣言
+      verdict: ○ composer.jsonには^7.0のような互換範囲を書く
+      send:
+        - m1
+    - short: 取得
+      verdict: ○ installでライブラリがvendorフォルダへ入る
+      send:
+        - m2
+      state:
+        vendor: fetch
+    - short: 固定
+      verdict: ○ lockに正確な版が残り、次回も同じ版が再現される
+      send:
+        - m3
+      state:
+        dev: decl
+    - short: autoload
+      verdict: ○ autoload.phpを1回requireすればクラスが自動で読まれる
+      send:
+        - m4
+    - short: 使う
+      verdict: ○ useで名前を取り込めば、requireの手書きは不要になる
+      send:
+        - m5
+      state:
+        app: use
+  summary:
+    title: 2つのファイルの役割
+    columns:
+      - composer.json
+      - composer.lock
+    rows:
+      - label: 書くもの
+        cells:
+          - 版の範囲 ^7.0
+          - 正確な版
+      - label: 目的
+        cells:
+          - 依存の宣言
+          - ○ 環境の再現
+    note: lockをコミットしないと人ごとに版がずれる
+tips:
+  - composer.lockは必ずコミットし、環境差が出たらまずlockが同じか確かめるとよい。
+  - クラスが見つからないときは、PSR-4の対応と名前空間の綴りが合っているか先に確かめるとよい。
+  - プロジェクトで使う道具はglobalに入れず、そのプロジェクトへ入れて版を固定するとよい。
 ---
 
 ## 概要

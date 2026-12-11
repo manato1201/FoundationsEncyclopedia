@@ -14,6 +14,68 @@ operationSteps:
     note: "子の大きさを、自動で調整するかを設定する"
   - label: "要素を増減して確認する"
     note: "要素を追加・削除して、自動で並び直されることを確かめる"
+visual:
+  kind: grid
+  question: ボタンが3個から5個に増えたら、並びはどう整う?
+  legend:
+    - key: btn
+      label: ボタン
+      tone: blue
+      mark: □
+    - key: new
+      label: 追加したボタン
+      tone: green
+      mark: +
+  rows:
+    - 1行目
+    - 2行目
+  cols:
+    - 1列
+    - 2列
+    - 3列
+  rowLabel: 親(Grid Layout Group)
+  steps:
+    - short: UIをまとめる
+      cells:
+        0,0: btn
+        0,1: btn
+        0,2: btn
+      values:
+        0,0: 開始
+        0,1: 設定
+        0,2: 終了
+      verdict: 親の下に開始・設定・終了の3ボタンを置く
+    - short: Groupを付ける
+      focus:
+        - 0,0
+        - 0,1
+        - 0,2
+      verdict: 親にGrid Layout Groupを付けると、格子状に自動で並ぶ
+    - short: 間隔を設定
+      focus:
+        - 0,1
+      verdict: Spacingで要素の間隔、Paddingで周囲の余白を決める
+    - short: 大きさの扱い
+      focus:
+        - 0,0
+        - 0,2
+      verdict: 子の大きさを自動調整するか決める。手で動かしてもGroupが戻す
+    - short: 増減して確認
+      cells:
+        1,0: new
+        1,1: new
+      values:
+        1,0: 記録
+        1,1: 戻る
+      focus:
+        - 1,0
+        - 1,1
+      verdict: ○ 記録・戻るを足すと2行目へ自動で並ぶ。位置の計算は書かない
+  summary: 並びは親のLayout Groupが管理する。要素の増減に合わせて、位置と大きさが自動で整う。
+tips:
+  - 子を手で動かしても元に戻されるので、位置はSpacingやPadding側で調整するとよい
+  - Layout Groupを深く重ねると計算が重くなるので、階層は浅く保つとよい
+  - 中身に合わせて親も伸ばしたいときは、Content Size Fitterとの組み合わせを確かめる
 ---
 
 ## 概要

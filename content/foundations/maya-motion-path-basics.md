@@ -14,6 +14,86 @@ operationSteps:
     note: "進む方向へ、オブジェクトが向くように設定する"
   - label: "再生して動きを確認する"
     note: "再生して、速さや向きが自然かを確かめる"
+visual:
+  kind: graph
+  question: パスの値を進めると、カメラはどこへ向く?
+  directed: true
+  legend:
+    - key: curve
+      label: カーブ上の点
+      tone: gray
+      mark: ・
+    - key: cam
+      label: カメラ現在位置
+      tone: cyan
+      mark: ◎
+    - key: dir
+      label: 進行方向
+      tone: amber
+      mark: →
+  nodes:
+    - id: p0
+      label: 始点
+      x: 10
+      'y': 80
+    - id: p1
+      label: 点1
+      x: 35
+      'y': 45
+    - id: p2
+      label: 点2
+      x: 65
+      'y': 30
+    - id: p3
+      label: 終点
+      x: 90
+      'y': 60
+  edges:
+    - from: p0
+      to: p1
+    - from: p1
+      to: p2
+    - from: p2
+      to: p3
+  steps:
+    - short: カーブを描く
+      nodes:
+        p0: curve
+        p1: curve
+        p2: curve
+        p3: curve
+      verdict: 移動の道筋になる曲線を、始点から終点へ描く
+    - short: 結びつける
+      nodes:
+        p0: cam
+      notes:
+        p0: パス値0
+      verdict: カメラをモーションパスとしてカーブに結びつける
+    - short: 進み具合
+      nodes:
+        p0: curve
+        p2: cam
+      notes:
+        p2: パス値0.6
+      verdict: 開始〜終了フレームでパス値が0→1に進み、位置が決まる
+    - short: 向きを合わせる
+      nodes:
+        p2: dir
+      notes:
+        p2: 接線方向を向く
+      verdict: フォローを入れると、カメラが進行方向を向く
+    - short: 再生確認
+      nodes:
+        p2: curve
+        p3: cam
+      notes:
+        p3: パス値1
+      verdict: ○ 終点まで滑らかに進み、速さと向きが自然か再生で確かめる
+  summary: 曲線が道筋、パス値が位置、フォローが向き。曲線を変えると軌道も変わる。
+tips:
+  - カーブの始点と終点が逆だと反対へ進むので、結びつける前に向きを確かめる
+  - カーブの形を変えると速さの見え方も変わるので、再生して確認する
+  - 向きが不自然なときはフォローの設定と、オブジェクトの正面の軸を確かめる
 ---
 
 ## 概要

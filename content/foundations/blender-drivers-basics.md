@@ -14,6 +14,92 @@ operationSteps:
     note: "式で、元の値から、動かされる側の値を計算する"
   - label: "元の値を動かして確認する"
     note: "元の値を変えると、連動して変わることを確かめる"
+visual:
+  kind: nodes
+  question: 元の値を2倍にすると、扉の回転はどうなる?
+  legend:
+    - key: live
+      label: 連動して変わる
+      tone: green
+      mark: 連
+  nodes:
+    - id: var
+      label: 変数 var
+      col: 0
+      tag: INPUT
+      tone: amber
+      outputs:
+        - 値
+    - id: expr
+      label: 式 var*30
+      col: 1
+      tag: DRIVER
+      tone: cyan
+      inputs:
+        - var
+      outputs:
+        - 結果
+    - id: door
+      label: 扉の回転
+      col: 2
+      tag: PROPERTY
+      tone: pink
+      inputs:
+        - Rotation Z
+  edges:
+    - id: e1
+      from: var.値
+      to: expr.var
+    - id: e2
+      from: expr.結果
+      to: door.Rotation Z
+  steps:
+    - short: 値を決める
+      show:
+        - door
+      values:
+        door.Rotation Z: 0°
+      verdict: 動かされる側を決める。ここでは扉の回転で、まだ手でしか変わらない
+    - short: ドライバー追加
+      show:
+        - expr
+      connect:
+        - e2
+      verdict: 扉の回転にドライバー(自動計算の仕組み)を追加する
+    - short: 入力を指定
+      show:
+        - var
+      connect:
+        - e1
+      values:
+        var.値: '1'
+      verdict: 元になる値を変数として指定する。指定先が違うと、元の値が変わっても結果は変わらない
+    - short: 式を設定
+      flow:
+        - e1
+        - e2
+      values:
+        expr.結果: '30'
+        door.Rotation Z: 30°
+      verdict: 式 var*30 で計算する。varが1なら扉は30°開く。キーフレームは使わない
+    - short: 動かして確認
+      flow:
+        - e1
+        - e2
+      values:
+        var.値: '2'
+        expr.結果: '60'
+        door.Rotation Z: 60°
+      state:
+        var: live
+        expr: live
+        door: live
+      verdict: ○ varを2にすると扉は60°まで連動して開く。関係(式)で動きが決まる
+  summary: 変数→式→プロパティの順に値が流れ、元の値を動かすだけで結果が追従する。
+tips:
+  - 連動しないときは、まず変数の指定先が正しいオブジェクトとプロパティか確かめる
+  - 式は短く保ち、複雑な計算は複数のドライバーに分けると読み返しやすい
+  - 元の値を少し動かして、結果が期待どおりの向きと量で変わるか確かめる
 ---
 
 ## 概要

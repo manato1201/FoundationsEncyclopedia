@@ -13,6 +13,83 @@ operationSteps:
     menuPath: "ssh -i ~/.ssh/my_key user@example.com"
   - label: サーバー側で秘密鍵の対応を検証する
     note: 検証に成功すればパスワードなしでログインできる
+visual:
+  actors:
+    - id: me
+      label: 手元の端末
+      note: ~/.ssh/my_key
+    - id: server
+      label: サーバー
+      note: example.com
+  kind: sequence
+  legend:
+    - key: secret
+      label: 秘密鍵(外に出さない)
+      mark: 秘
+      tone: pink
+    - key: public
+      label: 公開鍵(登録してよい)
+      mark: 公
+      tone: cyan
+    - key: ok
+      label: 検証成功
+      mark: ○
+      tone: green
+  messages:
+    - from: me
+      id: keygen
+      key: public
+      label: ssh-keygen で鍵ペア生成
+      note: 公開鍵と秘密鍵のペア
+      to: me
+    - from: me
+      id: register
+      key: public
+      label: 公開鍵を登録
+      note: authorized_keys へ追加
+      to: server
+    - from: me
+      id: connect
+      key: secret
+      label: ssh -i ~/.ssh/my_key user@example.com
+      note: 秘密鍵は手元に置いたまま使う
+      to: server
+    - from: server
+      id: verify
+      key: ok
+      label: 対応を検証してログイン許可
+      note: パスワード不要
+      to: me
+  question: パスワードなしでログインできるのは、なぜ?
+  steps:
+    - send:
+        - keygen
+      short: 鍵ペア生成
+      state:
+        me: secret
+      verdict: 公開鍵と秘密鍵のペアを作る。秘密鍵は手元から出さない
+    - send:
+        - register
+      short: 公開鍵を登録
+      state:
+        server: public
+      verdict: ○ 公開鍵だけをサーバーの authorized_keys に置く
+    - send:
+        - connect
+      short: 秘密鍵で接続
+      verdict: ssh -i で秘密鍵を指定して接続する。通信は暗号化される
+    - send:
+        - verify
+      short: 検証
+      state:
+        me: ok
+        server: ok
+      verdict: ○ 登録済み公開鍵と対になる秘密鍵だと分かれば、パスワードなしで入れる
+  summary: 公開鍵をサーバーへ登録し、対になる秘密鍵を手元で使うのが公開鍵認証。秘密鍵を共有・コミットすると誰でも入れてしまう。
+tips:
+  - 秘密鍵を作ったら、.gitignore に入っているか確かめてから作業を続けるとよい
+  - 接続先が多いときは ~/.ssh/config に別名と鍵を書いておくと、打つ量が減る
+  - ログインできないときは、登録した公開鍵と指定した秘密鍵が対か確かめるとよい
 ---
 
 ## 概要

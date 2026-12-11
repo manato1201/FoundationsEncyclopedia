@@ -12,6 +12,94 @@ operationSteps:
     note: ブルーからグリーンへ、瞬時にトラフィックを切り替える
   - label: 問題があればブルーへ戻す
     note: 向き先を戻すだけで即座にロールバックできる
+visual:
+  kind: zones
+  question: 切り替えの瞬間、利用者のアクセスはどこへ行く?
+  legend:
+    - key: live
+      label: 稼働中(アクセス先)
+      tone: green
+      mark: ○
+    - key: new
+      label: 新バージョン待機
+      tone: cyan
+      mark: 新
+    - key: checked
+      label: 検証済み
+      tone: blue
+      mark: 済
+    - key: old
+      label: 旧バージョン保持
+      tone: gray
+      mark: 旧
+  zones:
+    - id: lb
+      label: ロードバランサー
+      note: 向き先を切り替える
+    - id: blue
+      label: ブルー環境
+      note: 旧バージョン
+    - id: green
+      label: グリーン環境
+      note: 新バージョン
+  items:
+    - id: traffic
+      label: 利用者のアクセス
+    - id: v1
+      label: v1(旧)
+    - id: v2
+      label: v2(新)
+  steps:
+    - short: グリーンへ配置
+      place:
+        traffic: blue
+        v1: blue
+        v2: green
+      state:
+        traffic: live
+        v1: live
+        v2: new
+      zoneFocus:
+        - green
+      verdict: v2はグリーンに待機。アクセスはまだブルーのv1へ行く
+    - short: 検証
+      state:
+        v2: checked
+      highlight:
+        - v2
+      zoneFocus:
+        - green
+      verdict: ○ 本番と同じ構成のグリーンでv2を検証。利用者にはまだ見えない
+    - short: 切り替え
+      place:
+        traffic: green
+      state:
+        v2: live
+        v1: old
+      highlight:
+        - traffic
+        - v2
+      zoneFocus:
+        - lb
+        - green
+      verdict: ○ 向き先を1回切り替えるだけで全アクセスがv2へ。ダウンタイムなし
+    - short: 戻す
+      place:
+        traffic: blue
+      state:
+        v1: live
+        v2: checked
+      highlight:
+        - traffic
+      zoneFocus:
+        - lb
+        - blue
+      verdict: △ 向き先を戻せば即ロールバック。ただしグリーンで更新されたデータは別途整合が必要
+  summary: 同じ構成の2環境を用意し、検証済みの新環境へ向き先を一気に切り替える。戻すのも向き先だけだが、データの整合と環境コストが代償になる。
+tips:
+  - 切り替え前に、グリーンで書かれたデータをブルーへ戻せるか確かめる。戻せないなら切り戻しは使えない
+  - 旧環境は切り替え後すぐ消さず、様子見の期間だけ残してから縮小するとコストと安全を両立できる
+  - スキーマ変更は新旧両コードで動く形に先に寄せてから切り替えるとよい
 ---
 
 ## 概要

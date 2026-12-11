@@ -23,6 +23,88 @@ quiz:
       - "反対の向き"
     answer: 0
     explanation: "内積は cosθ に等しい。cos90° = 0 なので、0 のときは垂直。1 なら同じ向き、-1 なら反対向き。"
+visual:
+  kind: graph
+  question: 敵はプレイヤーの前にいるか。距離と向きはどう測る?
+  legend:
+    - key: me
+      label: プレイヤー
+      tone: blue
+      mark: P
+    - key: foe
+      label: 敵
+      tone: pink
+      mark: E
+    - key: vec
+      label: ベクトル
+      tone: cyan
+      mark: →
+    - key: front
+      label: 前方
+      tone: green
+      mark: ○
+  directed: true
+  nodes:
+    - id: p
+      label: P(0,0)
+      x: 15
+      'y': 80
+    - id: e
+      label: 敵(3,4)
+      x: 75
+      'y': 20
+    - id: u
+      label: (0.6,0.8)
+      x: 45
+      'y': 50
+      hidden: true
+  edges:
+    - from: p
+      to: e
+      hidden: true
+    - from: p
+      to: u
+      hidden: true
+  steps:
+    - short: 位置と向き
+      nodes:
+        p: me
+        e: foe
+      focus:
+        - p
+        - e
+      verdict: 位置は原点からの矢印。プレイヤーは原点、敵は(3,4)にいる
+    - short: 足し算で移動
+      edges:
+        p>e: vec
+      focus:
+        - e
+      verdict: 敵への差のベクトルは(3,4)。位置に速度×dtを足せば移動になる
+    - short: 長さを測る
+      callout:
+        value: '5.0'
+        label: 距離 √(3²+4²)
+      verdict: ○ 差のベクトルの長さが距離。√(9+16)=5
+    - short: 正規化
+      nodes:
+        u: vec
+      edges:
+        p>u: vec
+      focus:
+        - u
+      verdict: (3,4)を長さ5で割ると(0.6,0.8)。長さ1で向きだけが残る
+    - short: 内積
+      nodes:
+        e: front
+      callout:
+        value: '0.6'
+        label: 内積(正=前方)
+      verdict: ○ 向き(1,0)との内積は0.6。正なので敵はおおむね前方にいる
+  summary: 足し算で動かし、長さで距離、正規化で向き、内積の符号で前後。斜め入力は正規化しないと約1.41倍速くなる。
+tips:
+  - 斜め入力が速く感じる場合は入力ベクトルを正規化してから速さを掛けると、方向で速さが変わらない
+  - 長さ0のベクトルを正規化すると0で割るので、自作する場合は先に長さを確かめるとよい
+  - 距離の大小だけ比べる場合は平方根を取らず、長さの2乗どうしを比べると速い
 ---
 
 ## 概要

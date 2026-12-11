@@ -23,6 +23,54 @@ quiz:
       - "タプル(tuple、中身が文字列や数値のみ)"
     answer: 0
     explanation: "キーはハッシュ可能でなければならない。変更できるリストは使えず、変更できないタプルや文字列は使える。"
+visual:
+  code: |-
+    score = {"alice": 80, "bob": 65}
+    print(score["alice"])
+    print(score.get("carol", 0))
+    score["carol"] = 90
+    for name, point in score.items():
+        print(name, point)
+  kind: trace
+  language: python
+  panes:
+    - vars
+    - output
+  question: ないキーを引いたら、[] と get で何が違う?
+  steps:
+    - line: 1
+      set:
+        score: '{''alice'': 80, ''bob'': 65}'
+      short: 作る
+      verdict: キーと値の組を並べて辞書を作る。入れた順序が保たれる
+    - line: 2
+      output: '80'
+      short: キーで読む
+      verdict: score["alice"] は位置ではなくキーで引いて 80 が得られる
+    - line: 3
+      output: '0'
+      short: getで読む
+      verdict: ○ carol はまだ無いが、get の既定値 0 が返る。[] なら KeyError になる
+    - line: 4
+      set:
+        score: '{''alice'': 80, ''bob'': 65, ''carol'': 90}'
+      short: 追加
+      verdict: score["carol"] = 90 で新しいキーが末尾に追加される
+    - line: 6
+      output: |-
+        alice 80
+        bob 65
+        carol 90
+      short: itemsで回す
+      verdict: items() でキーと値の組を、入れた順に1組ずつ取り出せる
+  summary: 辞書はキーで値を引く。あるか分からないキーは get や in で確かめ、代入は追加と更新の両方を担う。
+  vars:
+    - id: score
+      label: score
+tips:
+  - あるか分からないキーは[]で読まず、getの既定値かinでの確認に置き換える。
+  - 出現回数を数えるときはcounts[ch] = counts.get(ch, 0) + 1の形を使うと分岐が消える。
+  - ループ中にキーを増減するとRuntimeErrorになるので、list(d.items())でコピーしてから回す。
 ---
 
 ## 概要

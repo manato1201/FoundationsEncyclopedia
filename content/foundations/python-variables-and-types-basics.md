@@ -15,6 +15,68 @@ operationSteps:
     note: "実行中に、型を調べられる"
   - label: "型ヒントで意図を示す"
     note: "x: int = 10 のように書ける(強制はされない)"
+visual:
+  code: |-
+    score = 100
+    print(type(score))
+    score = "100点"
+    print(type(score))
+    a = [1, 2, 3]
+    b = a
+    b.append(4)
+    print(a)
+    count: int = 10
+    count = "十"
+    print(count)
+  kind: trace
+  language: python
+  panes:
+    - vars
+    - output
+  question: score に別の型を代入したら、型はどうなる?
+  steps:
+    - line: 1
+      set:
+        score: '100'
+      short: 代入
+      verdict: score = 100 と書くだけで変数ができる。型宣言は不要
+    - line: 2
+      output: <class 'int'>
+      short: 値が型を持つ
+      verdict: 型を持つのは変数ではなく値100の方で、type(score) は int
+    - line: 4
+      output: <class 'str'>
+      set:
+        score: '''100点'''
+      short: 再代入
+      verdict: 同じ score に文字列を入れ直すと、指す値が変わって str になる
+    - line: 8
+      output: '[1, 2, 3, 4]'
+      set:
+        a: '[1, 2, 3, 4]'
+        b: '[1, 2, 3, 4]'
+      short: typeで確認
+      verdict: b = a は同じリストへの名札。b.append(4) で a も [1, 2, 3, 4] になる
+    - line: 11
+      output: 十
+      set:
+        count: '''十'''
+      short: 型ヒント
+      verdict: '○ count: int と書いても実行時は強制されず、"十" の代入がそのまま通る'
+  summary: 変数は値への名札で、型は値が持つ。再代入で指す値も型も変わり、型ヒントは意図の表明であって強制ではない。
+  vars:
+    - id: score
+      label: score
+    - id: a
+      label: a
+    - id: b
+      label: b
+    - id: count
+      label: count
+tips:
+  - 型が分からなくなったらtype()で実行中に確かめ、変数ではなく値の型として読む。
+  - リストを別の変数に代入すると同じ実体を指すので、独立させたいときはコピーを作る。
+  - 型ヒントの誤りは実行時に止まらないため、mypy等の静的解析をCIに入れて確かめる。
 ---
 
 ## 概要

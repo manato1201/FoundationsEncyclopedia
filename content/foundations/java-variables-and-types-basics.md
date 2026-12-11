@@ -15,6 +15,112 @@ operationSteps:
     note: "静的型付けで、コンパイル時に検出される"
   - label: "キャストで型を変える"
     note: "大きい型から小さい型へは、明示のキャストが要る"
+visual:
+  kind: compare
+  question: intの100とStringの"Player"は、変数の中にどう入っている?
+  columns:
+    - id: prim
+      label: プリミティブ型
+      tag: int / double / boolean / char
+      tone: blue
+      units:
+        count: 4
+        cols: 4
+        label: 変数の中身
+    - id: ref
+      label: 参照型
+      tag: String / クラス
+      tone: violet
+      units:
+        count: 4
+        cols: 4
+        label: 変数の中身(参照)
+  steps:
+    - short: 宣言
+      cells:
+        prim:
+          lit: 1
+          order: row
+          text: int score = 100
+        ref:
+          lit: 1
+          order: row
+          text: String name = "Player"
+      verdict: どちらも型を指定して宣言し、型はコンパイル時に確定する
+    - short: 区別
+      cells:
+        prim:
+          lit: 4
+          order: all
+          text: 値そのものを保持する
+        ref:
+          lit: 1
+          order: row
+          text: オブジェクトへの参照を保持する
+          note: 実体は別の場所
+      verdict: プリミティブは値、参照型は参照を持つ。Stringはクラスなので参照型
+    - short: 初期化
+      cells:
+        prim:
+          lit: 1
+          order: row
+          mark: poor
+          text: 未初期化のローカル変数は使えない
+        ref:
+          lit: 1
+          order: row
+          mark: poor
+          text: 参照型も初期化が要る
+      verdict: × ローカル変数は初期化しないとコンパイルエラーになる
+    - short: 型不一致
+      cells:
+        prim:
+          lit: 1
+          order: row
+          mark: poor
+          text: intに文字列は入らない
+        ref:
+          lit: 1
+          order: row
+          mark: poor
+          text: '==は参照の比較になる'
+          note: 内容はequalsで比べる
+      verdict: 型が合わない代入はコンパイル時に検出される。Stringの内容比較はequals
+    - short: キャスト
+      cells:
+        prim:
+          lit: 2
+          order: row
+          text: doubleからintへは明示キャスト
+          note: 小数部分は切り捨て
+        ref:
+          lit: 2
+          order: row
+          text: intはIntegerへ自動変換される
+          note: オートボクシング
+      verdict: ○ 大きい型から小さい型へは明示のキャストが要る。varは型推論で動的型ではない
+  summary:
+    title: 値か、参照か
+    columns:
+      - プリミティブ型
+      - 参照型
+    rows:
+      - label: 中身
+        cells:
+          - 値そのもの
+          - オブジェクトへの参照
+      - label: 例
+        cells:
+          - int, double, boolean, char
+          - String, 自作クラス
+      - label: 比較
+        cells:
+          - '==で値'
+          - 内容はequals
+tips:
+  - Stringの比較で==を見つけたら、内容を比べたい場面でないか確かめてequalsに直す
+  - 大量のループでIntegerなどラッパークラスを使うと変換コストが出るので、intで済むか見直す
+  - varで書くときは、右辺から型が読み取れる場合に限ると読み手が迷わない
 ---
 
 ## 概要

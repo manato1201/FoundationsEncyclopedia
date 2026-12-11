@@ -13,6 +13,109 @@ operationSteps:
     note: 冪等。何度送っても最終結果は同じになる
   - label: DELETE で削除する
     note: 冪等。既に削除済みでも結果は変わらない
+visual:
+  kind: bars
+  question: 同じリクエストを2回送ると、リソースは何件になる?
+  max: 3
+  unit: 件
+  scaleLabel: 2回送った後のリソース数(各シナリオ)
+  legend:
+    - key: idem
+      label: 冪等(結果が同じ)
+      tone: green
+      mark: 冪
+    - key: nonidem
+      label: 非冪等(増える)
+      tone: amber
+      mark: 非
+  bars:
+    - id: get
+      label: GET×2
+      tone: cyan
+    - id: post
+      label: POST×2
+      tone: amber
+    - id: put
+      label: PUT×2
+      tone: blue
+    - id: del
+      label: DELETE×2
+      tone: pink
+  steps:
+    - short: GETで取得
+      verdict: ○ 安全かつ冪等。2回読んでも1件のまま変わらない
+      values:
+        get: 1
+        post: 0
+        put: 0
+        del: 0
+      labels:
+        get: 1件(不変)
+      state:
+        get: idem
+      focus:
+        - get
+    - short: POSTで作成
+      verdict: × 非冪等。2回送ると2件作られうる
+      values:
+        post: 2
+      labels:
+        post: 2件に増える
+      state:
+        post: nonidem
+      focus:
+        - post
+    - short: PUTで置換
+      verdict: ○ 全体置き換えは冪等。何度送っても最終結果は同じ1件
+      values:
+        put: 1
+      labels:
+        put: 1件(同じ内容)
+      state:
+        put: idem
+      focus:
+        - put
+    - short: DELETEで削除
+      verdict: ○ 削除も冪等。2回目でも結果は0件のまま
+      values:
+        del: 0
+      labels:
+        del: 0件
+      state:
+        del: idem
+      focus:
+        - del
+  summary:
+    title: 安全性と冪等性
+    columns:
+      - GET
+      - POST
+      - PUT
+      - DELETE
+    rows:
+      - label: 用途
+        cells:
+          - 取得
+          - 新規作成
+          - 全体置換
+          - 削除
+      - label: 安全
+        cells:
+          - ○
+          - ×
+          - ×
+          - ×
+      - label: 冪等
+        cells:
+          - ○
+          - ×
+          - ○
+          - ○
+    note: PATCHは部分更新で、冪等性は実装依存。非冪等な操作の自動リトライは二重登録を招く。
+tips:
+  - リンクを踏むだけで削除されるGETを作らない。プリフェッチで誤作動する
+  - 自動リトライは冪等なメソッドに限定し、POSTは二重登録の対策を入れる
+  - 全体置換か部分更新かで、PUTとPATCHを使い分ける
 ---
 
 ## 概要

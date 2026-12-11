@@ -15,6 +15,109 @@ operationSteps:
     note: "近傍の値を、混ぜて、滑らかにする"
   - label: "ラップモードで範囲外を扱う"
     note: "0〜1の外のUVは、繰り返しや端の引き伸ばしなどで扱う"
+visual:
+  kind: grid
+  question: UV=(0.5,0.5)の色は、フィルタとラップでどう変わる?
+  legend:
+    - key: texel
+      label: テクセル
+      tone: blue
+      mark: ・
+    - key: near
+      label: 近傍(混ぜる)
+      tone: amber
+      mark: 混
+    - key: hit
+      label: 取り出した色
+      tone: green
+      mark: ○
+  rows:
+    - v=0
+    - v=.25
+    - v=.5
+    - v=.75
+  cols:
+    - u=0
+    - u=.25
+    - u=.5
+    - u=.75
+  rowLabel: V
+  colLabel: テクスチャ(4×4のテクセル)
+  steps:
+    - short: UVを持たせる
+      cells:
+        0,0: texel
+        0,1: texel
+        0,2: texel
+        0,3: texel
+        1,0: texel
+        1,1: texel
+        1,2: texel
+        1,3: texel
+        2,0: texel
+        2,1: texel
+        2,2: texel
+        2,3: texel
+        3,0: texel
+        3,1: texel
+        3,2: texel
+        3,3: texel
+      values:
+        0,0: (0,0)
+        0,3: (1,0)
+        3,0: (0,1)
+        3,3: (1,1)
+      verdict: 各頂点に画像の位置UV(0〜1)を割り当てる
+    - short: 補間される
+      cells:
+        1,1: near
+        1,2: near
+        2,1: near
+        2,2: near
+      values:
+        1,1: 赤
+        1,2: 緑
+        2,1: 青
+        2,2: 白
+      focus:
+        - 1,1
+        - 2,2
+      verdict: 頂点の間のピクセルではUVが自動で補間され、(0.5,0.5)付近を指す
+    - short: 色を取り出す
+      cells:
+        2,2: hit
+      values:
+        2,2: 白
+      focus:
+        - 2,2
+      verdict: Point(最近傍)なら一番近いテクセルの白がそのまま返る
+    - short: フィルタリング
+      cells:
+        1,1: near
+        1,2: near
+        2,1: near
+        2,2: near
+      values:
+        1,1: 赤
+        1,2: 緑
+        2,1: 青
+        2,2: 混色
+      focus:
+        - 2,2
+      verdict: ○ Bilinearは近傍4テクセルを混ぜるので、境界が滑らかになる
+    - short: ラップモード
+      cells:
+        0,0: hit
+        0,3: hit
+      values:
+        0,0: u=1.0→0
+        0,3: 端の色
+      verdict: △ UVが1を超えると、Repeatは繰り返し、Clampは端の色を引き伸ばす
+  summary: UVは補間されてピクセルごとに決まり、フィルタで混ぜ方、ラップで範囲外の扱いが決まる。
+tips:
+  - ドット絵がぼやけるときは、テクスチャ側のフィルタ設定がPointになっているか確かめる
+  - 遠景でちらつくときは、ミップマップを使うサンプリングになっているか疑う
+  - 見た目が大きく崩れるときは、UV自体が0〜1に収まっているか先に確かめる
 ---
 
 ## 概要

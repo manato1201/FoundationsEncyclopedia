@@ -14,6 +14,118 @@ operationSteps:
     note: "名前空間とフォルダを対応させると、自動で読み込まれる"
   - label: "名前の衝突を避ける"
     note: "複数のライブラリを使っても、クラス名が衝突しない"
+visual:
+  kind: graph
+  directed: true
+  question: App\Models\UserとApp\Controllers\Userは、なぜ衝突しない?
+  legend:
+    - key: model
+      label: Models側
+      tone: blue
+      mark: M
+    - key: ctrl
+      label: Controllers側
+      tone: amber
+      mark: C
+    - key: svc
+      label: Services側
+      tone: green
+      mark: S
+    - key: ext
+      label: 外部ライブラリ
+      tone: gray
+      mark: 外
+  nodes:
+    - id: userM
+      label: User
+      x: 20
+      'y': 25
+    - id: userC
+      label: User
+      x: 20
+      'y': 75
+    - id: ctrl
+      label: Ctrl
+      x: 55
+      'y': 75
+    - id: svc
+      label: Svc
+      x: 55
+      'y': 25
+    - id: repo
+      label: Repo
+      x: 85
+      'y': 25
+    - id: vendor
+      label: Vendor
+      x: 85
+      'y': 75
+  edges:
+    - from: ctrl
+      to: userM
+      label: use
+    - from: svc
+      to: userM
+      label: use
+    - from: svc
+      to: repo
+      label: as Repo
+    - from: vendor
+      to: userC
+      label: 同名でも別
+  steps:
+    - short: 宣言
+      verdict: ○ namespace App\Models; でUserの住所が決まる
+      nodes:
+        userM: model
+      notes:
+        userM: App\Models\User
+      focus:
+        - userM
+    - short: 同名
+      verdict: ○ Controllers側のUserは住所が違うので別物になる
+      nodes:
+        userC: ctrl
+      notes:
+        userC: App\Controllers\User
+      focus:
+        - userM
+        - userC
+    - short: use
+      verdict: ○ use App\Models\User; で短いUserと書ける
+      nodes:
+        ctrl: ctrl
+      edges:
+        ctrl>userM: ctrl
+      focus:
+        - ctrl
+    - short: 対応
+      verdict: ○ 名前空間とフォルダが対応すると自動で読み込まれる
+      nodes:
+        svc: svc
+        repo: svc
+      edges:
+        svc>userM: svc
+        svc>repo: svc
+      notes:
+        repo: UserRepository
+      focus:
+        - svc
+        - repo
+    - short: 衝突回避
+      verdict: ○ 外部ライブラリのUserとも住所が違えば衝突しない
+      nodes:
+        vendor: ext
+      edges:
+        vendor>userC: ext
+      focus:
+        - vendor
+        - userC
+  summary: クラス名は名前空間とセットで初めて一意になる
+tips:
+  - useを忘れたときは完全修飾名で書けるが、まずuseの追加漏れを疑って確かめるとよい。
+  - 新しいクラスはフォルダと名前空間をそろえて作り、オートロードが効くかすぐ確かめるとよい。
+  - 同名クラスが増えたら、asで別名を付けてどちらのUserか読める形にするとよい。
 ---
 
 ## 概要

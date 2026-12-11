@@ -14,6 +14,83 @@ operationSteps:
     note: "継承が必要なら、class を使う"
   - label: "既定はstructを選ぶ"
     note: "共有が必要なときだけ、class にする"
+visual:
+  kind: zones
+  question: b.xとd.xを99にすると、aとcはどうなる?
+  arrows: false
+  legend:
+    - key: copy
+      label: コピー
+      tone: blue
+      mark: 複
+    - key: shared
+      label: 共有
+      tone: amber
+      mark: 共
+    - key: changed
+      label: 99に変更
+      tone: pink
+      mark: 変
+  zones:
+    - id: a
+      label: a (struct)
+      note: PointStruct
+    - id: b
+      label: b (struct)
+    - id: c
+      label: c (class)
+      note: PointClass
+    - id: d
+      label: d (class)
+  items:
+    - id: pa
+      label: (1,1)
+    - id: pb
+      label: (1,1)
+    - id: pc
+      label: 実体(1,1)
+  steps:
+    - short: 値か参照か
+      place:
+        pa: a
+        pb: b
+        pc: c
+      state:
+        pa: copy
+        pb: copy
+        pc: shared
+      verdict: structは値型、classは参照型。cとdは同じ実体を指す
+    - short: struct代入
+      place:
+        pb: b
+      state:
+        pb: changed
+      highlight:
+        - pb
+      verdict: ○ b.x=99でもコピー元のaは(1,1)のまま変わらない
+    - short: class代入
+      place:
+        pc: d
+      state:
+        pc: changed
+      highlight:
+        - pc
+      verdict: △ d.x=99にすると、同じ実体を見るcのxも99になる
+    - short: 継承
+      zoneFocus:
+        - c
+        - d
+      verdict: 継承が必要なときだけclassを使う。structは継承できない
+    - short: 既定はstruct
+      zoneFocus:
+        - a
+        - b
+      verdict: ○ 共有が必要なときだけclassにし、既定はstructを選ぶ
+  summary: structは代入で複製され、classは参照を共有する。共有が要る場面だけclass。
+tips:
+  - 代入後に片方を変えてもう片方が変わるか迷ったら、値型か参照型かを型の宣言で確かめる
+  - classをletで宣言しても中身のvarは変えられるので、不変にしたい範囲をプロパティ側でも確かめる
+  - ArrayやDictionaryは値型でも内部共有の最適化があるため、見た目の共有で値型でないと決めつけないとよい
 ---
 
 ## 概要

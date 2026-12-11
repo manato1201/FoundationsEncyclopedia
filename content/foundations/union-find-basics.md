@@ -23,6 +23,89 @@ quiz:
       - "ランダムに選ぶ"
     answer: 0
     explanation: "findで代表を求め、一致すれば同じグループ。"
+visual:
+  items:
+    - id: e0
+      label: '0'
+    - id: e1
+      label: '1'
+    - id: e2
+      label: '2'
+    - id: e3
+      label: '3'
+    - id: e4
+      label: '4'
+    - id: e5
+      label: '5'
+  kind: tree
+  legend:
+    - key: root
+      label: 代表(根)
+      mark: ✓
+      tone: green
+    - key: cur
+      label: 調べ中
+      mark: ▶
+      tone: pink
+  mode: tree
+  question: 0〜5を合体していくと、代表はどう決まる?
+  steps:
+    - short: 全員が単独
+      state:
+        e0: root
+        e1: root
+        e2: root
+        e3: root
+        e4: root
+        e5: root
+      verdict: 最初は全員が自分だけのグループで、自分が代表
+    - focus:
+        - e1
+        - e3
+      parent:
+        e1: e0
+        e3: e2
+      short: findで代表
+      state:
+        e1: cur
+        e3: cur
+      verdict: union(0,1)とunion(2,3)で、代表は0と2になる
+    - focus:
+        - e2
+      parent:
+        e2: e0
+        e5: e4
+      short: unionで合体
+      state:
+        e2: cur
+        e4: root
+        e5: cur
+      verdict: 代表2を0の下に繋ぎ、{0,1,2,3}が1つのグループに
+    - focus:
+        - e3
+      parent:
+        e3: e0
+      short: 経路圧縮
+      state:
+        e3: cur
+      verdict: find(3)の途中で3を直接0に繋ぎ替え、次から速い
+    - focus:
+        - e1
+        - e3
+        - e5
+      short: 同じか判定
+      state:
+        e0: root
+        e1: cur
+        e3: cur
+        e4: root
+        e5: cur
+      verdict: ○ 1と3は代表0で同じ、5は代表4で別グループ
+  summary: 代表が同じかどうかで判定し、合体は代表同士を繋ぐだけ。分割は基本的にできない。
+tips:
+  - 経路圧縮と小さい木を大きい木へ繋ぐ工夫を両方入れると、ほぼ定数時間で使える
+  - 代表の値は合体のたびに変わるため、代表そのものに意味を持たせないよう注意するとよい
+  - グループを分割する操作はできないため、分割が要る問題では別の方法を選ぶとよい
 ---
 
 ## 概要

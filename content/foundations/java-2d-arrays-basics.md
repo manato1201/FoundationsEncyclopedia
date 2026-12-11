@@ -15,6 +15,127 @@ operationSteps:
     note: "i行j列の要素を読み書きする"
   - label: "二重ループで全体をたどる"
     note: "grid.length と grid[i].length で、範囲を決める"
+visual:
+  kind: grid
+  question: grid[2][3] は、どの行の何番目を指す?
+  legend:
+    - key: row
+      label: 行(内側の配列)
+      tone: blue
+      mark: 行
+    - key: hit
+      label: アクセス先
+      tone: amber
+      mark: →
+    - key: done
+      label: 走査済み
+      tone: green
+      mark: 済
+    - key: none
+      label: その行には無い
+      tone: gray
+      mark: ×
+  rows:
+    - 行0
+    - 行1
+    - 行2
+  cols:
+    - 列0
+    - 列1
+    - 列2
+    - 列3
+  rowLabel: grid[i]
+  colLabel: grid[i][j]
+  initial:
+    - - '0'
+      - '0'
+      - '0'
+      - '0'
+    - - '0'
+      - '0'
+      - '0'
+      - '0'
+    - - '0'
+      - '0'
+      - '0'
+      - '0'
+  steps:
+    - short: 宣言
+      cells:
+        0,0: row
+        0,1: row
+        0,2: row
+        0,3: row
+      callout:
+        value: new int[3][4]
+        label: 3行4列、全要素0で初期化
+      verdict: 3行4列の表に見えるが、実体は配列の配列
+    - short: 外側の配列
+      cells:
+        1,0: row
+        1,1: row
+        1,2: row
+        1,3: row
+        2,0: row
+        2,1: row
+        2,2: row
+        2,3: row
+      focus:
+        - 0,0
+        - 1,0
+        - 2,0
+      verdict: 外側の配列の要素3個が、それぞれ別の行配列を指す
+    - short: ジャグ配列
+      values:
+        0,0: '1'
+        0,1: '2'
+        1,0: '1'
+        1,1: '2'
+        1,2: '3'
+        1,3: '4'
+        2,0: '1'
+      cells:
+        0,2: none
+        0,3: none
+        2,1: none
+        2,2: none
+        2,3: none
+      clear:
+        - 0,2
+        - 0,3
+        - 2,1
+        - 2,2
+        - 2,3
+      callout:
+        value: 2・4・1
+        label: 行ごとの長さ(grid[i].length)
+      verdict: 行ごとに別々に作れば長さ2・4・1のジャグ配列になる
+    - short: アクセス
+      cells:
+        1,3: hit
+      focus:
+        - 1,3
+      callout:
+        value: jagged[1][3] = 4
+        label: 行1の列3
+      verdict: ○ jagged[1][3]は行1の4番目で値は4
+    - short: 二重ループ
+      cells:
+        0,0: done
+        0,1: done
+        1,0: done
+        1,1: done
+        1,2: done
+        1,3: done
+        2,0: done
+      focus:
+        - 2,0
+      verdict: ○ 内側はgrid[row].lengthまで回すので、行の長さが違っても範囲外にならない
+  summary: Javaの二次元配列は配列の配列。行ごとに長さが違いうるので、列数はgrid[i].lengthで確かめる。
+tips:
+  - 列数を決め打ちせず、内側ループの上限は毎回grid[row].lengthで書くとジャグ配列でも壊れない
+  - 行を丸ごと差し替えられる性質を使うときは、他の行と長さが変わる前提で参照側も確かめる
+  - 大きな表を頻繁に走査するなら、行が別配列でキャッシュに乗りにくい点を見て一次元化も検討する
 ---
 
 ## 概要

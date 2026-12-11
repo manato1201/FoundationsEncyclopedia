@@ -12,6 +12,89 @@ operationSteps:
     note: 実データは即座には消えず「再利用可能」とマークされるだけのことが多い
   - label: 新しいデータで上書きされる
     note: 削除後しばらくは、専用ツールでの復旧が可能な場合がある
+visual:
+  kind: grid
+  question: ファイルを削除したとき、データブロックはどうなる?
+  legend:
+    - key: meta
+      label: メタデータ(名前・位置など)
+      tone: blue
+      mark: 目
+    - key: data
+      label: ファイルの中身
+      tone: green
+      mark: ■
+    - key: reusable
+      label: 再利用可能(中身は残る)
+      tone: amber
+      mark: △
+    - key: overwritten
+      label: 新しいデータで上書き
+      tone: pink
+      mark: 新
+  rows:
+    - 目録
+    - ブロック
+  cols:
+    - '1'
+    - '2'
+    - '3'
+    - '4'
+    - '5'
+    - '6'
+  rowLabel: ''
+  colLabel: ディスク上の場所→
+  steps:
+    - short: 作成
+      cells:
+        0,0: meta
+        1,1: data
+        1,2: data
+        1,3: data
+      values:
+        0,0: a.txt
+        1,1: 中身
+        1,2: 中身
+        1,3: 中身
+      focus:
+        - 0,0
+      verdict: メタデータに名前・サイズと、データブロックの位置が記録される
+    - short: 読み書き
+      focus:
+        - 0,0
+        - 1,1
+        - 1,2
+        - 1,3
+      verdict: メタデータからブロックの位置を辿ってアクセスする
+    - short: 削除
+      cells:
+        1,1: reusable
+        1,2: reusable
+        1,3: reusable
+      values:
+        0,0: (消えた)
+      focus:
+        - 1,1
+        - 1,2
+        - 1,3
+      verdict: △ 目録からは消えるが、中身は残り「再利用可能」とマークされるだけ
+    - short: 上書き
+      cells:
+        0,0: meta
+        1,1: overwritten
+        1,2: overwritten
+      values:
+        0,0: b.txt
+        1,1: 新中身
+        1,2: 新中身
+      focus:
+        - 1,3
+      verdict: 新しいデータで上書きされて初めて消える。それまでは復旧できる場合がある
+  summary: 削除は主にメタデータの変更。機密データの完全消去には専用の上書き処理が要る。
+tips:
+  - 機密ファイルを消すときは、削除だけでは中身が残る前提で上書き処理を使うとよい
+  - 大文字小文字の区別はOSで違うので、ファイル名の衝突を移行前に確かめる
+  - 確実に保存したい場面では、キャッシュ任せにせずfsyncのような同期書き込みを使う
 ---
 
 ## 概要

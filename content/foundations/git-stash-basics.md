@@ -11,6 +11,81 @@ operationSteps:
   - label: 元のブランチへ戻る
   - label: stash popで退避した変更を復元する
     menuPath: "git stash pop"
+visual:
+  kind: zones
+  arrows: false
+  question: コミットしたくない作業中の変更は、どこへ逃がす?
+  legend:
+    - key: wip
+      label: 作業中の変更
+      tone: amber
+      mark: W
+    - key: clean
+      label: クリーンな状態
+      tone: green
+      mark: ✓
+    - key: done
+      label: コミット済み
+      tone: blue
+      mark: C
+  zones:
+    - id: work
+      label: 作業ツリー
+      note: いま触っている場所
+    - id: stash
+      label: 退避場所(stash)
+      note: 一時保管のリスト
+    - id: repo
+      label: リポジトリ
+      note: コミットの履歴
+  items:
+    - id: wip
+      label: 作りかけの機能
+    - id: fix
+      label: 急ぎのバグ修正
+  steps:
+    - short: 退避
+      place:
+        wip: stash
+        fix: null
+      state:
+        wip: wip
+      highlight:
+        - wip
+      zoneFocus:
+        - stash
+      verdict: git stashで作りかけを退避し、作業ツリーは直前のコミット時点に戻る
+    - short: 別作業
+      place:
+        fix: work
+      state:
+        fix: wip
+      highlight:
+        - fix
+      zoneFocus:
+        - work
+      verdict: クリーンな状態で別ブランチへ切り替え、急ぎの修正ができる
+    - short: 戻る
+      place:
+        fix: repo
+      state:
+        fix: done
+      zoneFocus:
+        - work
+      verdict: 修正をコミットして、元のブランチへ戻る
+    - short: 復元
+      place:
+        wip: work
+      highlight:
+        - wip
+      zoneFocus:
+        - work
+      verdict: ○ git stash popで作りかけが戻り、退避リストからも消える
+  summary: stashは未コミット変更の一時退避。popは戻して削除、applyは戻すだけ。
+tips:
+  - 複数回退避するときはgit stash saveにメモを付け、後でどれか分かるようにするとよい。
+  - 未追跡ファイルは既定で退避されないので、含めたいときはgit stash -uを使うとよい。
+  - popで競合したら退避内容はリストに残るので、解決してからdropするか確かめるとよい。
 ---
 
 ## 概要

@@ -14,6 +14,132 @@ operationSteps:
     note: "モデルを一周する、辺の流れを、新しく追加する"
   - label: "切り込みを確定する"
     note: "確定して、新しい辺の流れを作る。形の流れが、自然かを確認する"
+visual:
+  kind: mesh
+  question: 面を切ってループを入れると、面はいくつに分かれる?
+  view: front
+  verts:
+    a:
+      - 0
+      - 0
+      - 0
+    b:
+      - 2
+      - 0
+      - 0
+    c:
+      - 2
+      - 2
+      - 0
+    d:
+      - 0
+      - 2
+      - 0
+  faces:
+    q:
+      - a
+      - b
+      - c
+      - d
+  steps:
+    - short: ツールを選ぶ
+      select:
+        faces:
+          - q
+      callout:
+        value: 1 面
+      verdict: マルチカットを選び、大きな四角い面1つを対象にする
+    - short: 点を置く
+      add:
+        verts:
+          m1:
+            - 1
+            - 0
+            - 0
+          m2:
+            - 1
+            - 2
+            - 0
+      select:
+        verts:
+          - m1
+          - m2
+      verdict: 下辺と上辺の真ん中に、切り込みの始点と終点を置く
+    - short: 面を切る
+      add:
+        faces:
+          ql:
+            - a
+            - m1
+            - m2
+            - d
+          qr:
+            - m1
+            - b
+            - c
+            - m2
+      remove:
+        faces:
+          - q
+      callout:
+        value: +1 面
+      verdict: 面を縦に切ると、2つの面に分かれる
+    - short: ループ挿入
+      add:
+        verts:
+          n1:
+            - 0
+            - 1
+            - 0
+          n2:
+            - 1
+            - 1
+            - 0
+          n3:
+            - 2
+            - 1
+            - 0
+        faces:
+          q1:
+            - a
+            - m1
+            - n2
+            - n1
+          q2:
+            - m1
+            - b
+            - n3
+            - n2
+          q3:
+            - n1
+            - n2
+            - m2
+            - d
+          q4:
+            - n2
+            - n3
+            - c
+            - m2
+      remove:
+        faces:
+          - ql
+          - qr
+      callout:
+        value: +2 面
+      verdict: 横のループを入れると、合計4面の格子になる
+    - short: 確定する
+      select:
+        faces:
+          - q1
+          - q2
+          - q3
+          - q4
+      verdict: ○ 切り込みを確定し、辺の流れが自然か確認する
+  summary: 辺の分割・面の切り分け・ループ挿入を1つのツールで行い、流れを整える。
+tips:
+  - 切りすぎると不要な辺が増えて後の編集が大変になるので、必要な箇所に絞る
+  - 三角形や5角形ができやすいので、切ったあと面の形を確かめる
+  - ループを入れる前に、形の流れに沿っているか一周分を見て確認する
 ---
 
 ## 概要

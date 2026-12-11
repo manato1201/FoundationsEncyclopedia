@@ -23,6 +23,105 @@ quiz:
       - "管理者の承認待ちになる"
     answer: 1
     explanation: "多くのクラウドの権限管理は、既定で拒否(暗黙の拒否)。許可を書いた操作だけが、通る。"
+visual:
+  colLabel: 対象(リソース)
+  cols:
+    - uploads/ の中
+    - バケット全体
+    - 他のバケット
+  initial:
+    - - ''
+      - ''
+      - ''
+    - - ''
+      - ''
+      - ''
+    - - ''
+      - ''
+      - ''
+  kind: grid
+  legend:
+    - key: allow
+      label: 許可(Allow)
+      mark: ○
+      tone: green
+    - key: deny
+      label: 明示的な拒否(Deny)
+      mark: ×
+      tone: pink
+    - key: implicit
+      label: 書いていない=拒否
+      mark: ・
+      tone: gray
+  question: アプリのロールは、どの操作ができるようになる?
+  rowLabel: 操作(アクション)
+  rows:
+    - 読む GetObject
+    - 書く PutObject
+    - 消す DeleteObject
+  steps:
+    - cells:
+        0,0: implicit
+        0,1: implicit
+        0,2: implicit
+        1,0: implicit
+        1,1: implicit
+        1,2: implicit
+        2,0: implicit
+        2,1: implicit
+        2,2: implicit
+      short: 主体
+      values:
+        0,0: 拒否
+        0,1: 拒否
+        0,2: 拒否
+        1,0: 拒否
+        1,1: 拒否
+        1,2: 拒否
+        2,0: 拒否
+        2,1: 拒否
+        2,2: 拒否
+      verdict: アプリ用のロールを作った直後は、何も許可されていないので全て拒否
+    - focus:
+        - 0,0
+        - 1,0
+      short: 洗い出し
+      verdict: 仕事に要るのは uploads/ の読み書きだけ、と具体的に書き出す
+    - cells:
+        0,0: allow
+        1,0: allow
+        2,1: deny
+      focus:
+        - 0,0
+        - 1,0
+        - 2,1
+      short: ポリシー
+      values:
+        0,0: 許可
+        1,0: 許可
+        2,1: 拒否
+      verdict: uploads/* への Get と Put だけ許可し、削除は明示的に拒否と書く
+    - callout:
+        label: 許可された範囲
+        value: 2マス
+      focus:
+        - 0,0
+        - 1,0
+      short: ひも付け
+      verdict: ○ ポリシーをロールに付けると、この2マスだけが有効になる
+    - cells:
+        1,0: implicit
+      focus:
+        - 1,0
+      short: 見直し
+      values:
+        1,0: 拒否
+      verdict: ログで使われていない Put を外す。許可は使う分だけに保つ
+  summary: 既定は全て拒否で、ポリシーに書いたマスだけが開く。ワイルドカードで広げず、対象を具体的に指定し、使わない許可は外す。
+tips:
+  - 動かないときは全権限を付けず、拒否された操作名をログで確かめて1つずつ足すとよい
+  - アプリには長期のアクセスキーでなく、ロールの一時的な認証情報を使う形にすると漏れたときの被害が小さい
+  - 許可を足すときは対象をバケット全体でなく接頭辞まで絞れるか確かめる
 ---
 
 ## 概要

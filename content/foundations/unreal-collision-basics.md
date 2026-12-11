@@ -15,6 +15,68 @@ operationSteps:
     note: "OverlapやHitのイベントで、処理を行う"
   - label: "デバッグ表示で確認する"
     note: "コリジョンを表示して、設定を確かめる"
+visual:
+  colLabel: 相手のチャンネル
+  cols:
+    - WorldStatic(壁)
+    - Trigger
+    - Debris(破片)
+  initial:
+    - - '?'
+      - '?'
+      - '?'
+  kind: grid
+  legend:
+    - key: block
+      label: Block(押し返す)
+      mark: 壁
+      tone: pink
+    - key: overlap
+      label: Overlap(検知だけ)
+      mark: 重
+      tone: amber
+    - key: ignore
+      label: Ignore(無視)
+      mark: 無
+      tone: gray
+  question: Pawnは、壁・トリガー・破片にそれぞれどう反応する?
+  rowLabel: オブジェクトタイプ
+  rows:
+    - Pawn(自分)
+  steps:
+    - focus:
+        - 0,0
+      short: 形を設定
+      verdict: メッシュに当たり判定の形を持たせる。見た目と大きくずらさない
+    - short: タイプを決める
+      values:
+        0,0: Pawn × 壁
+      verdict: 自分はPawnというオブジェクトタイプだと決める
+    - cells:
+        0,0: block
+        0,1: overlap
+        0,2: ignore
+      short: 反応を設定
+      values:
+        0,0: Block
+        0,1: Overlap
+        0,2: Ignore
+      verdict: 壁はBlock、TriggerはOverlap、破片はIgnoreと相手ごとに決める
+    - focus:
+        - 0,1
+      short: イベントを使う
+      verdict: OverlapではBeginとEndのイベントが発火し、処理を書ける
+    - focus:
+        - 0,0
+        - 0,1
+        - 0,2
+      short: 表示で確認
+      verdict: ○ デバッグ表示で形と反応を確かめると、すり抜けの原因が見える
+  summary: 自分は何者か(タイプ)と、相手ごとにどう反応するか(応答)の組み合わせで決まる。
+tips:
+  - 弾は敵に当たるが味方には当たらない、のような制御はカスタムチャンネルを早めに設計するとよい
+  - 見た目と当たらないときは、コリジョンの形とメッシュの形のずれを表示して確かめる
+  - OverlapのEndが来ない場合に備え、破棄時の状態の戻し方も用意しておくとよい
 ---
 
 ## 概要

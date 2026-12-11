@@ -23,6 +23,149 @@ quiz:
       - "キャストするだけでよい"
     answer: 0
     explanation: "Option<i32> と i32 は別の型。None の可能性を扱ったうえで、中身を取り出す必要がある。"
+visual:
+  kind: compare
+  question: Shape::Circle(2.0) と None は、それぞれ何を持っている?
+  columns:
+    - id: circle
+      label: Circle(f64)
+      tag: SHAPE
+      tone: blue
+      units:
+        count: 2
+        cols: 2
+        label: 持つ値
+    - id: rect
+      label: Rect(f64, f64)
+      tag: SHAPE
+      tone: cyan
+      units:
+        count: 2
+        cols: 2
+        label: 持つ値
+    - id: some
+      label: Some(3)
+      tag: OPTION
+      tone: green
+      units:
+        count: 2
+        cols: 2
+        label: 持つ値
+    - id: none
+      label: None
+      tag: OPTION
+      tone: gray
+      units:
+        count: 2
+        cols: 2
+        label: 持つ値
+  steps:
+    - short: 場合を定義
+      cells:
+        circle:
+          lit: 1
+          order: row
+          text: 半径を1つ持つ場合
+        rect:
+          lit: 2
+          order: row
+          text: 幅と高さを持つ場合
+        some:
+          lit: 1
+          order: row
+          text: 値がある場合
+        none:
+          lit: 0
+          order: row
+          text: 値がない場合
+      verdict: enumは場合ごとに持つ値が違う。Optionも標準のenum
+    - short: 値を作る
+      cells:
+        circle:
+          lit: 1
+          order: all
+          text: Shape::Circle(2.0)
+        rect:
+          lit: 2
+          order: all
+          text: Shape::Rect(2.0, 3.0)
+        some:
+          lit: 1
+          order: all
+          text: Some(3)
+        none:
+          lit: 0
+          order: all
+          text: None
+      verdict: 場合の名前で作る。いま持っているのは、どれか1つの場合だけ
+    - short: matchで処理
+      cells:
+        circle:
+          lit: 1
+          order: all
+          mark: good
+          text: r=2.0 → 面積12.566
+        rect:
+          lit: 2
+          order: all
+          mark: good
+          text: w=2.0,h=3.0 → 面積6
+        some:
+          lit: 1
+          order: all
+          text: 中身3を取り出せる
+        none:
+          lit: 0
+          order: all
+          text: 取り出す中身がない
+      verdict: ○ matchで中身を変数に束縛して計算する。場合を書き漏らすとコンパイルエラー
+    - short: Optionで表す
+      cells:
+        circle:
+          lit: 1
+          order: row
+          text: 形は必ずある
+        rect:
+          lit: 2
+          order: row
+          text: 形は必ずある
+        some:
+          lit: 1
+          order: all
+          mark: good
+          text: first_even(&[1,3,4])
+        none:
+          lit: 0
+          order: all
+          mark: fair
+          text: first_even(&[1,3])
+      verdict: nullはない。「ないかもしれない」は Option<i32> と型に現れる
+    - short: 両方を扱う
+      cells:
+        circle:
+          lit: 1
+          order: row
+          text: 面積の式は場合ごと
+        rect:
+          lit: 2
+          order: row
+          text: 面積の式は場合ごと
+        some:
+          lit: 1
+          order: all
+          mark: good
+          text: Some(4) → 4
+        none:
+          lit: 0
+          order: all
+          mark: good
+          text: unwrap_or(0) → 0
+      verdict: ○ SomeとNoneの両方を扱って初めて中身が使える。unwrap() はNoneでpanicする
+  summary: enumは場合ごとに値を持てる。Optionは Some/None の2場合で、nullの代わり。matchで全場合を扱うことが強制される。
+tips:
+  - Optionを受けたら、まずNoneのときに何をするかを決めてから中身を使うとよい。
+  - unwrap() は試作だけにし、本番では unwrap_or や if let に置き換えるとよい。
+  - 失敗の理由も伝えたいときは、OptionではなくResultを選ぶとよい。
 ---
 
 ## 概要

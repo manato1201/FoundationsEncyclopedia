@@ -14,6 +14,54 @@ operationSteps:
     note: "選択やノードの属性を、コマンドで読み書きする"
   - label: "スクリプトを保存して再利用する"
     note: "ファイルに保存して、あとから呼び出す"
+visual:
+  kind: trace
+  question: 選択した2つを複製するループは、どう回る?
+  language: mel
+  code: |-
+    string $selected[] = `ls -selection`;
+    for ($obj in $selected) {
+        duplicate -name ($obj + "_copy") $obj;
+    }
+  vars:
+    - id: sel
+      label: $selected
+    - id: obj
+      label: $obj
+  panes:
+    - vars
+    - output
+  steps:
+    - short: エディタを開く
+      line: 1
+      verdict: スクリプトエディタのMELタブでコマンドを入力できる
+    - short: コマンド入力
+      line: 1
+      set:
+        sel: '{pCube1, pSphere1}'
+      verdict: 後方引用符で囲むと、コマンドの結果を値として受け取れる
+    - short: ループ1回目
+      line: 3
+      set:
+        obj: pCube1
+      output: pCube1_copy
+      verdict: 1つ目の複製pCube1_copyができる
+    - short: ループ2回目
+      line: 3
+      set:
+        obj: pSphere1
+      output: pSphere1_copy
+      verdict: 2つ目も同じ処理で複製され、繰り返しが自動化される
+    - short: 保存して再利用
+      line: 4
+      set:
+        obj: null
+      verdict: ○ ファイルに保存すれば、次回も呼び出して使える
+  summary: MELはメニュー操作の裏側のコマンド。履歴を見れば操作を逆引きして自動化できる。
+tips:
+  - メニュー操作をすると対応するMELがログに出るので、スクリプト化の出発点に使う
+  - 込み入ったロジックはMELだと読みにくくなるので、Pythonへの移行を検討する
+  - 戻り値を受け取る後方引用符の構文を、変数への代入で確かめて覚える
 ---
 
 ## 概要

@@ -15,6 +15,102 @@ operationSteps:
     note: "動作が終わった時点で、覚えていた入力を実行する"
   - label: "期限が切れたら捨てる"
     note: "古い入力は、破棄して、意図しない動きを避ける"
+visual:
+  kind: timeline
+  question: 着地の直前に押したジャンプは、なぜ効くことがある?
+  legend:
+    - key: press
+      label: 入力
+      tone: blue
+      mark: 押
+    - key: buf
+      label: バッファ保持中
+      tone: amber
+      mark: 覚
+    - key: exec
+      label: 実行
+      tone: green
+      mark: ○
+  duration: 0.4
+  tick: 0.1
+  unit: 秒
+  tracks:
+    - id: press
+      label: 入力
+      range:
+        - 0
+        - 1
+    - id: state
+      label: 状態(0=空中 1=着地)
+      range:
+        - 0
+        - 1
+    - id: buf
+      label: バッファ
+      range:
+        - 0
+        - 1
+    - id: exec
+      label: 実行
+      range:
+        - 0
+        - 1
+  steps:
+    - short: 入力
+      playhead: 0.05
+      keys:
+        press:
+          - t: 0.05
+            v: 1
+            label: ジャンプ押下
+      verdict: 着地の少し前、まだ空中でジャンプを押した
+    - short: 実行できない
+      playhead: 0.05
+      keys:
+        state:
+          - t: 0
+            v: 0
+            label: 空中
+      verdict: × 空中ではジャンプを実行できない。ここで捨てると入力が消える
+    - short: 覚える
+      playhead: 0.1
+      keys:
+        buf:
+          - t: 0.05
+            v: 1
+            label: 0.1秒保持
+      verdict: 入力を0.1秒だけバッファに覚えておく
+    - short: 取り出す
+      playhead: 0.12
+      keys:
+        state:
+          - t: 0
+            v: 0
+            label: 空中
+          - t: 0.12
+            v: 1
+            label: 着地
+        exec:
+          - t: 0.12
+            v: 1
+            label: ジャンプ実行
+      verdict: ○ 着地した瞬間に、覚えていた入力を取り出して実行する
+    - short: 期限切れ
+      playhead: 0.3
+      keys:
+        buf:
+          - t: 0.2
+            v: 1
+            label: 別の入力
+          - t: 0.3
+            v: 0
+            label: 期限切れで破棄
+      verdict: △ 期限を過ぎた古い入力は捨てる。残すと意図しない動きになる
+  summary: 受け付けられない間の入力を短く覚え、可能になった瞬間に実行する。保持時間はプレイフィールで調整する。
+tips:
+  - 保持時間を長くしすぎると過去の入力が意図せず反映されるので、実際のプレイフィールで調整するとよい
+  - どの状態でどの入力を覚えるかをステートマシンと合わせて整理すると、意図しない遷移を防げる
+  - 通信遅延が重なる対戦ゲームでは、ローカルより慎重に保持時間を決めるとよい
 ---
 
 ## 概要

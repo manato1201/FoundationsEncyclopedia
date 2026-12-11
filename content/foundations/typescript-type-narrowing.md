@@ -15,6 +15,56 @@ operationSteps:
     note: "x is T の形で、独自の判定を書ける"
   - label: "安全にプロパティを使う"
     note: "絞り込んだあとは、その型のメンバーを使える"
+visual:
+  kind: trace
+  question: string|numberのidは、分岐の中でどう扱える?
+  language: typescript
+  code: |-
+    function formatId(id: string | number): string {
+      if (typeof id === "string") {
+        return id.toUpperCase();
+      }
+      return id.toFixed(0);
+    }
+    function isFrontmatter(v: unknown): v is { name: string } {
+      return typeof v === "object" && v !== null && "name" in v;
+    }
+  vars:
+    - id: id
+      label: idの型
+    - id: data
+      label: dataの型
+  panes:
+    - vars
+  steps:
+    - short: 受け取る
+      line: 1
+      set:
+        id: string | number
+      verdict: idは文字列か数値のどちらかで、まだ決まっていない
+    - short: 型を調べる
+      line: 2
+      verdict: typeofで、実行時に実際の型を確認する
+    - short: 絞られる
+      line: 3
+      set:
+        id: string (この分岐内)
+      verdict: ○ 分岐の中ではidはstringとして扱え、toUpperCaseが使える
+    - short: 型ガード
+      line: 7
+      set:
+        data: unknown
+      verdict: v is Tの形で、独自の判定関数を作れる
+    - short: 安全に使う
+      line: 8
+      set:
+        data: '{ name: string } (絞り込み後)'
+      verdict: ○ ガードを通った後はnameへ安全にアクセスできる
+  summary: 条件分岐が型を絞り込み、分岐内では具体的な型のメンバーを使える。
+tips:
+  - 外部から来たunknownなデータは、型ガードを通してからプロパティに触る形にするとよい
+  - 分割代入で取り出した値の絞り込みが効かないときは、取り出した変数自体を改めて判定するとよい
+  - asで型を偽ると絞り込みの前提が崩れるため、キャストの箇所では実行時の値も確かめる
 ---
 
 ## 概要

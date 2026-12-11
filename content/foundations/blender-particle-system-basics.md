@@ -16,6 +16,69 @@ operationSteps:
     note: "粒を、点・オブジェクト・コレクションなどのどれで見せるかを決める"
   - label: "再生して確認する"
     note: "タイムラインを再生して、動きを確かめる"
+visual:
+  kind: timeline
+  question: 粒の数は、時間とともにどう増えて減る?
+  duration: 60
+  tick: 10
+  unit: フレーム
+  tracks:
+    - id: count
+      label: 生きている粒の数
+      curve: true
+      range:
+        - 0
+        - 1000
+      tone: cyan
+  steps:
+    - short: システム追加
+      playhead: 1
+      verdict: 対象のオブジェクトにパーティクルシステムを追加する。粒は表面から発生する
+    - short: 種類を選ぶ
+      playhead: 1
+      verdict: 雪や火花ならエミッター、髪や草ならヘアを選ぶ。ここではエミッターで進める
+    - short: 数と寿命
+      keys:
+        count:
+          - t: 1
+            v: 0
+            label: 0個
+          - t: 20
+            v: 800
+            label: 800個
+          - t: 40
+            v: 1000
+            label: 1000個
+      playhead: 20
+      verdict: 総数1000個・寿命を決めると、粒は出る時間のあいだ増えていく
+    - short: 初速と重力
+      playhead: 30
+      verdict: 初速の向きと重力で、粒の落ち方が決まる。風や衝突も影響する
+    - short: 表示を決める
+      playhead: 40
+      verdict: 粒を点・オブジェクト・コレクションのどれで見せるかを決める。数が多いほど負荷は急に増える
+    - short: 再生して確認
+      keys:
+        count:
+          - t: 1
+            v: 0
+            label: 0個
+          - t: 20
+            v: 800
+            label: 800個
+          - t: 40
+            v: 1000
+            label: 1000個
+          - t: 60
+            v: 200
+            label: 200個
+      playhead: 60
+      verdict: ○ 放出が終わると寿命切れで粒は減っていく。再生して動きを確かめる
+  summary: 数・寿命・初速・重力・表示を決めると、大量の粒がルールで自動生成される。
+tips:
+  - 作業中は表示密度を下げ、最終レンダリングのときだけ数を上げる
+  - キャッシュしていないとフレーム移動のたびに再計算が走るので、固まったら焼いておく
+  - ゲーム用途の髪はヘアカードなどへ作り直す前提で、結果の変換方法を先に決める
 ---
 
 ## 概要

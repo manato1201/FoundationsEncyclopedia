@@ -14,6 +14,76 @@ operationSteps:
     note: "Play Montageで、好きなタイミングで、再生する"
   - label: "通知で処理と同期する"
     note: "アニメーションの途中で、通知(Notify)を呼んで、ダメージ判定などを行う"
+visual:
+  duration: 1.2
+  events:
+    - hidden: true
+      id: hit
+      label: 'Notify: ダメージ判定'
+      t: 0.6
+      track: notify
+  kind: timeline
+  question: 攻撃Montageの途中で、ダメージ判定はいつ出る?
+  spans:
+    - from: 0
+      id: windup
+      label: 振りかぶり
+      to: 0.4
+      tone: cyan
+      track: montage
+    - from: 0.4
+      hidden: true
+      id: swing
+      label: 振り下ろし
+      to: 0.8
+      tone: amber
+      track: montage
+    - from: 0.8
+      hidden: true
+      id: recover
+      label: 戻り
+      to: 1.2
+      tone: gray
+      track: montage
+  steps:
+    - playhead: 0
+      short: 動きを用意
+      verdict: 攻撃アニメーションは1.2秒の素材で、そのままでは再生の制御がしにくい
+    - focus:
+        - montage
+      playhead: 0.1
+      short: Montage化
+      verdict: Montageという入れ物に入れると、好きなタイミングで再生できる
+    - playhead: 0.4
+      reveal:
+        - swing
+        - recover
+      short: セクション分け
+      verdict: 振りかぶり・振り下ろし・戻りの3区間に分け、区間ごとに制御できる
+    - playhead: 0.6
+      short: 再生
+      verdict: 入力の瞬間にPlay Montageを呼ぶと、0秒から再生が始まる
+    - focus:
+        - hit
+      playhead: 0.6
+      reveal:
+        - hit
+      short: Notify同期
+      verdict: ○ 0.6秒のNotifyで判定を出すと、剣が当たる見た目と処理が合う
+  summary: Montage=再生制御できる入れ物、セクション=区間、Notify=途中で処理を呼ぶ印。
+  tick: 0.2
+  tracks:
+    - id: montage
+      label: AttackMontage
+      tone: blue
+    - id: notify
+      label: Notify
+      tone: pink
+  unit: 秒
+tips:
+  - Montageが再生されないときは、Animation Blueprint側のスロット設定をまず確かめる
+  - 同じスロットで重ねて再生すると動きが乱れるので、用途ごとにスロットを分けるとよい
+  - 判定のタイミングはNotifyの位置で調整し、見た目と合っているか再生して確かめる
 ---
 
 ## 概要

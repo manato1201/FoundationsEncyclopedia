@@ -15,6 +15,70 @@ operationSteps:
     note: "同じ名前で、引数が異なるメソッドを作れる"
   - label: "staticかインスタンスかを選ぶ"
     note: "オブジェクトなしで呼ぶなら static"
+visual:
+  kind: trace
+  language: java
+  question: メソッドの中でリストに足した100は、呼び出し元にも残る?
+  code: |-
+    int add(int a, int b) { return a + b; }
+    void addScore(List<Integer> scores) {
+        scores.add(100);
+    }
+    void reassign(List<Integer> scores) {
+        scores = new ArrayList<>();
+    }
+    void takeDamage(int amount) { takeDamage(amount, false); }
+    void takeDamage(int amount, boolean isCritical) { }
+    static int twice(int n) { return n * 2; }
+  vars:
+    - id: result
+      label: add(2, 3)
+    - id: list
+      label: 呼び出し元のlist
+    - id: call
+      label: 呼び方
+  panes:
+    - vars
+    - stack
+    - output
+  steps:
+    - short: 定義
+      line: 1
+      stack:
+        - fn: main
+      verdict: 修飾子・戻り値の型・名前・引数でメソッドを定義する
+    - short: return
+      line: 1
+      set:
+        result: '5'
+      verdict: add(2, 3)は本体で計算して5を返す
+    - short: 値渡し
+      line: 3
+      set:
+        list: '[90, 100]'
+      stack:
+        - fn: addScore
+          note: 参照のコピーを受け取る
+        - fn: main
+      verdict: ○ 参照のコピーが渡るので、同じリストへのadd(100)は呼び出し元にも残る
+    - short: オーバーロード
+      line: 8
+      set:
+        list: '[90, 100]（再代入では変わらない）'
+        call: takeDamage(10) → (10, false)
+      stack:
+        - fn: main
+      verdict: △ 変数への再代入は元に届かない。デフォルト引数の代わりは引数の数違いのオーバーロード
+    - short: static
+      line: 10
+      set:
+        call: twice(4) = 8（オブジェクト不要）
+      verdict: ○ staticならクラス名から直接呼べる。戻り値の型だけ違うオーバーロードは不可
+  summary: 引数は常に値渡し。参照型は参照のコピーが渡るため中身の変更は共有され、再代入は届かない。
+tips:
+  - 引数のリストを書き換えるメソッドは、呼び出し元にも効く前提で名前やコメントに明示するとよい
+  - 引数の組み合わせが増えたら、オーバーロードを増やす前に設定用オブジェクトへまとめるか検討する
+  - オーバーライドのつもりのメソッドには@Overrideを付け、名前のタイプミスをコンパイラに検出させる
 ---
 
 ## 概要

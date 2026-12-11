@@ -15,6 +15,102 @@ operationSteps:
     note: "圧縮・LOD・テクスチャの大きさなどを、設定する"
   - label: "ビルドに含めて確認する"
     note: "ゲームの中で表示し、見た目と負荷を確認する"
+visual:
+  kind: zones
+  question: Blenderで作ったモデルは、ゲームの中で表示されるまでに何が変わる?
+  legend:
+    - key: raw
+      label: 元データ(DCC)
+      tone: gray
+      mark: 元
+    - key: mid
+      label: 中間形式 FBX/glTF
+      tone: blue
+      mark: 中
+    - key: imp
+      label: 取り込み済み
+      tone: cyan
+      mark: 取
+    - key: opt
+      label: 最適化済み
+      tone: green
+      mark: ○
+    - key: bad
+      label: 設定ミス
+      tone: amber
+      mark: ×
+  zones:
+    - id: dcc
+      label: DCCツール
+      note: Maya/Blender
+    - id: exp
+      label: 書き出し
+      note: FBX・glTF・PNG
+    - id: eng
+      label: エンジン
+      note: インポート+最適化
+    - id: build
+      label: ビルド
+      note: 実機で確認
+  items:
+    - id: model
+      label: モデル
+    - id: tex
+      label: テクスチャ
+  steps:
+    - short: 素材を作る
+      place:
+        model: dcc
+        tex: dcc
+      state:
+        model: raw
+        tex: raw
+      zoneFocus:
+        - dcc
+      verdict: モデルとテクスチャをDCCツールで作る。まだエンジンでは読めない
+    - short: 書き出す
+      place:
+        model: exp
+        tex: exp
+      state:
+        model: mid
+        tex: mid
+      highlight:
+        - model
+      zoneFocus:
+        - exp
+      verdict: FBXやglTF、PNGなどの中間形式へ変換する。座標系と単位の変換はここで決まる
+    - short: 取り込む
+      place:
+        model: eng
+        tex: eng
+      state:
+        model: imp
+        tex: imp
+      zoneFocus:
+        - eng
+      verdict: エンジンへインポートする。横倒しや極端な大きさは変換設定ミスのサイン
+    - short: 最適化する
+      state:
+        model: opt
+        tex: opt
+      highlight:
+        - tex
+      zoneFocus:
+        - eng
+      verdict: ○ 圧縮・LOD・テクスチャの大きさを用途ごとに設定する。一律適用は画質か容量を損なう
+    - short: ビルドで確認
+      place:
+        model: build
+        tex: build
+      zoneFocus:
+        - build
+      verdict: ○ ゲームの中で表示し、見た目と負荷の両方を確かめる
+  summary: 元データ→中間形式→インポート→最適化→ビルド確認。素材が増える前に自動再インポートの仕組みを用意する。
+tips:
+  - 書き出し前に座標系(Y-up/Z-up)と単位をチームで決め、変換設定をスクリプトに固定するとよい
+  - UIアイコンと背景テクスチャでは圧縮設定を分け、素材の用途ごとにプリセットを用意するとよい
+  - 素材数が増える前に、変更を検知して自動で再インポートする仕組みを整えると更新作業が崩れない
 ---
 
 ## 概要

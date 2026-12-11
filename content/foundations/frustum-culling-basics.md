@@ -15,6 +15,251 @@ operationSteps:
     note: "見えないオブジェクトは、描画の処理に回さない"
   - label: "描画の負荷が減る"
     note: "見えるものだけを描くので、負荷が下がる"
+visual:
+  kind: grid
+  question: カメラの後ろや横にある物まで、描画の計算に回す必要はある?
+  legend:
+    - key: view
+      label: 視錐台の内側
+      tone: cyan
+      mark: 視
+    - key: draw
+      label: 描画する
+      tone: green
+      mark: ○
+    - key: skip
+      label: 描画から除く
+      tone: gray
+      mark: ×
+    - key: cam
+      label: カメラ
+      tone: violet
+      mark: C
+  rows:
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+  cols:
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+  rowLabel: 上から見た図
+  colLabel: カメラは左、右が前方
+  steps:
+    - short: 視錐台
+      cells:
+        3,4: view
+        4,3: view
+        3,1: view
+        3,7: view
+        5,4: view
+        4,6: view
+        5,7: view
+        2,2: view
+        1,6: view
+        0,8: view
+        2,5: view
+        2,8: view
+        6,8: view
+        4,2: view
+        4,5: view
+        3,3: view
+        5,6: view
+        4,8: view
+        3,6: view
+        0,7: view
+        2,4: view
+        2,7: view
+        1,5: view
+        1,8: view
+        6,7: view
+        3,2: view
+        4,7: view
+        3,5: view
+        4,4: view
+        3,8: view
+        5,5: view
+        5,8: view
+        1,4: view
+        0,6: view
+        2,3: view
+        1,7: view
+        2,6: view
+        6,6: view
+      values:
+        3,0: C
+      verdict: カメラの向き・視野角・描画距離で決まる、見える範囲の立体を上から見た図
+    - short: 範囲を調べる
+      cells:
+        3,4: view
+        4,3: view
+        3,1: draw
+        3,7: view
+        5,4: view
+        4,6: view
+        5,7: view
+        2,2: view
+        1,6: view
+        0,8: draw
+        2,5: view
+        2,8: view
+        6,8: view
+        4,2: view
+        4,5: view
+        3,3: view
+        5,6: view
+        4,8: view
+        3,6: draw
+        0,7: view
+        2,4: view
+        2,7: view
+        1,5: view
+        1,8: view
+        6,7: view
+        3,2: view
+        4,7: view
+        3,5: view
+        4,4: view
+        3,8: view
+        5,5: draw
+        5,8: view
+        1,4: draw
+        0,6: view
+        2,3: view
+        1,7: view
+        2,6: view
+        6,6: view
+        6,2: draw
+      values:
+        3,0: C
+        1,4: 木
+        3,6: 敵
+        5,5: 岩
+        0,8: 塔
+        6,2: 家
+        3,1: 味方
+      verdict: 各オブジェクトを囲む簡単な形で、範囲を大づかみに調べる
+    - short: 交差判定
+      cells:
+        3,4: view
+        4,3: view
+        3,1: draw
+        3,7: view
+        5,4: view
+        4,6: view
+        5,7: view
+        2,2: view
+        1,6: view
+        0,8: draw
+        2,5: view
+        2,8: view
+        6,8: view
+        4,2: view
+        4,5: view
+        3,3: view
+        5,6: view
+        4,8: view
+        3,6: draw
+        0,7: view
+        2,4: view
+        2,7: view
+        1,5: view
+        1,8: view
+        6,7: view
+        3,2: view
+        4,7: view
+        3,5: view
+        4,4: view
+        3,8: view
+        5,5: draw
+        5,8: view
+        1,4: draw
+        0,6: view
+        2,3: view
+        1,7: view
+        2,6: view
+        6,6: view
+        6,2: skip
+      values:
+        3,0: C
+        1,4: 木
+        3,6: 敵
+        5,5: 岩
+        0,8: 塔
+        6,2: 家
+        3,1: 味方
+      focus:
+        - 0,8
+        - 6,2
+      verdict: 塔と家は視錐台の外。内側の木・敵・岩・味方だけが残る
+    - short: 外を除く
+      cells:
+        3,4: view
+        4,3: view
+        3,1: draw
+        3,7: view
+        5,4: view
+        4,6: view
+        5,7: view
+        2,2: view
+        1,6: view
+        0,8: draw
+        2,5: view
+        2,8: view
+        6,8: view
+        4,2: view
+        4,5: view
+        3,3: view
+        5,6: view
+        4,8: view
+        3,6: draw
+        0,7: view
+        2,4: view
+        2,7: view
+        1,5: view
+        1,8: view
+        6,7: view
+        3,2: view
+        4,7: view
+        3,5: view
+        4,4: view
+        3,8: view
+        5,5: draw
+        5,8: view
+        1,4: draw
+        0,6: view
+        2,3: view
+        1,7: view
+        2,6: view
+        6,6: view
+      values:
+        3,0: C
+        1,4: 木
+        3,6: 敵
+        5,5: 岩
+        0,8: 塔
+        3,1: 味方
+      verdict: ○ 見えない物は描画処理に回さない。6個中4個だけを描く
+    - short: 負荷が減る
+      callout:
+        value: 4 / 6個
+        label: 描画する物
+      verdict: ○ 物が多いシーンほど、除いた分だけ描画の負荷が下がる
+  summary: 視錐台の外は描画しない。ただし壁の裏に隠れた物までは除けないので、それはオクルージョンカリングの担当。
+tips:
+  - 物が一瞬消える場合は、囲む形が実物より小さくないか、範囲を画面に描いて確かめるとよい
+  - 壁の裏の物まで除きたい場合はフラスタムカリングでは足りず、オクルージョンカリングを別に用意する
+  - 小さな物が大量にある場合は判定自体が重くなるので、空間分割でまとめて判定するとよい
 ---
 
 ## 概要

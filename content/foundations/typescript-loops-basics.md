@@ -15,6 +15,69 @@ operationSteps:
     note: "インデックスが文字列で取れて、意図と違う場合がある"
   - label: "forEachやmapも使う"
     note: "配列のメソッドで、繰り返しや変換を書く"
+visual:
+  kind: trace
+  question: for...ofとfor...inでは、取り出されるものはどう違う?
+  language: typescript
+  code: |-
+    const scores = [90, 80, 70];
+    for (const score of scores) {
+      console.log(score);
+    }
+    const player = { name: "Alice", hp: 100 };
+    for (const key in player) {
+      console.log(key);
+    }
+    for (const k in scores) { /* kは文字列 */ }
+    const doubled = scores.map((s) => s * 2);
+  vars:
+    - id: score
+      label: score
+    - id: key
+      label: key
+    - id: k
+      label: k
+    - id: d
+      label: doubled
+  panes:
+    - vars
+    - output
+  steps:
+    - short: 種類を選ぶ
+      line: 1
+      verdict: 値が欲しいかキーが欲しいかで、ofとinを使い分ける
+    - short: for...of
+      line: 3
+      set:
+        score: 90 → 80 → 70
+      output: |-
+        90
+        80
+        70
+      verdict: ○ for...ofは要素の値を順に取り出す
+    - short: for...in
+      line: 7
+      set:
+        key: '"name" → "hp"'
+      output: |-
+        name
+        hp
+      verdict: ○ for...inはオブジェクトのキーを取り出す
+    - short: 配列にinは避ける
+      line: 9
+      set:
+        k: '"0" (文字列)'
+      verdict: × 配列にfor...inを使うと添字が文字列で返り、意図とずれる
+    - short: mapも使う
+      line: 10
+      set:
+        d: '[180, 160, 140]'
+      verdict: ○ 変換が目的ならmapで新しい配列を作る形も選べる
+  summary: ofは値、inはキー。配列の値を回すならfor...ofが基本。
+tips:
+  - 配列を回して値が文字列の添字になっていたら、for...inではなくfor...ofに直すとよい
+  - プレーンなオブジェクトにfor...ofが使えないときは、Object.entriesで変換してから回すとよい
+  - ループ変数はvarではなくletで宣言し、各回で新しいスコープが作られる形にするとよい
 ---
 
 ## 概要

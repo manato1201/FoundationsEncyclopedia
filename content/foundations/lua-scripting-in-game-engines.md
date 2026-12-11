@@ -14,6 +14,87 @@ operationSteps:
     note: "ゲームの出来事に応じて、Luaの関数が呼ばれる"
   - label: "再起動せずに書き換える"
     note: "スクリプトだけを差し替えて、調整を速く繰り返せる"
+visual:
+  items:
+    - id: state
+      label: lua_State
+    - id: fn
+      label: spawnEnemy
+    - id: code
+      label: スクリプト
+    - id: call
+      label: 呼び出し
+  kind: zones
+  legend:
+    - key: engine
+      label: エンジン側(C++)
+      mark: C
+      tone: blue
+    - key: script
+      label: スクリプト側(Lua)
+      mark: L
+      tone: green
+    - key: changed
+      label: 書き換えた版
+      mark: 新
+      tone: amber
+  question: script.luaのspawnEnemy("Slime", 10, 10)は、どこで実行される?
+  steps:
+    - highlight:
+        - state
+      place:
+        state: cpp
+      short: Luaを組み込む
+      state:
+        state: engine
+      verdict: エンジン本体の中にLuaの実行環境lua_Stateを持つ
+    - highlight:
+        - fn
+      place:
+        fn: lua
+      short: 機能を公開
+      state:
+        fn: engine
+      verdict: C++のspawnEnemyをlua_registerでLuaから呼べるようにする
+    - highlight:
+        - code
+      place:
+        code: lua
+      short: 読み込む
+      state:
+        code: script
+      verdict: luaL_dofileでscript.luaを実行中に読み込む
+    - highlight:
+        - call
+      place:
+        call: cpp
+      short: イベントで呼ぶ
+      state:
+        call: script
+      verdict: ○ spawnEnemy("Slime", 10, 10)がC++側の処理を動かす
+    - highlight:
+        - code
+      place:
+        code: file
+      short: 書き換える
+      state:
+        code: changed
+      verdict: ○ script.luaだけ差し替えれば、再起動せず調整できる
+  summary: 軽量なLuaをエンジンに組み込み、機能を公開してスクリプトから呼ぶことで、調整を速く繰り返せる。
+  zones:
+    - id: cpp
+      label: エンジン本体
+      note: C++で書かれた本体
+    - id: lua
+      label: Lua実行環境
+      note: lua_State
+    - id: file
+      label: script.lua
+      note: 外部ファイル
+tips:
+  - 値の受け渡しの定型作業が多い場合は、sol2のようなバインディングで置き換えられないか確かめる
+  - スクリプトの無限ループ対策として、実行ステップ数の上限やコルーチン分割を先に用意する
+  - C++側オブジェクトをLuaに渡すときは、破棄のタイミングと参照の保持期間をそろえて設計する
 ---
 
 ## 概要

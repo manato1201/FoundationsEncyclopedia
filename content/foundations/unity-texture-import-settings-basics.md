@@ -23,6 +23,108 @@ quiz:
       - "どちらでも同じ"
     answer: 1
     explanation: "sRGB は、見た目用の色の補正。数値データに補正をかけると、値が変わってしまうので、オフにする。"
+visual:
+  approx: true
+  bars:
+    - id: body
+      label: テクスチャ本体
+      tone: blue
+    - id: mip
+      label: ミップマップ分
+      tone: amber
+    - id: rw
+      label: Read/Writeの複製
+      tone: pink
+  kind: bars
+  legend:
+    - key: main
+      label: 本体
+      mark: 本
+      tone: blue
+    - key: extra
+      label: 追加分
+      mark: 追
+      tone: amber
+  max: 16
+  question: インポート設定を変えると、テクスチャのメモリはどうなる?
+  scaleLabel: メモリ使用量(目安)
+  steps:
+    - focus:
+        - body
+      labels:
+        body: 約16MB
+        mip: '0'
+        rw: '0'
+      short: 取り込む
+      state:
+        body: main
+      values:
+        body: 16
+        mip: 0
+        rw: 0
+      verdict: 2048×2048の画像を取り込むと、GPU向け形式に変換されて約16MBになる(目安)
+    - focus:
+        - body
+      short: Typeを選ぶ
+      values:
+        body: 16
+      verdict: 法線マップならTexture TypeをNormal mapに。種類を間違えると陰影がおかしくなる
+    - focus:
+        - body
+      short: sRGBを決める
+      values:
+        body: 16
+      verdict: 色用はsRGBオン、法線・マスクなど数値データはオフ。メモリは変わらないが値の正しさが変わる
+    - callout:
+        label: 2048→1024のメモリ
+        value: 1/4
+      focus:
+        - body
+      labels:
+        body: 約4MB
+      short: サイズと圧縮
+      values:
+        body: 4
+      verdict: ○ Max Sizeを1024にすると面積は1/4でメモリも約1/4。圧縮を強めるほど画質と引き換えに減る
+    - focus:
+        - mip
+        - rw
+      labels:
+        mip: 約1.3MB
+      short: ミップマップ
+      state:
+        mip: extra
+      values:
+        mip: 1.3
+      verdict: △ ミップマップは縮小版の分だけ増える。Read/Writeをオンにすると複製でおよそ倍になるので必要なときだけ
+  summary:
+    columns:
+      - メモリ
+      - 見た目
+    note: 数値は2048×2048の目安。色用かデータ用か(sRGB)を最初に決める。
+    rows:
+      - cells:
+          - ○ 大きく減る
+          - △ ぼやける
+        label: Max Sizeを下げる
+      - cells:
+          - ○ 減る
+          - △ 荒れる
+        label: 圧縮を強める
+      - cells:
+          - △ 少し増える
+          - ○ 遠くが滑らか
+        label: ミップマップ
+      - cells:
+          - × およそ倍
+          - ― 変わらない
+        label: Read/Write
+    title: 設定とメモリ・見た目
+  unit: MB
+tips:
+  - 法線マップの陰影がおかしいときは、Texture TypeとsRGBオフになっているか確かめる
+  - UIやドット絵がぼやけるときは、ミップマップが付いていないか確かめるとよい
+  - Read/Writeは念のためで付けず、コードから画素を読む必要があるときだけオンにする
 ---
 
 ## 概要

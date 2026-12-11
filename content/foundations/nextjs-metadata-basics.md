@@ -14,6 +14,100 @@ operationSteps:
     note: "generateMetadataで、データから値を作る"
   - label: "HTMLのheadに反映される"
     note: "ビルド結果の、headに、タグとして出力される"
+visual:
+  items:
+    - id: title
+      label: title
+    - id: description
+      label: description
+    - id: og
+      label: openGraph画像
+  kind: zones
+  legend:
+    - key: static
+      label: 静的に定義
+      mark: 静
+      tone: blue
+    - key: dynamic
+      label: データから生成
+      mark: 動
+      tone: pink
+  question: metadataオブジェクトに書いた値は、どこへ出力される?
+  steps:
+    - highlight:
+        - title
+      place:
+        description: code
+        og: code
+        title: code
+      short: metadataを定義
+      state:
+        description: static
+        og: static
+        title: static
+      verdict: ○ headを直接書かず型付きオブジェクトで宣言する
+    - highlight:
+        - title
+        - description
+      short: タイトルと説明
+      verdict: ○ titleとdescriptionがページの顔になる
+    - highlight:
+        - og
+      place:
+        og: share
+      short: OGPを設定
+      verdict: ○ openGraphが共有時の画像とタイトルを決める
+      zoneFocus:
+        - share
+    - highlight:
+        - title
+      short: 動的に作る
+      state:
+        title: dynamic
+      verdict: ○ generateMetadataで記事名からtitleを作る
+    - highlight:
+        - title
+        - description
+      place:
+        description: head
+        title: head
+      short: headへ反映
+      verdict: ○ ビルド結果のheadにタグとして出力される
+      zoneFocus:
+        - head
+  summary:
+    columns:
+      - 使い分け
+      - 注意
+    note: 共有プレビューはSNSのデバッグツールで確認する
+    rows:
+      - cells:
+          - ○ 固定の値
+          - generateMetadataと併用不可
+        label: export const metadata
+      - cells:
+          - ○ 内容で変える
+          - データ取得して返す
+        label: generateMetadata
+      - cells:
+          - △ 自動でマージ
+          - 上書き・欠落に注意
+        label: layoutとpage両方
+    title: 定義の仕方
+  zones:
+    - id: code
+      label: page / layout
+      note: metadataを書く場所
+    - id: head
+      label: HTMLのhead
+      note: タグとして出力
+    - id: share
+      label: SNSの共有プレビュー
+      note: クローラーが読む
+tips:
+  - タイトルが記事ごとに変わるなら、静的metadataでなくgenerateMetadataに寄せるとよい
+  - 意図しない上書きを避けるため、layoutとpageのどちらで定義したかで確かめる
+  - OGPは各SNSのデバッグツールで実際のプレビューを確かめるとよい
 ---
 
 ## 概要

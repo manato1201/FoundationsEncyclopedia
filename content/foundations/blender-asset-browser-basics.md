@@ -14,6 +14,94 @@ operationSteps:
     note: "一覧から、目的のものを探す"
   - label: "ドラッグして使う"
     note: "シーンへドラッグして、追加する"
+visual:
+  kind: zones
+  question: 椅子をアセット登録すると、別のファイルからも使える?
+  legend:
+    - key: plain
+      label: ただのオブジェクト
+      tone: gray
+      mark: 物
+    - key: marked
+      label: アセットとしてマーク済み
+      tone: amber
+      mark: 印
+    - key: lib
+      label: ライブラリに保存済み
+      tone: green
+      mark: 庫
+    - key: used
+      label: 別シーンで使用中
+      tone: cyan
+      mark: 使
+  zones:
+    - id: scene
+      label: いまのシーン
+      note: 作っているファイル
+    - id: library
+      label: ライブラリ
+      note: アセットを保存した場所
+    - id: other
+      label: 別のファイル
+      note: あとで作るシーン
+  items:
+    - id: chair
+      label: 椅子モデル
+    - id: mat
+      label: 木目マテリアル
+    - id: chair2
+      label: 椅子(複製)
+  steps:
+    - short: 選ぶ
+      place:
+        chair: scene
+        mat: scene
+      state:
+        chair: plain
+        mat: plain
+      highlight:
+        - chair
+        - mat
+      verdict: 何度も使う椅子と木目マテリアルを選ぶ。まだこのファイルの中だけの物
+    - short: マークする
+      state:
+        chair: marked
+        mat: marked
+      highlight:
+        - chair
+        - mat
+      verdict: アセットとしてマークすると検索できる状態になる。ただし場所はまだこのファイル
+    - short: ライブラリへ
+      place:
+        chair: library
+        mat: library
+      state:
+        chair: lib
+        mat: lib
+      zoneFocus:
+        - library
+      verdict: △ 登録しただけでは別のファイルから見えない。ライブラリの場所に保存して初めて共有できる
+    - short: 探す
+      zoneFocus:
+        - library
+      highlight:
+        - chair
+      verdict: アセットブラウザの一覧から、名前やタグで椅子を探す
+    - short: ドラッグして使う
+      place:
+        chair2: other
+      state:
+        chair2: used
+      highlight:
+        - chair2
+      zoneFocus:
+        - other
+      verdict: ○ 別のシーンへドラッグするだけで椅子が入る。元の椅子はライブラリに残る
+  summary: マーク→ライブラリ保存までやって、初めて別ファイルから探して使い回せる。
+tips:
+  - マークしたあとは必ずライブラリの場所にファイルを保存し、別ファイルを開いて見えるか確かめる
+  - 登録のときに名前とタグを付けておくと、数が増えてから探す手間が大きく減る
+  - よく使う部品は最初からアセット前提で名前を付けると、使い回しのときに迷わない
 ---
 
 ## 概要

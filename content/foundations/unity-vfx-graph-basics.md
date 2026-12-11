@@ -14,6 +14,112 @@ operationSteps:
     note: "動きや色の変化を、ノードで追加する"
   - label: "シーンで再生する"
     note: "Visual Effectのコンポーネントで再生して、見た目を確認する"
+visual:
+  edges:
+    - from: spawn.粒
+      id: e1
+      to: init.粒
+    - from: init.粒
+      id: e2
+      to: update.粒
+    - from: update.粒
+      id: e3
+      to: output.粒
+  kind: nodes
+  legend:
+    - key: done
+      label: 流れがつながった
+      mark: ✓
+      tone: green
+  nodes:
+    - col: 0
+      id: spawn
+      label: Spawn
+      outputs:
+        - 粒
+      tag: SPAWN
+      tone: amber
+    - col: 1
+      id: init
+      inputs:
+        - 粒
+      label: Initialize
+      outputs:
+        - 粒
+      tag: INIT
+      tone: blue
+    - col: 2
+      id: update
+      inputs:
+        - 粒
+      label: Update
+      outputs:
+        - 粒
+      tag: UPDATE
+      tone: violet
+    - col: 3
+      id: output
+      inputs:
+        - 粒
+      label: Output
+      tag: OUTPUT
+      tone: pink
+  question: 粒は、どのブロックを通って画面に描かれる?
+  steps:
+    - short: グラフを作る
+      show:
+        - spawn
+      values:
+        spawn.粒: 0個
+      verdict: Visual Effect Graphのアセットを作る。まだ粒は生まれていない
+    - connect:
+        - e1
+      flow:
+        - e1
+      short: 発生を設定
+      show:
+        - init
+      values:
+        spawn.粒: 毎秒1000個
+      verdict: Spawnで粒をいつ・いくつ出すかを決める。GPUで数万〜数百万の粒を扱える
+    - connect:
+        - e2
+      flow:
+        - e2
+      short: 初期状態
+      show:
+        - update
+      values:
+        init.粒: 位置・速さ・寿命
+      verdict: Initializeで、生まれたときの位置・速さ・寿命を決める
+    - connect:
+        - e3
+      flow:
+        - e3
+      short: 時間の変化
+      show:
+        - output
+      values:
+        update.粒: 毎フレーム移動・色変化
+      verdict: Updateで毎フレームの動きや色の変化をノードで追加する
+    - flow:
+        - e1
+        - e2
+        - e3
+      focus:
+        - output
+      short: シーンで再生
+      state:
+        init: done
+        output: done
+        spawn: done
+        update: done
+      verdict: ○ Outputまでつながると描画される。Visual Effectコンポーネントで再生して見た目を確認する
+  summary: Spawn→Initialize→Update→Outputの順に粒が流れ、GPUで大量のパーティクルを動かす。対応パイプラインと端末を確認する。
+tips:
+  - 動かないときは、対応するレンダーパイプライン(URPやHDRP)かどうかを最初に確かめる
+  - 対象の端末や古い機材で動くかは、早い段階で実機で確かめるとよい
+  - 再生のきっかけは、SendEventでグラフ側のイベントを送る形にしておくと制御しやすい
 ---
 
 ## 概要

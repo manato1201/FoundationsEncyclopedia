@@ -23,6 +23,109 @@ quiz:
       - "メモリの断片化"
     answer: 0
     explanation: "ミューテックスなどで、書き換えを1つずつに制限して防ぐ。"
+visual:
+  kind: zones
+  question: 3つのスレッドが同じ変数を更新するとき、中に入れるのは何人?
+  legend:
+    - key: inside
+      label: ロックを持って処理中
+      tone: green
+      mark: ▶
+    - key: waiting
+      label: 空くのを待っている
+      tone: amber
+      mark: 待
+    - key: done
+      label: 処理が終わった
+      tone: blue
+      mark: 済
+  zones:
+    - id: crit
+      label: クリティカルセクション
+      note: ミューテックスは同時に1人だけ
+    - id: queue
+      label: 待ち行列
+      note: ロックが空くまで待つ
+    - id: out
+      label: 完了
+      note: ロックを返して出た
+  items:
+    - id: t1
+      label: スレッド1
+    - id: t2
+      label: スレッド2
+    - id: t3
+      label: スレッド3
+  steps:
+    - short: 範囲を決める
+      place:
+        t1: queue
+        t2: queue
+        t3: queue
+      state:
+        t1: waiting
+        t2: waiting
+        t3: waiting
+      zoneFocus:
+        - crit
+      verdict: 同時に書き換えると壊れる部分(共有変数の更新)を守る範囲にする
+    - short: ロックを取る
+      place:
+        t1: crit
+      state:
+        t1: inside
+      highlight:
+        - t1
+      zoneFocus:
+        - crit
+      verdict: スレッド1がミューテックスを取得。中に入れるのは1人だけ
+    - short: 処理する
+      highlight:
+        - t1
+        - t2
+        - t3
+      callout:
+        value: 1 / 3 人
+        label: 同時に入っている数
+      verdict: ロックを持つスレッド1だけが共有データを操作し、他は待つ
+    - short: ロックを返す
+      place:
+        t1: out
+      state:
+        t1: done
+      highlight:
+        - t1
+      zoneFocus:
+        - out
+      verdict: 処理が終わったら必ず解放する。例外でも解放される仕組みを使う
+    - short: 次が入る
+      place:
+        t2: crit
+      state:
+        t2: inside
+      highlight:
+        - t2
+      zoneFocus:
+        - crit
+      verdict: ○ 待っていたスレッド2が入る。セマフォなら決まった数(N人)まで同時に入れる
+  summary:
+    columns:
+      - ミューテックス
+      - セマフォ
+    rows:
+      - label: 同時に入れる数
+        cells:
+          - 1人
+          - N人まで
+      - label: 使いどころ
+        cells:
+          - 変数の更新を守る
+          - 接続数などの上限
+    note: 守る範囲は必要最小限に。広すぎると並列の利点が失われる。
+tips:
+  - ロックはfinallyやwithなど、例外でも必ず解放される書き方にするとよい
+  - 守る範囲は必要最小限にして、並列の利点を残すとよい
+  - 複数のロックを取る順序はそろえて、デッドロックを防ぐとよい
 ---
 
 ## 概要

@@ -15,6 +15,91 @@ operationSteps:
     note: 許可されていなければ、ここでリクエスト自体がブロックされる
   - label: 本番のリクエストを送信する
     note: 許可されていれば、実際のリクエストが送信されレスポンスが読み取れる
+visual:
+  kind: sequence
+  question: 別オリジンのAPIは、なぜ本番の前に確認が入る?
+  legend:
+    - key: ask
+      label: プリフライト
+      tone: blue
+      mark: '?'
+    - key: allow
+      label: 許可の返答
+      tone: green
+      mark: ○
+    - key: check
+      label: ブラウザの確認
+      tone: amber
+      mark: 確
+    - key: data
+      label: 本番の通信
+      tone: violet
+      mark: →
+  actors:
+    - id: page
+      label: ページ
+      note: app.example.com
+    - id: api
+      label: APIサーバー
+      note: api.example.com
+  messages:
+    - id: pre
+      from: page
+      to: api
+      label: OPTIONS(プリフライト)
+      note: カスタムヘッダ付きPOSTの事前確認
+      key: ask
+    - id: allow
+      from: api
+      to: page
+      label: Access-Control-Allow-Origin
+      note: app.example.comを許可
+      key: allow
+    - id: check
+      from: page
+      to: page
+      label: 許可を確認
+      note: 無ければここでブロック
+      key: check
+    - id: post
+      from: page
+      to: api
+      label: POST(本番)
+      note: 実際のリクエスト
+      key: data
+    - id: resp
+      from: api
+      to: page
+      label: レスポンス
+      note: JSから読み取れる
+      key: data
+  steps:
+    - short: プリフライト
+      verdict: 単純でないリクエストでは、本番の前にOPTIONSで事前確認が送られる
+      send:
+        - pre
+    - short: 許可を返す
+      verdict: ○ サーバーは許可するオリジンをヘッダで明示する
+      send:
+        - allow
+      state:
+        api: allow
+    - short: ブラウザ確認
+      verdict: 許可が無ければ、ブラウザがここでブロックする
+      send:
+        - check
+      state:
+        page: check
+    - short: 本番送信
+      verdict: ○ 許可されていれば本番が送られ、レスポンスが読み取れる
+      send:
+        - post
+        - resp
+  summary: CORSはブラウザ側の制約。サーバー間通信には関係せず、本番では許可オリジンを明示的に列挙する。
+tips:
+  - '開発用に付けたAllow-Origin: *が本番設定に残っていないか、デプロイ前に検索する'
+  - 認証情報を送る場合は、ワイルドカードでなく具体的なオリジンとAllow-Credentialsをそろえる
+  - CORSエラー時は、サーバー到達ではなくブラウザの読み取りブロックかを切り分ける
 ---
 
 ## 概要

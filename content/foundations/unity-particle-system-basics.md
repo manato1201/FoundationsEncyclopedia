@@ -14,6 +14,58 @@ operationSteps:
     note: 寿命・大きさ・速度・色など、粒1つの基本の性質を決める
   - label: 時間による変化を加える
     note: 寿命の間に、色を薄くする・大きくするなど、変化を設定する
+visual:
+  approx: true
+  bars:
+    - id: count
+      label: 画面の粒の数
+      tone: amber
+    - id: size
+      label: 粒の大きさ
+      tone: cyan
+    - id: alpha
+      label: 粒の濃さ
+      tone: pink
+  kind: bars
+  max: 100
+  question: 粒を出し続ける間、粒の数と見た目は寿命の中でどう変わる?
+  scaleLabel: 割合(目安)
+  steps:
+    - short: システム作成
+      values:
+        alpha: 100
+        count: 0
+        size: 20
+      verdict: エフェクトを置く位置に Particle System を作る。まだ粒は出ていない
+    - focus:
+        - count
+      short: Emission
+      values:
+        count: 60
+      verdict: Emission で1秒あたりの放出数を決めると、粒が増え始める
+    - short: Shape
+      values:
+        count: 80
+      verdict: Shape を円錐にすると、粒は前方へ広がりながら出る
+    - short: 寿命と見た目
+      values:
+        count: 100
+        size: 40
+      verdict: 放出と消滅が釣り合うと、画面の粒の数は一定に保たれる
+    - focus:
+        - size
+        - alpha
+      short: 時間変化
+      values:
+        alpha: 25
+        size: 90
+      verdict: ○ Color/Size over Lifetime で、粒は大きく薄くなって煙のように消える
+  summary: Emission・Shape・Main・over Lifetime のモジュール分担で、粒の出方と消え方を作る。
+  unit: ''
+tips:
+  - Max Particles で上限を決め、粒が増えすぎて重くなっていないか実機で確かめる
+  - 見た目が合わないときは色だけでなく、マテリアルとブレンド方式も確かめるとよい
+  - Stop のしかたで既に出た粒が残るかが変わるので、消え方まで含めて再生と停止を確かめる
 ---
 
 ## 概要

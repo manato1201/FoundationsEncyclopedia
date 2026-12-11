@@ -14,6 +14,56 @@ operationSteps:
     note: "\"hi\".shout() と書ける"
   - label: "元の型は変更されない"
     note: "実際は、静的に解決される関数"
+visual:
+  code: |-
+    fun String.shout() = uppercase() + "!"
+
+    val s = "hi"
+    val r = s.shout()
+    println(r)
+    println(s)
+  kind: trace
+  language: kotlin
+  panes:
+    - vars
+    - output
+  question: '"hi".shout()と書いたとき、String自体はどうなる?'
+  steps:
+    - line: 3
+      set:
+        s: '"hi"'
+      short: 機能を決める
+      verdict: Stringに大文字化と「!」を足す処理を後付けしたい
+    - line: 1
+      short: 型.関数名
+      verdict: fun String.shout()と、型の後に関数名を書いて宣言する
+    - line: 1
+      set:
+        this: '"hi"'
+      short: thisで参照
+      verdict: 関数の中のthisは呼び出し対象の"hi"を指す
+    - line: 4
+      output: HI!
+      set:
+        r: '"HI!"'
+      short: 呼び出す
+      verdict: ○ s.shout()はメンバーのように書けて"HI!"が返る
+    - line: 6
+      output: hi
+      short: 元は不変
+      verdict: ○ sは"hi"のままで、Stringの定義自体は変わっていない
+  summary: 拡張関数は静的に解決される外部の関数で、元の型も対象の値も変更しない。
+  vars:
+    - id: s
+      label: s
+    - id: this
+      label: this(対象)
+    - id: r
+      label: r
+tips:
+  - 継承先で振る舞いを変えたい処理は拡張関数にしない。宣言時の型で選ばれてしまう
+  - 同名の拡張関数を増やす前に、import先で別の定義が選ばれていないか確かめる
+  - privateメンバーが要る処理は拡張関数で無理に書かず、型の内側のメソッドにする
 ---
 
 ## 概要

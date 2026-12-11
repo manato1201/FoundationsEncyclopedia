@@ -14,6 +14,81 @@ operationSteps:
     note: "表示する文字を、直接書かず、キーを指定する"
   - label: "言語を切り替えて確認する"
     note: "ロケールを切り替えて、表示が変わることを確かめる"
+visual:
+  colLabel: ロケール
+  cols:
+    - 日本語
+    - English
+    - 한국어
+  kind: grid
+  legend:
+    - key: filled
+      label: 登録済み
+      mark: 済
+      tone: green
+    - key: shown
+      label: 表示中
+      mark: 示
+      tone: blue
+  question: キーで文章を引くテーブルがあると、言語の切り替えはどうなる?
+  rowLabel: キー
+  rows:
+    - title
+    - start
+    - quit
+  steps:
+    - cells: {}
+      focus: []
+      short: パッケージ
+      verdict: Localization パッケージを入れると、テーブルとロケールの仕組みが使えるようになる
+    - focus:
+        - 0,0
+        - 0,1
+        - 0,2
+      short: ロケール登録
+      verdict: 日本語・English・한국어の3ロケールを登録する。まだ文章は空
+    - cells:
+        0,0: filled
+        0,1: filled
+        0,2: filled
+        1,0: filled
+        1,1: filled
+        1,2: filled
+        2,0: filled
+        2,1: filled
+        2,2: filled
+      short: テーブル作成
+      values:
+        0,0: 冒険の書
+        0,1: Adventure
+        0,2: 모험의 책
+        1,0: はじめる
+        1,1: Start
+        1,2: 시작
+        2,0: おわる
+        2,1: Quit
+        2,2: 종료
+      verdict: ○ キーごとに3言語分の文章を登録する。文章はコードから切り離される
+    - cells:
+        1,0: shown
+      focus:
+        - 1,0
+      short: キー結びつけ
+      verdict: UI は文章を直接持たず start というキーを指す。表示は日本語列から引かれる
+    - cells:
+        1,0: filled
+        1,1: shown
+      focus:
+        - 0,1
+        - 1,1
+        - 2,1
+      short: 言語切替
+      verdict: ○ ロケールを English に変えると、同じキーのまま表示が Start に切り替わる
+  summary: 文章をキーで引くテーブルに寄せると、言語の追加も切り替えもテーブルの列の操作になる。
+tips:
+  - 文章をコードに直書きする前にキーを切り、後から言語を足すときに探し回らなくて済むようにする
+  - 訳文は言語で長さが変わるので、最も長い言語でボタンの文字がはみ出さないか確かめる
+  - 未翻訳のキーが空欄のまま出ていないか、言語を一通り切り替えて画面ごとに確かめるとよい
 ---
 
 ## 概要

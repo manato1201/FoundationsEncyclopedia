@@ -23,6 +23,58 @@ quiz:
       - "キーを設定できる(キーフレーム可能な)属性"
     answer: 2
     explanation: "チャンネルボックスは、キーを付けられる主な属性を表示する。すべては、アトリビュートエディターで見る。"
+visual:
+  kind: trace
+  question: 値を入れてキーを付けると、時間を動かしたとき値はどうなる?
+  language: python
+  code: |-
+    cube = cmds.polyCube(name="box")[0]
+    cmds.setAttr(cube + ".translateX", 5)
+    print(cmds.getAttr(cube + ".translateX"))
+    cmds.setKeyframe(cube, attribute="translateX")
+    cmds.setAttr(cube + ".scaleY", lock=True)
+  vars:
+    - id: tx
+      label: translateX
+    - id: key
+      label: キー
+    - id: sy
+      label: scaleY
+  panes:
+    - vars
+    - output
+  steps:
+    - short: 選ぶ
+      line: 1
+      set:
+        tx: '0'
+        key: なし
+        sy: '1'
+      verdict: boxを選ぶと、キー付け可能な属性がチャンネルボックスに並ぶ
+    - short: 値を変える
+      line: 2
+      set:
+        tx: '5'
+      verdict: Translate Xに5を入れると、ビューポートの箱がその場で動く
+    - short: 全属性を見る
+      line: 3
+      output: '5.0'
+      verdict: チャンネルボックスにない属性はCtrl+Aのアトリビュートエディターで見る
+    - short: キーを付ける
+      line: 4
+      set:
+        key: 現在時刻に1個
+      verdict: Key Selectedで現在時刻にキーが入る。付け直さないと時間移動で戻る
+    - short: ロックする
+      line: 5
+      set:
+        sy: 1(ロック)
+      verdict: ○ scaleYをロックすると変更不可になる。色の表示で区別できる
+  summary: チャンネルボックスはキー付け可能な属性の窓。全属性はアトリビュートエディターで見る。
+tips:
+  - 値を入れる前に、選択中のオブジェクト名が合っているかチャンネルボックス上部で確かめる
+  - キーを付けた値は付け直さないと時間移動で戻るので、直したらキーを打ち直す
+  - 見当たらない属性は非表示かキー不可の型なので、アトリビュートエディターで探す
 ---
 
 ## 概要

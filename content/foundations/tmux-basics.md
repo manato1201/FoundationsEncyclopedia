@@ -23,6 +23,93 @@ quiz:
       - "ログアウトしてセッションを消す"
     answer: 0
     explanation: "デタッチしても、セッションは残り、処理は続く。"
+visual:
+  items:
+    - id: shell1
+      label: 'ペイン1: 長い処理'
+    - id: shell2
+      label: 'ペイン2: ログ監視'
+    - id: me
+      label: 自分
+  kind: zones
+  legend:
+    - key: running
+      label: 実行中
+      mark: ○
+      tone: green
+    - key: detached
+      label: 離れている間も継続
+      mark: 続
+      tone: cyan
+    - key: back
+      label: 戻って続きが見える
+      mark: 戻
+      tone: blue
+  question: デタッチして接続を切っても、処理はどうなる?
+  steps:
+    - place:
+        me: terminal
+        shell1: session
+      short: セッション開始
+      state:
+        shell1: running
+      verdict: tmux new -s work で名前付きセッションを作る
+      zoneFocus:
+        - session
+    - highlight:
+        - shell1
+      short: コマンド実行
+      verdict: 長い処理をセッションの中で実行する。画面はサーバー側にある
+      zoneFocus:
+        - session
+    - highlight:
+        - shell1
+        - shell2
+      place:
+        shell2: session
+      short: 画面分割
+      state:
+        shell2: running
+      verdict: 1つの画面を分けて、処理とログ監視を並べて見られる
+      zoneFocus:
+        - session
+    - place:
+        me: away
+      short: デタッチ
+      state:
+        shell1: detached
+        shell2: detached
+      verdict: ○ Ctrl+b のあと d で離れても、セッション内の処理は動き続ける
+      zoneFocus:
+        - away
+        - session
+    - highlight:
+        - shell1
+        - shell2
+      place:
+        me: terminal
+      short: アタッチ
+      state:
+        shell1: back
+        shell2: back
+      verdict: ○ tmux attach -t work で同じ画面に戻り、続きが見える
+      zoneFocus:
+        - session
+  summary: tmux はセッションをサーバー側に残すので、デタッチしても処理が続く。閉じると処理も止まり、サーバー再起動でセッションは消える。
+  zones:
+    - id: terminal
+      label: 手元の端末
+      note: SSH接続
+    - id: session
+      label: tmuxセッション work
+      note: サーバー側に残る
+    - id: away
+      label: 離席中
+      note: 接続なし
+tips:
+  - セッションには作業名を付けると、tmux ls でどれに戻るか迷わずに済む
+  - 離れるときは閉じずに Ctrl+b のあと d でデタッチする癖を付けるとよい
+  - キーが効かないときは、プレフィックス Ctrl+b を先に押したか確かめるとよい
 ---
 
 ## 概要

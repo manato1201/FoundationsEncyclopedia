@@ -14,6 +14,102 @@ operationSteps:
     note: "継続的な力、一瞬の衝撃など、ForceModeで加え方を選ぶ"
   - label: "質量や抵抗を調整する"
     note: "質量・空気抵抗などを調整して、動きの重さを整える"
+visual:
+  approx: true
+  duration: 5
+  kind: timeline
+  question: ForceとImpulseでは、速度の増え方はどう違う?
+  steps:
+    - keys:
+        force:
+          - t: 0
+            v: 0
+        impulse:
+          - t: 0
+            v: 0
+      playhead: 0
+      short: Rigidbody
+      verdict: Rigidbody を付けて物理の対象にする。まだ速度は0
+    - keys:
+        force:
+          - t: 0
+            v: 0
+          - t: 1
+            v: 2
+        impulse:
+          - t: 0
+            v: 0
+          - label: 一気に加速
+            t: 1
+            v: 8
+      playhead: 1
+      short: 動かし方
+      verdict: AddForce か速度の直接設定かを決める。Impulse は一瞬で速度が跳ねる
+    - keys:
+        force:
+          - t: 0
+            v: 0
+          - t: 1
+            v: 2
+          - t: 3
+            v: 6
+        impulse:
+          - t: 0
+            v: 0
+          - t: 1
+            v: 8
+          - t: 3
+            v: 7
+      playhead: 3
+      short: FixedUpdate
+      verdict: ○ Force は FixedUpdate のたびに少しずつ加速し、Impulse は抵抗で減速する
+    - keys:
+        force:
+          - t: 0
+            v: 0
+          - t: 1
+            v: 2
+          - t: 3
+            v: 6
+          - t: 5
+            v: 9
+        impulse:
+          - t: 0
+            v: 0
+          - t: 1
+            v: 8
+          - t: 3
+            v: 7
+          - t: 5
+            v: 6
+      playhead: 4
+      short: ForceMode
+      verdict: 継続は Force、跳躍のような一瞬は Impulse、質量無視は VelocityChange
+    - playhead: 5
+      short: 質量・抵抗
+      verdict: 質量が大きいほど同じ力でも加速は鈍く、抵抗が大きいほど減速は速い
+  summary: 力の加え方は ForceMode で選ぶ。物理の更新に合わせ FixedUpdate で加える。
+  tick: 1
+  tracks:
+    - curve: true
+      id: force
+      label: Force(継続)
+      range:
+        - 0
+        - 10
+      tone: blue
+    - curve: true
+      id: impulse
+      label: Impulse(衝撃)
+      range:
+        - 0
+        - 10
+      tone: pink
+  unit: FixedUpdate回
+tips:
+  - 力は Update ではなく FixedUpdate で加え、フレームレートで効きが変わらないか確かめる
+  - Transform を直接動かすと物理と食い違うので、Rigidbody を通して動かす
+  - 跳躍が重いときは質量と Impulse の大きさの両方を見て、どちらを変えるか決めるとよい
 ---
 
 ## 概要

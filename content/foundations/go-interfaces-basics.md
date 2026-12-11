@@ -14,6 +14,102 @@ operationSteps:
     note: "関数の引数を、インターフェース型にする"
   - label: "異なる型を同じように扱う"
     note: "実装の違う型を、同じ呼び出しで扱える"
+visual:
+  kind: graph
+  question: implements と書かない Point は、Stringer として渡せる?
+  directed: true
+  legend:
+    - key: iface
+      label: インターフェース
+      tone: violet
+      mark: 契
+    - key: impl
+      label: メソッド実装済み
+      tone: green
+      mark: 実
+    - key: use
+      label: 受け取る関数
+      tone: blue
+      mark: 受
+  nodes:
+    - id: stringer
+      label: Stringer
+      x: 50
+      'y': 10
+      hidden: true
+    - id: point
+      label: Point
+      x: 20
+      'y': 55
+    - id: label
+      label: Label
+      x: 80
+      'y': 55
+      hidden: true
+    - id: printit
+      label: printIt
+      x: 50
+      'y': 95
+      hidden: true
+  edges:
+    - from: point
+      to: stringer
+      hidden: true
+    - from: label
+      to: stringer
+      hidden: true
+    - from: point
+      to: printit
+      hidden: true
+    - from: label
+      to: printit
+      hidden: true
+  steps:
+    - short: 契約を定義
+      nodes:
+        stringer: iface
+      focus:
+        - stringer
+      callout:
+        value: String() string
+        label: 要求するメソッドは1つ
+      verdict: Stringer は String() string というメソッドの集まりだけを定義する
+    - short: メソッド実装
+      nodes:
+        point: impl
+      focus:
+        - point
+      verdict: Point に String() を実装する。implements のような宣言は書かない
+    - short: 自動で満たす
+      edges:
+        point>stringer: impl
+      focus:
+        - point
+        - stringer
+      verdict: ○ メソッドが揃った時点で、Point は自動的に Stringer を満たす
+    - short: 型として受ける
+      nodes:
+        printit: use
+      edges:
+        point>printit: use
+      focus:
+        - printit
+      verdict: printIt(s Stringer) は、具体的な型を知らなくても s.String() を呼べる
+    - short: 同じ扱い
+      nodes:
+        label: impl
+      edges:
+        label>stringer: impl
+        label>printit: use
+      focus:
+        - label
+        - printit
+      verdict: String() を持つ Label も同じ printIt に渡せる。実装が違っても呼び出しは同じ
+  summary: Go のインターフェースは暗黙的で、要求メソッドを全て実装すれば自動的に満たす。小さな契約ほど多くの型が満たせる。
+tips:
+  - インターフェースは使う側で最小限に定義し、io.Reader のようにメソッド1つから始めるとよい
+  - any で受けたくなったら、具体的なインターフェースで置き換えられないか先に確かめる
+  - 満たしているか不安な型は、代入してみてコンパイラの判定で確かめるとよい
 ---
 
 ## 概要

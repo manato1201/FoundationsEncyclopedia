@@ -15,6 +15,57 @@ operationSteps:
     note: "コンパイル時に、検出される"
   - label: "実行時にはJavaScriptになる"
     note: "型は、コンパイルで取り除かれる"
+visual:
+  kind: trace
+  question: 型注釈なしのitemsに数値を入れると、どうなる?
+  language: typescript
+  code: |-
+    let score: number = 100;
+    let name = "Player";
+    const isActive: boolean = true;
+    let items = ["Sort", "Search"];
+    items.push("Tree");
+    items.push(42); // エラー
+  vars:
+    - id: score
+      label: score
+    - id: name
+      label: name
+    - id: items
+      label: items
+  panes:
+    - vars
+    - output
+  steps:
+    - short: 宣言
+      line: 1
+      set:
+        score: 100 (number)
+      verdict: letとconstはJavaScriptと同じで、constは再代入できない
+    - short: 型注釈
+      line: 3
+      set:
+        name: '"Player"'
+      verdict: 'let x: numberのように、変数名の後ろに型を書く'
+    - short: 型推論
+      line: 4
+      set:
+        items: '["Sort","Search"] (string[])'
+      verdict: ○ 初期値からstring[]と推論され、注釈は省略できる
+    - short: 型エラー
+      line: 6
+      output: 'error: numberはstringに割り当てられない'
+      verdict: × items.push(42)はコンパイル時にエラーとして検出される
+    - short: JSになる
+      line: 5
+      set:
+        items: '["Sort","Search","Tree"]'
+      verdict: △ 実行時には型が消えてJavaScriptになる。外部データの保証にはならない
+  summary: 型注釈と型推論でコンパイル時に守り、実行時には型情報が消える。
+tips:
+  - 初期値で型が決まる宣言では注釈を省き、意図が読み取りにくい場所にだけ注釈を足すとよい
+  - constのオブジェクトは中身を変更できるため、不変にしたい範囲が再代入だけか中身までか確かめる
+  - anyが増えると型安全性が失われるので、型が決まらない箇所はunknownと絞り込みで受ける形を検討するとよい
 ---
 
 ## 概要

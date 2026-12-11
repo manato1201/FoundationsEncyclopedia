@@ -15,6 +15,62 @@ operationSteps:
     note: "参照渡しや、複数の値の返却ができる"
   - label: "オーバーロードで使い分ける"
     note: "同じ名前で、引数の違うメソッドを定義できる"
+visual:
+  kind: trace
+  language: csharp
+  question: out 引数とオーバーロードで、呼び出しはどう変わる?
+  code: |-
+    int Add(int a, int b) { return a + b; }
+    double Add(double a, double b) { return a + b; }
+    bool TryParseCommand(string input, out int result)
+    {
+        if (int.TryParse(input, out result)) return true;
+        result = 0;
+        return false;
+    }
+    int sum = Add(2, 3);
+    bool ok = TryParseCommand("42", out int value);
+    double total = Add(1.5, 2.5);
+  vars:
+    - id: sum
+      label: sum
+    - id: ok
+      label: ok
+    - id: value
+      label: value(out)
+    - id: total
+      label: total
+  panes:
+    - vars
+    - output
+  steps:
+    - short: 定義
+      line: 1
+      verdict: クラスの中に、戻り値の型・名前・引数を書いてメソッドを定義する
+    - short: return
+      line: 1
+      verdict: 本体で a + b を計算し、return で結果を返す
+    - short: 呼び出す
+      line: 9
+      set:
+        sum: '5'
+      verdict: Add(2, 3) は int 版が選ばれ、sum は5になる
+    - short: outで返す
+      line: 10
+      set:
+        ok: 'true'
+        value: '42'
+      verdict: ○ 成功かどうかは戻り値 true、結果の42は out 引数で受け取る
+    - short: オーバーロード
+      line: 11
+      set:
+        total: '4.0'
+      verdict: Add(1.5, 2.5) は引数の型で double 版が選ばれ、total は4.0になる
+  summary: 引数は値渡しが基本で、ref/out で参照渡しになる。同じ名前でも引数の型が違えば別のメソッドとして使い分けられる。
+tips:
+  - 失敗しうる変換は TryParse の形にし、成否は戻り値、結果は out で受けると呼び出し側が読みやすい。
+  - '省略可能な引数が増えたら、名前付き引数で amount: 10 のように書くと取り違えを防げる。'
+  - オーバーロードが増えたら、意図した版が呼ばれているか引数の型を見て確かめるとよい。
 ---
 
 ## 概要

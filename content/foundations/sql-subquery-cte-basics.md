@@ -23,6 +23,54 @@ quiz:
       - "一時的な表(FROMに書ける)"
     answer: 2
     explanation: "CTEは、そのクエリの実行中だけ有効な、名前付きの結果。FROM句などで、表のように参照できる。"
+visual:
+  kind: trace
+  question: 平均1100より高い商品は、内側のクエリでどう決まる?
+  language: sql
+  code: |-
+    WITH avg_p AS (
+      SELECT AVG(price) AS v FROM products
+    )
+    SELECT p.name, p.price
+    FROM products AS p, avg_p
+    WHERE p.price > avg_p.v;
+  vars:
+    - id: avg
+      label: avg_p.v(平均)
+    - id: bag
+      label: bag 3000
+    - id: book
+      label: book 800
+  panes:
+    - vars
+    - output
+  steps:
+    - short: 2段階に分ける
+      line: 5
+      verdict: まず平均を求め、次にそれと比べる、と段階に分ける
+    - short: 内側を書く
+      line: 2
+      set:
+        avg: '1100'
+      verdict: 内側のSELECT AVG(price)が平均1100を1つの値で返す
+    - short: 外側から使う
+      line: 6
+      set:
+        bag: 3000 > 1100 ○
+        book: 800 > 1100 ×
+      verdict: WHERE price > 平均で比べると、残るのはbagだけ
+    - short: WITHで名前
+      line: 1
+      verdict: WITH avg_p AS (...)で内側に名前が付き、表のように使える
+    - short: 本体を書く
+      line: 4
+      output: bag | 3000
+      verdict: ○ 本体はFROM avg_pと参照するだけ。上から順に読める
+  summary: サブクエリはクエリの中のクエリ。CTEはそれに名前を付けて上から読めるようにしたもの。
+tips:
+  - スカラーサブクエリは集計などで1行に絞らないと、複数行でエラーになるので確かめる
+  - NOT INにNULLが混ざると結果が空になることがあるので、NOT EXISTSも検討するとよい
+  - CTEは読みやすさが主目的で、速くなる保証はない。性能は実行計画で確かめる
 ---
 
 ## 概要

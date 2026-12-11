@@ -14,6 +14,81 @@ operationSteps:
     note: "アンカーを広げると、親の大きさに合わせて、UIが伸び縮みする"
   - label: "画面のサイズを変えて確認する"
     note: "解像度を変えて、レイアウトが崩れないかを確かめる"
+visual:
+  columns:
+    - id: point
+      label: 1点アンカー
+      tag: POINT
+      tone: amber
+      units:
+        cols: 4
+        count: 12
+        label: 大きさは固定
+    - id: stretch
+      label: 範囲アンカー
+      tag: STRETCH
+      tone: green
+      units:
+        cols: 4
+        count: 12
+        label: 親に合わせて伸縮
+  kind: compare
+  question: 画面が広くなったとき、1点アンカーと範囲アンカーのUIはどうなる?
+  steps:
+    - cells:
+        point:
+          lit: 3
+          text: 隅に置く
+        stretch:
+          lit: 12
+          text: 全体に広げる
+      short: 基準決定
+      verdict: 右下のボタンは隅基準、背景パネルは全体基準と決める
+    - cells:
+        point:
+          lit: 3
+          text: Min=Max
+        stretch:
+          lit: 12
+          text: Min≠Max
+      short: アンカー設定
+      verdict: Anchor Min/Max を同じ点にすれば固定、離せば範囲になる
+    - cells:
+        point:
+          lit: 3
+          text: 距離と大きさ固定
+        stretch:
+          lit: 12
+          text: 余白だけ固定
+      short: 位置と大きさ
+      verdict: アンカーからの距離と幅・高さを設定する
+    - cells:
+        point:
+          lit: 3
+          mark: fair
+          text: △ 大きさ不変
+        stretch:
+          lit: 12
+          mark: good
+          text: 親に追従
+      short: 引き伸ばし
+      verdict: ○ 範囲アンカーは親が広がると一緒に伸び、1点アンカーは大きさが変わらない
+    - cells:
+        point:
+          lit: 3
+          mark: good
+          text: 隅に留まる
+        stretch:
+          lit: 12
+          mark: good
+          text: 覆い続ける
+      short: 解像度確認
+      verdict: 解像度を変えて、隅のボタンがずれずパネルが覆い続けるか確かめる
+  summary: 固定したい物は1点アンカー、広げたい物は範囲アンカー。解像度を変えて確かめる。
+tips:
+  - 広げたいUIはアンカーを範囲にし、固定位置の Pos だけで配置しないようにする
+  - 解像度を複数切り替えて、隅のボタンが画面外へ出ていないか確かめるとよい
+  - 前後や位置がずれる場合は、Pivot が要素のどこにあるかも合わせて確かめる
 ---
 
 ## 概要

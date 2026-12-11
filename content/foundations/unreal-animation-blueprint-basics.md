@@ -15,6 +15,96 @@ operationSteps:
     note: "速さなどの値で、状態が切り替わる条件を決める"
   - label: "最終のポーズを出力する"
     note: "アニメーショングラフから、ポーズを出す"
+visual:
+  directed: true
+  edges:
+    - from: idle
+      id: iw
+      label: 速さ>0
+      to: walk
+    - from: walk
+      id: wr
+      label: 速さ>400
+      to: run
+    - from: walk
+      id: wi
+      label: 速さ=0
+      to: idle
+    - from: walk
+      id: out
+      label: 出力
+      to: pose
+  kind: graph
+  legend:
+    - key: now
+      label: いまの状態
+      mark: 今
+      tone: green
+    - key: next
+      label: 遷移先
+      mark: 次
+      tone: amber
+  nodes:
+    - id: idle
+      label: 待機
+      x: 15
+      'y': 50
+    - id: walk
+      label: 歩く
+      x: 50
+      'y': 20
+    - id: run
+      label: 走る
+      x: 85
+      'y': 50
+    - id: pose
+      label: ポーズ
+      x: 50
+      'y': 85
+  question: 速さが変わると、待機・歩く・走るはどう切り替わる?
+  steps:
+    - nodes:
+        idle: now
+      notes:
+        idle: 速さ 0
+      short: 作成
+      verdict: スケルトンに対応するAnimation Blueprintを作り、待機から始める
+    - focus:
+        - idle
+      notes:
+        idle: Speed=0 / 接地=true
+      short: 値の更新
+      verdict: Event Graphが毎フレーム速さと接地を更新する
+    - nodes:
+        run: next
+        walk: next
+      short: 状態を作る
+      verdict: 待機・歩く・走るを状態として並べ、それぞれにアニメーションを割り当てる
+    - edges:
+        iw: now
+      nodes:
+        idle: next
+        walk: now
+      notes:
+        walk: Speed=250
+      short: 遷移条件
+      verdict: Speedが250になると条件を満たし、待機から歩くへ遷移する
+    - edges:
+        out: now
+        wr: now
+      nodes:
+        pose: now
+        run: now
+        walk: next
+      notes:
+        run: Speed=600
+      short: ポーズ出力
+      verdict: ○ Speed=600で走るへ移り、Anim Graphが最終ポーズを出力する
+  summary: Event Graph=値を更新、Anim Graph=状態と遷移でポーズを決める。役割を分けて読む。
+tips:
+  - アニメーションに反映されないときは、Event Graphの値とAnim Graphの条件のどちらが止まっているか切り分ける
+  - 毎フレームの処理は軽く保ち、重い計算はC++側で事前に済ませるとよい
+  - 遷移がカクつくときは、ブレンドスペースのパラメータ範囲と実際の速さが合っているか確かめる
 ---
 
 ## 概要

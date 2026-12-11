@@ -14,6 +14,96 @@ operationSteps:
     note: "奥から手前の順に描かないと、結果が崩れる"
   - label: "深度の書き込みに注意する"
     note: "半透明は、深度に書かない設定にする場合が多い"
+visual:
+  kind: bars
+  question: 赤い半透明(α=0.5)を青い背景に重ねると、色はどうなる?
+  max: 100
+  unit: '%'
+  scaleLabel: 色の成分(0〜100%)
+  legend:
+    - key: src
+      label: ソース(手前)
+      tone: pink
+      mark: 赤
+    - key: dst
+      label: 背景
+      tone: blue
+      mark: 青
+  bars:
+    - id: r
+      label: R成分
+      tone: pink
+    - id: g
+      label: G成分
+      tone: green
+    - id: b
+      label: B成分
+      tone: blue
+    - id: a
+      label: α(不透明度)
+      tone: amber
+  steps:
+    - short: αを決める
+      values:
+        r: 100
+        g: 0
+        b: 0
+        a: 50
+      labels:
+        r: 赤1.0
+        a: α=0.5
+      focus:
+        - a
+      verdict: ソースは赤(1,0,0)でα=0.5。半分だけ透ける
+    - short: 背景を読む
+      values:
+        r: 0
+        g: 0
+        b: 100
+        a: 50
+      labels:
+        b: 青1.0
+        r: ''
+      focus:
+        - b
+      verdict: フレームバッファには先に描かれた青(0,0,1)がある
+    - short: 式で混ぜる
+      values:
+        r: 50
+        g: 0
+        b: 50
+        a: 50
+      labels:
+        r: 1×0.5
+        b: 1×0.5
+      callout:
+        value: (0.5, 0, 0.5)
+      verdict: ○ 最終色=ソース×α+背景×(1−α)で紫(0.5,0,0.5)になる
+    - short: 順序を考える
+      values:
+        r: 75
+        g: 0
+        b: 25
+        a: 50
+      labels:
+        r: 手前が濃い
+        b: 奥が薄い
+      verdict: △ 重ねる順を逆にすると配合が変わる。半透明は奥から手前へ描く
+    - short: 深度に注意
+      values:
+        r: 50
+        g: 0
+        b: 50
+        a: 50
+      labels:
+        r: 1×0.5
+        b: 1×0.5
+      verdict: 半透明は深度に書かない設定が多い。書くと後ろの半透明が消える
+  summary: 最終色=ソース×α+背景×(1−α)。α=0.5なら半々に混ざり、描画順序で結果が変わる。
+tips:
+  - 半透明が透け方を誤るときは、まず描画順序が奥から手前になっているか確かめる
+  - 加算合成は順序に強い代わりに白飛びしやすいので、光の表現かどうかで使い分けるとよい
+  - 半透明同士の重なりが崩れるときは、オブジェクト単位のソートの限界を疑うとよい
 ---
 
 ## 概要

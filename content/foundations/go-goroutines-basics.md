@@ -15,6 +15,99 @@ operationSteps:
     note: "WaitGroupやチャネルで、完了を待つ"
   - label: "main終了で全体が終わる"
     note: "main関数が終わると、残りのGoroutineも終了する"
+visual:
+  kind: zones
+  question: go で起動した5つの処理は、main とどう並行して進む?
+  legend:
+    - key: run
+      label: 実行中
+      tone: green
+      mark: ▶
+    - key: wait
+      label: 完了待ち
+      tone: amber
+      mark: 待
+    - key: done
+      label: 完了
+      tone: blue
+      mark: 済
+  zones:
+    - id: main
+      label: main
+    - id: running
+      label: 並行実行中
+    - id: finished
+      label: 完了
+  items:
+    - id: g0
+      label: G0
+    - id: g1
+      label: G1
+    - id: g2
+      label: G2
+    - id: g3
+      label: G3
+    - id: g4
+      label: G4
+  steps:
+    - short: goで起動
+      place:
+        g0: running
+        g1: main
+        g2: main
+        g3: main
+        g4: main
+      state:
+        g0: run
+      zoneFocus:
+        - running
+      verdict: go func(n int){...}(0) で G0 が別に走り出し、main は待たずに次へ進む
+    - short: 並行実行
+      place:
+        g1: running
+        g2: running
+        g3: running
+        g4: running
+      state:
+        g1: run
+        g2: run
+        g3: run
+        g4: run
+      zoneFocus:
+        - running
+      verdict: 5つ全部が並行して実行される。順序は決まっていない
+    - short: 軽量
+      callout:
+        value: 数KB〜
+        label: 初期スタック(目安)
+      approx: true
+      verdict: 初期スタックは数KB程度と軽く、数万〜数十万の同時生成も珍しくない
+    - short: 終了を待つ
+      place:
+        g0: finished
+        g1: finished
+        g2: finished
+        g3: finished
+      state:
+        g0: done
+        g1: done
+        g2: done
+        g3: done
+        g4: wait
+      zoneFocus:
+        - finished
+      verdict: wg.Wait() は全員の Done を待つ。G4 が終わるまでは main も進まない
+    - short: main終了
+      place:
+        g4: finished
+      state:
+        g4: done
+      verdict: △ 全員完了してから main が終わる。待たなければ、実行途中の G も強制終了される
+  summary: go キーワードで軽量な Goroutine が並行に走る。完了を待ちたいときは WaitGroup やチャネルで明示的に同期する。
+tips:
+  - ループで起動するときは、ループ変数を引数で明示的に渡して共有の罠を避けるとよい
+  - 起動した処理が途中で消える場合は、main の終了より先に WaitGroup で待っているか確かめる
+  - 共有データを複数 Goroutine が触る箇所は、チャネルか Mutex で守られているか確かめる
 ---
 
 ## 概要

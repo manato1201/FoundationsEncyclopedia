@@ -14,6 +14,92 @@ operationSteps:
     note: "公開する変数は、ビルド時にコードへ埋め込まれる"
   - label: "秘密の値を公開しない"
     note: "APIキーなどの秘密は、プレフィックスを付けない"
+visual:
+  items:
+    - id: dburl
+      label: DATABASE_URL
+    - id: analytics
+      label: NEXT_PUBLIC_ANALYTICS_ID
+  kind: zones
+  legend:
+    - key: secret
+      label: 秘密
+      mark: 秘
+      tone: pink
+    - key: public
+      label: 公開可
+      mark: 公
+      tone: green
+  question: DATABASE_URLとNEXT_PUBLIC_付きの変数は、どこまで届く?
+  steps:
+    - highlight:
+        - dburl
+        - analytics
+      place:
+        analytics: envfile
+        dburl: envfile
+      short: ファイルを用意
+      state:
+        analytics: public
+        dburl: secret
+      verdict: ○ 値は.env.localに置きGitへ入れない
+    - highlight:
+        - dburl
+      place:
+        dburl: server
+      short: サーバー専用
+      verdict: ○ プレフィックスなしはサーバー側でだけ読める
+      zoneFocus:
+        - server
+    - highlight:
+        - analytics
+      place:
+        analytics: bundle
+      short: 公開変数
+      verdict: ○ NEXT_PUBLIC_付きだけがブラウザへ渡る
+      zoneFocus:
+        - bundle
+    - highlight:
+        - analytics
+      short: ビルドで埋込
+      verdict: △ 公開変数はビルド時に固定され実行時に変わらない
+      zoneFocus:
+        - bundle
+    - highlight:
+        - dburl
+      short: 秘密を守る
+      verdict: × APIキーにNEXT_PUBLIC_を付けると平文で公開される
+      zoneFocus:
+        - server
+  summary:
+    columns:
+      - 読める場所
+      - 注意
+    note: ホスティング側でも環境変数を別途設定する
+    rows:
+      - cells:
+          - ○ サーバーのみ
+          - 秘密情報はこちら
+        label: プレフィックスなし
+      - cells:
+          - △ ブラウザにも公開
+          - 変更には再ビルドが要る
+        label: NEXT_PUBLIC_付き
+    title: プレフィックスの意味
+  zones:
+    - id: envfile
+      label: .env.local
+      note: Gitには入れない
+    - id: server
+      label: サーバー
+      note: Server Component
+    - id: bundle
+      label: ブラウザのJS
+      note: 誰でも閲覧できる
+tips:
+  - 変数を足す前に「公開してよいか」を決め、秘密にはNEXT_PUBLIC_を付けない
+  - 公開変数の値を変えたら、再ビルドしないと反映されない点で確かめる
+  - 必須変数はnext.config.tsで起動時に検証し、不足を早く落とすとよい
 ---
 
 ## 概要

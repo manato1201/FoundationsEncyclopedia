@@ -23,6 +23,84 @@ quiz:
       - "どちらも await を付けずに書く"
     answer: 1
     explanation: "await を順に書くと、1つ目が終わるまで2つ目が始まらない。Promise.all なら、両方を開始してから待てる。"
+visual:
+  approx: true
+  code: |-
+    const sleep = (ms, v) => new Promise((r) => setTimeout(() => r(v), ms));
+    async function main() {
+      const a = await sleep(100, "A");
+      const b = await sleep(100, "B");
+      try { await Promise.reject(new Error("失敗")); }
+      catch (e) { console.log("受け取った:", e.message); }
+      const [c, d] = await Promise.all([sleep(100, "C"), sleep(100, "D")]);
+      console.log(a, b, c, d);
+    }
+    main();
+    console.log("mainの外は先に進む");
+  kind: trace
+  language: javascript
+  panes:
+    - vars
+    - stack
+    - output
+  question: await で止まるのはどこで、100ms の待ちを2つ並べると何msかかる?
+  steps:
+    - line: 2
+      short: asyncを付ける
+      stack:
+        - fn: main
+          note: async関数
+        - fn: <module>
+      verdict: async を付けた main は、必ず Promise を返す関数になる
+    - line: 4
+      set:
+        a: '"A"'
+        b: '"B"'
+        elapsed: 約200ms
+      short: awaitで待つ
+      stack:
+        - fn: main
+          note: awaitで待機中
+        - fn: <module>
+      verdict: A を待ってから B を始めるので、100ms の待ちが2回で約200msかかる
+    - line: 11
+      output: mainの外は先に進む
+      short: 他は動く
+      stack:
+        - fn: <module>
+          note: 外の処理は進む
+      verdict: 止まるのは main の続きだけ。main の外の表示は先に出力される
+    - line: 6
+      output: '受け取った: 失敗'
+      short: try/catch
+      stack:
+        - fn: main
+          note: catchで受ける
+        - fn: <module>
+      verdict: reject された Promise は await の位置で例外になり、catch が受ける
+    - line: 7
+      output: A B C D
+      set:
+        cd: '"C", "D"'
+        elapsed: 約100ms追加
+      short: Promise.all
+      stack:
+        - fn: <module>
+      verdict: ○ C と D を同時に開始して待つので、2つで約100msで済む
+  summary: await はその関数の続きだけを待たせ、失敗は try/catch、独立した処理の並行は Promise.all で書く。
+  vars:
+    - id: a
+      label: a
+    - id: b
+      label: b
+    - id: cd
+      label: c, d
+    - id: elapsed
+      label: 待ち時間
+tips:
+  - 値でなくPromiseが入っていたら、まずawaitの付け忘れを疑って確かめるとよい
+  - forEachのasyncコールバックは待たれないので、順に待つならfor...ofを使う
+  - Promise.allは1つの失敗で全体が失敗するので、個別結果はallSettledで受ける
 ---
 
 ## 概要

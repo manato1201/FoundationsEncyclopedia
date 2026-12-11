@@ -23,6 +23,128 @@ quiz:
       - "入力データの値"
     answer: 1
     explanation: "学習は、損失が小さくなるように、重みとバイアスを更新する作業。層の数などは、人が前もって決める。"
+visual:
+  directed: true
+  edges:
+    - from: x1
+      hidden: true
+      to: h1
+    - from: x2
+      hidden: true
+      to: h1
+    - from: x1
+      hidden: true
+      to: h2
+    - from: x2
+      hidden: true
+      to: h2
+    - from: h1
+      hidden: true
+      to: 'y'
+    - from: h2
+      hidden: true
+      to: 'y'
+  kind: graph
+  legend:
+    - key: input
+      label: 入力
+      mark: x
+      tone: blue
+    - key: hidden
+      label: 隠れ層(ReLU後)
+      mark: h
+      tone: violet
+    - key: out
+      label: 出力・予測
+      mark: 'y'
+      tone: green
+    - key: dead
+      label: ReLUで0
+      mark: '0'
+      tone: gray
+  nodes:
+    - id: x1
+      label: x1
+      x: 8
+      'y': 25
+    - id: x2
+      label: x2
+      x: 8
+      'y': 75
+    - hidden: true
+      id: h1
+      label: h1
+      x: 50
+      'y': 25
+    - hidden: true
+      id: h2
+      label: h2
+      x: 50
+      'y': 75
+    - hidden: true
+      id: 'y'
+      label: 'y'
+      x: 92
+      'y': 50
+  question: 入力[1.0, 2.0]は、重みと活性化を通ってどうなる?
+  steps:
+    - focus:
+        - x1
+        - x2
+      nodes:
+        x1: input
+        x2: input
+      notes:
+        x1: '1.0'
+        x2: '2.0'
+      short: 入力
+      verdict: 入力を数値の並び[1.0, 2.0]として用意する
+    - edges:
+        x1>h1: hidden
+        x1>h2: hidden
+        x2>h1: hidden
+        x2>h2: hidden
+      focus:
+        - h1
+        - h2
+      nodes:
+        h1: hidden
+        h2: hidden
+      notes:
+        h1: 0.5×1.0-0.2×2.0+0.1=0.2
+        h2: '-1.0×1.0+0.3×2.0=-0.4'
+      short: 重み付きの和
+      verdict: 各ニューロンが重み付きの和+バイアスを計算する。h2は-0.4になった
+    - focus:
+        - h2
+      nodes:
+        h2: dead
+      notes:
+        h2: ReLU(-0.4)=0.0
+      short: 活性化
+      verdict: ○ ReLUは負を0にする。この非線形が無いと層を重ねても直線のまま
+    - edges:
+        h1>y: out
+        h2>y: dead
+      focus:
+        - 'y'
+      nodes:
+        'y': out
+      notes:
+        'y': 1.0×0.2+2.0×0.0+0.5=0.7
+      short: 層を重ねる
+      verdict: ○ 隠れ層の出力が次の層の入力になり、予測y=0.7が得られた
+    - focus:
+        - h1
+        - h2
+        - 'y'
+      short: 重みを直す
+      verdict: 予測と正解の差(損失)が小さくなるよう、重みとバイアスを少しずつ更新する
+  summary: ニューロンは「重み付きの和+活性化」の小さな計算で、層に並べて順伝播し、損失を見て重みを直すのが学習。過学習は学習に使わないデータで確かめる。
+tips:
+  - 小さい例で手計算し、重み付きの和と活性化の前後を分けて確かめるとよい。
+  - 学習の良し悪しは、学習に使っていないデータでの誤差で確かめる。
+  - 層の数など人が決める設定と、学習で動く重みを分けて記録するとよい。
 ---
 
 ## 概要

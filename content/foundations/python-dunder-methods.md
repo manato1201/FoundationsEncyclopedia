@@ -14,6 +14,75 @@ operationSteps:
     note: "__add__ で、+ の動きを決める"
   - label: "Pythonが自動で呼び出す"
     note: "組み込みの機能が、これらのメソッドを呼ぶ"
+visual:
+  code: |-
+    class Vector2:
+        def __init__(self, x, y):
+            self.x, self.y = x, y
+
+        def __add__(self, other):
+            return Vector2(self.x + other.x, self.y + other.y)
+
+        def __repr__(self):
+            return f"Vector2({self.x}, {self.y})"
+
+        def __len__(self):
+            return 2
+
+    v = Vector2(1, 2)
+    print(v)
+    w = v + Vector2(3, 4)
+    print(w, len(w))
+  kind: trace
+  language: python
+  panes:
+    - vars
+    - stack
+    - output
+  question: v + w や print(v) の裏で、どのメソッドが呼ばれる?
+  steps:
+    - line: 1
+      short: 定義
+      stack:
+        - fn: <module>
+      verdict: __init__・__add__・__repr__・__len__ と、前後にアンダースコア2つを付けて定義する
+    - line: 3
+      set:
+        v: Vector2(x=1, y=2)
+      short: 初期化
+      stack:
+        - fn: Vector2.__init__
+        - fn: <module>
+          note: 14行目
+      verdict: Vector2(1, 2) で __init__ が呼ばれ、x=1、y=2 が入る
+    - line: 9
+      output: Vector2(1, 2)
+      short: 表示
+      verdict: print(v) は __repr__ を呼び、Vector2(1, 2) と表示される
+    - line: 6
+      set:
+        w: Vector2(x=4, y=6)
+      short: 演算
+      stack:
+        - fn: Vector2.__add__
+          note: self=v, other=Vector2(3, 4)
+        - fn: <module>
+          note: 16行目
+      verdict: v + Vector2(3, 4) は __add__ が呼ばれ、成分同士を足した Vector2(4, 6) になる
+    - line: 17
+      output: Vector2(4, 6) 2
+      short: 自動呼び出し
+      verdict: ○ len(w) も __len__ を自動で呼び 2 を返す。演算子や組み込み関数の裏側が特殊メソッド
+  summary: 特殊メソッドは、演算子や組み込み関数が裏で呼ぶ受け口。定義すれば自作クラスにも + や len() の意味を持たせられる。
+  vars:
+    - id: v
+      label: v
+    - id: w
+      label: w
+tips:
+  - __eq__を定義したら、辞書のキーや集合で使う前に__hash__も必要か確かめる。
+  - デバッグで中身を見たいクラスには、まず__repr__を書いて表示を読みやすくする。
+  - 演算子の意味が直感とずれるクラスでは特殊メソッドを増やさず、名前のあるメソッドにする。
 ---
 
 ## 概要

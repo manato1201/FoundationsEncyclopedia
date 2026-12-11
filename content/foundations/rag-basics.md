@@ -23,6 +23,97 @@ quiz:
       - "質問を無視して、一般的な文章を作る"
     answer: 0
     explanation: "RAGは検索と生成を組み合わせ、検索で見つけた文章を根拠にして答えさせる。"
+visual:
+  actors:
+    - id: user
+      label: 利用者
+      note: 社内資料について聞く
+    - id: sys
+      label: RAGの仕組み
+      note: 検索と生成をつなぐ
+    - id: docs
+      label: 資料
+      note: チャンク化して保存済み
+    - id: ai
+      label: AIモデル
+      note: 渡された文章をもとに答える
+  kind: sequence
+  legend:
+    - key: ask
+      label: 質問
+      mark: '?'
+      tone: blue
+    - key: search
+      label: 検索
+      mark: 索
+      tone: cyan
+    - key: doc
+      label: 取り出した文章
+      mark: 文
+      tone: green
+    - key: answer
+      label: 回答
+      mark: 答
+      tone: violet
+  messages:
+    - from: user
+      id: q
+      key: ask
+      label: 返品期限は何日?
+      note: 学習していない社内ルール
+      to: sys
+    - from: sys
+      id: vec
+      key: search
+      label: 質問をベクトルにして検索
+      note: 近いチャンクを探す
+      to: docs
+    - from: docs
+      id: hit
+      key: doc
+      label: 返品規程の断片3件
+      note: 関係する文章だけ取り出す
+      to: sys
+    - from: sys
+      id: prompt
+      key: doc
+      label: 資料+質問を渡す
+      note: この資料を根拠に答えて
+      to: ai
+    - from: ai
+      id: ans
+      key: answer
+      label: '30日以内です(根拠: 返品規程)'
+      note: 根拠の箇所も示す
+      to: user
+  question: AIが知らない社内資料の質問に、どう答える?
+  steps:
+    - send:
+        - q
+      short: 質問
+      verdict: 社内資料の内容は、AIが学習していないことが多い
+    - send:
+        - vec
+      short: 検索
+      verdict: 答える前に、質問をベクトルにして関係する文章を探す
+    - send:
+        - hit
+        - prompt
+      short: 添える
+      verdict: 取り出した断片3件を、質問と一緒にAIへ渡す
+    - send:
+        - ans
+      short: 答える
+      verdict: ○ 渡された文章を根拠に答えるので、知らない資料にも答えられる
+    - short: 確認
+      state:
+        sys: search
+      verdict: △ 関係ない文章を拾うと答えもずれる。取り出した文章の質が回答の質を決める
+  summary: RAGは検索で取り出した文章を根拠に答えさせる方法。チャンクの大きさと検索の質が回答を左右し、根拠を示して人が確認できる形にする。
+tips:
+  - 答えがずれたら、まず取り出された文章が関係あるものか確かめるとよい。
+  - チャンクは大きすぎると不要な情報が混ざるので、資料の区切りに合わせて調整する。
+  - 回答に根拠の箇所を付けさせ、人が元の資料で確かめられる形にするとよい。
 ---
 
 ## 概要

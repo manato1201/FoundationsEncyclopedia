@@ -4,6 +4,67 @@ category: プログラミング言語
 subcategory: Java
 masteryBadge: done
 summary: Javaの配列は固定長で、C#の配列と非常によく似た性質を持つ。可変長にはArrayListを使う。
+operationSteps:
+  - label: 固定長で宣言する
+    note: new int[5]で要素数5、0で初期化される
+  - label: 添字で代入する
+    note: scores[0] = 100、添字は0始まり
+  - label: lengthで要素数を知る
+    note: フィールドなので括弧は付けない
+  - label: 範囲外は実行時例外
+    note: ArrayIndexOutOfBoundsExceptionになる
+  - label: コピーはArraysを使う
+    note: Arrays.copyOfで新しい配列を作る
+visual:
+  kind: trace
+  language: java
+  question: scores[5] に書こうとすると、どうなる?
+  code: |-
+    int[] scores = new int[5];
+    scores[0] = 100;
+    int length = scores.length;
+    // scores[5] = 60; は例外
+    int[] copy = Arrays.copyOf(scores, scores.length);
+  vars:
+    - id: scores
+      label: scores
+    - id: length
+      label: length
+    - id: copy
+      label: copy
+  panes:
+    - vars
+    - output
+  steps:
+    - short: 宣言
+      line: 1
+      set:
+        scores: '[0, 0, 0, 0, 0]'
+      verdict: 要素数5で固定され、全要素が0で初期化される
+    - short: 代入
+      line: 2
+      set:
+        scores: '[100, 0, 0, 0, 0]'
+      verdict: 添字は0始まり。scores[0]に100が入る
+    - short: length
+      line: 3
+      set:
+        length: '5'
+      verdict: ○ lengthはフィールドで5。length()と書くとコンパイルエラー
+    - short: 範囲外
+      line: 4
+      output: ArrayIndexOutOfBoundsException
+      verdict: × 添字5は要素数5の範囲外で、実行時例外になる
+    - short: コピー
+      line: 5
+      set:
+        copy: '[100, 0, 0, 0, 0]'
+      verdict: ○ Arrays.copyOfで別配列にコピーできる。要素数を変えたいならArrayList
+  summary: 配列は固定長で添字0始まり。lengthはフィールド、範囲外はArrayIndexOutOfBoundsException。
+tips:
+  - lengthの括弧の有無で迷ったら、配列はフィールド、StringとArrayListはメソッドと分けて覚える
+  - Object[]にString[]を入れる共変性は実行時例外の元なので、型をそろえて宣言するとよい
+  - 要素数が後から増える見込みなら、最初からArrayListで書いて移し替えの手間を避ける
 ---
 
 ## 概要

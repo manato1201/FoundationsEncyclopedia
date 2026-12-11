@@ -23,6 +23,76 @@ quiz:
       - "101回"
     answer: 2
     explanation: "一覧の取得1回に加え、記事ごとに著者を取得する100回が発生し、合計101回になる。"
+visual:
+  kind: bars
+  max: 101
+  unit: 回
+  scaleLabel: 発行されるクエリの回数(記事100件)
+  question: 記事100件と著者を取ると、クエリは何回走る?
+  legend:
+    - key: bad
+      label: N+1が起きている
+      tone: pink
+      mark: ×
+    - key: good
+      label: まとめて取得
+      tone: green
+      mark: ○
+  bars:
+    - id: list
+      label: 一覧の取得
+      tone: blue
+    - id: each
+      label: 各行の著者
+      tone: pink
+    - id: total
+      label: 合計
+      tone: amber
+    - id: fixed
+      label: 直した後
+      tone: green
+  steps:
+    - short: 一覧を取る
+      values:
+        list: 1
+        each: 0
+        total: 1
+        fixed: 0
+      verdict: 記事100件の一覧は1回のクエリで取れる
+    - short: 1件ずつ取る
+      values:
+        each: 100
+        total: 101
+      state:
+        each: bad
+        total: bad
+      focus:
+        - each
+      verdict: × 著者を記事ごとに取ると100回追加され、合計101回になる
+    - short: 合計N+1回
+      focus:
+        - total
+      callout:
+        value: 101回
+        label: 1 + 100。件数に比例して増える
+      verdict: 件数が増えるほど往復が増える。開発中の少ない件数では気づきにくい
+    - short: まとめて取る
+      values:
+        fixed: 2
+      state:
+        fixed: good
+      focus:
+        - fixed
+      verdict: ○ JOINかIN句の一括取得で1〜2回にまとめる
+    - short: 回数を確認
+      labels:
+        fixed: 2回を確認
+      verdict: ○ ログで発行回数を数え、101回から2回に減ったことを確かめる
+  summary: 1回で済む取得が1+N回に増える問題。まとめて取得し、ログで回数が減ったことを確認する。
+tips:
+  - 一覧画面のクエリ回数をログで数える習慣を付け、件数を増やした状態でも測る
+  - まとめて取る範囲は画面で使う関連だけに絞り、使わないデータまで読み込まない
+  - ORMの遅延読み込みがどこで走るか把握し、ループの中で関連を触らない形にする
 ---
 
 ## 概要
