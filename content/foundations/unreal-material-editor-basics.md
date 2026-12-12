@@ -25,6 +25,9 @@ visual:
     - from: mul.結果
       id: e3
       to: mat.Base Color
+    - from: rough.値
+      id: e5
+      to: mat.Roughness
     - from: mat.親構造
       id: e4
       label: 親子
@@ -46,13 +49,21 @@ visual:
       outputs:
         - RGB
       tag: TEXTURE
+      row: 0
     - col: 0
       id: tint
-      label: Tint Color
+      label: Tint
       outputs:
         - 色
       row: 1
-      tag: CONSTANT
+      tag: PARAMETER
+    - col: 0
+      id: rough
+      label: Roughness
+      outputs:
+        - 値
+      row: 2
+      tag: PARAMETER
     - col: 1
       id: mul
       inputs:
@@ -62,6 +73,7 @@ visual:
       outputs:
         - 結果
       tag: MATH
+      row: 0
     - col: 2
       id: mat
       inputs:
@@ -71,12 +83,14 @@ visual:
       tag: OUTPUT
       outputs:
         - 親構造
-    - col: 3
+      row: 0
+    - col: 2
       id: inst
       inputs:
         - Tint
       label: Material Instance
       tag: INSTANCE
+      row: 1
   question: テクスチャに色味を掛けると、Base Colorはどうなる?
   steps:
     - connect: []
@@ -103,20 +117,23 @@ visual:
       values:
         mul.結果: 木目×茶色
         tint.色: 薄い茶色
-      verdict: Multiplyで木目に薄い茶色を掛けて色味を寄せる
+      verdict: Multiplyで木目にTintパラメーターの薄い茶色を掛けて色味を寄せる
     - connect:
         - e3
+        - e5
       flow:
         - e3
+        - e5
       focus:
         - mat
       short: 接続
       show:
         - mat
+        - rough
       values:
         mat.Base Color: 茶色い木目
         mat.Roughness: '0.8'
-      verdict: ○ 結果をBase Colorへつなぎ、Roughnessは0.8にする
+      verdict: ○ 結果をBase Colorへつなぎ、Roughnessパラメーターは0.8にする
     - connect:
         - e4
       focus:

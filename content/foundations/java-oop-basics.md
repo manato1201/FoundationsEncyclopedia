@@ -113,7 +113,7 @@ visual:
       focus:
         - b1
         - dmg
-      verdict: ○ BossもDamageable型で受けてtakeDamageを呼べる。実際の動きはBoss側の実装
+      verdict: ○ BossもDamageable型で受けてtakeDamageを呼べる。動きは継承したEnemyの実装(上書きすればBoss側)
   summary: クラスは状態と実装、インターフェースは契約。継承は1つ、実装は複数で、多態性で同じ呼び出しができる。
 tips:
   - 共通処理を複数箇所で使いたいときは、多重継承の代わりに委譲やデフォルトメソッドを検討する

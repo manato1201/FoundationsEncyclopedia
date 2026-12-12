@@ -5,10 +5,10 @@ subcategory: セキュリティ
 masteryBadge: review
 summary: ユーザー入力をSQL文に直接連結することで、意図しないSQLを実行させてしまう脆弱性。
 operationSteps:
-  - label: ユーザー入力を直接SQL文に連結する(脆弱な例)
-    menuPath: "\"SELECT * FROM users WHERE id = \" + id"
   - label: 攻撃者が特殊な入力を送る
     menuPath: "1 OR 1=1"
+  - label: ユーザー入力を直接SQL文に連結する(脆弱な例)
+    menuPath: "\"SELECT * FROM users WHERE id = \" + id"
   - label: 意図しないSQLとして解釈されてしまう
     note: 全ユーザーの情報が取得される等の被害につながる
   - label: プリペアドステートメントで対策する
@@ -27,20 +27,20 @@ visual:
     - { id: "app", label: "アプリ" }
     - { id: "db", label: "データベース" }
   messages:
-    - { id: "concat", from: "app", to: "app", label: "SQL 文に id を連結", note: "文字列をつなげて、SQL を組み立てている(脆弱な例)", key: "code" }
     - { id: "attack", from: "attacker", to: "app", label: "id = 1 OR 1=1", note: "数字ではなく、SQL の一部になる文字列を送る", key: "attack" }
+    - { id: "concat", from: "app", to: "app", label: "SQL 文に id を連結", note: "受け取った入力を文字列としてつなげ、SQL を組み立てている(脆弱な例)", key: "code" }
     - { id: "query", from: "app", to: "db", label: "WHERE id = 1 OR 1=1", note: "OR 1=1 は常に真。条件が、すべての行に当てはまる", key: "sql" }
     - { id: "leak", from: "db", to: "app", label: "全ユーザーの行", note: "全員の情報が取得される", key: "dmg" }
-    - { id: "prep", from: "app", to: "db", label: "SQL の文面だけを送る", note: "値の場所は、プレースホルダ(id = :id)にしておく", key: "sql" }
-    - { id: "bind", from: "app", to: "db", label: "値は別に渡す(バインド)", note: "1 OR 1=1 も、ただの値として渡される", key: "safe" }
+    - { id: "prep", from: "app", to: "db", label: "プレースホルダで文面を決める", note: "値の場所は、プレースホルダ(id = :id)にしておく", key: "sql" }
+    - { id: "bind", from: "app", to: "db", label: "値は値として渡す(バインド)", note: "値とSQLを分けて扱う(送信方法はドライバによる)。1 OR 1=1 も、ただの値として扱われる", key: "safe" }
     - { id: "safe", from: "db", to: "db", label: "値として扱う", note: "SQL の一部としては解釈されない", key: "safe" }
   steps:
-    - short: "連結する"
-      send: ["concat"]
-      verdict: "× 入力値を、そのまま SQL 文に連結している"
     - short: "特殊な入力"
       send: ["attack"]
       verdict: "攻撃者は、SQL の一部になる文字列を送る"
+    - short: "連結する"
+      send: ["concat"]
+      verdict: "× 受け取った入力値を、そのまま SQL 文に連結している"
     - short: "SQL になる"
       send: ["query", "leak"]
       verdict: "× 意図しない SQL として解釈され、全ユーザーの情報が取れてしまう"

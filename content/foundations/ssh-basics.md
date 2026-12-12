@@ -11,7 +11,7 @@ operationSteps:
     note: サーバー側の authorized_keys に公開鍵を追加する
   - label: 秘密鍵を使って接続する
     menuPath: "ssh -i ~/.ssh/my_key user@example.com"
-  - label: サーバー側で秘密鍵の対応を検証する
+  - label: サーバーが公開鍵で署名を検証する
     note: 検証に成功すればパスワードなしでログインできる
 visual:
   actors:
@@ -57,7 +57,7 @@ visual:
     - from: server
       id: verify
       key: ok
-      label: 対応を検証してログイン許可
+      label: 公開鍵で署名を検証してログイン許可
       note: パスワード不要
       to: me
   question: パスワードなしでログインできるのは、なぜ?

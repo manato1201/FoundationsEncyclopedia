@@ -15,10 +15,10 @@ operationSteps:
     note: 冪等。既に削除済みでも結果は変わらない
 visual:
   kind: bars
-  question: 同じリクエストを2回送ると、リソースは何件になる?
+  question: GET・PUT・DELETEは既存1件、POSTは0件から、同じリクエストを2回送ると何件になる?
   max: 3
   unit: 件
-  scaleLabel: 2回送った後のリソース数(各シナリオ)
+  scaleLabel: 2回送った後のリソース数(GET・PUT・DELETEは既存1件、POSTは0件から)
   legend:
     - key: idem
       label: 冪等(結果が同じ)

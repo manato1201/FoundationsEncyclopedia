@@ -9,7 +9,7 @@ operationSteps:
   - label: OnEnable が呼ばれる
     note: オブジェクトが有効になるたびに呼ばれる。イベントの登録などに使う
   - label: Start が呼ばれる
-    note: 最初のUpdateの前に、1回呼ばれる。ほかのオブジェクトのAwakeが終わったあとなので、参照して初期化できる
+    note: 最初のUpdateの前に、1回呼ばれる。通常はほかのオブジェクトのAwakeが終わったあとなので、参照して初期化できる(相手が非アクティブな場合は除く)
   - label: FixedUpdate と Update が繰り返される
     note: FixedUpdate は一定間隔(物理の更新用)、Update は毎フレーム呼ばれる
   - label: LateUpdate が呼ばれる
@@ -55,13 +55,13 @@ visual:
       run: [start]
       state: { start: done }
       values: { start: "1 回" }
-      verdict: "最初の Update の直前に 1 回。ほかの Awake は終わっている"
+      verdict: "最初の Update の直前に 1 回。通常はほかの Awake が終わっている(相手が非アクティブな場合は除く)"
     - short: "Update"
       run: [fixed, update]
       loop: [fixed, update]
       state: { fixed: done, update: done }
       values: { fixed: "一定間隔(既定 0.02 秒)", update: "毎フレーム" }
-      verdict: "FixedUpdate は一定間隔、Update は毎フレーム、繰り返し呼ばれる"
+      verdict: "FixedUpdate は一定間隔でフレームにより0回〜複数回、Update は毎フレーム呼ばれる"
     - short: "LateUpdate"
       run: [late]
       loop: [late]
@@ -73,9 +73,9 @@ visual:
       state: { disable: done, destroy: done }
       values: { disable: "無効になるたび", destroy: "1 回" }
       verdict: "無効になるとき・破棄されるときの後始末"
-  summary: "Awake → OnEnable → Start → (FixedUpdate・Update → LateUpdate を繰り返す) → OnDisable → OnDestroy。"
+  summary: "Awake → OnEnable → Start → (FixedUpdateは一定間隔で0回〜複数回、Update → LateUpdateは毎フレーム) → OnDisable → OnDestroy。"
 tips:
-  - ほかのオブジェクトを参照する初期化は、相手のAwakeが終わったStart側に書くとよい
+  - ほかのオブジェクトを参照する初期化は、通常相手のAwakeが終わったStart側に書くとよい
   - 移動にはTime.deltaTimeを掛けて、フレームレートで速さが変わらないようにする
   - OnEnableで登録したイベントは、OnDisableで必ず解除する対にして書くとよい
 ---

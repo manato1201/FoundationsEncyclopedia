@@ -28,7 +28,7 @@ visual:
       verdict: "最初のフレームへ移り、位置を決める(まだキーはない)"
     - short: "キーを打つ"
       keys: { tx: [{ t: 1, v: 0, label: "X=0" }] }
-      verdict: "I キーで、この時点の値をキーフレーム(◆)として記録する"
+      verdict: "Iキーでメニューを開き「位置(Location)」を選んで、この時点の値をキーフレーム(◆)として記録する"
     - short: "別のフレーム"
       keys: { tx: [{ t: 1, v: 0, label: "X=0" }, { t: 49, v: 4, label: "X=4" }] }
       playhead: 49

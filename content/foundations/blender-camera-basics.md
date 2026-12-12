@@ -47,7 +47,7 @@ visual:
         subject: 65
       focus:
         - subject
-      verdict: 被写体へ向けて近づくと、被写体は大きく映る。映る範囲の広さはまだ同じ
+      verdict: 画角は同じでも、近づくほど被写体は大きく、周囲は狭く映る
     - short: 焦点距離18mm
       values:
         range: 95

@@ -111,5 +111,6 @@ Playblastは、ビューポートに表示されている映像を、そのま�
 ```python
 import maya.cmds as cmds
 
-cmds.playblast(startTime=1, endTime=48, format="image", filename="preview", forceOverwrite=True, percent=100)
+# formatは環境で使える動画形式に合わせる(例: "qt" / "avi")。format="image"は連番画像になる
+cmds.playblast(startTime=1, endTime=48, format="qt", filename="preview.mov", forceOverwrite=True, percent=100)
 ```

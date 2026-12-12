@@ -6,17 +6,17 @@ masteryBadge: review
 summary: Pythonの標準的な文法でMayaを操作できるようにする、MELの後継として広く使われているAPI。
 operationSteps:
   - label: "Pythonのタブを開く"
-    note: "スクリプトエディタで、Pythonを選ぶ"
-  - label: "maya.cmdsを読み込む"
-    note: "`import maya.cmds as cmds` で、コマンドを使えるようにする"
+    note: "スクリプトエディタでPythonを選び、`import maya.cmds as cmds`でコマンドを使えるようにする"
+  - label: "選択を扱う"
+    note: "`cmds.ls(selection=True)` で、実行前に選択されていたものを取得する"
+  - label: "選択を複製する"
+    note: "for文で、選択分だけ複製を繰り返す"
   - label: "オブジェクトを作る"
     note: "`cmds.polyCube()` などで、オブジェクトを作る"
   - label: "属性を読み書きする"
-    note: "getAttrとsetAttrで、値を取得・変更する"
-  - label: "選択を扱う"
-    note: "`cmds.ls(selection=True)` で、選択中のものを取得する"
-  - label: "処理をまとめて自動化する"
-    note: "関数にして、繰り返し使う"
+    note: "moveで動かし、getAttrで値を取得する"
+  - label: "結果を確認する"
+    note: "printで読み戻した値を確かめる"
 visual:
   kind: trace
   language: python
@@ -35,16 +35,23 @@ visual:
     - vars
     - output
   steps:
-    - short: Pythonタブ
+    - short: Pythonタブ・読込
       line: 1
       set:
         タブ: Python
-      verdict: スクリプトエディタでPythonのタブを選ぶ
-    - short: cmds読込
-      line: 1
-      set:
         cmds: maya.cmds
-      verdict: ○ importでコマンドを使えるようにする
+      verdict: スクリプトエディタでPythonを選び、importでコマンドを使えるようにする
+    - short: 選択を扱う
+      line: 3
+      set:
+        selected: '[''chair1'']'
+      verdict: ls(selection=True)で、実行前に選択されていたchair1が取れる
+    - short: 選択を複製
+      line: 5
+      set:
+        obj: chair1
+        複製: chair1_copy
+      verdict: ○ for文で選択分だけ複製を繰り返す
     - short: オブジェクト作成
       line: 7
       set:
@@ -55,18 +62,10 @@ visual:
       set:
         cube.translateY: '5'
       verdict: moveで高さを5へ変え、getAttrで読み戻せる
-    - short: 選択を扱う
-      line: 3
-      set:
-        selected: '[''pCube1'']'
-      verdict: ls(selection=True)で選択中の名前一覧が取れる
-    - short: 自動化
-      line: 5
-      set:
-        obj: pCube1
-        複製: pCube1_copy
+    - short: 結果確認
+      line: 9
       output: '5.0'
-      verdict: ○ 関数にまとめれば、選択の複製を繰り返し使える
+      verdict: ○ printでtranslateYの5.0が出力される
   summary: maya.cmdsはMELと同等の操作をPythonの文法で書けるAPIで、選択取得と属性の読み書きが基本になる。
   vars:
     - id: タブ
@@ -85,7 +84,7 @@ visual:
       label: 複製
 tips:
   - 選択が空のまま実行しないよう、lsの結果を先に表示して確かめるとよい
-  - 反映されないときはrefreshの呼び忘れと、選択取得のタイミングを疑うとよい
+  - 長時間のループ中など画面更新が止まる場合は、refresh()を挟むとよい
   - 古いスクリプトは内蔵Pythonの版の違いで構文エラーになるため、版を確かめてから使うとよい
 ---
 
@@ -112,7 +111,7 @@ cmds.move(0, 5, 0, cube)
 
 - `maya.cmds`は手続き的なAPIで、MELコマンドをそのままPython関数として呼び出す形になっている。よりオブジェクト指向的な操作を求める場合は、`OpenMaya`(Maya Python API 2.0)という別のより低レベルなAPIを使う選択肢もあるが、学習コストは高くなる
 - Mayaのバージョンによって、内蔵されているPythonのバージョンが異なることがある(Maya 2022以降はPython 3系が標準)。古いバージョン向けに書かれたスクリプトをそのまま新しいMayaで動かそうとすると、構文エラーになることがある
-- スクリプトの実行結果がビューポートに反映されない場合、多くは`cmds.refresh()`の呼び出し忘れや、選択状態(`selection=True`)の取得タイミングのズレが原因であることが多い
+- スクリプトエディタから通常のコマンドを実行した場合、ビューポートは自動で更新される。`cmds.refresh()`は主に長時間処理やループ中の強制再描画で使うもので、反映されないときはまず選択状態(`selection=True`)の取得タイミングなどを確認する
 
 ## 実装例(コード)
 

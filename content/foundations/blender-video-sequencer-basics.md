@@ -24,22 +24,28 @@ visual:
     - id: v
       label: 映像
       tone: cyan
+    - id: v2
+      label: 映像(上のチャンネル)
+      tone: blue
+    - id: fx
+      label: 切り替え効果(さらに上)
+      tone: pink
     - id: a
       label: 音声
       tone: amber
   spans:
     - id: clip1
       from: 0
-      to: 12
+      to: 14
       label: クリップA
       track: v
       tone: cyan
       hidden: true
     - id: clip2
-      from: 12
+      from: 10
       to: 30
-      label: クリップB
-      track: v
+      label: クリップB(上の映像チャンネル)
+      track: v2
       tone: blue
       hidden: true
     - id: bgm
@@ -52,8 +58,8 @@ visual:
     - id: fade
       from: 10
       to: 14
-      label: 切り替え効果
-      track: v
+      label: 切り替え効果(クロス)
+      track: fx
       tone: pink
       hidden: true
   steps:
@@ -67,12 +73,12 @@ visual:
       focus:
         - clip1
         - clip2
-      verdict: クリップA(0〜12秒)の後にクリップBを置き、順につなぐ
+      verdict: クリップA(0〜14秒)とB(10〜30秒)を別チャンネルで重ね、つなぎ目を作る
     - short: 長さを調整
       playhead: 12
       focus:
         - clip2
-      verdict: 切り詰めや位置の移動で、12秒のつなぎ目を整える
+      verdict: 切り詰めや位置の移動で、10〜14秒の重なりを整える
     - short: 効果と音
       reveal:
         - fade
@@ -80,7 +86,7 @@ visual:
       focus:
         - fade
         - bgm
-      verdict: つなぎ目に切り替え効果を付け、BGMを下のチャンネルに敷く
+      verdict: クリップ同士を重ね、その上のチャンネルに切り替え効果を付け、BGMを下のチャンネルに敷く
     - short: 書き出す
       playhead: 30
       verdict: ○ 出力形式・解像度・フレームレートを素材に合わせて、動画にレンダリングする

@@ -56,7 +56,7 @@ visual:
     - focus:
         - boss
         - fast
-      short: 差分編集
+      short: ベース変更
       state:
         boss: sync
         fast: sync
@@ -64,7 +64,7 @@ visual:
         base: HP120 / 速度4
         boss: HP500 / 速度4
         fast: HP120 / 速度6
-      verdict: ○ ベースを HP120・速度4に変えると、上書きしていない項目だけが追従する
+      verdict: ○ 上書き項目(ボスのHP500・速い敵の速度6)は固定のまま、ベースを HP120・速度4に変えると上書きしていない項目だけが追従する
   summary: 上書きした項目は固定され、それ以外はベースの変更に自動で追従する。
   valueLabel: HP / 速度
 tips:

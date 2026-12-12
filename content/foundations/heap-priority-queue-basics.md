@@ -24,23 +24,9 @@ quiz:
     answer: 0
     explanation: "最小の要素は、常に根(先頭)にあるので、見るだけなら定数時間で済む。"
 visual:
-  items:
-    - id: v2
-      label: '2'
-    - id: v5
-      label: '5'
-      parent: v2
-    - id: v4
-      label: '4'
-      parent: v2
-    - id: v9
-      label: '9'
-      parent: v5
-    - hidden: true
-      id: v1
-      label: '1'
-      parent: v5
-  kind: tree
+  kind: graph
+  directed: true
+  question: 最小ヒープに1を追加し、先頭を取り出すと木はどう変わる?
   legend:
     - key: cur
       label: 移動中
@@ -50,62 +36,106 @@ visual:
       label: 先頭(最小)
       mark: ✓
       tone: green
-  mode: tree
-  question: 最小ヒープに1を追加し、先頭を取り出すと木はどう変わる?
+    - key: gone
+      label: 取り出し済み
+      mark: ×
+      tone: gray
+  nodes:
+    - id: root
+      label: 根
+      x: 50
+      'y': 12
+    - id: l
+      label: 子L
+      x: 26
+      'y': 48
+    - id: r
+      label: 子R
+      x: 74
+      'y': 48
+    - id: ll
+      label: 孫L
+      x: 13
+      'y': 86
+    - id: lr
+      label: 孫R
+      x: 39
+      'y': 86
+  edges:
+    - from: root
+      to: l
+    - from: root
+      to: r
+    - from: l
+      to: ll
+    - from: l
+      to: lr
   steps:
-    - focus:
-        - v1
-      reveal:
-        - v1
-      short: 末尾に追加
-      state:
-        v1: cur
-        v2: root
+    - short: 末尾に追加
+      nodes:
+        root: root
+        lr: cur
+      notes:
+        root: 値 2
+        l: 値 5
+        r: 値 4
+        ll: 値 9
+        lr: 値 1
+      focus:
+        - lr
       verdict: 1を木の末尾、5の子として追加する
-    - focus:
-        - v1
-      parent:
-        v1: v2
-        v5: v1
-      short: 親と入れ替え
+    - short: 親と入れ替え
+      nodes:
+        root: root
+        l: cur
+      notes:
+        root: 値 2
+        l: 値 1
+        r: 値 4
+        ll: 値 5
+        lr: 値 9
+      focus:
+        - l
       verdict: 親5より小さいので入れ替え、さらに親2とも入れ替わる
-    - focus:
-        - v1
-      parent:
-        v1: null
-        v2: v1
-      short: 先頭は最小
-      state:
-        v1: root
-        v2: cur
+    - short: 先頭は最小
+      nodes:
+        root: root
+      notes:
+        root: 値 1
+        l: 値 2
+        r: 値 4
+        ll: 値 5
+        lr: 値 9
+      focus:
+        - root
       verdict: 1が根に来た。見るだけならO(1)
-    - focus:
-        - v9
-      parent:
-        v1: v5
-        v2: v9
-        v4: v9
-        v5: v2
-        v9: null
-      short: 先頭を取り出す
-      state:
-        v1: cur
-        v9: cur
-      verdict: 1を取り出し、末尾の9を根に置く
-    - focus:
-        - v2
-      parent:
-        v2: null
-        v4: v2
-        v5: v9
-        v9: v2
-      short: 下へ整理
-      state:
-        v1: cur
-        v2: root
-        v9: cur
-      verdict: ○ 9を小さい子2と入れ替え、次の最小2が先頭に来る
-  summary: 親が子より小さい約束だけを保つ。全体は整列していないので、2番目の位置は決まっていない。
+    - short: 先頭を取り出す
+      nodes:
+        root: cur
+        lr: gone
+      notes:
+        root: 値 5
+        l: 値 2
+        r: 値 4
+        ll: 値 9
+        lr: 空
+      focus:
+        - root
+      verdict: 1を取り出し、末尾の5を根に置く
+    - short: 下へ整理
+      nodes:
+        root: root
+        l: cur
+      notes:
+        root: 値 2
+        l: 値 5
+        r: 値 4
+        ll: 値 9
+        lr: 空
+      focus:
+        - root
+        - l
+      verdict: ○ 5を小さい子2と入れ替え、次の最小2が先頭に来る
 tips:
   - 全体が整列しているわけではないため、2番目以降の順序を前提にしないよう注意するとよい
   - 特定の要素を探すのはO(n)かかるため、検索が多い用途では別の構造を併用するとよい

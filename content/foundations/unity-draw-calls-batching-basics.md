@@ -9,9 +9,9 @@ operationSteps:
   - label: "Frame Debuggerで数を確認する"
     note: "どの描画が、どう呼ばれているかを、順に確認する"
   - label: "同じマテリアルをまとめる"
-    note: "マテリアルを共通にすると、まとめて描画できる(バッチング)"
+    note: "マテリアルを共通にすると、まとめて描画する準備ができる"
   - label: "バッチングの仕組みを使う"
-    note: "SRP Batcher・GPUインスタンシング・静的バッチングなどを使う"
+    note: "回数を減らすGPUインスタンシング・静的バッチング等／1回あたりの準備を軽くするSRP Batcherを使う"
   - label: "測って効果を確認する"
     note: "変更の前後で、ドローコールの数と、フレーム時間を比べる"
 visual:
@@ -20,7 +20,7 @@ visual:
   question: 同じ岩を60個置いたら、描画の命令は何回出る?
   max: 60
   unit: 回
-  scaleLabel: ドローコール数(目安)
+  scaleLabel: ドローコール数と1回で描く岩の数(目安)
   legend:
     - key: bad
       label: まとめられていない
@@ -37,45 +37,73 @@ visual:
     - id: mats
       label: マテリアルの種類
       tone: blue
+    - id: rocks
+      label: 1回で描く岩
+      tone: cyan
   steps:
     - short: 命令とは
       values:
         calls: 60
         mats: 60
+        rocks: 1
       state:
         calls: bad
       focus:
         - calls
       verdict: 岩60個に別々のマテリアルだと、CPUからGPUへの命令も約60回
+      labels:
+        calls: 約60回
+        mats: 60種類
+        rocks: 1個
     - short: 数を確認
       values:
         calls: 60
         mats: 60
+        rocks: 1
       focus:
         - calls
         - mats
       verdict: Frame Debuggerで、どの描画が何回呼ばれているか内訳を見る
+      labels:
+        calls: 約60回
+        mats: 60種類
+        rocks: 1個
     - short: 素材を共通化
       values:
-        calls: 12
+        calls: 60
         mats: 1
+        rocks: 1
       focus:
         - mats
-      verdict: マテリアルを1種類に共通化すると、まとめて描画できるようになる
+      verdict: マテリアルを1種類に共通化し、まとめる準備ができた。回数はまだ減らない
+      labels:
+        calls: 約60回
+        mats: 1種類
+        rocks: 1個
     - short: 仕組みを使う
       values:
         calls: 1
         mats: 1
+        rocks: 60
       state:
         calls: good
       focus:
         - calls
       verdict: ○ GPUインスタンシングなら、同じメッシュ60個を1回の命令で描ける
+      labels:
+        calls: 約1回
+        mats: 1種類
+        rocks: 60個
     - short: 測って確認
       values:
         calls: 1
         mats: 1
+        rocks: 60
       verdict: 変更前後のドローコール数とフレーム時間を比べ、効果があったか確かめる
+      labels:
+        calls: 約1回
+        mats: 1種類
+        rocks: 60個
   summary: 命令の数はオブジェクト数ではなく、まとめられるかどうかで決まる。マテリアルの共通化が入口。
 tips:
   - 遅いと感じたら、まずFrame Debuggerでドローコールの数と内訳を確かめる

@@ -49,16 +49,20 @@ visual:
       label: (1,1)
     - id: pc
       label: 実体(1,1)
+    - id: pd
+      label: 同じ実体を指す
   steps:
     - short: 値か参照か
       place:
         pa: a
         pb: b
         pc: c
+        pd: d
       state:
         pa: copy
         pb: copy
         pc: shared
+        pd: shared
       verdict: structは値型、classは参照型。cとdは同じ実体を指す
     - short: struct代入
       place:
@@ -70,12 +74,15 @@ visual:
       verdict: ○ b.x=99でもコピー元のaは(1,1)のまま変わらない
     - short: class代入
       place:
-        pc: d
+        pc: c
+        pd: d
       state:
         pc: changed
+        pd: changed
       highlight:
         - pc
-      verdict: △ d.x=99にすると、同じ実体を見るcのxも99になる
+        - pd
+      verdict: △ d.x=99にすると、同じ実体を見るcのxも99になる(c・d両方に反映)
     - short: 継承
       zoneFocus:
         - c

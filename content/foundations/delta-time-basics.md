@@ -19,81 +19,88 @@ visual:
   kind: bars
   question: 同じ速さで進ませたいのに、60fpsと30fpsで1秒後の位置はどうなる?
   legend:
-    - key: fast
-      label: 60fpsの移動量
-      tone: blue
-      mark: '60'
-    - key: slow
-      label: 30fpsの移動量
-      tone: amber
-      mark: '30'
-    - key: same
-      label: そろった移動量
-      tone: green
-      mark: ○
+  - key: fast
+    label: 60fpsの移動量
+    tone: blue
+    mark: '60'
+  - key: slow
+    label: 30fpsの移動量
+    tone: amber
+    mark: '30'
+  - key: same
+    label: そろった移動量
+    tone: green
+    mark: ○
   bars:
-    - id: fps60
-      label: 60fps
-    - id: fps30
-      label: 30fps
+  - id: fps60
+    label: 60fps
+  - id: fps30
+    label: 30fps
   max: 60
   unit: ''
-  scaleLabel: 1秒あたりの移動量(目安)
+  scaleLabel: 段ごとの相対量(ラベルが実数)
   steps:
-    - short: 時間を測る
-      values:
-        fps60: 1
-        fps30: 2
-      labels:
-        fps60: 約0.0167秒
-        fps30: 約0.033秒
-      state:
-        fps60: fast
-        fps30: slow
-      verdict: 60fpsでは1フレーム約0.0167秒。30fpsではその2倍の時間が空く
-    - short: 掛けない問題
-      values:
-        fps60: 60
-        fps30: 30
-      labels:
-        fps60: 60回×1
-        fps30: 30回×1
-      focus:
-        - fps60
-        - fps30
-      verdict: × 毎フレーム同じ距離を動かすと、1秒で60と30、速さが2倍違う
-    - short: dtを掛ける
-      values:
-        fps60: 10
-        fps30: 10
-      labels:
-        fps60: 10×0.0167×60回
-        fps30: 10×0.033×30回
-      state:
-        fps60: same
-        fps30: same
-      verdict: 移動量=速さ10×デルタタイム。1回分は小さいが回数が多い
-    - short: 同じ速さ
-      values:
-        fps60: 10
-        fps30: 10
-      labels:
-        fps60: 1秒で10
-        fps30: 1秒で10
-      focus:
-        - fps60
-        - fps30
-      verdict: ○ どちらも1秒あたり10進む。フレームレートに依存しない
-    - short: 大きなdt
-      values:
-        fps60: 10
-        fps30: 50
-      labels:
-        fps60: 通常
-        fps30: 止まった直後
-      state:
-        fps30: slow
-      verdict: △ フリーズ明けの大きなdtは一気に進んで壁をすり抜けるので、上限を設ける
+  - short: 時間を測る
+    values:
+      fps60: 30
+      fps30: 60
+    labels:
+      fps60: 約0.0167秒
+      fps30: 約0.033秒
+    state:
+      fps60: fast
+      fps30: slow
+    verdict: 棒は1フレームの経過時間の比。60fpsでは約0.0167秒、30fpsではその2倍の時間が空く
+    focus:
+    - fps60
+    - fps30
+  - short: 掛けない問題
+    values:
+      fps60: 60
+      fps30: 30
+    labels:
+      fps60: 60回×1
+      fps30: 30回×1
+    focus:
+    - fps60
+    - fps30
+    verdict: × 毎フレーム同じ距離を動かすと、1秒で60と30、速さが2倍違う
+  - short: dtを掛ける
+    values:
+      fps60: 60
+      fps30: 60
+    labels:
+      fps60: 10×0.0167×60回
+      fps30: 10×0.033×30回
+    state:
+      fps60: same
+      fps30: same
+    verdict: 移動量=速さ10×デルタタイム。1回分は小さいが回数が多い
+  - short: 同じ速さ
+    values:
+      fps60: 60
+      fps30: 60
+    labels:
+      fps60: 1秒で10
+      fps30: 1秒で10
+    focus:
+    - fps60
+    - fps30
+    verdict: ○ どちらも1秒あたり10進む。フレームレートに依存しない
+  - short: 大きなdt
+    values:
+      fps60: 60
+      fps30: 60
+    labels:
+      fps60: 一気に進む
+      fps30: 一気に進む
+    state:
+      fps60: slow
+      fps30: slow
+    verdict: △ フリーズ明けの大きなdtは環境によらず一気に進んで壁をすり抜けるので、上限を設ける
+    focus:
+    - fps60
+    - fps30
   summary: 速さにデルタタイムを掛ければ1秒あたりの移動量がそろう。極端に大きな値には上限を付ける。
 tips:
   - 移動や回転を書いたら、フレームレートを30と60に切り替えて1秒後の位置が同じか確かめるとよい

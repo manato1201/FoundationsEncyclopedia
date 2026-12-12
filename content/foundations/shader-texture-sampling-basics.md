@@ -17,7 +17,7 @@ operationSteps:
     note: "0〜1の外のUVは、繰り返しや端の引き伸ばしなどで扱う"
 visual:
   kind: grid
-  question: UV=(0.5,0.5)の色は、フィルタとラップでどう変わる?
+  question: UV=(0.6,0.6)の色は、フィルタとラップでどう変わる?
   legend:
     - key: texel
       label: テクセル
@@ -32,15 +32,15 @@ visual:
       tone: green
       mark: ○
   rows:
-    - v=0
-    - v=.25
-    - v=.5
-    - v=.75
+    - v=.125
+    - v=.375
+    - v=.625
+    - v=.875
   cols:
-    - u=0
-    - u=.25
-    - u=.5
-    - u=.75
+    - u=.125
+    - u=.375
+    - u=.625
+    - u=.875
   rowLabel: V
   colLabel: テクスチャ(4×4のテクセル)
   steps:
@@ -82,7 +82,7 @@ visual:
       focus:
         - 1,1
         - 2,2
-      verdict: 頂点の間のピクセルではUVが自動で補間され、(0.5,0.5)付近を指す
+      verdict: 頂点の間のピクセルではUVが自動で補間され、(0.6,0.6)付近を指す（行・列の値はテクセル中心）
     - short: 色を取り出す
       cells:
         2,2: hit
@@ -90,7 +90,7 @@ visual:
         2,2: 白
       focus:
         - 2,2
-      verdict: Point(最近傍)なら一番近いテクセルの白がそのまま返る
+      verdict: Point(最近傍)なら、中心(0.625,0.625)が最も近い白テクセルがそのまま返る
     - short: フィルタリング
       cells:
         1,1: near
@@ -104,15 +104,15 @@ visual:
         2,2: 混色
       focus:
         - 2,2
-      verdict: ○ Bilinearは近傍4テクセルを混ぜるので、境界が滑らかになる
+      verdict: ○ Bilinearは近傍4テクセルを距離に応じて混ぜるので、境界が滑らかになる
     - short: ラップモード
       cells:
         0,0: hit
         0,3: hit
       values:
-        0,0: u=1.0→0
-        0,3: 端の色
-      verdict: △ UVが1を超えると、Repeatは繰り返し、Clampは端の色を引き伸ばす
+        0,0: 'Repeat: u=1.2→0.2'
+        0,3: 'Clamp: 端の色'
+      verdict: △ UVが1を超えた場合（例u=1.2）、Repeatは繰り返し、Clampは端の色を引き伸ばす（2つは代替ケース）
   summary: UVは補間されてピクセルごとに決まり、フィルタで混ぜ方、ラップで範囲外の扱いが決まる。
 tips:
   - ドット絵がぼやけるときは、テクスチャ側のフィルタ設定がPointになっているか確かめる

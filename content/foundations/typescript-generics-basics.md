@@ -30,7 +30,7 @@ visual:
     }
   vars:
     - id: t
-      label: T
+      label: T(呼び出しごと)
     - id: fn
       label: firstNumber
     - id: fs
@@ -41,28 +41,28 @@ visual:
     - short: 型引数
       line: 1
       set:
-        t: 未定
-      verdict: <T>は呼び出し時に決まる型パラメータとして宣言される
+        t: firstElementのTは未定
+      verdict: <T>は呼び出しごとに決まる型パラメータとして宣言される
     - short: 処理を書く
       line: 2
       verdict: list[0]を返す処理は、要素の型に依存しない共通の書き方になる
     - short: 型が決まる
       line: 4
       set:
-        t: number
+        t: firstElementのT=number
         fn: 1 (number|undefined)
-      verdict: ○ [1,2,3]からTはnumberと推論され、結果は1になる
+      verdict: ○ [1,2,3]からこの呼び出しのTはnumberと推論され、結果は1になる
     - short: 型安全
       line: 5
       set:
-        t: string
+        t: firstElementの別呼び出しのT=string
         fs: '"Alice" (string|undefined)'
-      verdict: ○ 文字列の配列ではTがstringになり、入力と出力が結びつく
+      verdict: ○ 別の呼び出しではTが独立にstringと決まり、入力と出力が結びつく
     - short: 制約
       line: 6
       set:
-        t: '{name:string}を満たす型'
-      verdict: △ T extends制約で、nameを持つ型だけに限定して安全に触れる
+        t: 'getName側のTは{name:string}を満たす型に限られる'
+      verdict: △ getName側のT extends制約で、nameを持つ型だけに限定して安全に触れる
   summary: 型を引数として受け取り、anyに頼らず入力と出力の型を結びつける。
 tips:
   - ジェネリック関数の中でプロパティに触れないときは、T extendsで必要な形の制約を足すとよい

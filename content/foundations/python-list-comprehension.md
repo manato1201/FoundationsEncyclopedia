@@ -60,10 +60,10 @@ visual:
         0,3: Graph
       verdict: 元のリスト words は Sort・Search・Tree・Graph の4語
     - cells:
-        0,0: take
-        0,1: take
-        0,2: take
-        0,3: take
+        0,0: src
+        0,1: src
+        0,2: src
+        0,3: src
       focus:
         - 0,0
         - 0,1
@@ -138,5 +138,5 @@ pairs = [(x, y) for x in range(3) for y in range(3) if x != y]
 ```python
 words = ["Sort", "Search", "Tree", "Graph"]
 lowered_long = [w.lower() for w in words if len(w) > 4]
-# ["sort", "search", "graph"]
+# ["search", "graph"]
 ```

@@ -5,7 +5,7 @@ subcategory: Houdini
 summary: SOPは形を作る・加工する場、DOPは物理シミュレーションを動かす場。役割を分けて考える。
 operationSteps:
   - label: SOPで形を作る
-    note: ジオメトリ(点・面など)を作ったり、加工したりする。静止した形が対象
+    note: ジオメトリ(点・面など)を作ったり、加工したりする場
   - label: シミュレーションの対象を決める
     note: SOPで作った形を、物理シミュレーションの入力として渡す
   - label: DOPでシミュレーションを動かす
@@ -19,7 +19,7 @@ visual:
   question: 形はSOPとDOPの間を、どう行き来する?
   legend:
     - key: shape
-      label: 静止した形
+      label: 形を作る・加工する
       tone: blue
       mark: 形
     - key: sim
@@ -33,57 +33,101 @@ visual:
   zones:
     - id: sop
       label: SOP
-      note: 形を作る・加工する
+      note: 点・面を作る・加工する
     - id: dop
       label: DOP
-      note: 重力・衝突を計算
+      note: 重力・衝突を時間ごとに計算
     - id: finish
       label: SOP(仕上げ)
       note: 加工・出力
   items:
-    - id: geo
-      label: ジオメトリ
+    - id: node
+      label: boxなどのSOPノード
+    - id: points
+      label: 点の位置
+    - id: faces
+      label: 面のつながり
+    - id: gravity
+      label: 重力
+    - id: collider
+      label: 衝突相手
+    - id: cache
+      label: キャッシュ(結果の保存)
+    - id: out
+      label: 加工・出力
   steps:
     - short: 形を作る
       place:
-        geo: sop
+        node: sop
+        points: sop
+        faces: sop
+        gravity: dop
+        collider: dop
+        cache: null
+        out: null
       state:
-        geo: shape
+        points: shape
+        faces: shape
+      highlight:
+        - points
+        - faces
       zoneFocus:
         - sop
-      verdict: SOPで静止した形を作る
+      verdict: SOPで形を作る・加工する
     - short: 対象を決める
       highlight:
-        - geo
+        - points
+        - faces
+        - gravity
+        - collider
       zoneFocus:
         - sop
         - dop
       verdict: 形をシミュレーションの入力として渡す設定をする
     - short: 動かす
       place:
-        geo: dop
+        points: dop
+        faces: dop
+        cache: dop
       state:
-        geo: sim
+        points: sim
+        faces: sim
       highlight:
-        - geo
+        - points
+        - faces
+        - gravity
+        - collider
+        - cache
       zoneFocus:
         - dop
       verdict: DOPで重力と衝突を、時間ごとに計算する
     - short: 取り込む
       place:
-        geo: finish
+        points: finish
+        faces: finish
+        cache: finish
       state:
-        geo: shape
+        points: shape
+        faces: shape
       highlight:
-        - geo
+        - points
+        - faces
+        - cache
       zoneFocus:
         - finish
       verdict: 動いたあとの形を、SOP側へ取り出す
     - short: 仕上げる
+      place:
+        out: finish
       state:
-        geo: done
+        points: done
+        faces: done
       highlight:
-        - geo
+        - points
+        - faces
+        - out
+      zoneFocus:
+        - finish
       verdict: ○ SOPで加工して出力する。形作りと物理は役割分担
   summary: SOPで作る→DOPで動かす→SOPで仕上げる、が基本の往復。
 tips:

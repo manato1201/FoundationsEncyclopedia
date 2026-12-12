@@ -44,12 +44,12 @@ visual:
       place:
         log1: done
         log4: stack
-        promise: stack
-        timer: stack
+        promise: micro
+        timer: outside
       short: 同期を実行
       state:
         log1: done
-      verdict: 同期の "1" は即座に出力され、"4" も同じ流れで実行される
+      verdict: 同期の "1" は即座に出力。タイマーとthenは登録だけされ、コールバックはまだ実行されない
     - highlight:
         - timer
       place:

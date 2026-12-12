@@ -84,9 +84,9 @@ visual:
           order: all
           text: 形は細かいまま
         plain:
-          lit: 8
+          lit: 12
           order: all
-          text: 直接光だけ
+          text: 見えない細部も負担
       short: 光を置く
       verdict: 太陽光と空を置いてシーンを照らす
     - cells:
@@ -102,10 +102,10 @@ visual:
           order: all
           text: 形の細かさを保つ
         plain:
-          lit: 8
+          lit: 12
           mark: fair
           order: all
-          text: 反射は追従しにくい
+          text: 細部を全部描く負担は残る
       short: 間接光
       verdict: ○ Lumenは壁に当たった光の反射をリアルタイムで返す
     - cells:
@@ -120,11 +120,11 @@ visual:
           order: all
           text: 対応メッシュか確認
         plain:
-          lit: 8
+          lit: 12
           order: all
           text: 基準として比べる
       short: 負荷確認
-      verdict: △ 見た目の代わりに負荷が増えるため実機でfpsを確かめる
+      verdict: △ Lumen等は負荷が増える場合があるため、実機でfpsを確かめる
   summary: Naniteは形の細かさ、Lumenは光の反射を担当する。どちらも対象環境と負荷の確認が要る。
 tips:
   - Naniteを有効にする前に、そのメッシュとマテリアルが対応しているか確かめる

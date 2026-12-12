@@ -45,7 +45,7 @@ visual:
       id: cookie
       key: block
       label: session_idクッキーを読む
-      note: 無ければ未ログイン
+      note: 無い・無効なら未ログイン(図では有無のみで簡略化)
       to: middleware
     - from: middleware
       id: redirect
@@ -56,7 +56,7 @@ visual:
       id: next
       key: pass
       label: next()で続行
-      note: ログイン済みの場合
+      note: 有効なセッションの場合
       to: page
   question: 未ログインで/adminを開いたら、リクエストはどう処理される?
   steps:
@@ -73,7 +73,7 @@ visual:
       short: 認証チェック
       state:
         middleware: block
-      verdict: △ session_idが無ければ未ログインと判定する
+      verdict: △ session_idが無い・無効なら未ログインと判定する(図では有無のみ)
     - send:
         - redirect
         - next
@@ -81,12 +81,12 @@ visual:
       state:
         browser: block
         page: pass
-      verdict: ○ 未ログインは/loginへ、済みはnext()で続行
+      verdict: ○ session_idが無い・無効なら/loginへ、有効なセッションならnext()で続行(図では有無のみで簡略化)
   summary:
     columns:
       - 意味
       - 使いどころ
-    note: Edge Runtimeで動くため重い処理やDB直結は避ける
+    note: Edge Runtimeで動くことが多いため、重い処理やDB直結は避ける
     rows:
       - cells:
           - ○ そのまま続行
@@ -119,7 +119,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 export function middleware(request: NextRequest) {
-  const sessionId = request.cookies.get("session_id");
+  const sessionId = request.cookies.get("session_id"); // 簡略例: 実際はセッションの有効性も検証する
   if (!sessionId && request.nextUrl.pathname.startsWith("/admin")) {
     return NextResponse.redirect(new URL("/login", request.url));
   }

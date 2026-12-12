@@ -17,7 +17,7 @@ operationSteps:
 visual:
   duration: 2
   kind: timeline
-  question: 入力を与えると、速さと高さはどう変わる?
+  question: 入力を与えると、水平速度と高さはどう変わる?
   spans:
     - from: 0
       id: walk
@@ -46,7 +46,7 @@ visual:
             v: 0
       playhead: 0
       short: Characterを使う
-      verdict: Characterは移動コンポーネントを最初から持ち、速さ0で立っている
+      verdict: Characterは移動コンポーネントを最初から持ち、水平速度0で立っている
     - keys:
         speed:
           - t: 0
@@ -64,7 +64,7 @@ visual:
         - speed
       playhead: 1
       short: 速さと加速
-      verdict: Max Walk Speed=600まで、加速しながら速さが上がる
+      verdict: Max Walk Speed=600まで、加速しながら水平速度が上がる（ジャンプ中も水平成分は600のまま）
     - keys:
         height:
           - t: 0
@@ -85,12 +85,12 @@ visual:
       playhead: 2
       short: モード切替
       verdict: ○ 歩行から落下へモードが切り替わり、着地で歩行に戻る
-  summary: 入力は与えるだけ、移動の計算はコンポーネント。速さ・加速・重力の設定で手応えが決まる。
+  summary: 入力は与えるだけ、移動の計算はコンポーネント。水平速度・加速・重力の設定で手応えが決まる。
   tick: 0.5
   tracks:
     - curve: true
       id: speed
-      label: 速さ
+      label: 水平速度
       range:
         - 0
         - 600

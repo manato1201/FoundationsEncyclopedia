@@ -19,7 +19,7 @@ visual:
   items:
     - id: base
       label: AEnemyBase(C++)
-      note: 体力管理と攻撃の骨組み
+      note: 体力管理と攻撃の骨組み／UPROPERTY・UFUNCTIONで公開
     - hidden: true
       id: slime
       label: BP_Slime
@@ -27,11 +27,6 @@ visual:
     - hidden: true
       id: dragon
       label: BP_Dragon
-      parent: base
-    - hidden: true
-      id: prop
-      label: UPROPERTYで公開
-      note: Blueprintから触れる印
       parent: base
   kind: tree
   legend:
@@ -63,13 +58,13 @@ visual:
     - focus:
         - base
       short: C++向き
-      verdict: 重い計算と基盤クラスは、型安全で高速なC++に置く
-    - reveal:
-        - prop
+      verdict: 重い計算と基盤クラスは、高速で、細かい制御や基盤設計に向くC++に置く
+    - focus:
+        - base
       short: 基盤を作る
       state:
-        prop: cpp
-      verdict: MaxHealth=100とTakeDamageをC++で作り、マクロで公開する
+        base: cpp
+      verdict: MaxHealthとTakeDamageをC++で作り、BlueprintReadWrite／BlueprintCallable等の指定子付きで公開する
     - reveal:
         - dragon
       short: 継承して拡張
@@ -81,7 +76,7 @@ visual:
   summary: C++で基盤、Blueprintで継承して調整。排他ではなく組み合わせが一般的。
   valueLabel: MaxHealth
 tips:
-  - Blueprintから触れない変数や関数は、UPROPERTYやUFUNCTIONの公開忘れをまず確かめる
+  - 触れないときはUPROPERTY(BlueprintReadWrite)等の指定子付きで公開したか確かめる
   - 毎フレーム大量に実行される処理はC++側に置き、Blueprintは調整と演出に絞るとよい
   - 同じ機能を両方で直さないよう、どちらが正のロジックかをチームで決めておくとよい
 ---
@@ -99,13 +94,13 @@ C++: AEnemyBase クラス(基本的な体力管理、攻撃ロジックの骨組
   └── Blueprint: BP_Slime、BP_Dragon(C++クラスを継承し、数値やアニメーションを調整)
 ```
 
-- プログラマーはC++で「型安全で高速な基盤」を作る
+- プログラマーはC++で「高速で、細かい制御や基盤設計に向く基盤」を作る
 - ゲームデザイナーやアーティストはBlueprintで「数値調整やビジュアルの組み立て」を行う
 
 ## つまずきやすい点
 
 - Blueprintは実行速度の面でC++に劣る場面がある(特に毎フレーム大量に実行されるロジック)。パフォーマンスが重要な処理(大量の敵の一括更新等)はC++側に実装し、Blueprintは個別のオブジェクトの調整・演出に限定するという判断が必要になることが多い
-- C++で定義したクラスのメンバー変数・関数をBlueprintから編集・呼び出し可能にするには、`UPROPERTY`や`UFUNCTION`のようなマクロで明示的に公開する必要がある。これを忘れると、意図した通りにBlueprint側から操作できない
+- C++で定義したクラスのメンバー変数・関数をBlueprintから編集・呼び出し可能にするには、`UPROPERTY(BlueprintReadWrite)`や`UFUNCTION(BlueprintCallable)`のように、指定子付きのマクロで明示的に公開する必要がある（マクロだけでは公開されない）。これを忘れると、意図した通りにBlueprint側から操作できない
 - プログラマーとデザイナーが同じ機能に対してそれぞれC++とBlueprintで別々に手を加えてしまうと、どちらが「正」のロジックなのか分からなくなることがある。役割分担をチームで明確にしておくことが重要
 
 ## 実装例(コード)

@@ -129,7 +129,14 @@ visual:
       short: 移動命令
       verdict: ○ Move Toで壁を北から回る経路が選ばれる
     - cells:
+        0,0: walk
+        0,1: walk
         0,2: wall
+        0,3: walk
+        0,4: walk
+        1,0: walk
+        1,4: walk
+        3,0: path
         3,4: path
         4,0: path
         4,1: path

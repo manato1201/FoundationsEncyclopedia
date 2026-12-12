@@ -13,20 +13,20 @@ operationSteps:
     note: "Box<int> のように、具体的な型を渡す"
   - label: "型安全に使える"
     note: "異なる型を入れようとすると、コンパイルエラーになる"
-  - label: "制約で使える範囲を絞る"
+  - label: "制約で型の範囲を絞る"
     note: "where で、型が満たすべき条件を指定できる"
 visual:
   kind: trace
   language: csharp
   question: Box<T> の T を int と string に変えると、何が守られる?
   code: |-
-    class Box<T> { public T Value; }
     var intBox = new Box<int> { Value = 42 };
     var strBox = new Box<string> { Value = "剣" };
     // intBox.Value = "盾"; はコンパイルエラー
     T Max<T>(T a, T b) where T : IComparable<T>
         => a.CompareTo(b) >= 0 ? a : b;
     int bigger = Max(3, 7);
+    class Box<T> { public T Value; }
   vars:
     - id: intBox
       label: intBox.Value
@@ -39,26 +39,26 @@ visual:
     - output
   steps:
     - short: Tを宣言
-      line: 1
+      line: 7
       verdict: Box<T> の T は、使うときに決まる型の置き場所になる
     - short: Tで書く
-      line: 1
+      line: 7
       verdict: Value の型を T と書くことで、型に依存しない共通の入れ物になる
     - short: 型を指定
-      line: 3
+      line: 2
       set:
         intBox: '42'
         strBox: '"剣"'
       verdict: Box<int> には42、Box<string> には「剣」が入る。同じ定義を再利用できる
     - short: 型安全
-      line: 4
+      line: 3
       verdict: × intBox.Value に「盾」を入れようとすると、実行前にコンパイルエラーになる
     - short: 制約
-      line: 7
+      line: 6
       set:
         bigger: '7'
       verdict: '○ where T : IComparable<T> と絞ることで CompareTo が使え、Max(3, 7) は7になる'
-  summary: ジェネリクスは型をパラメータ化して再利用しつつ、違う型の混入をコンパイル時に防ぐ。where 制約で使える操作を絞れる。
+  summary: ジェネリクスは型をパラメータ化して再利用しつつ、違う型の混入をコンパイル時に防ぐ。where 制約で受け付ける型を絞ることで、CompareTo のような操作を使えるようにできる。
 tips:
   - 値型を object で扱ってボックス化していないか、頻繁に生成する箇所では確かめるとよい。
   - T に演算子を使いたくなったら、where 制約で必要なインターフェースを指定できないか検討するとよい。

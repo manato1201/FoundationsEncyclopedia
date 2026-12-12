@@ -52,7 +52,7 @@ visual:
     - set:
         volume: null
       short: 大きなデータ
-      verdict: △ 大量・複雑なデータや改ざんされて困る値は PlayerPrefs に入れずファイルへ
+      verdict: △ 大量・複雑なデータはファイルへ。改ざんされて困る値は、平文ファイルでも不十分で、暗号化・署名やサーバー側管理が別途必要
   summary: キーと値の小さな保存は PlayerPrefs、大きなデータはファイル。暗号化はされない。
   vars:
     - id: volume

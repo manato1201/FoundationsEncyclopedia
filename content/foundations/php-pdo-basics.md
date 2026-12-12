@@ -14,7 +14,7 @@ operationSteps:
   - label: "結果を取得する"
     note: "fetch や fetchAll で、行を取り出す"
   - label: "例外でエラーを扱う"
-    note: "エラーモードを例外にして、失敗を検知する"
+    note: "PHP 8以降は既定で例外。例外モードを明示して、失敗を検知する"
 visual:
   kind: sequence
   question: id=42をSQLに直接つなぐのと、プレースホルダで渡すのとで何が違う?
@@ -47,25 +47,25 @@ visual:
       key: sql
     - id: m2
       from: app
-      to: db
+      to: pdo
       label: 'prepare: … WHERE id = :id'
-      note: 骨組みだけ先に送る
+      note: プレースホルダのあるSQLを用意する
       key: sql
     - id: m3
       from: app
-      to: db
+      to: pdo
       label: execute(['id' => 42])
-      note: 値は値として渡る
+      note: 値はSQL文法として解釈されない形で束縛する
       key: val
     - id: m4
-      from: db
+      from: pdo
       to: app
       label: fetch()で1行返す
       key: val
     - id: m5
-      from: db
+      from: pdo
       to: app
-      label: 失敗時は例外を投げる
+      label: 失敗時はPDOが例外を投げる
       note: ERRMODE_EXCEPTION
       key: err
   steps:
@@ -74,23 +74,23 @@ visual:
       send:
         - m1
     - short: prepare
-      verdict: ○ :idという穴のあるSQLの骨組みを先に用意する
+      verdict: ○ :idというプレースホルダのあるSQLを用意する(エミュレーション時はDBへ先に送られるとは限らない)
       send:
         - m2
       state:
-        db: sql
+        pdo: sql
     - short: execute
       verdict: ○ 42は値として束縛され、SQLの文法にはならない
       send:
         - m3
       state:
-        db: val
+        pdo: val
     - short: fetch
       verdict: ○ 結果はfetchやfetchAllで行として取り出す
       send:
         - m4
     - short: 例外
-      verdict: △ 例外モードにしないと失敗が静かに無視される
+      verdict: △ PHP 7以前やサイレントモードでは失敗を見落としやすいので、例外モードを明示するとよい
       send:
         - m5
       state:
@@ -111,7 +111,7 @@ visual:
           - ○ 必須の対策
 tips:
   - 接続直後にERRMODE_EXCEPTIONを設定し、失敗が例外で見える状態にしてから使うとよい。
-  - ユーザー入力はSQL文字列へつながず、必ずプレースホルダ経由で渡す形にそろえるとよい。
+  - 値のユーザー入力はプレースホルダ経由で渡し、カラム名など束縛できない要素は許可リストから選ぶとよい。
   - 関連する更新が複数あるときは、トランザクションで囲んで途中失敗に備えるとよい。
 ---
 
@@ -133,8 +133,8 @@ $user = $stmt->fetch();
 
 ## つまずきやすい点
 
-- ユーザー入力を直接SQL文字列に連結する(`"SELECT * FROM users WHERE id = " . $id`のような書き方)は、[SQLインジェクション](/foundations/sql-injection-basics)の典型的な原因になる。プリペアドステートメントを使い、値をプレースホルダ経由で渡すのが必須の対策
-- PDOはデフォルトではエラーを例外として投げない設定になっていることがある。`$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION)`を設定しておかないと、クエリの失敗が静かに無視され、原因不明のバグにつながる
+- ユーザー入力を直接SQL文字列に連結する(`"SELECT * FROM users WHERE id = " . $id`のような書き方)は、[SQLインジェクション](/foundations/sql-injection-basics)の典型的な原因になる。プリペアドステートメントを使い、値をプレースホルダ経由で渡すのが必須の対策。ただし束縛できるのは値だけで、テーブル名・カラム名・`ORDER BY`の向きなどの識別子や構文要素は束縛できないため、それらをユーザー入力で切り替える場合は許可リストで選ぶ。なおPDOのMySQLドライバでは既定でプリペアドステートメントのエミュレーションが有効なため、`prepare`時点でSQLがDBサーバへ送られるとは限らず、`execute`時にPDO側で値をクォートして組み立てたSQLが送られる場合がある
+- PHP 8.0以降はPDOの既定のエラーモードが`ERRMODE_EXCEPTION`であり、明示設定しなくても失敗時に例外が投げられる。PHP 7以前やサイレントモードに変更されている環境では失敗が静かに無視されうるため、`$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION)`を明示しておくとよい
 - トランザクション(`beginTransaction`/`commit`/`rollBack`)を使わずに複数のクエリを実行すると、途中で失敗した場合にデータの整合性が崩れる。関連する複数の更新は必ずトランザクションで囲むべき
 
 ## 実装例(コード)

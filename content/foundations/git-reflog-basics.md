@@ -6,7 +6,7 @@ summary: "HEADがどこを指してきたかの履歴(reflog)を見れば、rese
 claim: "reflogは、HEADの移動の記録。消えたように見えるコミットを探せる。"
 operationSteps:
   - label: "コミットが見えなくなる"
-    note: "reset --hard やブランチの削除などで、コミットが履歴から消えたように見える"
+    note: "reset --hardなどで、コミットが履歴から消えたように見える(ブランチ削除は、HEADが指していた場合に限る)"
   - label: "reflogを表示する"
     note: "`git reflog` で、HEADがこれまでに指した場所の履歴を見る"
   - label: "戻りたい時点を探す"
@@ -43,20 +43,20 @@ visual:
   nodes:
     - id: c1
       label: 初期
-      x: 14
-      'y': 50
+      x: 10
+      'y': 28
     - id: c2
       label: 土台
-      x: 40
-      'y': 50
+      x: 37
+      'y': 68
     - id: c3
       label: 機能A
-      x: 66
-      'y': 50
+      x: 64
+      'y': 28
     - id: c4
       label: 機能B
       x: 90
-      'y': 50
+      'y': 68
       hidden: true
   edges:
     - from: c1
@@ -73,14 +73,14 @@ visual:
         c2: alive
         c3: lost
       notes:
-        c2: HEADはここ(reset後)
+        c2: HEADここ
         c3: a1b2c3d
       focus:
         - c3
       verdict: reset --hardでHEADが「土台」に戻り、「機能A」が履歴から見えなくなる
     - short: reflog表示
       notes:
-        c3: 'HEAD@{2}: commit: 機能Aを追加'
+        c3: HEAD@{1} 機能A
       focus:
         - c2
         - c3
@@ -96,11 +96,11 @@ visual:
       edges:
         c3>c4: recovered
       notes:
-        c3: recoveredブランチ
-        c4: 作業を再開
+        c3: recovered
+        c4: 新コミット
       focus:
         - c3
-      verdict: ○ git switch -c recovered a1b2c3dで、その状態から作業を取り戻せる
+      verdict: ○ git switch -c recovered a1b2c3dで取り戻し、その先に新しくコミットしていける
     - short: 早めに
       focus:
         - c3
@@ -134,6 +134,6 @@ gitは、ブランチを巻き戻したあとも、コミットのデータを�
 
 ```bash
 git reflog
-# 例: a1b2c3d HEAD@{2}: commit: 機能Aを追加
+# 例: a1b2c3d HEAD@{1}: commit: 機能Aを追加
 git switch -c recovered a1b2c3d
 ```

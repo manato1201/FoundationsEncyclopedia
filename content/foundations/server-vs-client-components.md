@@ -24,7 +24,7 @@ visual:
       units:
         cols: 8
         count: 8
-        label: ブラウザへ送るJS
+        label: この部品分のJS
     - id: client
       label: Client Component
       tag: '"use client"'
@@ -32,7 +32,7 @@ visual:
       units:
         cols: 8
         count: 8
-        label: ブラウザへ送るJS
+        label: この部品分のJS
   kind: compare
   question: 同じ部品をServerとClientのどちらに置くと、何が変わる?
   steps:
@@ -54,10 +54,10 @@ visual:
         server:
           lit: 0
           mark: good
-          note: HTMLだけ送る
+          note: 結果（HTMLとRSC）を送る
           text: サーバーで実行
       short: 既定はServer
-      verdict: ○ 何も書かなければServerでJSは送られない
+      verdict: ○ 何も書かなければServerで、この部品分のJSは送られない
     - cells:
         client:
           lit: 4
@@ -81,8 +81,8 @@ visual:
         server:
           lit: 0
           mark: good
-          note: 結果のHTMLのみ
-          text: 送るJSは0
+          note: HTMLとRSCペイロード
+          text: この部品分のJSは0
       short: JSが送られる
       verdict: △ Clientの境界が広いほど送るJSが増える
     - cells:
@@ -107,7 +107,7 @@ visual:
       - cells:
           - ○ 使える
           - × 持ち込むとエラー
-        label: fs・DB・秘密の値
+        label: fs等のサーバー専用API
       - cells:
           - × 使えない
           - ○ 使える
@@ -115,7 +115,7 @@ visual:
       - cells:
           - ○ 送らない
           - △ 部品分を送る
-        label: ブラウザへ送るJS
+        label: この部品分のJS
     title: できること
 tips:
   - '"use client"はページ全体でなく、操作が要る末端の部品だけに付けるとよい'
@@ -125,13 +125,13 @@ tips:
 
 ## 概要
 
-Next.js App Routerでは、コンポーネントはデフォルトで**Server Component**として扱われる。サーバー側(ビルド時またはリクエスト時)でのみ実行され、その結果のHTMLだけがブラウザに送られる。`"use client"`を先頭に書いたファイルは**Client Component**となり、ブラウザ側でも実行される。
+Next.js App Routerでは、コンポーネントはデフォルトで**Server Component**として扱われる。サーバー側(ビルド時またはリクエスト時)でのみ実行され、その結果(HTMLとRSCペイロード)がブラウザに送られる。この部品自体のJSはクライアントバンドルに入らない。`"use client"`を先頭に書いたファイルは**Client Component**となり、ブラウザ側でも実行される。
 
 ## 基礎文法
 
 ```tsx
 // Server Component(デフォルト)
-// このファイルの実行はサーバー側で完結し、JSはブラウザに送られない
+// このファイルの実行はサーバー側で完結し、この部品のJSはブラウザに送られない
 import { foundationsLoader } from "@/lib/content/foundations";
 
 export default function HomePage() {

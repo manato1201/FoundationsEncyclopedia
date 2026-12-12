@@ -27,10 +27,16 @@ visual:
       to: ability.実行
     - from: ability.効果
       id: e3
-      to: effect.効果
-    - from: effect.変更
+      to: cost.効果
+    - from: ability.効果
+      id: e3b
+      to: damage.効果
+    - from: cost.変更
       id: e4
-      to: attr.変更
+      to: attrSelf.変更
+    - from: damage.変更
+      id: e4b
+      to: attrEnemy.変更
     - from: tag.条件
       id: e5
       label: 発動条件
@@ -52,15 +58,17 @@ visual:
       outputs:
         - 発動
       tag: INPUT
+      row: 0
     - col: 1
       id: asc
       inputs:
         - 発動
-      label: Ability System Component
+      label: ASC
       outputs:
         - 実行
       tag: ASC
-    - col: 2
+      row: 0
+    - col: 1
       id: ability
       inputs:
         - 実行
@@ -68,21 +76,40 @@ visual:
       outputs:
         - 効果
       tag: ABILITY
-    - col: 3
-      id: effect
+      row: 1
+    - col: 2
+      id: cost
       inputs:
         - 効果
-      label: Gameplay Effect
+      label: コストEffect
       outputs:
         - 変更
       tag: EFFECT
-    - col: 4
-      id: attr
+      row: 0
+    - col: 2
+      id: damage
+      inputs:
+        - 効果
+      label: ダメージEffect
+      outputs:
+        - 変更
+      row: 1
+      tag: EFFECT
+    - col: 2
+      id: attrSelf
       inputs:
         - 変更
-      label: Attribute
+      label: 自分の属性
       tag: VALUE
+      row: 2
     - col: 2
+      id: attrEnemy
+      inputs:
+        - 変更
+      label: 相手の属性
+      row: 3
+      tag: VALUE
+    - col: 0
       id: tag
       label: Gameplay Tag
       outputs:
@@ -99,13 +126,16 @@ visual:
         - asc
       verdict: まずキャラクターにAbility System Componentを付ける
     - focus:
-        - attr
+        - attrSelf
+        - attrEnemy
       short: 属性
       show:
-        - attr
+        - attrSelf
+        - attrEnemy
       values:
-        attr.変更: 体力100・マナ50
-      verdict: 体力100とマナ50をAttributeとして持たせる
+        attrEnemy.変更: 体力100
+        attrSelf.変更: マナ50
+      verdict: 自分のマナ50と相手の体力100をAttributeとして持たせる
     - connect:
         - e1
         - e2
@@ -118,15 +148,20 @@ visual:
       verdict: 火球の処理をGameplay Abilityとして作る
     - connect:
         - e3
+        - e3b
         - e4
+        - e4b
       focus:
-        - effect
+        - cost
+        - damage
       short: 効果
       show:
-        - effect
+        - cost
+        - damage
       values:
-        effect.効果: マナ-10・ダメージ30
-      verdict: ○ 効果はマナ-10と相手へのダメージ30として表す
+        cost.効果: 自分にマナ-10
+        damage.効果: 相手にダメージ30
+      verdict: ○ コストEffectは自分へ、ダメージEffectは相手へ別々に適用する
     - connect:
         - e5
       focus:
@@ -144,16 +179,20 @@ visual:
         - e1
         - e2
         - e3
+        - e3b
         - e4
+        - e4b
       focus:
-        - attr
+        - attrSelf
+        - attrEnemy
       short: 発動
       state:
         ability: ready
       values:
-        attr.変更: 体力100・マナ40
+        attrEnemy.変更: 体力70
+        attrSelf.変更: マナ40
         tag.条件: スタンなし
-      verdict: ○ 発動してマナが50から40へ減り、相手にダメージ30が入る
+      verdict: ○ 発動して自分のマナが50から40へ、相手の体力が100から70へ減る
   summary:
     columns:
       - 役割

@@ -12,7 +12,7 @@ operationSteps:
   - label: レビューを受ける
     note: レビュアーがコードを確認し、コメント・修正依頼・承認を行う
   - label: マージする
-    note: 承認とCIのパスが揃ったらmainへマージする
+    note: この運用では、承認とCI通過を確認してからmainへマージする
 visual:
   kind: sequence
   question: ブランチの変更は、mainに入る前に何を通る?
@@ -57,6 +57,11 @@ visual:
       from: dev
       to: host
       label: 修正をpush
+    - id: m5b
+      from: host
+      to: ci
+      label: 修正後にCIを再実行
+      note: 修正後のコミットで自動テストを再実行する
     - id: m6
       from: rev
       to: host
@@ -81,15 +86,16 @@ visual:
       send:
         - m4
         - m5
+        - m5b
         - m6
       state:
         host: approved
-      verdict: コメントに対応して修正を積み、承認とCI通過が揃う
+      verdict: コメントに対応して修正をpushし、再実行されたCIの通過と承認が揃う
     - short: マージ
       send:
         - m7
-      verdict: ○ 承認とCIが揃って初めて、変更がmainへマージされる
-  summary: PRは統合前のレビュー・議論・自動テストの場。1つのPRは1つの目的に対応させる。
+      verdict: ○ この運用では、承認とCI通過を確認してから変更をmainへマージする
+  summary: PRは統合前のレビュー・議論・自動テストの場。承認とCI通過をマージの必須条件にするかはブランチ保護などのリポジトリ設定次第。1つのPRは1つの目的に対応させる。
 tips:
   - 無関係な変更を詰め込むとレビューの質が下がるので、1つのPRは1つの目的に絞るとよい。
   - 修正のたびにforce pushすると差分が追いにくくなるため、積み重ね方針をチームで決めるとよい。
@@ -107,7 +113,7 @@ tips:
 1. `main`から新しいブランチを作成し、変更をコミットする
 2. リモートリポジトリへpushし、プルリクエストを作成する
 3. レビュアーがコードを確認し、コメント・修正依頼・承認を行う
-4. 必要な修正を重ね、承認とCIのパス([CIパイプラインの基本ステージ](/foundations/ci-pipeline-basics))が揃ったら`main`へマージする
+4. 必要な修正を重ね、修正後に再実行されたCIのパス([CIパイプラインの基本ステージ](/foundations/ci-pipeline-basics))と承認が揃ったら`main`へマージする(承認・CI通過を必須にするかはブランチ保護などのリポジトリ設定次第)
 
 ## つまずきやすい点
 

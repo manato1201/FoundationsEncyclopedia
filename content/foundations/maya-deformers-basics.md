@@ -24,32 +24,32 @@ visual:
       - 0
       - 0
     b:
-      - 1
-      - 0
-      - 0
-    c:
       - 2
       - 0
       - 0
+    c:
+      - 4
+      - 0
+      - 0
     d:
-      - 3
+      - 6
       - 0
       - 0
     e:
       - 0
-      - 1
+      - 2
       - 0
     f:
-      - 1
-      - 1
+      - 2
+      - 2
       - 0
     g:
+      - 4
       - 2
-      - 1
       - 0
     h:
-      - 3
-      - 1
+      - 6
+      - 2
       - 0
   faces:
     q1:
@@ -75,62 +75,91 @@ visual:
           - q2
           - q3
       verdict: 横に長い板(3分割)を選ぶ。分割があるほど滑らかに曲がる
+      state:
+        q1: flat
+        q2: flat
+        q3: flat
     - short: 追加する
       verdict: Bendデフォーマを追加する。まだ角度0で形は変わらない
     - short: 量を調整
       move:
         c:
-          - 1.9
-          - 0.25
+          - 3.8
+          - 0.5
           - 0
         g:
-          - 1.9
-          - 1.25
+          - 3.8
+          - 2.5
           - 0
         d:
-          - 2.7
-          - 0.8
+          - 5.4
+          - 1.6
           - 0
         h:
-          - 2.7
-          - 1.8
+          - 5.4
+          - 3.6
           - 0
       callout:
         value: 角度 45°
       verdict: 角度を45°にすると、右端が持ち上がって板全体が弧になる
+      state:
+        q1: bend
+        q2: bend
+        q3: bend
     - short: 順序を確認
       move:
         d:
-          - 2.5
-          - 1.1
-          - 0
+          - 5.4
+          - 1.6
+          - 1.2
         h:
-          - 2.5
-          - 2.1
-          - 0
-      verdict: △ Twistを重ねると結果は履歴の順序で変わる。順序を意識して重ねる
+          - 5.4
+          - 3.6
+          - -1.2
+      verdict: △ Twistを重ねると右端の上下が逆向きにねじれる。結果は履歴の順序で変わる
+      view: iso
+      state:
+        q3: twist
     - short: アニメーション
       move:
         c:
-          - 2
+          - 4
           - 0
           - 0
         g:
+          - 4
           - 2
-          - 1
           - 0
         d:
-          - 3
+          - 6
           - 0
-          - 0
+          - 1.2
         h:
-          - 3
-          - 1
-          - 0
+          - 6
+          - 2
+          - -1.2
       callout:
-        value: 角度 0°
-      verdict: ○ 角度にキーを打てば、曲がって戻る動きになる
+        value: Bend角度 0°
+      verdict: ○ Bend角度にキーを打てば曲がって戻る。Twist分は残るので元の平らな板には戻らない
+      view: iso
+      state:
+        q1: flat
+        q2: flat
+        q3: twist
   summary: デフォーマはルールで頂点を変形させる。重ねたときは履歴の順序が結果を決める。
+  legend:
+    - key: flat
+      label: 平ら
+      tone: gray
+      mark: 平
+    - key: bend
+      label: 曲げ
+      tone: amber
+      mark: 曲
+    - key: twist
+      label: ねじれ
+      tone: violet
+      mark: 捻
 tips:
   - 調整の余地があるうちは履歴を消さない。消すとデフォーマの量を後から直せなくなる
   - 重いメッシュでは作業中に一部のデフォーマを無効化し、ビューポートを軽く保つ

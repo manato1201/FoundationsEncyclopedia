@@ -14,13 +14,13 @@ operationSteps:
   - label: "イベントを使う"
     note: "OverlapやHitのイベントで、処理を行う"
   - label: "デバッグ表示で確認する"
-    note: "コリジョンを表示して、設定を確かめる"
+    note: "デバッグ表示で形を確かめ、チャンネルごとの応答は設定画面で確認する"
 visual:
   colLabel: 相手のチャンネル
   cols:
     - WorldStatic(壁)
-    - Trigger
-    - Debris(破片)
+    - Trigger(カスタム)
+    - Debris(カスタム・破片)
   initial:
     - - '?'
       - '?'
@@ -39,7 +39,7 @@ visual:
       label: Ignore(無視)
       mark: 無
       tone: gray
-  question: Pawnは、壁・トリガー・破片にそれぞれどう反応する?
+  question: Pawnは、壁・トリガー（カスタム）・破片（カスタム）にそれぞれどう反応する?
   rowLabel: オブジェクトタイプ
   rows:
     - Pawn(自分)
@@ -61,18 +61,18 @@ visual:
         0,0: Block
         0,1: Overlap
         0,2: Ignore
-      verdict: 壁はBlock、TriggerはOverlap、破片はIgnoreと相手ごとに決める
+      verdict: 両者の応答の組み合わせで決まる。壁はBlock、TriggerはOverlap、破片はIgnoreになる
     - focus:
         - 0,1
       short: イベントを使う
-      verdict: OverlapではBeginとEndのイベントが発火し、処理を書ける
+      verdict: Generate Overlap Eventsも有効なら、OverlapでBeginとEndのイベントが発火する
     - focus:
         - 0,0
         - 0,1
         - 0,2
       short: 表示で確認
-      verdict: ○ デバッグ表示で形と反応を確かめると、すり抜けの原因が見える
-  summary: 自分は何者か(タイプ)と、相手ごとにどう反応するか(応答)の組み合わせで決まる。
+      verdict: ○ デバッグ表示で形を確かめ、応答は設定画面で確認すると、すり抜けの原因が見える
+  summary: 自分は何者か(タイプ)と、両者の応答の組み合わせで決まる。Trigger・Debrisはカスタムチャンネルの例。
 tips:
   - 弾は敵に当たるが味方には当たらない、のような制御はカスタムチャンネルを早めに設計するとよい
   - 見た目と当たらないときは、コリジョンの形とメッシュの形のずれを表示して確かめる
@@ -89,12 +89,12 @@ Unreal Engineのコリジョン(当たり判定)は、[Unity物理エンジン�
 
 ```
 Pawn チャンネル × WorldStatic チャンネル = Block(物理的に押し返す)
-Pawn チャンネル × Trigger チャンネル = Overlap(重なりを検知するだけ)
-Pawn チャンネル × Debris チャンネル = Ignore(完全に無視する)
+Pawn チャンネル × Trigger チャンネル(カスタム) = Overlap(重なりを検知するだけ)
+Pawn チャンネル × Debris チャンネル(カスタム) = Ignore(完全に無視する)
 ```
 
 - **Block**: 物理的にすり抜けられない、押し返しが発生する
-- **Overlap**: すり抜けるが、重なったことを検知するイベントが発火する
+- **Overlap**: すり抜けるが、重なりを検知する。イベントにはGenerate Overlap Eventsの有効化なども必要で、応答をOverlapにしただけでは発火しない場合がある。実際の結果は相手側の応答との組み合わせで決まる
 - **Ignore**: 完全に無視され、衝突判定自体が行われない
 
 ## つまずきやすい点

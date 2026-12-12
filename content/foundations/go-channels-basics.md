@@ -79,7 +79,7 @@ visual:
       from: ch
       to: receiver
       label: range 終了
-      note: close 後はゼロ値を即返す
+      note: close後は、残りを受け切るとrangeが終了する(通常受信ではゼロ値が返る)
       key: recv
   steps:
     - short: 作る

@@ -19,12 +19,16 @@ visual:
   language: csharp
   question: string に無い IsNullOrBlank は、どうして呼べる?
   code: |-
-    using MyExtensions;
-    public static class StringExtensions
+    namespace MyExtensions
     {
-        public static bool IsNullOrBlank(this string? value)
-            => string.IsNullOrWhiteSpace(value);
+        public static class StringExtensions
+        {
+            public static bool IsNullOrBlank(this string? value)
+                => string.IsNullOrWhiteSpace(value);
+        }
     }
+    // 呼び出し側(別ファイル)
+    using MyExtensions;
     string input = "  ";
     bool blank = input.IsNullOrBlank();
   vars:
@@ -37,28 +41,28 @@ visual:
     - output
   steps:
     - short: 機能を決める
-      line: 7
+      line: 11
       set:
         input: '"  "'
       verdict: 空白だけの文字列を判定する処理を、string に足したい
     - short: 静的メソッド
-      line: 4
+      line: 5
       verdict: static class の static メソッドで、第一引数の this string が拡張対象を示す
     - short: usingする
-      line: 1
+      line: 10
       verdict: 拡張メソッドを含む名前空間を using で読み込むと、候補に現れる
     - short: 呼び出す
-      line: 8
+      line: 12
       set:
         blank: 'true'
       verdict: ○ input.IsNullOrBlank() とメンバーのように呼べて、空白だけなので true になる
     - short: 型は不変
-      line: 8
+      line: 12
       verdict: 実体は静的メソッド呼び出しで、string 自体は変わらず private メンバーにも触れない
   summary: 拡張メソッドは this 付き第一引数を持つ静的メソッド。using した範囲でメンバーのように呼べるが、元の型は変更されない。
 tips:
   - 呼べないときは、まず拡張メソッドの名前空間を using しているか確かめるとよい。
-  - 同じ名前の拡張メソッドが複数あると using 次第で変わるので、名前の衝突を検索して確かめるとよい。
+  - 同じシグネチャの拡張メソッドを両方の名前空間からusingすると、呼び出しが曖昧でコンパイルエラーになる。衝突を検索して確かめるとよい。
   - プロジェクト固有の都合の処理は、拡張メソッドより通常のヘルパー関数に置く方が責務が見えやすい。
 ---
 
@@ -69,16 +73,25 @@ tips:
 ## 基礎文法
 
 ```csharp
-public static class StringExtensions
+namespace MyExtensions
 {
-    // 第一引数のthisが拡張対象の型を示す
-    public static bool IsNullOrBlank(this string? value)
+    public static class StringExtensions
     {
-        return string.IsNullOrWhiteSpace(value);
+        // 第一引数のthisが拡張対象の型を示す
+        public static bool IsNullOrBlank(this string? value)
+        {
+            return string.IsNullOrWhiteSpace(value);
+        }
     }
 }
+```
 
-// 呼び出し側: あたかもstringのメンバーメソッドのように呼べる
+呼び出し側(別ファイル):
+
+```csharp
+using MyExtensions;
+
+// あたかもstringのメンバーメソッドのように呼べる
 string input = "  ";
 bool blank = input.IsNullOrBlank();
 ```
@@ -89,7 +102,7 @@ bool blank = input.IsNullOrBlank();
 ## つまずきやすい点
 
 - 拡張メソッドは実際にはただの静的メソッド呼び出しに過ぎず、対象オブジェクトの`private`メンバーにはアクセスできない。「インスタンスメソッドのように見える」だけであり、カプセル化を破れるわけではない
-- 同じシグネチャの拡張メソッドが複数の名前空間に存在すると、`using`のスコープによってどちらが呼ばれるかが変わり、意図しない挙動につながることがある
+- 同じシグネチャの拡張メソッドが複数の名前空間にあると、両方を`using`した場所では呼び出しが曖昧だとしてコンパイルエラーになる(内側の名前空間にあるものが優先される等、優先順位に差がある場合はそちらが選ばれる)
 - 何でもかんでも拡張メソッド化すると、その型の「本来の責務」が見えにくくなる。特定のドメイン(このプロジェクトの都合)に依存する処理は拡張メソッドよりも通常のヘルパー関数の方が適切なこともある
 
 ## 実装例(コード)

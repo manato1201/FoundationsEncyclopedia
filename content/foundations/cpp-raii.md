@@ -20,10 +20,15 @@ visual:
   language: cpp
   question: 例外が飛んだとき、開いたファイルはどうなる?
   code: |-
+    #include <cstdio>
+    #include <stdexcept>
+
     class FileHandle {
     public:
         explicit FileHandle(const char* path)
-            : file_(std::fopen(path, "r")) {}
+            : file_(std::fopen(path, "r")) {
+            if (!file_) throw std::runtime_error("open failed");
+        }
         ~FileHandle() { if (file_) std::fclose(file_); }
     private:
         std::FILE* file_;
@@ -43,25 +48,25 @@ visual:
     - stack
   steps:
     - short: 作る
-      line: 11
+      line: 16
       set:
         file: 開いたFILE*
         state: 開いている
       stack:
         - fn: readSomething
         - fn: main
-      verdict: コンストラクタがfopenでファイルを開く。確保と初期化が同時
+      verdict: コンストラクタがfopenでファイルを開く(成功時)。失敗したら例外を投げ、オブジェクト自体を作らないのが定石
     - short: 使う
-      line: 12
+      line: 17
       verdict: スコープの中ではhandleが有効で、ファイルを使える
     - short: 抜ける
-      line: 13
+      line: 18
       stack:
         - fn: readSomething
           note: 終了・例外どちらでも
       verdict: 関数の終わりでも例外でも、スコープを抜ける道は同じ
     - short: 自動解放
-      line: 5
+      line: 10
       set:
         file: 閉じた
         state: 解放済み
@@ -71,7 +76,7 @@ visual:
         - fn: main
       verdict: デストラクタが自動で呼ばれ、fcloseで確実に閉じる
     - short: 忘れない
-      line: 13
+      line: 18
       stack:
         - fn: main
       verdict: ○ 解放を書き忘れる場所がない。unique_ptrも同じ仕組みのメモリ版
@@ -89,9 +94,14 @@ RAII(Resource Acquisition Is Initialization)は、メモリ・ファイルハン
 ## 基礎文法
 
 ```cpp
+#include <cstdio>
+#include <stdexcept>
+
 class FileHandle {
 public:
-    explicit FileHandle(const char* path) : file_(std::fopen(path, "r")) {}
+    explicit FileHandle(const char* path) : file_(std::fopen(path, "r")) {
+        if (!file_) throw std::runtime_error("open failed"); // 失敗時はオブジェクトを作らない
+    }
     ~FileHandle() { if (file_) std::fclose(file_); }
 private:
     std::FILE* file_;

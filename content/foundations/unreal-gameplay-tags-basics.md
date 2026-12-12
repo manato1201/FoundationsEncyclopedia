@@ -100,7 +100,7 @@ visual:
       values:
         gas: Frozen中は発動不可
       verdict: ○ GAS側はFrozenタグを見てアビリティを止められる
-  summary: 親タグで判定すると、その下の子タグすべてが一致する。範囲を意図どおりに決めることが大事。
+  summary: 子タグを持っていれば親タグでの判定に一致する(逆は一致しない)。範囲を意図どおりに決めることが大事。
   valueLabel: 状態
 tips:
   - 親タグで判定する前に、その下の子タグすべてに一致してよい範囲か確かめる
@@ -131,6 +131,7 @@ Gameplay Tagsは、Unreal Engineで、**階層を持つ名前**(タグ)を使っ
 ```cpp
 // タグを持っているかを判定する(タグ名は例)
 FGameplayTag Burning = FGameplayTag::RequestGameplayTag(FName("Status.Burning"));
+// 実務ではタグ名を直接書かず、定義した一覧(Native Gameplay Tag等)から参照して綴り違いを防ぐ
 if (OwnedTags.HasTag(Burning))
 {
     // 燃えている状態の処理

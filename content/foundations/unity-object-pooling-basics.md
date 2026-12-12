@@ -25,6 +25,8 @@ visual:
       label: 弾3
     - id: b4
       label: 弾4
+    - id: b5
+      label: 弾5(新規)
   kind: zones
   legend:
     - key: idle
@@ -72,16 +74,20 @@ visual:
       state:
         b1: idle
       verdict: 当たり終わった弾は破棄せず、無効化してプールへ返す
-    - place:
+    - highlight:
+        - b5
+      place:
         b1: field
         b3: field
         b4: field
+        b5: field
       short: 足りなければ増やす
       state:
         b1: active
         b3: active
         b4: active
-      verdict: △ 空きが尽きたら新規生成に落ちる。最大同時数を賄える個数を用意する
+        b5: active
+      verdict: △ 残りの待機分も取り出して4発とも使用中になると空きが尽き、5発目は新規生成に落ちる。最大同時数を賄える個数を用意する
   summary: 生成と破棄の繰り返しを、待機と使用の往復に変えるのがプーリング。
   zones:
     - id: pool
@@ -103,9 +109,18 @@ tips:
 ## 基礎文法
 
 ```csharp
+using System.Collections.Generic;
+using UnityEngine;
+
 public class BulletPool
 {
+    private readonly Bullet bulletPrefab;
     private Queue<Bullet> pool = new();
+
+    public BulletPool(Bullet bulletPrefab)
+    {
+        this.bulletPrefab = bulletPrefab;
+    }
 
     public Bullet Rent()
     {

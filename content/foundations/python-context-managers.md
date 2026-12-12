@@ -20,7 +20,9 @@ visual:
             print("enter: 確保")
             return self
 
-        def __exit__(self, exc_type, exc_value, traceback):
+        def __exit__(
+            self, exc_type,
+            exc_value, traceback):
             print("exit: 解放")
             return False
 
@@ -46,16 +48,16 @@ visual:
       stack:
         - fn: Guard.__enter__
         - fn: <module>
-          note: 11行目
+          note: 13行目
       verdict: with に入ると __enter__ が呼ばれ、リソースが確保される
-    - line: 13
+    - line: 15
       output: body
       short: 本体
       stack:
         - fn: <module>
           note: with の中
       verdict: 本体で ValueError が発生する。ここで終わりにはならない
-    - line: 7
+    - line: 9
       output: 'exit: 解放'
       set:
         state: 解放済み
@@ -65,7 +67,7 @@ visual:
           note: exc_type = ValueError
         - fn: <module>
       verdict: ○ 例外が起きても __exit__ が呼ばれ、解放が必ず実行される
-    - line: 15
+    - line: 17
       output: '伝播: 失敗'
       short: 伝播
       stack:

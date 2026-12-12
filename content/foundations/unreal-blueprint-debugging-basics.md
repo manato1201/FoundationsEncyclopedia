@@ -14,7 +14,7 @@ operationSteps:
   - label: "値と流れを確かめる"
     note: "ピンやWatchに、その時点の変数の値が表示される。Debug Object で、確認するインスタンスを選ぶ"
   - label: "1つずつ進める"
-    note: "F10 で次のノードへ進める。F11 で呼び出した関数の中へ入る。F8 で再開する"
+    note: "F10 で次のノードへ進める。F11 で呼び出した関数の中へ入る。Resumeボタンで再開する（キーはEditor Preferencesの割り当てを確認）"
 quiz:
   - question: "Blueprintのノードにブレークポイントを置くキーはどれか(既定)"
     choices:
@@ -27,16 +27,19 @@ visual:
   edges:
     - from: hit.実行
       id: e1
-      to: dmg.実行
-    - from: dmg.実行
-      id: e2
       to: set.実行
+    - from: get.Health
+      id: e2
+      to: dmg.Health
     - from: dmg.結果
       id: e3
       to: set.値
     - from: set.実行
       id: e4
       to: print.実行
+    - from: set.Health
+      id: e5
+      to: print.文字列
   kind: nodes
   legend:
     - key: stop
@@ -55,16 +58,21 @@ visual:
         - 実行
       tag: EVENT
       tone: pink
+    - col: 0
+      id: get
+      label: Get Health
+      outputs:
+        - Health
+      tag: GET
+      tone: blue
     - col: 1
       id: dmg
       inputs:
-        - 実行
         - Health
       label: Health - 10
       outputs:
-        - 実行
         - 結果
-      tag: MATH
+      tag: MATH（Pure）
       tone: amber
     - col: 2
       id: set
@@ -74,6 +82,7 @@ visual:
       label: Set Health
       outputs:
         - 実行
+        - Health
       tag: SET
       tone: violet
     - col: 3
@@ -92,43 +101,45 @@ visual:
         - e2
         - e3
         - e4
+        - e5
       flow:
         - e4
+        - e5
       short: Printで表示
       show:
         - hit
+        - get
         - dmg
         - set
         - print
       values:
-        print.文字列: Health=100
-      verdict: Print Stringで画面とOutput LogにHealth=100が出る
+        print.文字列: Health=90
+      verdict: Setの後段のPrint Stringで、画面とOutput LogにHealth=90が出る
     - focus:
-        - dmg
+        - set
       short: 印を置く
       state:
-        dmg: stop
-      verdict: 疑わしいノードを選んでF9を押すと、赤い印が付く
+        set: stop
+      verdict: Set Healthを選んでF9を押すと、赤い印が付く（減算はPureで実行ピンがない）
     - flow:
         - e1
       short: 実行して止める
       state:
         hit: done
-      verdict: Playすると、そのノードの実行直前で止まり流れが光る
+      verdict: Playすると、Set Healthの実行直前で止まり流れが光る
     - focus:
-        - dmg
+        - set
       short: 値を見る
       values:
         dmg.Health: '100'
-        dmg.結果: '90'
-      verdict: ピンにHealth=100、結果=90と出る。計算は合っている
+        set.値: '90'
+      verdict: Get Healthは100、Setの入力値は90。計算は合っている
     - flow:
-        - e2
         - e3
         - e4
+        - e5
       short: 1つずつ進める
       state:
-        dmg: done
         print: done
         set: done
       values:

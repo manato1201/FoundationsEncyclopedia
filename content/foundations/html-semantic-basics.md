@@ -105,8 +105,6 @@ visual:
         footer: 末尾
     - short: 領域で囲む
       verdict: ○ header・main・footerで意味が付く。mainは1ページに1つ
-      state:
-        body: region
       focus:
         - main
       values:

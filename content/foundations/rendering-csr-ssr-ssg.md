@@ -25,11 +25,11 @@ quiz:
     explanation: "SSGは、事前に作ったHTMLを返すので、速くて安い。"
 visual:
   kind: compare
-  question: "8 回のアクセスで、HTML はどこで・何回作られる?"
+  question: "同じページへの8回のアクセスで、画面はどこで・何回作られる?"
   columns:
-    - { id: csr, label: "CSR", tag: "BROWSER", tone: cyan, units: { count: 8, cols: 4, label: "HTML を作る回数(8 回のアクセス)" } }
-    - { id: ssr, label: "SSR", tag: "PER REQUEST", tone: amber, units: { count: 8, cols: 4, label: "HTML を作る回数(8 回のアクセス)" } }
-    - { id: ssg, label: "SSG", tag: "BUILD TIME", tone: green, units: { count: 8, cols: 4, label: "HTML を作る回数(8 回のアクセス)" } }
+    - { id: csr, label: "CSR", tag: "BROWSER", tone: cyan, units: { count: 8, cols: 4, label: "画面を組み立てる回数(同じページへの8回のアクセス)" } }
+    - { id: ssr, label: "SSR", tag: "PER REQUEST", tone: amber, units: { count: 8, cols: 4, label: "画面を組み立てる回数(同じページへの8回のアクセス)" } }
+    - { id: ssg, label: "SSG", tag: "BUILD TIME", tone: green, units: { count: 8, cols: 4, label: "画面を組み立てる回数(同じページへの8回のアクセス)" } }
   steps:
     - short: "CSR"
       cells:
@@ -47,7 +47,7 @@ visual:
       cells:
         csr: { lit: 8, order: all, text: "ブラウザで組み立てる" }
         ssr: { lit: 8, order: row, text: "アクセスのたびに作る" }
-        ssg: { lit: 1, order: all, text: "ビルド時に 1 回だけ作る", note: "以後は同じファイルを返す" }
+        ssg: { lit: 1, order: all, text: "同じページならビルド時に1回だけ作る", note: "以後は同じファイルを返す" }
       verdict: "SSG は、作り置きの HTML を返す"
     - short: "速さと新しさ"
       cells:

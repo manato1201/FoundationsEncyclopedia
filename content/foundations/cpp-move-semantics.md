@@ -7,8 +7,8 @@ operationSteps:
   - label: "コピーのコストを確認する"
     note: "大きなオブジェクトをコピーすると、中身も複製されて、重い"
   - label: "ムーブで中身を渡す"
-    note: "std::move で、リソースの所有権を、別のオブジェクトへ移す"
-  - label: "元のオブジェクトは空になる"
+    note: "std::moveでムーブ可能にし、ムーブコンストラクタ等が所有権を移す"
+  - label: "元のオブジェクトは未規定の状態になる"
     note: "移動したあとの元は、有効だが、中身が不定の状態になる"
   - label: "コピーを避けて速くなる"
     note: "ポインタの付け替えだけで済み、複製が起きない"
@@ -27,9 +27,9 @@ visual:
       tone: amber
       mark: 複
     - key: empty
-      label: 空(未規定の状態)
+      label: 未規定の状態(中身に頼れない)
       tone: gray
-      mark: 空
+      mark: 未
     - key: owner
       label: 所有している
       tone: blue
@@ -51,6 +51,8 @@ visual:
       label: 100万要素のコピー
     - id: aState
       label: 所有権
+    - id: aEmpty
+      label: aの中身
   steps:
     - short: コピーの重さ
       place:
@@ -65,7 +67,7 @@ visual:
         - copy
       zoneFocus:
         - heap
-      verdict: △ コピーすると100万要素を丸ごと複製する。メモリも時間も2倍かかる
+      verdict: △ コピーすると100万要素を丸ごと複製する。メモリ使用量が倍になり、時間も要素数に比例してかかる
     - short: ムーブ
       place:
         copy: null
@@ -77,14 +79,14 @@ visual:
         - aState
       zoneFocus:
         - b
-      verdict: std::move(a)で所有権だけがbへ移る。実データはヒープに残ったまま
-    - short: 元は空
+      verdict: std::move(a)を使ったムーブ構築で所有権だけがbへ移る。実データはヒープに残ったまま
+    - short: 元は未規定
       place:
-        aState: a
+        aEmpty: a
       state:
-        aState: empty
+        aEmpty: empty
       highlight:
-        - aState
+        - aEmpty
       zoneFocus:
         - a
       verdict: 移動後のaは有効だが中身は未規定。大きさに頼ってはいけない
@@ -99,7 +101,7 @@ visual:
       verdict: ○ ポインタの付け替えだけで済み、100万要素の複製は起きない
     - short: 使わない
       highlight:
-        - aState
+        - aEmpty
       zoneFocus:
         - a
       verdict: × ムーブ後のaは再代入するまで中身を使わない。int等小さい型では効果もない

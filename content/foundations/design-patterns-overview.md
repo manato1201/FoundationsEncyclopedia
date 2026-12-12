@@ -16,119 +16,119 @@ visual:
   kind: compare
   question: GoFの23パターンは、何の悩みで3つに分かれる?
   columns:
-    - id: create
-      label: 生成
-      tag: CREATIONAL
-      tone: blue
-      units:
-        count: 5
-        cols: 5
-        label: パターン数
-    - id: struct
-      label: 構造
-      tag: STRUCTURAL
-      tone: cyan
-      units:
-        count: 7
-        cols: 7
-        label: パターン数
-    - id: behave
-      label: 振る舞い
-      tag: BEHAVIORAL
-      tone: violet
-      units:
-        count: 11
-        cols: 6
-        label: パターン数
+  - id: create
+    label: 生成
+    tag: CREATIONAL
+    tone: blue
+    units:
+      count: 5
+      cols: 1
+      label: パターン数
+  - id: struct
+    label: 構造
+    tag: STRUCTURAL
+    tone: cyan
+    units:
+      count: 7
+      cols: 1
+      label: パターン数
+  - id: behave
+    label: 振る舞い
+    tag: BEHAVIORAL
+    tone: violet
+    units:
+      count: 11
+      cols: 1
+      label: パターン数
   steps:
-    - short: 問題を認識
-      cells:
-        create:
-          lit: 0
-          order: all
-          text: 作り方が散らばっている
-        struct:
-          lit: 0
-          order: all
-          text: 組み合わせが絡んでいる
-        behave:
-          lit: 0
-          order: all
-          text: 責務分担が曖昧
-      verdict: 同じような設計上の課題に繰り返し遭遇していることに気づく
-    - short: 分類する
-      cells:
-        create:
-          lit: 5
-          order: all
-          text: 生成方法の悩み
-        struct:
-          lit: 7
-          order: all
-          text: 組み合わせ方の悩み
-        behave:
-          lit: 11
-          order: all
-          text: 責務分担の悩み
-      verdict: 生成5・構造7・振る舞い11のどれに当たるかを見極める
-    - short: 候補を検討
-      cells:
-        create:
-          lit: 1
-          order: row
-          mark: good
-          text: Factory Methodなど
-        struct:
-          lit: 1
-          order: row
-          mark: good
-          text: Adapter、Decoratorなど
-        behave:
-          lit: 1
-          order: row
-          mark: good
-          text: Observer、Strategyなど
-      verdict: 該当分類から候補を出し、言語機能で簡潔に書けないかも比べる
-    - short: 過剰でないか
-      cells:
-        create:
-          lit: 5
-          order: all
-          mark: fair
-          text: 単純なら直接作ればよい
-        struct:
-          lit: 7
-          order: all
-          mark: fair
-          text: 層を増やしすぎない
-        behave:
-          lit: 11
-          order: all
-          mark: fair
-          text: 分岐1つなら関数で足りる
-      verdict: △ 単純な問題に当てはめると、パターンのためのパターンになる
+  - short: 問題を認識
+    cells:
+      create:
+        lit: 0
+        order: all
+        text: 作り方が散らばっている
+      struct:
+        lit: 0
+        order: all
+        text: 組み合わせが絡んでいる
+      behave:
+        lit: 0
+        order: all
+        text: 責務分担が曖昧
+    verdict: 同じような設計上の課題に繰り返し遭遇していることに気づく
+  - short: 分類する
+    cells:
+      create:
+        lit: 5
+        order: all
+        text: 生成方法の悩み
+      struct:
+        lit: 7
+        order: all
+        text: 組み合わせ方の悩み
+      behave:
+        lit: 11
+        order: all
+        text: 責務分担の悩み
+    verdict: 生成5・構造7・振る舞い11のどれに当たるかを見極める
+  - short: 候補を検討
+    cells:
+      create:
+        lit: 1
+        order: row
+        mark: good
+        text: Factory Methodなど
+      struct:
+        lit: 1
+        order: row
+        mark: good
+        text: Adapter、Decoratorなど
+      behave:
+        lit: 1
+        order: row
+        mark: good
+        text: Observer、Strategyなど
+    verdict: 該当分類から候補を出し、言語機能で簡潔に書けないかも比べる
+  - short: 過剰でないか
+    cells:
+      create:
+        lit: 5
+        order: all
+        mark: fair
+        text: 単純なら直接作ればよい
+      struct:
+        lit: 7
+        order: all
+        mark: fair
+        text: 層を増やしすぎない
+      behave:
+        lit: 11
+        order: all
+        mark: fair
+        text: 分岐1つなら関数で足りる
+    verdict: △ 単純な問題に当てはめると、パターンのためのパターンになる
   summary:
     title: 3分類と代表例
     columns:
-      - 生成
-      - 構造
-      - 振る舞い
+    - 生成
+    - 構造
+    - 振る舞い
     rows:
-      - label: 悩み
-        cells:
-          - 作り方
-          - 組み合わせ方
-          - 責務分担
-      - label: 代表例
-        cells:
-          - Factory Method
-          - Adapter
-          - Observer
-      - label: 数
-        cells:
-          - '5'
-          - '7'
-          - '11'
+    - label: 悩み
+      cells:
+      - 作り方
+      - 組み合わせ方
+      - 責務分担
+    - label: 代表例
+      cells:
+      - Factory Method
+      - Adapter
+      - Observer
+    - label: 数
+      cells:
+      - '5'
+      - '7'
+      - '11'
     note: 名前より、そのパターンが解く問題の本質を理解する。
 tips:
   - パターン名を先に決めず、繰り返し出る問題を一文で書いてから分類すると選びやすい

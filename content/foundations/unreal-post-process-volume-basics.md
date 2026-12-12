@@ -47,22 +47,20 @@ visual:
         bloom: 未設定
         color: 未設定
         exposure: 未設定
-        weight: '0'
+        weight: 1.0(既定)
       short: 置く
       values:
         bloom: 0
         color: 0
         exposure: 0
-        weight: 0
-      verdict: 効果をかける範囲にPost Process Volumeを置く
+        weight: 100
+      verdict: 効果をかける範囲に置く。Blend Weightの既定は1.0
     - focus:
         - weight
       labels:
-        weight: 箱の内側だけ
+        weight: 箱の内側だけ・1.0
       short: 範囲
-      values:
-        weight: 100
-      verdict: 無限範囲ではなく、箱の内側だけに効かせる
+      verdict: 無限範囲ではなく箱の内側だけに効かせる。Blend Weightは1.0のまま
     - focus:
         - bloom
       labels:
@@ -90,7 +88,7 @@ visual:
         bloom: 40
         color: 45
         exposure: 55
-      verdict: 重なった範囲では優先度の高いボリュームの値が使われる
+      verdict: その項目を有効化している同士では、優先度の高い側の値が使われる
     - focus:
         - weight
       labels:
@@ -114,7 +112,7 @@ visual:
 tips:
   - 露出やブルームは控えめな値から上げ、画面が見にくくなる境目を確かめる
   - 明るさが勝手に変わる場合は、自動露出の設定が意図と合っているか確かめる
-  - ボリュームが重なる場所では、Priorityの高い側の値が使われているか確かめるとよい
+  - 重なる場所では、その項目を有効化した側同士でPriorityの高い値が使われるか確かめる
 ---
 
 ## 概要

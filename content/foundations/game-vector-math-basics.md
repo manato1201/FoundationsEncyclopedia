@@ -74,12 +74,12 @@ visual:
         - p
         - e
       verdict: 位置は原点からの矢印。プレイヤーは原点、敵は(3,4)にいる
-    - short: 足し算で移動
+    - short: 差のベクトル
       edges:
         p>e: vec
       focus:
         - e
-      verdict: 敵への差のベクトルは(3,4)。位置に速度×dtを足せば移動になる
+      verdict: 移動は位置に速度×dtを足す。ここでは敵への差のベクトル(3,4)を取る
     - short: 長さを測る
       callout:
         value: '5.0'

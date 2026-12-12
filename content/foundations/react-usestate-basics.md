@@ -75,7 +75,7 @@ visual:
       - cells:
           - △ 1しか増えない
           - setCount(c => c+1)
-        label: setCount(count+1)を2回
+        label: 同じ実行中でsetCount(count+1)を2回
       - cells:
           - × 変更に気づけない
           - 新しい配列を作って渡す

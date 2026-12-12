@@ -167,7 +167,7 @@ visual:
   summary: 所有者が1つならunique_ptr、共有するならshared_ptr。循環参照はweak_ptrで断ち切る。作成はmake_unique / make_shared。
 tips:
   - まずunique_ptrで考え、共有が本当に必要な所だけshared_ptrにするとよい
-  - 親子関係では子から親へはweak_ptrにし、循環参照を断ち切るとよい
+  - 親がshared_ptrで共有される親子関係では、子から親へはweak_ptrにして循環参照を断ち切るとよい
   - 所有権を移したいときはコピーでなくstd::moveを使うとよい
 ---
 

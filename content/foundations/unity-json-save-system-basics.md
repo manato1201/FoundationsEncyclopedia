@@ -20,14 +20,26 @@ visual:
   question: レベル3・HP42.5のセーブは、ファイルにどう書かれてどう戻る?
   code: |-
     [System.Serializable]
-    public class SaveData { public int level; public float hp; }
-
-    var data = new SaveData { level = 3, hp = 42.5f };
-    string json = JsonUtility.ToJson(data);
-    File.WriteAllText(path, json);   // persistentDataPath/save.json
-
-    string text = File.ReadAllText(path);
-    SaveData loaded = JsonUtility.FromJson<SaveData>(text);
+    public class SaveData {
+      public int level;
+      public float hp;
+    }
+    var data = new SaveData {
+      level = 3, hp = 42.5f };
+    string json =
+      JsonUtility.ToJson(data);
+    // persistentDataPath/save.json
+    File.WriteAllText(path, json);
+    SaveData loaded;
+    if (File.Exists(path)) {
+      string text =
+        File.ReadAllText(path);
+      loaded = JsonUtility
+        .FromJson<SaveData>(text);
+    } else {
+      loaded = new SaveData {
+        level = 1, hp = 100f };
+    }
   vars:
     - id: data
       label: data
@@ -40,30 +52,30 @@ visual:
     - output
   steps:
     - short: クラスにまとめる
-      line: 4
+      line: 6
       set:
         data: SaveData { level=3, hp=42.5 }
       verdict: 保存したい値を[Serializable]なクラスにまとめる
     - short: JSONへ変換
-      line: 5
+      line: 8
       set:
         json: '{"level":3,"hp":42.5}'
       verdict: JsonUtility.ToJsonで、フィールド名と値の文字列になる
     - short: パスを決める
-      line: 6
+      line: 11
       output: save.json に {"level":3,"hp":42.5} を保存
       verdict: 保存先はpersistentDataPathの下。OSごとに用意された書き込み可能な場所
     - short: 読み込む
-      line: 9
+      line: 16
       set:
         loaded: SaveData { level=3, hp=42.5 }
       verdict: ○ FromJsonで同じ値のクラスに戻る。往復でレベル3・HP42.5が保たれる
     - short: 無い場合に備える
-      line: 8
+      line: 19
       set:
         loaded: 初期値 { level=1, hp=100 }
-      verdict: △ 初回起動でファイルがなければ読めない。存在確認と初期値を用意する
-  summary: クラス⇄JSON文字列⇄ファイルの往復。形を変えると古いデータが読めなくなるので、版の番号を持たせる。
+      verdict: △ 初回起動でファイルがなければ、存在確認で分岐して初期値を使う
+  summary: クラス⇄JSON文字列⇄ファイルの往復。形を変えると古いデータの値が欠けたり読めなくなったりするので、版の番号を持たせる。
 tips:
   - セーブデータにバージョン番号を持たせると、形を変えたときに古いデータを判別できる
   - DictionaryなどJsonUtilityで扱えない型は、リストに置き換えるなど形を変えて確かめる
@@ -85,7 +97,7 @@ tips:
 ## つまずきやすい点
 
 - `JsonUtility` は、辞書(Dictionary)などの一部の型を、そのままでは扱えない
-- セーブデータの形を変えると、古いデータが読めなくなる。バージョンの番号を持たせる
+- セーブデータの形を変えると、古いデータの値が欠けたり読めなくなったりする。バージョンの番号を持たせる
 - 名前や場所は、バージョンによって異なる場合がある。
 
 ## 実装例(コード)

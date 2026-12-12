@@ -93,7 +93,7 @@ visual:
       verdict: ○ 一定ならUniform、場所で変えたいならVaryingと使い分ける
   summary: Uniformは描画全体で一定、Varyingは頂点の値が補間されてピクセルごとに変わる。
 tips:
-  - IDのように補間されると壊れる値は、Varyingで渡さないようにする
+  - flat/nointerpolationを指定しない限り、補間されると壊れるID等はVaryingで渡さない。
   - 頂点ごとに変えたい値はUniformでは渡せないので、Attribute側で渡すとよい
   - HLSLやWGSLでは名前が違っても、定数バッファと補間される出力という概念で読み替えるとよい
 ---

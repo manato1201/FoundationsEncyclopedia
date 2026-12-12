@@ -14,7 +14,7 @@ operationSteps:
   - label: "型が自動で絞り込まれる"
     note: "各分岐の中で、その型のプロパティが使える"
   - label: "網羅性を確認する"
-    note: "足りない分岐があれば、コンパイラが、知らせる"
+    note: "defaultでneverを受ける形にすると、足りない分岐をコンパイラが知らせる"
 visual:
   kind: grid
   question: statusで分岐すると、使えるプロパティはどうなる?
@@ -75,6 +75,7 @@ visual:
       verdict: switch (state.status)で、どの型かを判別する
     - short: 絞り込み
       cells:
+        0,3: usable
         1,3: usable
         2,3: usable
       values:

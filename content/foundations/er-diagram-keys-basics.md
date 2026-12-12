@@ -92,7 +92,7 @@ visual:
         cus: id が主キー
         ord: id が主キー
         prd: id が主キー
-      verdict: 各行を重複なく指す名前として、意味を持たないidを主キーにする
+      verdict: 各行を重複なく指す名前として主キーを決める。意味を持たないidにすると後で変えずに済む
     - short: 1対多
       focus:
         - cus

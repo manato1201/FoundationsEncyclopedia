@@ -58,9 +58,9 @@ visual:
     - short: 自動クローズ
       line: 9
       set:
-        reader: 自動でcloseされる
+        reader: 生成に成功したrは自動でcloseされる
         state: try-with-resources
-      verdict: ○ AutoCloseableならfinallyを書かなくても自動でクローズされる
+      verdict: ○ 生成に成功したAutoCloseableはfinallyなしで自動クローズ。生成失敗時は閉じる物が無い
   summary: tryで失敗したら型の合うcatchへ移り、finallyは必ず通る。検査例外はcatchかthrowsが必須。
 tips:
   - catchで何もしない握りつぶしは避け、最低限ログを残すか無視する理由をコメントに書く

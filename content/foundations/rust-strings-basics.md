@@ -12,7 +12,7 @@ operationSteps:
   - label: "Stringは所有して伸び縮みする"
     note: "String::from で作り、push_str で追加できる"
   - label: "相互に変換する"
-    note: "&str から String は to_string()、String から &str は & で借りる"
+    note: "&str から String は to_string()、String は & で借り、&strが要る場面で自動変換される"
   - label: "文字単位で扱う"
     note: "chars() で、文字ごとに、取り出す"
 visual:
@@ -89,7 +89,7 @@ visual:
       highlight:
         - view
         - owned
-      verdict: Stringから&strは & で借りるだけ。逆は to_string() で明示的に作る
+      verdict: '&owned自体は&Stringで、&strが要る場面では自動変換される（明示するならowned.as_str()）。逆は to_string() で作る'
     - short: 文字単位
       place:
         ch: borrowed
@@ -100,11 +100,11 @@ visual:
       callout:
         value: 5文字 / 15バイト
         label: 「こんにちは」
-      verdict: ○ s[0] では取れない。chars() で1文字ずつ取り出し、数えると5文字
+      verdict: ○ s[0] では取れない。chars() はUnicodeスカラー値単位で取り出し（結合文字等は複数に数える）、この例では5つ
   summary: Stringは所有して伸び縮みし、&strは借用して読むだけ。引数は &str が柔軟。文字単位は chars() で扱う。
 tips:
   - 関数の引数は &str にすると、Stringもリテラルも同じ関数で受け取れる。
-  - 文字数を数えるときは len() ではなく chars().count() で確かめるとよい。
+  - 文字数は len() でなく chars().count() で確かめる。結合文字等は複数に数える。
   - '&strからStringを作る変換はコピーが起きるので、必要な場所だけで行うとよい。'
 ---
 
@@ -142,6 +142,6 @@ let s = "こんにちは";
 for c in s.chars() {
     println!("{}", c); // 1文字ずつ正しく取得できる(バイト単位のインデックスとは異なる)
 }
-println!("{}", s.chars().count()); // 5 (文字数)
+println!("{}", s.chars().count()); // 5 (Unicodeスカラー値の数)
 println!("{}", s.len());            // 15 (バイト数、日本語は1文字3バイト)
 ```

@@ -10,7 +10,7 @@ operationSteps:
   - label: "インストール時にキャッシュする"
     note: "必要なファイルを、あらかじめブラウザに保存しておく"
   - label: "通信を横取りする"
-    note: "ページのリクエストを、Service Workerが受け取る"
+    note: "有効化されたあとの読み込みから、ページのリクエストをService Workerが受け取る"
   - label: "キャッシュかネットワークかを選ぶ"
     note: "保存済みならそれを返す、なければネットワークへ取りにいく、といった方針を決める"
   - label: "オフラインでも表示される"
@@ -92,7 +92,7 @@ visual:
       zoneFocus:
         - cache
     - short: 通信を横取り
-      verdict: ページのリクエストは、ネットワークの前にService Workerが受け取る
+      verdict: 有効化後の読み込みから、ページのリクエストはネットワークの前にService Workerが受け取る
       place:
         req: sw
       state:
@@ -125,7 +125,7 @@ visual:
   summary: Service Workerが通信を仲介し、キャッシュから返すことでオフラインでも表示できる。版管理をしないと古い画面が出続ける。
 tips:
   - キャッシュに版番号を付け、更新時に古い版を消す手順を決めておく
-  - HTTPSでない環境では動かないため、検証環境のURLを先に確かめる
+  - HTTPS（localhostは例外）でない環境では動かないため、検証環境のURLを先に確かめる
   - 対象ブラウザとOSで使える機能が違うため、実機で確認する
 ---
 

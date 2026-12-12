@@ -12,7 +12,7 @@ operationSteps:
     menuPath: "let content = std::fs::read_to_string(path)?;"
     note: Errなら即座に呼び出し元へエラーを返し、Okなら中身を取り出して続行する
   - label: 呼び出し元も同様にエラーを処理する
-    note: "?を使う関数自体もResult(またはOption)を返す必要がある"
+    note: "Resultへの?はResultを返す関数で、Optionへの?はOptionを返す関数で使う"
 visual:
   kind: sequence
   question: divide(10.0, 0.0) の失敗は、誰がどう受け取る?
@@ -102,8 +102,8 @@ visual:
         - handle
       state:
         main: ok
-      verdict: '?を使う関数自体もResultを返す必要がある。失敗は型のまま上へ伝わる'
-  summary: 例外はなく、失敗はResultのErrとして返る。matchで分岐するか、?で呼び出し元へ伝播させる。
+      verdict: 'Resultへの?はResultを返す関数で使う（Optionへの?はOptionを返す関数）。失敗は型のまま上へ伝わる'
+  summary: 例外機構はなく、通常の失敗はResultのErrとして返る（unwrap等のpanicは別）。matchで分岐するか、?で呼び出し元へ伝播させる。
 tips:
   - unwrap() を見つけたら、本番では match か ? に置き換えられないか確かめるとよい。
   - '? が使えないと怒られたら、その関数自体がResultを返す形になっているか確かめる。'
@@ -135,7 +135,7 @@ match divide(10.0, 0.0) {
 ## つまずきやすい点
 
 - `.unwrap()`は`Result`が`Err`だった場合に即座にパニック(プログラムのクラッシュ)を起こす。プロトタイピング中は便利だが、本番コードで安易に多用すると、想定外の入力でクラッシュしやすい脆いコードになる
-- `?`演算子は、呼び出し元の関数も`Result`(または`Option`)を返す型である必要がある。`main`関数でそのまま使いたい場合は`main`の戻り値を`Result<(), Box<dyn Error>>`にする必要がある
+- `?`演算子は対象と関数の戻り値が対応する必要がある。`Result`への`?`は`Result`を返す関数で、`Option`への`?`は`Option`を返す関数で使う。`main`関数でそのまま使いたい場合は`main`の戻り値を`Result<(), Box<dyn Error>>`にする必要がある
 - `Option<T>`(値があるかないか)と`Result<T, E>`(成功か失敗か、失敗理由付き)は似ているが目的が異なる。「値が存在しないことがエラーそのものなのか、単に無いのが正常な状態なのか」で使い分ける
 
 ## 実装例(コード)

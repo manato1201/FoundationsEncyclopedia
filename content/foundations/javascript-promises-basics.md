@@ -6,7 +6,7 @@ masteryBadge: done
 summary: 「いつか終わる非同期処理の結果」を表現するオブジェクト。async/awaitの土台になっている仕組み。
 operationSteps:
   - label: Promiseを生成する
-    note: "pending(実行中)状態でPromiseオブジェクトが作られる"
+    note: "pending(未確定・結果待ち)状態でPromiseオブジェクトが作られる"
   - label: 非同期処理が実行される
     note: fetchやタイマーなど、時間のかかる処理が裏側で進む
   - label: resolveまたはrejectが呼ばれる
@@ -27,7 +27,7 @@ visual:
   kind: sequence
   legend:
     - key: pending
-      label: pending(実行中)
+      label: pending(未確定)
       mark: 待
       tone: amber
     - key: settled
@@ -38,7 +38,7 @@ visual:
     - from: caller
       id: create
       label: new Promise(...)
-      note: pendingで作られる
+      note: executorは生成時にその場で実行され、pendingで作られる
       to: promise
     - from: promise
       id: start
@@ -62,11 +62,11 @@ visual:
       short: 生成する
       state:
         promise: pending
-      verdict: Promise は pending(実行中)状態で作られ、結果はまだ無い
+      verdict: Promise は pending(未確定・結果待ち)で作られ、実行中かどうかとは別
     - send:
         - start
       short: 処理が進む
-      verdict: fetch やタイマーなど、時間のかかる処理が裏側で進む
+      verdict: executorは生成時に同期実行され、fetchやタイマー等の完了は裏側で待つ
     - send:
         - settle
       short: 状態が確定
@@ -83,7 +83,7 @@ visual:
       - 呼ばれるもの
     rows:
       - cells:
-          - 実行中
+          - 未確定(結果待ち)
           - まだ呼ばれない
         label: pending
       - cells:
@@ -102,7 +102,7 @@ tips:
 
 ## 概要
 
-Promiseは、非同期処理の「将来の結果」を表現するオブジェクト。`pending`(実行中)、`fulfilled`(成功)、`rejected`(失敗)という3つの状態を持ち、コールバック関数をネストさせる「コールバック地獄」を避けて非同期処理をチェーンできるようにする。`async`/`await`はPromiseをより読みやすく書くための構文糖衣。
+Promiseは、非同期処理の「将来の結果」を表現するオブジェクト。`pending`(未確定・結果待ち)、`fulfilled`(成功)、`rejected`(失敗)という3つの状態を持ち、コールバック関数をネストさせる「コールバック地獄」を避けて非同期処理をチェーンできるようにする。`async`/`await`はPromiseをより読みやすく書くための構文糖衣。
 
 ## 基礎文法
 

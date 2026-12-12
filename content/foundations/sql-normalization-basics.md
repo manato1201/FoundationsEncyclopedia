@@ -64,25 +64,22 @@ visual:
         - 1,3
       verdict: 1つのセルに1つの値。商品を複数詰め込まない
     - short: 第2正規形
-      cells:
-        0,1: key
-        0,2: key
-        1,1: key
-        1,2: key
-      values:
-        0,1: user_id=1
-        0,2: →users
-        1,1: user_id=1
-        1,2: →users
-      verdict: ユーザーにだけ依存する列を分け、ordersはuser_idで参照する
+      focus:
+        - 0,0
+        - 1,0
+      verdict: 主キーはorder_id単独で部分従属はないため、この表は第2正規形を満たす
     - short: 第3正規形
       cells:
-        0,1: ok
-        1,1: ok
+        0,1: key
+        0,2: ok
+        1,1: key
+        1,2: ok
       values:
-        0,2: users:1行
-        1,2: users:1行
-      verdict: ○ メールはusersテーブルの1行だけ。更新は1か所で済む
+        0,1: user_id=1
+        0,2: →users(1行)
+        1,1: user_id=1
+        1,2: →users(1行)
+      verdict: ○ ユーザーに依存する列をusersへ分け、ordersはuser_idで参照する。メールは1行だけ
     - short: 非正規化も
       values:
         0,3: Sword

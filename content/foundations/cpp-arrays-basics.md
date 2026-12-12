@@ -3,10 +3,10 @@ name: 配列の基礎
 category: プログラミング言語
 subcategory: C++
 masteryBadge: review
-summary: C++の生配列はサイズ情報を持たず、ポインタと密接に結びついている。実務ではstd::arrayやstd::vectorが推奨される。
+summary: C++の生配列の型は要素数を含むが、関数へ渡すとポインタに減衰して失われる。実務ではstd::arrayやstd::vectorが推奨される。
 operationSteps:
   - label: 生配列を宣言する
-    note: int scores[5] のように要素数を決める。初期化はされない
+    note: int scores[5] のように要素数を決める。ローカルでは初期化されない
   - label: 初期値を入れてアクセスする
     note: インデックスは0始まり。scores[0] が先頭
   - label: 関数に渡すと減衰する
@@ -34,7 +34,7 @@ visual:
       units:
         count: 5
         cols: 5
-        label: 要素(サイズ情報つき)
+        label: 要素(型にサイズ含む)
     - id: vec
       label: std::vector<int>
       tag: 可変長
@@ -50,16 +50,16 @@ visual:
           lit: 5
           order: all
           text: 要素5個分を確保
-          note: 中身は初期化されない
+          note: 中身は初期化されない(ローカルの場合)
         arr:
           lit: 5
           order: all
-          text: 要素5個+サイズ5を保持
+          text: 要素5個(サイズ5は型に含む)
         vec:
           lit: 0
           order: all
           text: 最初は空でよい
-      verdict: 生配列は連続領域を取るだけ。要素数は自分では覚えていない
+      verdict: 生配列の型int[5]は要素数を含むが、関数へ渡すとポインタに減衰して失われる
     - short: アクセス
       cells:
         raw:
@@ -72,9 +72,9 @@ visual:
           order: row
           text: safeScores[0]=100
         vec:
-          lit: 1
-          order: row
-          text: push_back(100)で1個
+          lit: 5
+          order: all
+          text: push_backを繰り返して5個
       verdict: どれも先頭は[0]。vectorは後から要素を足せる
     - short: 関数へ渡す
       cells:
@@ -140,7 +140,7 @@ visual:
     rows:
       - label: 要素数の保持
         cells:
-          - × 持たない
+          - △ 型に含むが減衰で失われる
           - ○ 型に含む
           - ○ 実行時に保持
       - label: 関数へ渡す
@@ -162,12 +162,12 @@ tips:
 
 ## 概要
 
-C++の伝統的な配列(生配列、`int arr[5]`のような形式)は、要素の連続領域を確保するだけで「今何個の要素があるか」という情報を自身では保持しない。配列名は多くの文脈でポインタ(先頭要素へのポインタ)として扱われ、この密接な関係がC++特有の落とし穴を生む。
+C++の伝統的な配列(生配列、`int arr[5]`のような形式)は、型自体は要素数を含むが、配列名は多くの文脈でポインタ(先頭要素へのポインタ)に減衰し、その時点で要素数の情報が失われる。この密接な関係がC++特有の落とし穴を生む。
 
 ## 基礎文法
 
 ```cpp
-int scores[5];                    // 要素数5の生配列(初期化されない)
+int scores[5];                    // 要素数5の生配列(ローカルでは初期化されない)
 int fixedScores[3] = {90, 80, 70}; // 初期値付き
 
 scores[0] = 100; // インデックスは0始まり

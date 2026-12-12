@@ -52,7 +52,7 @@ visual:
           lit: 12
           text: Min≠Max
       short: アンカー設定
-      verdict: Anchor Min/Max を同じ点にすれば固定、離せば範囲になる
+      verdict: Anchor Min/Max を同じ点にすれば大きさ固定でアンカー点に追従し、離せば範囲になる
     - cells:
         point:
           lit: 3

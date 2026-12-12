@@ -5,7 +5,7 @@ subcategory: Python
 summary: 値を1つずつ遅延生成することで、大きなデータ列でもメモリを使い切らずに処理できる仕組み。
 operationSteps:
   - label: "yieldを使う関数を書く"
-    note: "return の代わりに、yield で値を返す"
+    note: "yield で値を1つずつ返す（return は終了の合図になる）"
   - label: "ジェネレータが作られる"
     note: "呼び出しても、すぐには実行されない"
   - label: "nextで1つずつ取り出す"
@@ -37,7 +37,7 @@ visual:
     - short: "yield"
       line: 4
       stack: [{ fn: "<module>" }]
-      verdict: "return の代わりに yield がある関数は、ジェネレータ関数になる"
+      verdict: "yield がある関数はジェネレータ関数になる（return は終了の合図）"
     - short: "作る"
       line: 7
       set: { gen: "<generator>" }
@@ -55,7 +55,7 @@ visual:
       verdict: "続きは 5 行目から。i を覚えたまま再開し、次の yield で 1 を渡す"
     - short: "省メモリ"
       stack: [{ fn: "<module>" }]
-      verdict: "○ 値は要求されたときに 1 つずつ作る。全部をリストにしないので、メモリを使わない"
+      verdict: "○ 値は要求されたときに 1 つずつ作る。全部をリストにしないので、メモリを節約できる"
   summary: "ジェネレータは yield の位置で状態を保ったまま止まり、next のたびに次の値まで進む。"
 tips:
   - ジェネレータは一度しか回せないので、2回使うならリスト化するか作り直すか決めておく。

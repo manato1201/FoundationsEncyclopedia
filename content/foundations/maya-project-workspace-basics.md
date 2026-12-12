@@ -91,7 +91,7 @@ visual:
         sourceimages: ref
       focus:
         - sourceimages
-      verdict: ○ テクスチャはsourceimagesからの相対パスで記録される
+      verdict: ○ テクスチャはプロジェクトルートからの相対パス(sourceimages/…)で記録される
   summary: プロジェクトを設定してから開くと、相対パスの参照が保たれリンク切れが起きにくい。
   mode: tree
 tips:

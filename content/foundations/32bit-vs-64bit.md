@@ -67,8 +67,8 @@ visual:
           lit: 8
           order: all
           mark: poor
-          text: 8GB積んでも半分しか使えない
-          note: OS予約で実質2GB程度のことも
+          text: 1プロセスが指せるのは4GBまで
+          note: Windowsではユーザー領域が伝統的に2GB程度
         b64:
           lit: 16
           order: row

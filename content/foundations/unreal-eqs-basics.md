@@ -37,7 +37,7 @@ visual:
       mark: ★
       tone: green
     - key: bad
-      label: 見通しが悪い
+      label: プレイヤーから見える
       mark: ×
       tone: pink
   question: AIが隠れる場所は、候補の点数でどう決まる?

@@ -51,6 +51,7 @@ visual:
     - '9'
     - '10'
     - '11'
+    - '12'
   rowLabel: ''
   colLabel: 位置(添字)
   steps:
@@ -106,6 +107,7 @@ visual:
         1,9: str
         1,10: str
         1,11: str
+        1,12: str
       values:
         1,5: ','
         1,6: ' '
@@ -114,10 +116,11 @@ visual:
         1,9: r
         1,10: l
         1,11: d
+        1,12: '!'
       focus:
         - 1,5
-        - 1,11
-      verdict: modern += ", World" で自動で伸びる。比較も==で中身同士になる
+        - 1,12
+      verdict: modern += ", World!" で自動で伸びる。比較も==で中身同士になる
     - short: 選ぶ
       cells:
         0,6: over
@@ -163,7 +166,7 @@ char firstChar = modern[0];
 // Cスタイル文字列の比較の罠
 const char* a = "hello";
 const char* b = "hello";
-// if (a == b) は未定義(多くの場合falseになりうる、ポインタの比較)
+// if (a == b) はアドレスの比較。同じリテラルが共有されるかは未規定なので、結果は環境次第でtrueにもfalseにもなる
 if (strcmp(a, b) == 0) { // 正しくは中身を比較するstrcmpを使う
     std::cout << "同じ内容です" << std::endl;
 }

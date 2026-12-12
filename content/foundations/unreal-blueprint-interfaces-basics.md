@@ -59,12 +59,11 @@ visual:
     - short: 操作を決める
       verdict: 「調べる」という共通の操作を、まず1つ決める
     - short: 宣言を作る
+      verdict: インターフェースにInteractという関数の形だけを宣言する（まだ実装はない）
+    - short: 各クラスで実装
       state:
         chest: impl
         door: impl
-      verdict: インターフェースにInteractという関数の形だけを宣言する
-    - short: 各クラスで実装
-      state:
         wall: none
       verdict: ドアは開く、宝箱は中身を出すと、中身は各クラスが書く
     - send:

@@ -6,11 +6,11 @@ masteryBadge: done
 summary: プロジェクトを実行可能な形式(実機・PC向け等)に書き出すための設定と手順。
 operationSteps:
   - label: Build Settingsを開く
-    menuPath: File > Build Settings
+    menuPath: File > Build Settings(Unity 6以降はFile > Build Profiles)
   - label: 対象プラットフォームを選択する
     note: PC/Mac、Android、iOS等、書き出し先のプラットフォームを選ぶ
   - label: ビルドに含めるシーンを指定する
-    note: Scenes In Buildリストに、ビルドへ含めたいシーンを追加・並び替えする
+    note: Scenes In Buildリスト(Unity 6以降はScene List)へシーンを追加し、チェックを有効にして並び替えする
   - label: Buildを実行する
     note: 出力先フォルダを指定し、実行可能な形式(exe、apk等)へ書き出す
 visual:
@@ -31,7 +31,7 @@ visual:
       note: エディタで開ける全シーン
     - id: list
       label: Scenes In Build
-      note: 含めるシーンのリスト
+      note: 含めるシーンのリスト(Unity 6以降はScene List)
     - id: out
       label: 実行ファイル
       note: exe / apk
@@ -50,7 +50,7 @@ visual:
         result: proj
       zoneFocus:
         - proj
-      verdict: File > Build Settingsを開く。シーンは3つともプロジェクトにある
+      verdict: File > Build Settings(Unity 6以降はBuild Profiles)を開く。シーンは3つともプロジェクトにある
     - short: 対象を選ぶ
       zoneFocus:
         - out
@@ -67,7 +67,7 @@ visual:
         - game
       zoneFocus:
         - list
-      verdict: TitleとGameをリストへ入れる。Resultは入れ忘れた
+      verdict: TitleとGameをリストへ入れてチェックを有効にする。Resultは入れ忘れた
     - short: Build実行
       place:
         title: out
@@ -78,10 +78,10 @@ visual:
         - result
       zoneFocus:
         - out
-      verdict: × exeにはTitleとGameだけ。LoadScene("Result")はビルド後だけエラーになる
-  summary: ビルドに入るのはScenes In Buildのリストにあるシーンだけ。エディタで動くことと、ビルドで開けることは別。
+      verdict: × exeにはTitleとGameだけ。リスト外のResultはPlayモードでもビルド後でもLoadSceneで開けない
+  summary: ビルドに入るのはScenes In Buildのリストでチェックが有効なシーンだけ。エディタでシーンアセットを開けることと、LoadSceneで開けることは別で、リスト外はPlayモードでもビルド後でも開けない。
 tips:
-  - ビルド後だけシーンが開けないときは、Scenes In Buildへの入れ忘れを最初に確かめる
+  - シーンがLoadSceneで開けないときは、Scenes In Buildへの入れ忘れやチェック外れを最初に確かめる
   - プラットフォーム切り替えは再インポートで時間がかかるので、対象を絞って作業するとよい
   - 配信用ビルドでは、Development Buildが外れているか出荷前に確かめる
 ---
@@ -96,7 +96,7 @@ frontmatterの`operationSteps`に記載した4手順が、詳細ページのCSS�
 
 ## つまずきやすい点
 
-- 「Scenes In Build」リストに追加し忘れたシーンは、`SceneManager.LoadScene`で読み込もうとしてもビルド後の実行環境では見つからずエラーになる。エディタ上では動くのにビルド後だけ動かない典型的な原因の1つ
+- 「Scenes In Build」リストに追加し忘れた(またはチェックが外れた)シーンは、`SceneManager.LoadScene`で読み込もうとしても、エディタのPlayモードでもビルド後でも見つからずエラーになる。エディタでシーンアセット自体を開けることとは別で、LoadSceneできるのはリストで有効なシーンだけ
 - プラットフォームを切り替える(Switch Platform)際、対象プラットフォーム向けのアセットの再インポートが走ることがあり、プロジェクトの規模によっては非常に時間がかかる。頻繁な切り替えは開発効率に影響するため、可能な限り対象プラットフォームを絞って作業するのが実務的
 - 開発用ビルド(Development Build)と本番用ビルドでは、デバッグ機能(プロファイラの接続等)の有無が異なる。デバッグ機能を有効にしたまま配信用のビルドを作ってしまうと、パフォーマンスやセキュリティの面で望ましくない
 

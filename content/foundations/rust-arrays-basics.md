@@ -8,7 +8,7 @@ operationSteps:
   - label: 固定長配列を作る
     note: '[i32; 3] のように、サイズが型の一部になる'
   - label: インデックスで読む
-    note: scores[0] は0始まり。範囲外はpanicする
+    note: scores[0] は0始まり。範囲外は検出されて止まる
   - label: Vecにpushで増やす
     note: Vec<i32> はヒープ上で伸び縮みする
   - label: スライスで渡す
@@ -77,7 +77,7 @@ visual:
       highlight:
         - a90
         - bad
-      verdict: scores[0] は90。scores[10] は未定義動作ではなく、実行時に必ずpanicする
+      verdict: scores[0] は90。定数のscores[10]はコンパイル時に検出され、変数の添字が実行時に範囲外になれば未定義動作ではなくpanicする
     - short: Vecにpush
       place:
         bad: null
@@ -111,7 +111,7 @@ visual:
       highlight:
         - v100
       verdict: pop() は値を所有権ごと取り出し、get() は参照で覗くだけ。どちらか意識して選ぶ
-  summary: 固定長は [T; N]（サイズが型の一部）、可変長は Vec<T>。関数には &[T] で渡すと両方受け取れる。範囲外アクセスはpanicする。
+  summary: 固定長は [T; N]（サイズが型の一部）、可変長は Vec<T>。関数には &[T] で渡すと両方受け取れる。範囲外アクセスは未定義動作にならず、定数ならコンパイル時、変数なら実行時にpanicで止まる。
 tips:
   - 関数の引数は [i32; 3] ではなく &[i32] にすると、配列もVecも渡せるようになる。
   - 範囲外で落としたくない読み取りは、添字ではなく get() で確かめるとよい。

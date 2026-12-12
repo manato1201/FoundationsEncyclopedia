@@ -12,108 +12,86 @@ operationSteps:
   - label: 早期returnでネストを浅くする
     note: 条件を満たさない場合は早めに関数を抜ける
   - label: マジックナンバーを定数に置き換える
-    note: "if (age > 18) ではなく if (age > ADULT_AGE) のようにする"
+    note: "if (age >= 18) ではなく if (age >= ADULT_AGE) のようにする"
 visual:
-  kind: compare
-  question: 同じ割引率の計算は、書き方で読みやすさがどう変わる?
-  columns:
-    - id: before
-      label: 読みにくい書き方
-      tag: BEFORE
-      tone: pink
-      units:
-        count: 8
-        cols: 4
-        label: 読むときに追う要素
-    - id: after
-      label: 読みやすい書き方
-      tag: AFTER
-      tone: green
-      units:
-        count: 8
-        cols: 4
-        label: 読むときに追う要素
+  kind: trace
+  question: 書き方で、コードの読みやすさはどう変わる?
+  language: javascript
+  code: |
+    // × const d = 12; 何の日数か不明
+    const daysSinceLastLogin = 12;
+    const user = { active: true, member: true };
+    // × 判定・計算・表示を1関数でやる
+    function discountRate(user) {
+      return user.member ? 0.1 : 0;
+    }
+    const rate = discountRate(user);
+    // × ifを3重に重ねる
+    function price(user, base) {
+      if (!user.active) return 0;
+      return base * (1 - discountRate(user));
+    }
+    const total = price(user, 1000);
+    // × if (age >= 18) 18は何の数?
+    const ADULT_AGE = 18;
+    const age = 20;
+    const adult = age >= ADULT_AGE;
+  vars:
+  - id: days
+    label: daysSinceLastLogin
+  - id: rate
+    label: rate(割引率)
+  - id: active
+    label: user.active
+  - id: adultAge
+    label: ADULT_AGE
+  - id: adult
+    label: adult
+  panes: [vars]
   steps:
-    - short: 名前
-      cells:
-        before:
-          lit: 8
-          order: all
-          mark: poor
-          text: d や x では意味が分からない
-          note: 定義まで戻って読む
-        after:
-          lit: 3
-          order: row
-          mark: good
-          text: daysSinceLastLogin と書く
-          note: 名前だけで意味が伝わる
-      verdict: ○ 意図が伝わる名前にすると、定義を追わずに読める
-    - short: 小さな関数
-      cells:
-        before:
-          lit: 8
-          order: all
-          mark: poor
-          text: 1関数で判定も計算も表示もする
-        after:
-          lit: 3
-          order: row
-          mark: good
-          text: 1関数は1つのことだけ
-          note: 割引率を返すだけに絞る
-      verdict: 関数を小さく保つと、直す場所をすぐ特定できる
-    - short: 早期return
-      cells:
-        before:
-          lit: 8
-          order: diagonal
-          mark: poor
-          text: ifが3重にネストする
-          note: 条件の組み合わせを追う
-        after:
-          lit: 2
-          order: row
-          mark: good
-          text: 非アクティブなら即return 0
-          note: ガード節で浅くする
-      verdict: ○ 条件を満たさない場合は早めに抜け、ネストを浅くする
-    - short: 定数化
-      cells:
-        before:
-          lit: 6
-          order: all
-          mark: fair
-          text: age > 18 の18は何の数か不明
-        after:
-          lit: 2
-          order: row
-          mark: good
-          text: age > ADULT_AGE と書く
-          note: 意味のある名前の定数
-      verdict: マジックナンバーを定数にすると、数の意味と変更箇所が分かる
+  - short: 名前
+    line: 2
+    set:
+      days: "12"
+    verdict: ○ 意図が伝わる名前にすると、定義を追わずに読める
+  - short: 小さな関数
+    line: 8
+    set:
+      rate: "0.1"
+    verdict: 関数を小さく保つと、直す場所をすぐ特定できる
+  - short: 早期return
+    line: 11
+    set:
+      active: "true"
+    verdict: ○ 条件を満たさない場合は早めに抜け、ネストを浅くする
+  - short: 定数化
+    line: 18
+    set:
+      adultAge: "18"
+      adult: "true"
+    verdict: マジックナンバーを定数にすると、数の意味と変更箇所が分かる
   summary:
     title: 読む時間を減らす習慣
     columns:
-      - 読みにくい
-      - 読みやすい
+    - 読みにくい
+    - 読みやすい
     rows:
-      - label: 名前
-        cells:
-          - × d
-          - ○ daysSinceLastLogin
-      - label: 関数
-        cells:
-          - △ 何でもやる
-          - ○ 1つのことだけ
-      - label: 分岐
-        cells:
-          - × 深いネスト
-          - ○ 早期return
-      - label: 数値
-        cells:
-          - △ 18
-          - ○ ADULT_AGE
+    - label: 名前
+      cells:
+      - × d
+      - ○ daysSinceLastLogin
+    - label: 関数
+      cells:
+      - △ 何でもやる
+      - ○ 1つのことだけ
+    - label: 分岐
+      cells:
+      - × 深いネスト
+      - ○ 早期return
+    - label: 数値
+      cells:
+      - △ 18
+      - ○ ADULT_AGE
     note: コメントはコードの言い直しでなく、なぜそうしたかを書く。
 tips:
   - 変数名に迷ったら、その値を何に使うかを声に出して読むと名前が決まりやすい
@@ -132,7 +110,7 @@ tips:
 - **意図が伝わる命名**: `d`ではなく`daysSinceLastLogin`のように、変数名だけで意味が伝わるようにする
 - **小さな関数**: 1つの関数は1つのことだけを行うようにし、長すぎる関数は分割する
 - **早期return**: ネストした`if`文を避け、条件を満たさない場合は早めに関数を抜ける(ガード節)
-- **マジックナンバーを避ける**: `if (age > 18)`ではなく`if (age > ADULT_AGE)`のように、意味のある名前を持つ定数にする
+- **マジックナンバーを避ける**: `if (age >= 18)`ではなく`if (age >= ADULT_AGE)`のように、意味のある名前を持つ定数にする
 
 ## つまずきやすい点
 

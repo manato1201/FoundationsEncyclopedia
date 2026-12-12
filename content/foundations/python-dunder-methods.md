@@ -21,7 +21,9 @@ visual:
             self.x, self.y = x, y
 
         def __add__(self, other):
-            return Vector2(self.x + other.x, self.y + other.y)
+            return Vector2(
+                self.x + other.x,
+                self.y + other.y)
 
         def __repr__(self):
             return f"Vector2({self.x}, {self.y})"
@@ -39,7 +41,7 @@ visual:
     - vars
     - stack
     - output
-  question: v + w や print(v) の裏で、どのメソッドが呼ばれる?
+  question: v + Vector2(3, 4) や print(v) の裏で、どのメソッドが呼ばれる?
   steps:
     - line: 1
       short: 定義
@@ -53,12 +55,12 @@ visual:
       stack:
         - fn: Vector2.__init__
         - fn: <module>
-          note: 14行目
+          note: 16行目
       verdict: Vector2(1, 2) で __init__ が呼ばれ、x=1、y=2 が入る
-    - line: 9
+    - line: 11
       output: Vector2(1, 2)
       short: 表示
-      verdict: print(v) は __repr__ を呼び、Vector2(1, 2) と表示される
+      verdict: print(v) は __str__ を探し、未定義なので代わりに __repr__ が使われ、Vector2(1, 2) と表示される
     - line: 6
       set:
         w: Vector2(x=4, y=6)
@@ -67,9 +69,9 @@ visual:
         - fn: Vector2.__add__
           note: self=v, other=Vector2(3, 4)
         - fn: <module>
-          note: 16行目
+          note: 18行目
       verdict: v + Vector2(3, 4) は __add__ が呼ばれ、成分同士を足した Vector2(4, 6) になる
-    - line: 17
+    - line: 19
       output: Vector2(4, 6) 2
       short: 自動呼び出し
       verdict: ○ len(w) も __len__ を自動で呼び 2 を返す。演算子や組み込み関数の裏側が特殊メソッド

@@ -11,7 +11,7 @@ operationSteps:
   - label: "エンティティにデータを持たせる"
     note: "エンティティは、ただの識別子で、データの組み合わせで性質が決まる"
   - label: "システムがまとめて処理する"
-    note: "同じ種類のデータを、連続して並べ、まとめて高速に処理する"
+    note: "同じコンポーネント構成のエンティティ同士では、同種データがチャンク内に連続して並び、まとめて高速に処理できる"
   - label: "Job SystemとBurstで高速化する"
     note: "並列処理とコンパイルの最適化を組み合わせて、さらに速くする"
 visual:
@@ -31,9 +31,9 @@ visual:
       tag: DATA
       tone: cyan
       units:
-        count: 16
-        cols: 4
-        label: 同じ種類が連続して並ぶ
+        count: 36
+        cols: 6
+        label: チャンク内で連続
   steps:
     - short: 課題を知る
       cells:
@@ -55,7 +55,7 @@ visual:
           order: diagonal
           text: データと処理が同じ場所
         ecs:
-          lit: 8
+          lit: 18
           order: row
           text: データと処理を分ける
           note: コンポーネントとシステム
@@ -67,7 +67,7 @@ visual:
           order: diagonal
           text: 見た目も動きも1つの塊
         ecs:
-          lit: 12
+          lit: 27
           order: row
           text: 識別子+データの組み合わせ
           note: 位置・速度・体力など
@@ -80,11 +80,11 @@ visual:
           mark: fair
           text: 散らばったデータを拾い集める
         ecs:
-          lit: 16
+          lit: 36
           order: row
           mark: good
           text: 連続したデータを順に処理
-      verdict: ○ 同じ種類のデータが連続するので、システムがまとめて高速に処理できる
+      verdict: ○ 同じコンポーネント構成のチャンク内では同種データが連続するので、システムがまとめて高速に処理できる
     - short: 並列と最適化
       cells:
         go:
@@ -93,7 +93,7 @@ visual:
           mark: fair
           text: メインスレッド中心
         ecs:
-          lit: 16
+          lit: 36
           order: all
           mark: good
           text: Job System+Burst

@@ -19,12 +19,12 @@ visual:
     - from: cls
       label: 生成
       to: asset
-    - from: asset
+    - from: e1
       label: 参照
-      to: e1
-    - from: asset
+      to: asset
+    - from: e2
       label: 参照
-      to: e2
+      to: asset
   kind: graph
   legend:
     - key: asset
@@ -57,9 +57,7 @@ visual:
       'y': 75
   question: 敵の設定を1つのアセットに寄せると、参照はどうなる?
   steps:
-    - nodes:
-        cls: asset
-      notes:
+    - notes:
         cls: MaxHp / MoveSpeed
       short: クラス定義
       verdict: ScriptableObject を継承し、[CreateAssetMenu] を付けて定義する
@@ -76,8 +74,8 @@ visual:
       short: 値の設定
       verdict: インスペクタで MaxHp=100 を入れると .asset ファイルに保存される
     - edges:
-        asset>e1: ref
-        asset>e2: ref
+        e1>asset: ref
+        e2>asset: ref
       nodes:
         e1: ref
         e2: ref

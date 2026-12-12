@@ -8,15 +8,15 @@ operationSteps:
   - label: "サーバーが正しい状態を持つ"
     note: "ゲームの状態は、サーバーが、管理する"
   - label: "変数をReplicatedにする"
-    note: "同期したい変数に、Replicatedの設定をする"
+    note: "同期したい変数に、ReplicatedUsingの設定をする"
   - label: "Actorのレプリケーションを有効にする"
     note: "そのActorを、同期の対象にする"
-  - label: "サーバーから各クライアントへ送られる"
-    note: "変数の変化が、接続中のクライアントへ送られる"
   - label: "RPCで操作を伝える"
     note: "クライアントからサーバーへ、操作を依頼する"
+  - label: "サーバーから各クライアントへ送られる"
+    note: "判定後の変数の変化が、接続中のクライアントへ送られる"
   - label: "通知で見た目を更新する"
-    note: "値が変わったときに、クライアント側の表示を更新する"
+    note: "ReplicatedUsingのOnRep通知で、クライアント側の表示を更新する"
 visual:
   actors:
     - id: clientA
@@ -81,26 +81,26 @@ visual:
     - short: Replicated
       state:
         server: authority
-      verdict: HealthへReplicatedを付け、登録も忘れずに行う
+      verdict: HealthへReplicatedUsing=OnRep_Healthを付け、登録も忘れずに行う
     - short: 同期対象
       state:
         clientA: synced
         clientB: synced
       verdict: Actorのレプリケーションを有効にして同期対象にする
     - send:
-        - m3
-        - m4
-      short: 送られる
-      verdict: ○ サーバーで80になったHealthが両クライアントへ送られる
-    - send:
         - m2
       short: RPC
       verdict: クライアントは直接変えず、RPCでサーバーへ発射を依頼する
     - send:
+        - m3
+        - m4
+      short: 送られる
+      verdict: ○ サーバーが判定して80になったHealthが両クライアントへ送られる
+    - send:
         - m5
         - m6
       short: 見た目更新
-      verdict: ○ 通知を受けて両画面の体力バーが80へ変わる
+      verdict: ○ OnRep_Healthの通知を受けて両画面の体力バーが80へ変わる
   summary: 状態はサーバーが決めて配り、クライアントの操作はRPCで依頼する。
 tips:
   - Replicatedを付けたらGetLifetimeReplicatedPropsへの登録まで済んだか確かめる
@@ -118,7 +118,7 @@ Unreal Engineのレプリケーションは、サーバー権威(サーバーが
 UCLASS()
 class APlayerCharacter : public ACharacter
 {
-    UPROPERTY(Replicated) // このプロパティは自動的に全クライアントへ同期される
+    UPROPERTY(ReplicatedUsing = OnRep_Health) // 同期され、値が変わるとOnRep_Healthが呼ばれる
     int32 Health;
 
     UFUNCTION(Server, Reliable) // クライアントからサーバーへ実行を依頼する

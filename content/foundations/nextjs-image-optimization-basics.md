@@ -52,8 +52,8 @@ visual:
         img:
           lit: 16
           mark: poor
-          note: 読み込みでずれる
-          text: 場所が確保されない
+          note: width/heightで確保できる
+          text: 寸法を書かないと場所が確保されない
         nextimage:
           lit: 16
           note: 場所を先に確保
@@ -77,12 +77,12 @@ visual:
     - cells:
         img:
           lit: 16
-          note: 初期表示を圧迫
-          text: 画面外も即読み込み
+          note: loading指定で遅延できる
+          text: 既定では即読み込み
         nextimage:
           lit: 0
           mark: good
-          note: ヒーローはpriority
+          note: ヒーローはpreload(15以前はpriority)
           text: 画面に入るまで待つ
       short: 遅延読み込み
       verdict: ○ 画面外の画像は遅延し初期表示を軽くする
@@ -105,7 +105,7 @@ visual:
       - 理由
     rows:
       - cells:
-          - △ priorityを付ける
+          - △ preloadを付ける(15以前はpriority)
           - 遅延すると表示が遅く見える
         label: ヒーロー画像
       - cells:
@@ -113,14 +113,14 @@ visual:
           - 無条件には最適化しない
         label: 外部ドメイン
       - cells:
-          - × 最適化が使えない
-          - 'output: exportの制約'
+          - × 標準の最適化は使えない
+          - 'output: exportではunoptimizedかカスタムローダーが必要'
         label: 静的エクスポート
     title: 注意点
 tips:
-  - 最初に見えるヒーロー画像だけpriorityを付け、他は遅延読み込みに任せるとよい
+  - ヒーロー画像だけpreload(Next.js 15以前はpriority)を付け、他は遅延読み込みに任せる
   - 外部画像がエラーなら、next.config.tsのremotePatterns許可を確かめる
-  - widthとheightは実表示比に合わせ、ずれと引き伸ばしを防ぐとよい
+  - widthとheightは元画像の縦横比に合わせ、表示枠への調整はCSSのobject-fit等で行う
 ---
 
 ## 概要
@@ -139,7 +139,7 @@ export function EntryThumbnail() {
       alt="エントリのサムネイル"
       width={400}
       height={300}
-      priority={false} // 画面に最初から見えている重要な画像はtrueにする
+      preload={false} // ヒーロー画像はtrueにする(Next.js 15以前はpriority)
     />
   );
 }
@@ -149,9 +149,9 @@ export function EntryThumbnail() {
 
 ## つまずきやすい点
 
-- `next/image`はデフォルトで遅延読み込みが有効なため、ページの最初に表示される最も重要な画像(ヒーロー画像等)にまでこの挙動を適用すると、かえって表示が遅く見えることがある。そのような画像には`priority`属性を付けて優先的に読み込ませる必要がある
+- `next/image`はデフォルトで遅延読み込みが有効なため、ページの最初に表示される最も重要な画像(ヒーロー画像等)にまでこの挙動を適用すると、かえって表示が遅く見えることがある。そのような画像には`preload`(Next.js 15以前は`priority`)を付けて優先的に読み込ませる
 - 外部ドメインの画像を扱う場合、`next.config.ts`で許可するドメインを明示的に設定しないと、最適化の対象として扱われずエラーになる。セキュリティ上の理由から、任意のドメインの画像を無条件には最適化しない設計になっている
-- 画像最適化はサーバー側(または[エッジ](/foundations/cdn-and-edge-basics))での処理を伴うため、[サーバーレス](/foundations/serverless-basics)環境によっては追加のコストや制約が発生することがある。静的エクスポート(`output: "export"`)を使う場合は、画像最適化機能自体が使えない制約もある
+- 画像最適化はサーバー側(または[エッジ](/foundations/cdn-and-edge-basics))での処理を伴うため、[サーバーレス](/foundations/serverless-basics)環境によっては追加のコストや制約が発生することがある。静的エクスポート(`output: "export"`)では標準の最適化(既定ローダー)は使えず、`images.unoptimized`で素通しするか、カスタムローダーで外部CDN等の最適化に委ねる必要がある
 
 ## 実装例(コード)
 

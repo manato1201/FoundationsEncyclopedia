@@ -11,7 +11,7 @@ operationSteps:
   - label: "効果を追加する"
     note: "ブルーム・色調整・ビネットなどを、プロファイルへ追加する"
   - label: "グローバルかローカルかを決める"
-    note: "シーン全体にかけるか、範囲に入ったときだけにするかを決める"
+    note: "シーン全体にかけるか、範囲内(Blend Distance分は手前から徐々に)にするかを決める"
   - label: "見た目を確認して調整する"
     note: "強さを調整して、やりすぎにならないようにする"
 visual:
@@ -95,7 +95,7 @@ visual:
           lit: 12
           text: 素の画面
       short: 全体か範囲か
-      verdict: ○ Global は常時、Local はカメラが範囲に入ったときだけ効く
+      verdict: ○ Global は常時、Local は範囲内(Blend Distance分は手前から徐々に)効く
     - cells:
         global:
           lit: 9
@@ -114,7 +114,7 @@ visual:
 tips:
   - 効果は控えめな強さから足し、重ねるたびに画面が見にくくなっていないか確かめる
   - 使える効果はレンダーパイプラインで違うので、URPかHDRPかを先に確かめてから探すとよい
-  - Local Volume は境界で急に切り替わらないか、カメラを動かして確かめる
+  - Local Volume の境界は Blend Distance で調整し、カメラを動かして急に切り替わらないか確かめる
 ---
 
 ## 概要

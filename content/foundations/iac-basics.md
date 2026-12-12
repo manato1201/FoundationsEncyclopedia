@@ -74,7 +74,7 @@ visual:
           order: row
           text: 実際に3つできた
       short: 適用
-      verdict: ○ プラン通りに適用され、定義と実際がそろった
+      verdict: ○ 確認したプランに沿って適用され、定義と実際がそろった
     - cells:
         code:
           lit: 3

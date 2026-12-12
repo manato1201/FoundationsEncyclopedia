@@ -12,7 +12,7 @@ operationSteps:
   - label: "余白とはみ出しを決める"
     note: "`gap` で要素の間隔、`flex-wrap: wrap` で、入りきらないときに折り返しを指定する"
   - label: "Gridは行と列を定義する"
-    note: "`grid-template-columns: repeat(3, 1fr)` で、等幅の3列を作る。子は、自動で格子に入る"
+    note: "`grid-template-columns: repeat(3, 1fr)` で、原則として等幅の3列を作る。子は、自動で格子に入る"
   - label: "子の大きさを調整する"
     note: "Flexは `flex: 1`(余りを分け合う)、Gridは `grid-column: span 2`(2列分を占める)などで調整する"
 quiz:
@@ -68,19 +68,19 @@ visual:
           lit: 0
           text: 格子は後の段で
     - short: 余白と折り返し
-      verdict: △ gapで間隔、flex-wrapで折り返す。ただし2行目の列はそろわない
+      verdict: △ gapで間隔、flex-wrapで折り返す。ただし子の幅がそろっていないと、2行目以降の列位置は保証されない
       cells:
         flex:
           lit: 6
           order: diagonal
           mark: fair
           text: 入りきらなければ折り返す
-          note: 列はそろわない
+          note: 列位置は保証されない
         grid:
           lit: 0
           text: 格子は次の段で
     - short: Gridは格子
-      verdict: ○ repeat(3, 1fr)で等幅3列。6枚が2行の格子に自動で入る
+      verdict: ○ repeat(3, 1fr)で原則として等幅3列。6枚が2行の格子に自動で入る
       cells:
         flex:
           lit: 6
@@ -149,7 +149,7 @@ CSSでの要素の並べ方は、長い間、工夫が必要だった。現在�
 /* Grid: 3列の格子 */
 .cards {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);  /* 等幅の3列 */
+  grid-template-columns: repeat(3, 1fr);  /* 原則として等幅の3列 */
   gap: 16px;
 }
 ```
@@ -165,7 +165,7 @@ CSSでの要素の並べ方は、長い間、工夫が必要だった。現在�
 ## つまずきやすい点
 
 - `flex-direction: column`にすると、主軸が縦になり、`justify-content`と`align-items`の方向も入れ替わる
-- Flexboxで折り返したときの、2行目以降は、1行目と、列がそろわない。格子にしたいときは、Gridを使う
+- Flexboxで折り返したとき、子の幅がそろっていないと、2行目以降の列位置は1行目とそろう保証がない。格子にしたいときは、Gridを使う
 - `1fr`は、余った空間の比率。中身が大きいと、均等に分けられないことがある。固定にしたいときは、`minmax()`を使う
 - 古い環境向けの`float`や、`position`での配置を、レイアウトの目的で使い続けない。今の用途に合った機能で、書く
 

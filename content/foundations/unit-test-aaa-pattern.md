@@ -22,7 +22,7 @@ visual:
   code: |-
     test("matchesSearchQueryは複数語をAND条件で判定する", () => {
       // Arrange: 準備
-      const entry = { name: "LINQの基礎", category: "プログラミング言語" };
+      const entry = { name: "LINQの基礎", category: "プログラミング言語", subcategory: "C#" };
 
       // Act: 実行
       const result = matchesSearchQuery(entry, "C# LINQ");

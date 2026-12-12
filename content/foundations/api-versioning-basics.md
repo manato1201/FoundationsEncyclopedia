@@ -110,11 +110,11 @@ visual:
       place:
         ua: v2
         ub: v2
-        newfield: end
+        newfield: v2
       state:
         ua: moved
         ub: moved
-        newfield: old
+        newfield: add
       verdict: 終了時期を告知してA・Bも移り終えたら、v1を計画的に終了する
   summary: 互換な追加は同じ版へ、壊す変更は新しい版へ。古い版は告知してから段階的に終了する。
 tips:

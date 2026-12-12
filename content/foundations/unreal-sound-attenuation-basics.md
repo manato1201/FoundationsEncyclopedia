@@ -49,7 +49,7 @@ visual:
           - t: 5
             v: 100
           - t: 12
-            v: 45
+            v: 53
           - label: 無音
             t: 20
             v: 0
@@ -64,12 +64,12 @@ visual:
         - inner
         - falloff
       short: 範囲
-      verdict: 12mでは音量45、20mで聞こえなくなる範囲にした
+      verdict: Inner Radius 5m+Falloff Distance 15mで、20mで無音になる範囲にした
     - focus:
         - volume
       playhead: 12
       short: 定位
-      verdict: 右側の音源なら、音量45のまま右寄りに聞こえる
+      verdict: 右側の音源なら、直線減衰の例で約53のまま右寄りに聞こえる
     - playhead: 20
       short: 確認
       verdict: ○ 20mまで離れると無音になり、近づくと戻る

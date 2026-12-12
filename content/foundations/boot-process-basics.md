@@ -14,7 +14,7 @@ operationSteps:
   - label: "カーネルを読み込む"
     note: "ブートローダーが、OSの核(カーネル)をメモリに読み込んで、制御を渡す"
   - label: "サービスが起動する"
-    note: "カーネルが、最初のプロセス(initやsystemdなど)を起動し、各種サービスを立ち上げる"
+    note: "カーネルが、最初のプロセス(initやsystemdなど)を起動し、それが各種サービスを立ち上げる"
   - label: "ログインできる状態になる"
     note: "画面にログインが表示され、ユーザーが使える状態になる"
 quiz:
@@ -116,7 +116,7 @@ visual:
         - init
       zoneFocus:
         - mem
-      verdict: カーネルが最初のプロセス(init/systemd)を起動し、各種サービスを立ち上げる
+      verdict: カーネルが最初のプロセス(init/systemd)を起動し、それが各種サービスを立ち上げる
     - short: ログイン
       place:
         login: user

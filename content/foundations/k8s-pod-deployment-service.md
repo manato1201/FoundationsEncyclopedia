@@ -8,9 +8,9 @@ operationSteps:
   - label: "コンテナをPodにまとめる"
     note: "Podは、Kubernetesで動かす最小の単位。1つ以上のコンテナが入る"
   - label: "Deploymentで台数を決める"
-    note: "「このPodを3つ動かす」と宣言する。Podが落ちたら、自動で作り直される"
+    note: "「このPodを3つ動かす」と宣言する。Podが削除・退避されると新しいPodが作られる"
   - label: "Podが各ノードに配置される"
-    note: "Kubernetesが、空いている機器へPodを配置する"
+    note: "リソースや制約を見て、配置できるノードをKubernetesが選ぶ"
   - label: "Serviceで入口を作る"
     note: "Podは入れ替わってアドレスが変わるため、安定した入口(Service)を用意する"
   - label: "Serviceが通信をPodへ振り分ける"
@@ -128,7 +128,7 @@ visual:
         pod2: ノードB
         pod3: ノードA
       short: 配置
-      verdict: Pod3つは空いている各ノードへ配置される。どこに置かれるかはKubernetesが決める
+      verdict: Pod3つはリソースや制約を見て選ばれたノードへ配置される
     - edges:
         svc>pod1: entry
         svc>pod2: entry
@@ -153,7 +153,7 @@ visual:
         pod2: 落ちた
         pod4: 作り直し
       short: 振り分け
-      verdict: ○ Pod2が落ちてPod4に替わっても、Serviceが動いているPodへ振り分けるので入口は変わらない
+      verdict: ○ Pod2が削除されPod4に替わっても入口は不変。コンテナだけ落ちた場合は同じPod内で再起動
   summary:
     columns:
       - 役割
@@ -166,7 +166,7 @@ visual:
         label: Pod
       - cells:
           - 台数を保ち、更新する
-          - 落ちたら作り直す
+          - 削除・退避で作り直す
         label: Deployment
       - cells:
           - 安定した入口

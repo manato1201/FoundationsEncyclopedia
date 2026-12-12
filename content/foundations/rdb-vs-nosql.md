@@ -22,27 +22,27 @@ visual:
       tag: 表と厳格なスキーマ
       tone: blue
       units:
-        count: 6
+        count: 12
         cols: 3
-        label: 表の行(列はそろう)
+        label: 表のマス(列はそろう)
     - id: nosql
       label: NoSQL
       tag: 柔軟な形式
       tone: green
       units:
-        count: 6
-        cols: 3
+        count: 5
+        cols: 1
         label: ドキュメント(形は自由)
   steps:
     - short: 構造を検討
       cells:
         rdb:
-          lit: 6
+          lit: 12
           order: all
           text: id・name・emailの列がそろう
           note: 厳格なスキーマ
         nosql:
-          lit: 4
+          lit: 3
           order: row
           text: preferencesをネストして保存
           note: 形を変えやすい
@@ -50,13 +50,13 @@ visual:
     - short: 整合性を検討
       cells:
         rdb:
-          lit: 6
+          lit: 12
           order: all
           mark: good
-          text: ACIDで強い整合性
+          text: ACIDトランザクションで整合性を守りやすい
           note: 在庫・決済向き
         nosql:
-          lit: 4
+          lit: 3
           order: row
           mark: fair
           text: 結果整合性のものもある
@@ -65,14 +65,14 @@ visual:
     - short: スケールを検討
       cells:
         rdb:
-          lit: 6
+          lit: 12
           order: all
           mark: fair
           text: 垂直スケールが中心
           note: 1台を強くする
         nosql:
-          lit: 6
-          order: all
+          lit: 5
+          order: row
           mark: good
           text: 水平スケールしやすい
           note: 台数を増やす
@@ -80,13 +80,13 @@ visual:
     - short: 要件で選ぶ
       cells:
         rdb:
-          lit: 6
+          lit: 12
           order: all
           mark: good
           text: 在庫管理・決済はこちら
         nosql:
-          lit: 6
-          order: all
+          lit: 5
+          order: row
           mark: good
           text: 大量書き込み・形が変わるはこちら
       verdict: ○ 新しい方が優れているのではなく、要件に合わせた適材適所で選ぶ
@@ -101,7 +101,7 @@ visual:
           - 柔軟なドキュメント等
       - label: 整合性
         cells:
-          - ○ ACIDで強い
+          - ○ ACIDで守りやすい
           - △ 結果整合性の場合あり
       - label: スケール
         cells:

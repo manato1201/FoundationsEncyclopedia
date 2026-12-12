@@ -93,14 +93,14 @@ visual:
         - 1,2
         - 2,1
     - short: 確認
-      verdict: ○ 目的地付近に集まったが、BとCが近すぎないか確認する
+      verdict: ○ 目的地付近に集まった。互いの距離が保てているか確認する
       clear: true
       cells:
         1,5: goal
         2,3: block
         0,4: agent
         1,4: agent
-        2,4: near
+        2,4: agent
         3,4: agent
       values:
         1,5: 目的地
@@ -109,8 +109,6 @@ visual:
         1,4: B
         2,4: C
         3,4: D
-      focus:
-        - 2,4
   summary: 群衆は1人ずつ手付けせず、目的地・障害物・距離のルールで全員を同時に動かす。
 tips:
   - まず少ない人数で動きを確かめ、問題がなければ人数を増やすとよい

@@ -11,12 +11,12 @@ operationSteps:
   - label: "間隔や余白を設定する"
     note: "要素の間隔(Spacing)や、周囲の余白(Padding)を設定する"
   - label: "大きさの扱いを決める"
-    note: "子の大きさを、自動で調整するかを設定する"
+    note: "GridではCell Size、Horizontal・Verticalでは子の大きさを自動調整するかを設定する"
   - label: "要素を増減して確認する"
     note: "要素を追加・削除して、自動で並び直されることを確かめる"
 visual:
   kind: grid
-  question: ボタンが3個から5個に増えたら、並びはどう整う?
+  question: 3列に固定(Fixed Column Count=3)したGridで、ボタンが3個から5個に増えたら並びはどう整う?
   legend:
     - key: btn
       label: ボタン
@@ -59,7 +59,7 @@ visual:
       focus:
         - 0,0
         - 0,2
-      verdict: 子の大きさを自動調整するか決める。手で動かしてもGroupが戻す
+      verdict: Gridでは子はCell Sizeの大きさにそろえられる(Horizontal・Verticalでは自動調整の有無を選べる)。手で動かしてもGroupが戻す
     - short: 増減して確認
       cells:
         1,0: new
@@ -70,8 +70,8 @@ visual:
       focus:
         - 1,0
         - 1,1
-      verdict: ○ 記録・戻るを足すと2行目へ自動で並ぶ。位置の計算は書かない
-  summary: 並びは親のLayout Groupが管理する。要素の増減に合わせて、位置と大きさが自動で整う。
+      verdict: ○ 3列固定なので、記録・戻るを足すと2行目へ自動で並ぶ。位置の計算は書かない
+  summary: 並びは親のLayout Groupが管理する。要素の増減に合わせて位置が自動で整う(大きさは種類と設定による)。
 tips:
   - 子を手で動かしても元に戻されるので、位置はSpacingやPadding側で調整するとよい
   - Layout Groupを深く重ねると計算が重くなるので、階層は浅く保つとよい

@@ -67,7 +67,7 @@ visual:
       focus:
         - 0,0
         - 1,0
-      verdict: タグは名札。CompareTag("Player")で何者かを判定する
+      verdict: タグは名札。無いタグ・レイヤー名はプロジェクト設定で先に作る。CompareTag("Player")で判定する
     - short: レイヤーに入れる
       cells:
         0,1: layer
@@ -86,13 +86,9 @@ visual:
       cells:
         3,2: hit
         3,3: pass
-        0,2: hit
-        1,3: pass
       values:
         3,2: ○ 当たる
         3,3: × 抜ける
-        0,2: ○ 当たる
-        1,3: × 抜ける
       focus:
         - 3,2
         - 3,3

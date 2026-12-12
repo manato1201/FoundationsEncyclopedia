@@ -24,27 +24,27 @@ visual:
       tag: BEFORE
       tone: pink
       units:
-        count: 5
-        cols: 5
-        label: 原則の数
+        count: 1
+        cols: 1
+        label: 1つの大きな塊
     - id: good
       label: 原則に沿う例
       tag: AFTER
       tone: green
       units:
-        count: 5
-        cols: 5
-        label: 原則の数
+        count: 6
+        cols: 3
+        label: 分けた部品
   steps:
     - short: S 単一責任
       cells:
         bad:
           lit: 1
-          order: row
+          order: all
           mark: poor
           text: 注文クラスが保存も送信も表示もする
         good:
-          lit: 1
+          lit: 3
           order: row
           mark: good
           text: 責務ごとにクラスを分ける
@@ -53,12 +53,12 @@ visual:
     - short: O 開放閉鎖
       cells:
         bad:
-          lit: 2
-          order: row
+          lit: 1
+          order: all
           mark: poor
           text: 種類が増えるたびifを書き足す
         good:
-          lit: 2
+          lit: 4
           order: row
           mark: good
           text: 新しいクラスを足して拡張する
@@ -67,12 +67,12 @@ visual:
     - short: L 置換可能
       cells:
         bad:
-          lit: 3
-          order: row
+          lit: 1
+          order: all
           mark: poor
-          text: サブクラスだけ例外を投げる
+          text: 親では成功する入力で、サブクラスだけ例外を投げる
         good:
-          lit: 3
+          lit: 4
           order: row
           mark: good
           text: 親と置き換えても正しく動く
@@ -80,12 +80,12 @@ visual:
     - short: I インターフェース分離
       cells:
         bad:
-          lit: 4
-          order: row
+          lit: 1
+          order: all
           mark: poor
           text: 使わないメソッドまで実装させる
         good:
-          lit: 4
+          lit: 5
           order: row
           mark: good
           text: 使う分だけの小さな口に分ける
@@ -93,13 +93,13 @@ visual:
     - short: D 依存性逆転
       cells:
         bad:
-          lit: 5
+          lit: 1
           order: all
           mark: poor
           text: 具体的なローダーを直接知る
         good:
-          lit: 5
-          order: all
+          lit: 6
+          order: row
           mark: good
           text: ContentLoaderという抽象に依存
           note: 実装は差し替え可能

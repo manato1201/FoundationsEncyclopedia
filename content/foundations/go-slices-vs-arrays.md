@@ -32,7 +32,8 @@ visual:
       tone: amber
       mark: 変
   rows:
-    - 内部配列
+    - 旧内部配列
+    - 新内部配列
   cols:
     - '0'
     - '1'
@@ -44,6 +45,10 @@ visual:
     - - '1'
       - '2'
       - '3'
+      - ''
+    - - ''
+      - ''
+      - ''
       - ''
   steps:
     - short: 配列は固定長
@@ -67,25 +72,31 @@ visual:
       verdict: スライスは内部配列の一部を指すビュー。ここでは添字1〜2の範囲を見る
     - short: lenとcap
       callout:
-        value: len 3 / cap 3
-        label: 長さと容量
-      verdict: len は見えている長さ、cap は内部配列の余裕。いまは両方3
+        value: 'slice: len 3 / cap 3'
+        label: 長さと容量(subはlen 2 / cap 2)
+      verdict: len は見えている長さ、cap は内部配列の余裕。元のsliceはいま両方3で、余裕はない
     - short: append
       cells:
-        0,3: arr
+        1,0: arr
+        1,1: arr
+        1,2: arr
+        1,3: arr
       values:
-        0,3: '4'
+        1,0: '1'
+        1,1: '2'
+        1,2: '3'
+        1,3: '4'
       focus:
-        - 0,3
-      verdict: append で 4 が足される。容量を超えると新しい配列へ作り直される
+        - 1,3
+      verdict: append で 4 を足すとcapを超えるため、新しい内部配列へコピーされてから入る。旧配列はそのまま残る
     - short: 共有に注意
       cells:
-        0,1: changed
+        1,1: changed
       values:
-        0,1: '100'
+        1,1: '100'
       focus:
-        - 0,1
-      verdict: △ sub := slice[1:3] の sub[0]=100 は、同じ配列を指す slice[1] も 100 に変える
+        - 1,1
+      verdict: △ append後のsliceから作る sub := slice[1:3] の sub[0]=100 は、同じ新配列を指す slice[1] も 100 に変える
   summary: 配列は固定長でコピーされる。スライスは内部配列へのポインタ・len・cap を持つビューで、部分スライスは元と共有する。
 tips:
   - append の戻り値を受け取り直しているか確かめる。受けないと追加が反映されないことがある

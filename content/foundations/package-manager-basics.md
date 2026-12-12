@@ -6,15 +6,15 @@ summary: "ソフトウェアの入手・インストール・更新・削除を�
 claim: "パッケージマネージャーは、ソフトの入手から更新までを、依存関係ごと管理する。"
 operationSteps:
   - label: "パッケージの一覧を更新する"
-    note: "`apt update` で、入手できるパッケージの最新の情報を取得する"
+    note: "`sudo apt update` で、入手できるパッケージの最新の情報を取得する"
   - label: "パッケージを探す"
     note: "`apt search 名前` で、目的のパッケージを探す"
   - label: "インストールする"
-    note: "`apt install 名前` で、必要な依存パッケージもまとめて入れる"
+    note: "`sudo apt install 名前` で、必要な依存パッケージもまとめて入れる"
   - label: "更新する"
-    note: "`apt upgrade` で、入っているパッケージを、新しい版へ上げる"
+    note: "`sudo apt upgrade` で、入っているパッケージを、新しい版へ上げる"
   - label: "不要になったら削除する"
-    note: "`apt remove 名前` で、削除する。使わなくなった依存は、`apt autoremove` で整理する"
+    note: "`sudo apt remove 名前` で、削除する。使わなくなった依存は、`sudo apt autoremove` で整理する"
 quiz:
   - question: "パッケージの最新情報を取得するaptのコマンドはどれか"
     choices:
@@ -104,15 +104,16 @@ visual:
         oldpkg: installed
       verdict: apt upgrade で、入っているものを新しい版へ上げる
     - place:
+        git: null
+        lib1: null
         lib2: null
-        oldpkg: null
       short: 削除
-      verdict: apt remove で消し、使わなくなった依存は autoremove で整理する
+      verdict: sudo apt remove git で対象を消し、使わなくなった依存(lib1・lib2)は sudo apt autoremove で整理する
   summary: パッケージマネージャーは入手・更新・削除を依存関係ごと管理する。update は一覧の更新、upgrade は入っているものの更新。
   zones:
     - id: repo
       label: リポジトリ
-      note: 公式の配布元
+      note: パッケージの配布元(出所を確認する)
     - id: list
       label: 手元の一覧
       note: apt update で更新
@@ -120,9 +121,9 @@ visual:
       label: このマシン
       note: sudo が必要
 tips:
-  - install で見つからないときは、まず apt update をして一覧を新しくするとよい
-  - sudo を付ける前に、入れるパッケージ名と出所が公式か確かめるとよい
-  - 削除のあとは autoremove を実行して、残った依存を整理するとよい
+  - install で見つからないときは、まず sudo apt update をして一覧を新しくするとよい
+  - sudo を付ける前に、入れるパッケージ名と出所が信頼できるか確かめるとよい
+  - 削除のあとは sudo apt autoremove を実行して、残った依存を整理するとよい
 ---
 
 ## 概要

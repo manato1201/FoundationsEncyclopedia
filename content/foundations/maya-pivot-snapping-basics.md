@@ -17,7 +17,7 @@ operationSteps:
 visual:
   kind: mesh
   question: ドアは、どこを中心に開く?
-  view: iso
+  view: front
   legend:
     - key: hinge
       label: 蝶番側
@@ -34,19 +34,27 @@ visual:
       - 0
     a:
       - 0
-      - 2
+      - 2.6
       - 0
     b:
-      - 2
-      - 2
+      - 3
+      - 2.6
       - 0
     c:
-      - 2
+      - 3
       - 0
       - 0
     m:
-      - 1
-      - 1
+      - 1.5
+      - 1.3
+      - 0
+    knob:
+      - 2.7
+      - 1.3
+      - 0
+    f3:
+      - 3
+      - 2.6
       - 0
   faces:
     door:
@@ -64,7 +72,7 @@ visual:
       move:
         m:
           - 0
-          - 1
+          - 1.3
           - 0
       select:
         verts:
@@ -81,26 +89,38 @@ visual:
       state:
         door: snap
       verdict: 頂点スナップをオンにすると、頂点へ吸着する
-    - short: 合わせて動かす
+    - short: 蝶番で開く
       move:
         b:
-          - 1.41
-          - 2
-          - 1.41
+          - 2.12
+          - 2.6
+          - -2.12
         c:
-          - 1.41
+          - 2.12
           - 0
-          - 1.41
+          - -2.12
+        knob:
+          - 1.91
+          - 1.3
+          - -1.91
       select:
         verts:
+          - m
           - c
-      verdict: ○ 蝶番を軸に開き、端は吸着先の頂点にぴったり合う
+      verdict: ○ 蝶番を軸に45度開く。スナップは配置時の補助で、回転の端を自動で合わせるものではない
+      view: iso
     - short: スナップ解除
       select: {}
       state:
         door: hinge
       verdict: 作業が終わったらスナップを切り、引っかかりを残さない
+      view: iso
   summary: ピボットの位置が回転の中心を決め、スナップは移動先を格子や頂点へ正確に合わせる。
+  lines:
+    - - p
+      - a
+    - - a
+      - f3
 tips:
   - ドアや蓋は、回す前にピボットが蝶番の辺にあるか確かめるとよい
   - スナップは合わせたい瞬間だけ有効にし、終わったらすぐ切ると動きの引っかかりを防げる

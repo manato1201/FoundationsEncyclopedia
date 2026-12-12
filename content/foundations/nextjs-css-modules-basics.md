@@ -111,14 +111,14 @@ visual:
           - 意図して全体へ当てる
         label: サイト全体の共通
       - cells:
-          - △ :global(h2)
-          - ビルド時に決まらない名に使う
+          - △ :global(.生成側のクラス名)
+          - 生成側のクラス名をそのまま指すときに使う
         label: Markdown生成HTML
     title: 置き場所の分け方
 tips:
   - スタイルが当たらないときは、stylesのクラス名の綴り違いをまず疑って確かめる
   - 全体共通はglobals.css、部品固有は.module.cssと置き場所を分けておくとよい
-  - Markdown生成HTMLへは:global()で当て、通常のクラスは一意化に任せるとよい
+  - 生成HTML側のクラス名へは:global()で当て、要素名はローカルクラスの子孫として書ける
 ---
 
 ## 概要
@@ -144,14 +144,14 @@ import styles from "./FoundationsCatalog.module.css";
 ## つまずきやすい点
 
 - 通常の`.css`ファイル(グローバルCSS)とCSS Modulesを混同すると、意図しないスタイルの衝突が起きることがある。`globals.css`のようなサイト全体の共通スタイルと、コンポーネント固有のスタイルの置き場所を明確に分けるのが本図鑑の設計方針
-- `:global()`という記法を使うと、CSS Modules内でも特定のセレクタだけグローバルなクラス名として扱える。本図鑑の`markdownBody`のように、Markdownから生成された動的なHTML(クラス名がビルド時に決まらない)に対してスタイルを当てる際に使われている
+- `:global()`という記法を使うと、CSS Modules内でも特定のセレクタだけグローバルな名前として扱える。生成側が付けたクラス名など、一意化されたくない名前をそのまま指すときに使う。要素名だけなら`.markdownBody h2`のような子孫セレクタでも届く
 - CSS Modulesのクラス名オブジェクト(`styles`)は、TypeScriptの型としては通常`{ [key: string]: string }`のような緩い型になっていることが多く、存在しないクラス名を`styles.typo`のように参照してもコンパイルエラーにならないことがある。実行時に「スタイルが当たっていない」ことで気づくケースがある
 
 ## 実装例(コード)
 
 ```tsx
-// :global()でMarkdown生成HTMLにスタイルを当てる例(本図鑑の実際のパターン)
-.markdownBody :global(h2) {
+// 生成側のクラス名をそのまま指す例。h2など要素名は.markdownBody h2でも届く
+.markdownBody :global(.generated-class) {
   color: var(--color-accent-blue);
 }
 ```

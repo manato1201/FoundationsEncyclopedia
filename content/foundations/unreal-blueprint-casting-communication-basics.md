@@ -60,7 +60,7 @@ visual:
           lit: 1
           mark: good
           order: row
-          text: BP_Playerだけ成功し機能を使える
+          text: BP_Player（とそのサブクラス）だけ成功し機能を使える
         disp:
           lit: 0
           text: まだ使っていない
@@ -68,7 +68,7 @@ visual:
           lit: 0
           text: まだ使っていない
       short: キャスト
-      verdict: Cast To BP_Playerが成功した相手だけ、その型の機能を呼べる
+      verdict: Cast To BP_Playerが成功した相手（サブクラス含む）だけ、その型の機能を呼べる
     - cells:
         cast:
           lit: 1

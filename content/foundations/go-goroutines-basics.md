@@ -53,10 +53,10 @@ visual:
     - short: goで起動
       place:
         g0: running
-        g1: main
-        g2: main
-        g3: main
-        g4: main
+        g1: null
+        g2: null
+        g3: null
+        g4: null
       state:
         g0: run
       zoneFocus:
@@ -93,10 +93,10 @@ visual:
         g1: done
         g2: done
         g3: done
-        g4: wait
+        g4: run
       zoneFocus:
         - finished
-      verdict: wg.Wait() は全員の Done を待つ。G4 が終わるまでは main も進まない
+      verdict: wg.Wait() で待っているのはmain側。G4はまだ実行中で、終わるまではmainも進まない
     - short: main終了
       place:
         g4: finished

@@ -11,7 +11,7 @@ operationSteps:
   - label: "フレーム時間を見る"
     note: "stat fpsやstat unitで、フレームにかかった時間を確認する"
   - label: "どこが重いかを絞る"
-    note: "ゲームスレッド・描画スレッド・GPUのうち、どれが長いかを見る"
+    note: "Game・Draw・GPU・RHITなど表示項目のうち、どれが長いかを見る"
   - label: "詳しい計測へ進む"
     note: "必要なら、より詳しいプロファイラーを使い、原因を特定する"
 visual:
@@ -84,10 +84,10 @@ visual:
       values:
         gpu: 9
       verdict: ○ stat gpuで内訳を見て直し、GPUが14msから9msへ減る
-  summary: 一番長いスレッドが全体を決める。短いところではなく、長いところから直す。
+  summary: Game・Draw・GPUなど表示項目のうち一番長いものが律速になりやすい。RHIT等も含めて見る。
   unit: ms
 tips:
-  - 短いスレッドを直す前に、stat unitで一番長いのがGame・描画・GPUのどれか確かめる
+  - 短い項目を直す前に、stat unitで一番長いのがGame・Draw・GPU・RHITのどれか確かめる
   - エディタの数値で決めず、パッケージした実機でも同じ場面を測るとよい
   - 原因を絞れたらstat gpuなど詳しい表示へ進み、内訳の大きい項目から確かめる
 ---

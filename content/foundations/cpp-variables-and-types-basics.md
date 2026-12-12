@@ -11,7 +11,7 @@ operationSteps:
     note: "型ごとに、必要な大きさの領域が確保される"
   - label: "初期化する"
     note: "初期化しないと、値が不定になる場合がある"
-  - label: "同じ型の値だけ代入できる"
+  - label: "代入は型に合う値か、変換できる値だけ"
     note: "静的型付けなので、型が合わない代入は、エラーまたは変換になる"
   - label: "sizeofで大きさを確認する"
     note: "型の大きさは、環境によって異なる場合がある"
@@ -67,16 +67,18 @@ visual:
     - short: 初期化
       state:
         grade: ok
-        score: ok
+        score: undef
         health: ok
-        count: undef
+        count: ok
       labels:
-        count: 初期化し忘れると不定
+        score: 'int score; のまま使うと不定'
       verdict: △ 初期化しないローカル変数は不定な値になる。宣言と同時に初期化する
     - short: 型の一致
       state:
+        score: ok
         count: ok
       labels:
+        score: '100'
         count: 10(int)
       verdict: 静的型付けなので、合わない型の代入はエラーか変換になる
     - short: sizeof
@@ -86,7 +88,7 @@ visual:
         score: int32_t=4
       focus:
         - score
-      verdict: ○ 大きさは環境で変わりうる。保証が要る場面はint32_t等で確かめる
+      verdict: ○ 大きさは環境で変わりうる。保証が要る場面はint32_t等の型を使う
   summary: 変数は宣言時に型とメモリ領域が確定する。大きさは型と環境で決まるため、移植性が要る場面ではサイズ保証つき型を使う。
 tips:
   - ローカル変数は宣言と同時に初期化し、不定な値を使う事故を防ぐとよい

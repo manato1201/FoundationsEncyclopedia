@@ -31,6 +31,7 @@ visual:
     - 結果1
     - 結果2
     - 結果3
+    - 結果4
   cols:
     - users.name
     - orders.total
@@ -45,6 +46,8 @@ visual:
         1,1: '300'
         2,0: B
         2,1: —
+        3,0: C
+        3,1: —
       verdict: users(A,B,C)とorders(Aの注文2件)を結びつける
     - short: 条件を書く
       focus:
@@ -60,6 +63,8 @@ visual:
       values:
         2,0: (消える)
         2,1: ''
+        3,0: (消える)
+        3,1: ''
       callout:
         value: 2 行
       verdict: △ 両方にある行だけ残る。注文のないBとCは結果から消える
@@ -67,12 +72,16 @@ visual:
       cells:
         2,0: 'null'
         2,1: 'null'
+        3,0: 'null'
+        3,1: 'null'
       values:
         2,0: B
         2,1: 'NULL'
+        3,0: C
+        3,1: 'NULL'
       callout:
-        value: 3 行以上
-      verdict: 左の行は全て残り、対応がなければNULLで埋まる
+        value: 4 行
+      verdict: 左の行は全て残り、対応のないBとCはNULLで埋まる
     - short: 行数を確認
       focus:
         - 0,1

@@ -58,7 +58,7 @@ visual:
       verdict: ○ ブロックの最後の式が集まって [2, 4, 6] になる
       line: 1
       set:
-        'n': null
+        'n': (ブロック終了)
         doubled: '[2, 4, 6]'
     - short: each/map
       verdict: ○ 自作メソッドでもyieldで2回呼べば2回実行される

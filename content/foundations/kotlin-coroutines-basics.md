@@ -18,7 +18,7 @@ visual:
   actors:
     - id: main
       label: 呼び出し元
-      note: runBlocking
+      note: CoroutineScope
     - id: co
       label: コルーチン
       note: fetchUser
@@ -44,7 +44,7 @@ visual:
       id: launch
       key: run
       label: launch / asyncで起動
-      note: 呼び出し元は止まらない
+      note: launchは即戻る。結果はasyncをawait
       to: co
     - from: co
       id: delay
@@ -61,8 +61,8 @@ visual:
     - from: co
       id: resume
       key: run
-      label: 続きから再開し結果を返す
-      note: user.nameが使える
+      label: 続きから再開する
+      note: asyncならawaitでuser.nameが使える
       to: main
   question: fetchUserが1秒待つ間、スレッドはどうなる?
   steps:
@@ -71,7 +71,7 @@ visual:
       short: 起動
       state:
         co: run
-      verdict: コルーチンを起動しても呼び出し元はブロックされない
+      verdict: launchは即戻る。runBlockingのスレッド自体は完了までブロックされる
     - send:
         - delay
       short: suspend
@@ -89,10 +89,10 @@ visual:
       short: 再開
       state:
         co: run
-      verdict: ○ 1秒後に中断した続きから再開し、結果が返る
+      verdict: ○ 1秒後に再開する。結果が要る場合はasyncをawaitして受け取る
   summary: suspendはスレッドを止めずに処理だけを中断する。だから1本のスレッドで多数のコルーチンを切り替えられる。
 tips:
-  - 並行にしたいasyncは全部起動してからまとめてawaitする。1つずつawaitすると逐次実行になる
+  - async{...}.await()と交互に書くと逐次実行になる。先に全部起動してからawaitすれば並行に進む
   - 画面に紐づく処理はviewModelScopeのようなライフサイクル付きスコープで起動するとよい
   - suspendと書いても自動で別スレッドにはならない。実行先はDispatcherで確かめる
 ---

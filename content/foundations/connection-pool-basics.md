@@ -5,8 +5,8 @@ subcategory: データベース
 summary: データベースとの接続を使い回して、接続のたびにかかる時間と負荷を減らす仕組み。
 claim: "コネクションプールは、データベースへの接続を作り直さず、使い回す。"
 operationSteps:
-  - label: あらかじめ接続を用意しておく
-    note: アプリの起動時などに、いくつかの接続を作って、プールに入れておく
+  - label: 接続を用意しておく
+    note: あらかじめ作っておくか、必要になった時点で作って、プールにためる
   - label: 処理がプールから接続を借りる
     note: クエリを実行するとき、空いている接続を1つ借りる
   - label: 接続を使ってクエリを実行する
@@ -49,7 +49,7 @@ visual:
       note: クエリを実行したい
     - id: pool
       label: コネクションプール
-      note: 上限5本(pool_size=5)
+      note: 上限5本(pool_size=5、max_overflow=0)
     - id: db
       label: データベース
       note: 接続の先
@@ -82,7 +82,7 @@ visual:
         c5: idle
       zoneFocus:
         - pool
-      verdict: 起動時に接続5本を作ってプールに入れておく。作るコストは最初だけ
+      verdict: 接続はあらかじめ用意するか、必要になった時点で作ってプールにためる。以後は作り直さず使い回す
     - short: 借りる
       place:
         c1: app
@@ -107,6 +107,14 @@ visual:
       zoneFocus:
         - db
       verdict: ○ 接続を作り直さないので、借りてすぐクエリを実行できる。5本すべて使用中
+    - short: 空き待ち
+      place:
+        r6: app
+      state:
+        r6: wait
+      highlight:
+        - r6
+      verdict: △ 5本すべて使用中だと処理6は空くまで待つ。待ちすぎるとタイムアウトになる
     - short: 返す
       place:
         c1: pool
@@ -114,22 +122,12 @@ visual:
       state:
         c1: idle
         c2: idle
+        r6: done
       highlight:
         - c1
         - c2
-      verdict: 終わった接続は閉じずにプールへ返す。空きが2本に戻る
-    - short: 空き待ち
-      place:
-        r6: app
-        c1: app
-        c2: app
-      state:
-        r6: wait
-        c1: busy
-        c2: busy
-      highlight:
         - r6
-      verdict: △ 5本すべて使用中だと処理6は空くまで待つ。待ちすぎるとタイムアウトになる
+      verdict: 終わった接続は閉じずにプールへ返す。待っていた処理6も返った接続を借りて実行を終え、空きが2本に戻る
   summary: 接続は作り直さず、プールから借りて返す。同時に使える数は上限で制御され、超えた処理は待つ。
 tips:
   - 上限はアプリの台数分を掛けて数え、DB側の最大接続数を超えないか合計で確かめる
@@ -139,7 +137,7 @@ tips:
 
 ## 概要
 
-データベースへの接続は、作るのに時間がかかり、データベース側の負荷にもなる。**コネクションプール**は、接続をあらかじめ作ってためておき、処理が必要なときに借りて、終わったら返す仕組み。接続の作り直しを避け、同時に使う接続の数も制御できる。
+データベースへの接続は、作るのに時間がかかり、データベース側の負荷にもなる。**コネクションプール**は、接続を作ってためておき、処理が必要なときに借りて、終わったら返す仕組み。接続の作り直しを避け、同時に使う接続の数も制御できる。
 
 ## 基礎文法
 
@@ -160,7 +158,7 @@ tips:
 ```python
 from sqlalchemy import create_engine, text
 
-engine = create_engine("postgresql://user:pass@localhost/db", pool_size=5, max_overflow=2)
+engine = create_engine("postgresql://user:pass@localhost/db", pool_size=5, max_overflow=0)
 
 with engine.connect() as conn:          # プールから接続を借りる
     conn.execute(text("SELECT 1"))      # 抜けるとプールへ返される

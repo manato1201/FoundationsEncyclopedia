@@ -81,7 +81,7 @@ visual:
         eevee:
           lit: 4
           order: row
-          text: サンプル概念は薄い
+          text: TAAサンプルはあるが、ノイズ対策の中心ではない
         cycles:
           lit: 8
           order: row

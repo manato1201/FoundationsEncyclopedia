@@ -14,7 +14,7 @@ operationSteps:
   - label: "宣言より前には使えない"
     note: "宣言の行より前で参照すると、ReferenceError(一時的デッドゾーン)になる"
   - label: "varは関数スコープ"
-    note: "var は `{ }` を無視して関数全体で見えるため、意図しない値の上書きが起きやすい"
+    note: "関数の中で宣言したvarは `{ }` を無視して関数全体で見える(トップレベルではグローバル/モジュール範囲)"
 quiz:
   - question: "const で宣言した配列に、要素を push できるか"
     choices:
@@ -124,9 +124,9 @@ visual:
         var:
           lit: 3
           mark: poor
-          text: 関数全体で見え、上書きしやすい
+          text: 関数内で宣言すると関数全体で見える
       short: varは関数全体
-      verdict: ○ var は { } を越えて関数全体で見えるため、意図しない上書きが起きやすい
+      verdict: ○ 関数内のvarは { } を越えて関数全体で見えるため、意図しない上書きが起きやすい
   summary:
     columns:
       - 再代入

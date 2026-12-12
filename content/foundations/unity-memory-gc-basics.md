@@ -13,7 +13,7 @@ operationSteps:
   - label: "Updateでの確保を減らす"
     note: "毎フレームの確保を避け、使い回す(キャッシュ・プール)"
   - label: "Profilerで確認する"
-    note: "GC Allocの数値が、毎フレーム増えていないかを確かめる"
+    note: "GC Allocが毎フレーム0でない確保が続いていないかを確かめる"
 visual:
   approx: true
   duration: 10
@@ -106,10 +106,10 @@ visual:
             v: 15
       playhead: 8
       short: 確保を減らす
-      verdict: ○ 事前に確保して使い回すとゴミが溜まらず、GC の山が消える
+      verdict: ○ 事前に確保して使い回すとゴミが溜まりにくく、GC の山が起きにくくなる
     - playhead: 10
       short: Profiler確認
-      verdict: Profiler の GC Alloc が毎フレーム増えていないかで、対策の効果を確かめる
+      verdict: Profiler の GC Alloc が毎フレーム0でない確保が続いていないかで、対策の効果を確かめる
   summary: 確保そのものより、毎フレーム続いてゴミを溜めることが GC の一時停止を呼ぶ。
   tick: 2
   tracks:
@@ -122,16 +122,16 @@ visual:
       tone: blue
     - curve: true
       id: heap
-      label: 溜まったゴミ
+      label: ヒープ使用量
       range:
         - 0
         - 100
       tone: amber
   unit: フレーム
 tips:
-  - カクつきを疑ったら、まず Profiler の GC Alloc が毎フレーム増えている箇所を探すとよい
-  - 文字列連結が毎フレーム走る箇所は StringBuilder に寄せ、確保の回数を減らす
-  - 最適化は測ってから行い、GC Alloc の数値が下がったかで効果を確かめる
+  - カクつきを疑ったら、まず Profiler で GC Alloc が毎フレーム0でない箇所を探すとよい
+  - 文字列連結が毎フレーム走る箇所は StringBuilder を使い回し(Clearして再利用)、文字列化の回数も減らす
+  - 最適化は測ってから行い、GC Alloc が毎フレーム0でない確保が続いていないかで確かめる
 ---
 
 ## 概要

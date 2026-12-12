@@ -19,7 +19,7 @@ visual:
   question: エリアライトとスカイドームを足すと、明るさの内訳はどうなる?
   max: 100
   unit: ''
-  scaleLabel: 明るさの目安(相対値)
+  scaleLabel: 明るさ・影の柔らかさの目安(相対値)
   approx: true
   bars:
     - id: key
@@ -62,7 +62,7 @@ visual:
         env: 35
       focus:
         - env
-      verdict: △ 主光だけでは影側が真っ黒。スカイドームの環境光が要る
+      verdict: △ 主光だけでは影側が暗く潰れやすい。補助光やスカイドームで持ち上げる
     - short: 足し引き
       values:
         key: 70

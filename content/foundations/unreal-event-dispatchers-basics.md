@@ -52,10 +52,18 @@ visual:
       label: OnDeathをCall
       note: 全員へ通知
       to: ui
+    - from: score
+      id: bind3
+      label: OnDeathにバインド
+      to: health
     - from: health
       id: call2
       label: OnDeathをCall
       to: sound
+    - from: health
+      id: call3
+      label: OnDeathをCall
+      to: score
     - from: ui
       id: unbind
       label: アンバインド
@@ -71,14 +79,17 @@ visual:
     - send:
         - bind1
         - bind2
+        - bind3
       short: 登録する
       state:
+        score: bound
         sound: bound
         ui: bound
-      verdict: UIと効果音がバインドし、受け取るイベントを用意する
+      verdict: UI・効果音・スコアがバインドし、受け取るイベントを用意する
     - send:
         - call
         - call2
+        - call3
       short: 呼び出す
       verdict: 体力が0でCallすると、登録した全員へ一度に通知される
     - send:

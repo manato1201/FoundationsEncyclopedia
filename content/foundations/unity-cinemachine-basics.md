@@ -13,7 +13,7 @@ operationSteps:
   - label: メインカメラの Brain が仮想カメラを選ぶ
     note: メインカメラに付く Cinemachine Brain が、使う仮想カメラを選び、滑らかに切り替える
   - label: 優先度で切り替える
-    note: 複数の仮想カメラを置き、優先度(Priority)の高いほうを有効にして、カメラを切り替える
+    note: 複数の仮想カメラをアクティブにしたうえで、優先度(Priority)の高いほうを選ばせて、カメラを切り替える
 visual:
   kind: graph
   directed: true
@@ -24,7 +24,7 @@ visual:
       tone: blue
       mark: 仮
     - key: active
-      label: 有効(Priority高)
+      label: 選択中(Priority高)
       tone: green
       mark: ●
     - key: link
@@ -110,11 +110,11 @@ visual:
       focus:
         - vcamB
         - main
-      verdict: ○ ボスCamのPriorityを20に上げると、Brainが滑らかに切り替える
-  summary: 仮想カメラは映し方の設定、メインカメラのBrainが優先度で1台を選んで映す。切り替えは優先度の上げ下げ。
+      verdict: ○ アクティブなボスCamのPriorityを20に上げると、Brainが滑らかに切り替える
+  summary: 仮想カメラは映し方の設定、メインカメラのBrainがアクティブな中から優先度で1台を選んで映す。切り替えは優先度の上げ下げ。
 tips:
   - 仮想カメラの設定が反映されないときは、メインカメラにBrainが付いているか確かめる
-  - 切り替えはPriorityの数値で決まるので、どのカメラがいくつか一覧で確かめるとよい
+  - 切り替えはアクティブな仮想カメラ同士でPriorityの数値で決まるので、非アクティブでないかと数値を確かめるとよい
   - 版でコンポーネント名が変わることがあるので、使っている版のドキュメントで名前を確かめる
 ---
 

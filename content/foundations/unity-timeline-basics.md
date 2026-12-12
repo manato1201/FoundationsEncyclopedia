@@ -46,7 +46,7 @@ visual:
       label: セリフ
       to: 6
       tone: pink
-      track: audio
+      track: audio2
     - from: 7
       hidden: true
       id: door
@@ -61,10 +61,11 @@ visual:
     - focus:
         - anim
         - audio
+        - audio2
         - active
       playhead: 0
       short: トラック追加
-      verdict: アニメーション・音声・アクティベーションのレーン(トラック)を追加する
+      verdict: アニメーション・音声(BGM用とセリフ用)・アクティベーションのレーン(トラック)を追加する
     - playhead: 0
       reveal:
         - walk
@@ -80,7 +81,7 @@ visual:
         - voice
       playhead: 4
       short: 長さとつなぎ
-      verdict: 4秒で歩く→手を振るへつなぎ、セリフを重ねる。クリップ長と実データの長さがずれると途中で切れる
+      verdict: 4秒で歩く→手を振るへつなぎ、別トラックのセリフをBGMに重ねる。同一トラックの重なりはブレンドになる。クリップ長と実データの長さがずれると途中で切れる
     - focus:
         - door
       playhead: 8
@@ -93,8 +94,11 @@ visual:
       label: アニメーション
       tone: blue
     - id: audio
-      label: 音声
+      label: 音声(BGM)
       tone: amber
+    - id: audio2
+      label: 音声(セリフ)
+      tone: pink
     - id: active
       label: アクティベーション
       tone: green

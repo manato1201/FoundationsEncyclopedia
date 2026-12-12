@@ -140,7 +140,24 @@ SELECT id, total FROM orders; -- totalは注文確定時に計算済みの値
 
 ```sql
 -- キャッシュ的な非正規化列を更新するトリガーの例(PostgreSQL)
+CREATE OR REPLACE FUNCTION recalculate_order_total() RETURNS trigger AS $$
+BEGIN
+    -- DELETE時とorder_id変更時は、旧注文側も再計算する
+    IF TG_OP <> 'INSERT' THEN
+        UPDATE orders SET total = COALESCE(
+            (SELECT SUM(price * quantity) FROM order_items WHERE order_id = OLD.order_id), 0)
+        WHERE id = OLD.order_id;
+    END IF;
+    IF TG_OP <> 'DELETE' AND (TG_OP = 'INSERT' OR NEW.order_id <> OLD.order_id) THEN
+        UPDATE orders SET total = COALESCE(
+            (SELECT SUM(price * quantity) FROM order_items WHERE order_id = NEW.order_id), 0)
+        WHERE id = NEW.order_id;
+    END IF;
+    RETURN NULL;
+END;
+$$ LANGUAGE plpgsql;
+
 CREATE TRIGGER update_order_total
-AFTER INSERT OR UPDATE ON order_items
+AFTER INSERT OR UPDATE OR DELETE ON order_items
 FOR EACH ROW EXECUTE FUNCTION recalculate_order_total();
 ```

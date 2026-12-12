@@ -104,8 +104,8 @@ visual:
           - 取り出す
         label: docker pull
       - cells:
-          - 版を固定
-          - 中身が勝手に変わらない
+          - 版を指定
+          - latestより追いやすいが、上書きは可能。厳密な固定はダイジェスト指定
         label: タグ 1.0
   zones:
     - id: dev

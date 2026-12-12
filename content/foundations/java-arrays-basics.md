@@ -53,16 +53,16 @@ visual:
       verdict: ○ lengthはフィールドで5。length()と書くとコンパイルエラー
     - short: 範囲外
       line: 4
-      output: ArrayIndexOutOfBoundsException
-      verdict: × 添字5は要素数5の範囲外で、実行時例外になる
+      output: (コメントを外した場合) ArrayIndexOutOfBoundsException
+      verdict: × 添字5は範囲外。コメントを外すと実行時例外で止まり、後続の行には進まない
     - short: コピー
       line: 5
       set:
         copy: '[100, 0, 0, 0, 0]'
-      verdict: ○ Arrays.copyOfで別配列にコピーできる。要素数を変えたいならArrayList
+      verdict: ○ 例外の行はコメントのままなのでここへ進み、Arrays.copyOfで別配列にコピーできる。要素数を変えたいならArrayList
   summary: 配列は固定長で添字0始まり。lengthはフィールド、範囲外はArrayIndexOutOfBoundsException。
 tips:
-  - lengthの括弧の有無で迷ったら、配列はフィールド、StringとArrayListはメソッドと分けて覚える
+  - 要素数は、配列はlengthフィールド、Stringはlength()、ArrayListはsize()と分けて覚える
   - Object[]にString[]を入れる共変性は実行時例外の元なので、型をそろえて宣言するとよい
   - 要素数が後から増える見込みなら、最初からArrayListで書いて移し替えの手間を避ける
 ---

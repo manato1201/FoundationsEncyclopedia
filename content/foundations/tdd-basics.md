@@ -18,6 +18,7 @@ visual:
   question: テストを先に書くと、実装はどう進む?
   language: typescript
   code: |-
+    const entry = { name: "C# LINQ 入門" };
     test("複数語をAND条件で判定する", () => {
       expect(matchesSearchQuery(entry, "C# LINQ")).toBe(true);
     });
@@ -36,21 +37,21 @@ visual:
     - output
   steps:
     - short: Red
-      line: 2
+      line: 3
       output: 'FAIL: matchesSearchQuery is not defined'
       verdict: × まだ無い機能のテストを書き、失敗を確認する(Red)
     - short: Green
-      line: 7
+      line: 8
       set:
         terms: '["C#", "LINQ"]'
         result: 'true'
       output: PASS
       verdict: ○ 通すための最小限の実装をする。きれいさより先に緑にする(Green)
     - short: Refactor
-      line: 6
+      line: 7
       verdict: ○ 緑のまま重複や命名を整理する。省略すると負債が溜まる(Refactor)
     - short: 次のテスト
-      line: 1
+      line: 2
       set:
         terms: null
         result: null
@@ -70,6 +71,8 @@ tips:
 ## 基礎文法
 
 ```typescript
+const entry = { name: "C# LINQ 入門" };
+
 // Red: まず失敗するテストを書く(この時点でmatchesSearchQueryはまだ存在しない)
 test("複数語をAND条件で判定する", () => {
   expect(matchesSearchQuery(entry, "C# LINQ")).toBe(true);
@@ -94,6 +97,7 @@ function matchesSearchQuery(entry, query) {
 
 ```typescript
 // 1つのテストケースずつ、小さいサイクルで進める例
+const entry = { name: "C# LINQ 入門" };
 test("空文字列のクエリは常にtrueを返す", () => {
   expect(matchesSearchQuery(entry, "")).toBe(true);
 });

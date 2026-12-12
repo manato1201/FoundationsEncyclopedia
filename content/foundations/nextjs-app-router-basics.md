@@ -8,7 +8,7 @@ operationSteps:
   - label: "appフォルダを用意する"
     note: "ルーティングの起点となる、appフォルダを作る"
   - label: "フォルダがURLになる"
-    note: "フォルダ名が、そのままURLのパスになる"
+    note: "フォルダ名が、URLパスの部品になる(page.tsxが無いフォルダ自体は画面として開けない)"
   - label: "page.tsxでページを作る"
     note: "フォルダの中の、page.tsxが、そのURLの画面になる"
   - label: "layout.tsxで共通部分を作る"
@@ -43,7 +43,7 @@ visual:
   kind: tree
   legend:
     - key: route
-      label: URLになる
+      label: URLの部品になる
       mark: U
       tone: blue
     - key: page
@@ -79,8 +79,8 @@ visual:
       state:
         foundations: route
       values:
-        foundations: /foundations
-      verdict: ○ foundationsフォルダがそのまま/foundationsになる
+        foundations: /foundations/<id>の前半
+      verdict: ○ foundationsフォルダはURLの部品になり、/foundations/<id>の前半になる。page.tsxがないので/foundations自体は開けない
     - focus:
         - rootpage
       reveal:
@@ -124,7 +124,7 @@ visual:
     rows:
       - cells:
           - ○ パスになる
-          - foundations/ → /foundations
+          - foundations/ → /foundations/…の部品(page.tsxなしでは開けない)
         label: フォルダ
       - cells:
           - ○ 画面になる

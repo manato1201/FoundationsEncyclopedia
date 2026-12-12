@@ -38,33 +38,53 @@ visual:
   nodes:
     - id: a1
       label: 条件A
-      x: 15
+      x: 12
       'y': 20
     - id: a2
       label: 条件B
-      x: 15
+      x: 12
       'y': 50
     - id: a3
       label: 条件C
-      x: 15
+      x: 12
       'y': 80
-    - id: sim
-      label: シミュ
+    - id: simA
+      label: シミュA
+      x: 50
+      'y': 20
+    - id: simB
+      label: シミュB
       x: 50
       'y': 50
-    - id: render
-      label: レンダ
-      x: 85
+    - id: simC
+      label: シミュC
+      x: 50
+      'y': 80
+    - id: renderA
+      label: レンダA
+      x: 88
+      'y': 20
+    - id: renderB
+      label: レンダB
+      x: 88
       'y': 50
+    - id: renderC
+      label: レンダC
+      x: 88
+      'y': 80
   edges:
     - from: a1
-      to: sim
+      to: simA
     - from: a2
-      to: sim
+      to: simB
     - from: a3
-      to: sim
-    - from: sim
-      to: render
+      to: simC
+    - from: simA
+      to: renderA
+    - from: simB
+      to: renderB
+    - from: simC
+      to: renderC
   steps:
     - short: ワークアイテム
       verdict: ○ 条件A・B・Cの3つの作業単位を作る
@@ -77,32 +97,43 @@ visual:
         - a2
         - a3
     - short: ノードをつなぐ
-      verdict: ○ シミュレーションとレンダリングの処理をつなぐ
+      verdict: ○ 条件ごとに、シミュレーションとレンダリングの処理をつなぐ
       nodes:
-        sim: wait
-        render: wait
+        simA: wait
+        simB: wait
+        simC: wait
+        renderA: wait
+        renderB: wait
+        renderC: wait
     - short: 依存関係
-      verdict: ○ レンダリングはシミュレーションの後、と順序が決まる
+      verdict: ○ 各条件で、レンダリングはその条件のシミュレーションの後、と順序が決まる
       focus:
-        - sim
-        - render
+        - simA
+        - renderA
     - short: 並列実行
-      verdict: ○ 依存のないA・B・Cは同時に走る
+      verdict: ○ 依存のないA・B・Cは、他条件の完了を待たず同時に走る
       nodes:
         a1: run
         a2: run
         a3: run
+        simA: run
+        simB: run
+        simC: run
       focus:
         - a1
         - a2
         - a3
     - short: 結果と失敗
-      verdict: △ Bだけ失敗。完了分は残し、Bだけ再実行する
+      verdict: △ Bのシミュレーションだけ失敗。完了分は残し、Bだけ再実行する
       nodes:
         a1: done
         a2: fail
         a3: done
-        sim: run
+        simA: done
+        renderA: done
+        simB: fail
+        simC: done
+        renderC: run
       focus:
         - a2
   summary: PDGは作業をワークアイテムに分け、依存のないものを並列に、失敗したものだけ再実行する。

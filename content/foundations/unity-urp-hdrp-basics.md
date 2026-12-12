@@ -48,7 +48,7 @@ visual:
         hdrp:
           lit: 4
           mark: poor
-          note: モバイルには重い
+          note: モバイル等は対応対象外
           order: row
           text: 高い性能が要る
         urp:

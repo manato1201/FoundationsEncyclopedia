@@ -60,8 +60,8 @@ visual:
         - comp
         - money
         - enum
-        - ns
         - object
+        - ns
       state:
         comp: mix
         money: own
@@ -76,8 +76,8 @@ visual:
         - money
         - comp
         - enum
-        - ns
         - object
+        - ns
       values:
         money: 1番目
         comp: 2番目
@@ -86,15 +86,15 @@ visual:
         - money
         - comp
     - short: 複数
-      verdict: ○ Enumerable2も足せて、後から入れた方が先に探される
+      verdict: ○ 取り込み順の例としてEnumerable2も足せて、後から入れた方が先に探される（averageを使うにはsumとcountの定義が別途必要）
       reveal:
         - enum
       order:
         - money
         - enum
         - comp
-        - ns
         - object
+        - ns
       state:
         enum: mix
       values:
@@ -105,19 +105,19 @@ visual:
       focus:
         - enum
     - short: 名前空間
-      verdict: ○ モジュールは同名クラスの衝突を避ける区切りにもなる
+      verdict: ○ モジュールは同名クラスの衝突を避ける区切りにもなる（名前空間用は祖先チェーンに入らない）
       reveal:
         - ns
       order:
         - money
         - enum
         - comp
-        - ns
         - object
-      state:
-        ns: mix
+        - ns
+      enabled:
+        ns: false
       values:
-        ns: 区切りとして使う
+        ns: 区切り（探索順に入らない）
       focus:
         - ns
     - short: 組み合わせ
@@ -126,8 +126,8 @@ visual:
         - money
         - enum
         - comp
-        - ns
         - object
+        - ns
       result: 'Money.new(100).greater_than?(Money.new(50)) # true'
       run:
         - money

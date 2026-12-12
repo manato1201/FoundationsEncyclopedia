@@ -99,20 +99,20 @@ visual:
     - short: ベイク実行
       cells:
         0,0: bright
-        0,1: bright
-        0,2: bright
-        0,3: bright
-        1,0: bright
+        0,1: empty
+        0,2: empty
+        0,3: empty
+        1,0: empty
         1,1: bright
-        1,2: dark
-        1,3: dark
-        2,0: dark
-        2,1: dark
+        1,2: empty
+        1,3: empty
+        2,0: empty
+        2,1: empty
         2,2: dark
-        2,3: dark
-        3,0: dark
-        3,1: dark
-        3,2: dark
+        2,3: empty
+        3,0: empty
+        3,1: empty
+        3,2: empty
         3,3: dark
       values:
         0,0: 明
@@ -120,8 +120,8 @@ visual:
         2,2: 影
         3,3: 影
       callout:
-        value: 16 マス
-        label: 画像に書き込まれた範囲
+        value: 4 マス
+        label: UVの範囲だけ書き込まれる
       verdict: ベイクすると、UVの場所ごとに明るさが画像へ書き込まれる。計算には時間がかかる
     - short: 保存して使う
       cells:

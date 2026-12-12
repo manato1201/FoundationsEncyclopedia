@@ -56,7 +56,7 @@ visual:
         physics: 2
         render: 5
         script: 11
-      verdict: × 合計20msの山は、描画ではなくスクリプトが原因と分かる
+      verdict: 合計20msの山は、描画ではなくスクリプトが原因と分かる
     - focus:
         - script
       short: 原因特定

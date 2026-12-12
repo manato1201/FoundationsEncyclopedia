@@ -102,7 +102,7 @@ visual:
   summary: トレイトは振る舞いの約束。implで型ごとに中身を書き、トレイト境界の関数が同じ呼び出しで扱う。
 tips:
   - 外部の型に外部のトレイトは実装できないので、孤児ルールに当たったら自前の型で包むとよい。
-  - 違う型を同じVecに入れたいときだけ dyn Trait にし、それ以外は impl Trait を使うとよい。
+  - 実行時に型を混ぜる必要があるときは dyn Trait、それ以外は impl Trait をまず検討するとよい。
   - 既定メソッドを使うときは、その型にとって正しい動きか一度確かめるとよい。
 ---
 
@@ -128,6 +128,16 @@ impl Describable for Enemy {
     }
 }
 
+struct Slime {
+    hp: i32,
+}
+
+impl Describable for Slime {
+    fn describe(&self) -> String {
+        format!("Slime(HP: {})", self.hp)
+    }
+}
+
 fn print_description(item: &impl Describable) { // トレイトを実装した型なら何でも受け取れる
     println!("{}", item.describe());
 }
@@ -144,6 +154,7 @@ fn print_description(item: &impl Describable) { // トレイトを実装した�
 ```rust
 // 異なる型を同じVecに入れたい場合はdyn Traitが必要
 let items: Vec<Box<dyn Describable>> = vec![
-    Box::new(Enemy { name: "Slime".to_string(), hp: 10 }),
+    Box::new(Enemy { name: "Goblin".to_string(), hp: 20 }),
+    Box::new(Slime { hp: 10 }),
 ];
 ```

@@ -3,7 +3,7 @@ name: ポインタと参照の基礎
 category: プログラミング言語
 subcategory: Rust
 masteryBadge: advanced
-summary: Rustは通常「参照」という安全なポインタ相当の機能を使う。生ポインタも存在するが、unsafeブロックでのみ扱える。
+summary: Rustは通常「参照」という安全なポインタ相当の機能を使う。生ポインタも存在するが、その逆参照はunsafeブロックの中でのみ行える。
 operationSteps:
   - label: 参照は安全なポインタ
     note: '&T / &mut T は借用チェッカーが安全性を保証する'
@@ -11,7 +11,7 @@ operationSteps:
     note: 値が無いかもしれないときは Option<&T> を使う
   - label: '&mutは同時に1つだけ'
     note: 複数箇所からの同時書き込みをコンパイル時に禁止する
-  - label: 生ポインタはunsafeの中だけ
+  - label: 生ポインタの逆参照はunsafeの中だけ
     note: '*const T / *mut T の逆参照にはunsafeが必須'
   - label: unsafeの責任は開発者
     note: ダングリングや範囲外の危険は、unsafeの中で復活する
@@ -115,7 +115,7 @@ visual:
         - raw
         - value
       verdict: × unsafeの中ではダングリングや範囲外アクセスの危険が復活する。正しさは開発者が保証する
-  summary: 通常は参照（&T / &mut T）を使い、nullの代わりは Option<&T>。生ポインタはunsafeの中だけで、保証はなくなる。
+  summary: 通常は参照（&T / &mut T）を使い、nullの代わりは Option<&T>。生ポインタの逆参照はunsafeの中だけで行い、保証はなくなる。
 tips:
   - 生ポインタを使う前に、参照やOption<&T>で書けないか確かめるとよい。
   - unsafeブロックはできるだけ小さくし、なぜ安全かをコメントに残すとよい。
@@ -124,7 +124,7 @@ tips:
 
 ## 概要
 
-Rustの[借用とライフタイム](/foundations/rust-borrowing-basics)で扱った「参照(`&T`/`&mut T`)」は、実質的に安全性が保証されたポインタ。[C++の生ポインタ](/foundations/cpp-pointers-basics)や[Goのポインタ](/foundations/go-pointers-basics)と異なり、参照は借用チェッカーによって「ダングリング参照が絶対に発生しない」ことがコンパイル時に保証される。ただし、`unsafe`ブロックの中では、この保証を持たない「生ポインタ」(`*const T`/`*mut T`)も扱える。
+Rustの[借用とライフタイム](/foundations/rust-borrowing-basics)で扱った「参照(`&T`/`&mut T`)」は、実質的に安全性が保証されたポインタ。[C++の生ポインタ](/foundations/cpp-pointers-basics)や[Goのポインタ](/foundations/go-pointers-basics)と異なり、参照は借用チェッカーによって「ダングリング参照が絶対に発生しない」ことがコンパイル時に保証される。ただし、この保証を持たない「生ポインタ」(`*const T`/`*mut T`)も存在し、その逆参照は`unsafe`ブロックの中でのみ行える。
 
 ## つまずきやすい点
 

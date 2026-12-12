@@ -96,7 +96,7 @@ visual:
         - s
       zoneFocus:
         - func
-      verdict: takes_ownership(s) で所有権が関数へムーブ。呼び出し元ではもう使えない
+      verdict: takes_ownership(s2) で所有権が引数sへムーブ。呼び出し元ではs2はもう使えない
     - short: 破棄
       place:
         s: gone
@@ -107,7 +107,7 @@ visual:
       zoneFocus:
         - gone
       verdict: ○ 関数を抜けるとsがドロップされ、メモリが解放される。GCは要らない
-  summary: 各値の所有者は1つだけ。代入や関数渡しでムーブし、Copy型だけはコピーされる。所有者がスコープを抜けると破棄される。
+  summary: 各値の所有者は1つだけ。Copy型は代入でコピーされ、それ以外はムーブする（明示的なcloneは別）。所有者がスコープを抜けると破棄される。
 tips:
   - ムーブ済みエラーが出たら、渡す前に & で借りるか clone するか決めるとよい。
   - 関数に渡した後も値を使うなら、引数を参照にして所有権を移さないとよい。

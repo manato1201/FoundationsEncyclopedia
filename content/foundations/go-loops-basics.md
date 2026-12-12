@@ -14,7 +14,7 @@ operationSteps:
   - label: "無限ループ"
     note: "for { } と書き、break で抜ける"
   - label: "rangeで反復する"
-    note: "スライスやマップを、range で順に取り出す"
+    note: "スライスやマップを、range で1つずつ取り出す(マップの順序は保証されない)"
 visual:
   kind: trace
   question: while のない Go で、hp を 100 から 0 まで減らすにはどう書く?

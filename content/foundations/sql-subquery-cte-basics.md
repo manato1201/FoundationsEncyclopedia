@@ -41,6 +41,10 @@ visual:
       label: bag 3000
     - id: book
       label: book 800
+    - id: pen
+      label: pen 100
+    - id: cup
+      label: cup 500
   panes:
     - vars
     - output
@@ -52,12 +56,14 @@ visual:
       line: 2
       set:
         avg: '1100'
-      verdict: 内側のSELECT AVG(price)が平均1100を1つの値で返す
+      verdict: 内側のSELECT AVG(price)が4商品の平均1100を1つの値で返す
     - short: 外側から使う
       line: 6
       set:
         bag: 3000 > 1100 ○
         book: 800 > 1100 ×
+        pen: 100 > 1100 ×
+        cup: 500 > 1100 ×
       verdict: WHERE price > 平均で比べると、残るのはbagだけ
     - short: WITHで名前
       line: 1

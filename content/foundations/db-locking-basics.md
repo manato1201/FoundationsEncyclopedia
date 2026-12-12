@@ -83,7 +83,7 @@ visual:
       from: a
       to: db
       label: FOR UPDATEで押さえる
-      note: Bは待たされる
+      note: 同じ行を更新・FOR UPDATEで読むBは待たされる
       key: lock
     - id: vr
       from: b
@@ -116,7 +116,7 @@ visual:
         - lk
       state:
         db: lock
-      verdict: 読む時点で押さえればBは待つ。衝突が多い・失敗が許されない場面向き
+      verdict: 読む時点で押さえれば、同じ行を更新しようとするBは待つ。衝突が多い・失敗が許されない場面向き
     - short: 楽観的
       send:
         - vr

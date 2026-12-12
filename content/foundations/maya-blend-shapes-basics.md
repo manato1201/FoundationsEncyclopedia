@@ -48,21 +48,23 @@ visual:
       - 0.8
       - 0
   faces:
-    face:
-      - a
-      - b
-      - c
-      - d
-    mouthL:
+    left:
       - a
       - m1
-      - m2
       - d
-    mouthR:
+    lower:
+      - a
+      - b
+      - m3
+      - m2
+      - m1
+    upper:
+      - m1
       - m2
       - m3
       - b
       - c
+      - d
   steps:
     - short: 複製する
       callout:

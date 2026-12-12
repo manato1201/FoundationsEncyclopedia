@@ -33,7 +33,7 @@ visual:
     - { key: "deny", label: "止めた", tone: "pink", mark: "×" }
   zones:
     - { id: "out", label: "外部", note: "インターネット側" }
-    - { id: "fw", label: "ファイアウォール", note: "許可: TCP 22・443 / それ以外は止める" }
+    - { id: "fw", label: "ファイアウォール", note: "許可: TCP 443、22(送り元を絞る)/ それ以外は止める" }
     - { id: "inn", label: "内側", note: "守るサーバー" }
   items:
     - { id: "p443", label: "宛先ポート 443(HTTPS)" }

@@ -35,150 +35,53 @@ operationSteps:
   - label: 許可した共有範囲を確認する
     note: 分離しても、共有したフォルダやネットワークの中では操作が実行される
 visual:
-  approx: true
-  columns:
-    extra: Docker
-    value: 手間
-  gaps:
-    - after: runtime
-      id: g1
-      label: ここから環境一式の分離になる
-    - after: custom
-      id: g2
-      label: OSごと分けるのは仮想マシンだけ
   kind: tiers
-  legend:
-    - key: light
-      label: 手間が小さい
-      mark: 小
-      tone: green
-    - key: mid
-      label: 手間が中くらい
-      mark: 中
-      tone: blue
-    - key: heavy
-      label: 手間が大きい
-      mark: 大
-      tone: amber
-    - key: chosen
-      label: 目的に合う候補
-      mark: ○
-      tone: cyan
+  approx: true
   question: 分離を強くすると、手間はどうなる?
-  scale:
-    label: 手間の目安
-    ticks:
-      - 小
-      - 中
-      - 大
+  legend:
+    - { key: light, label: 小, tone: green, mark: ・ }
+    - { key: mid, label: 中, tone: blue, mark: ・ }
+    - { key: heavy, label: 大, tone: amber, mark: ・ }
+    - { key: chosen, label: 候補, tone: cyan, mark: ○ }
+  scale: { label: 手間の目安, ticks: [小, 中, 大] }
+  columns: { value: 手間, extra: Docker }
+  tiers:
+    - { id: sandbox, label: サンドボックス系, key: light, bar: 15, value: 小, extra: 不要 }
+    - { id: cloud, label: クラウド, key: mid, bar: 35, value: 小〜中, extra: 不要 }
+    - { id: container, label: コンテナ系, key: heavy, bar: 65, value: 中〜大, extra: 通常必要 }
+    - { id: vm, label: 仮想マシン, key: heavy, bar: 92, value: 大, extra: 別ソフト }
+  gaps:
+    - { id: g1, after: cloud, label: 環境一式の分離へ }
+    - { id: g2, after: container, label: OS分離はVMだけ }
   steps:
-    - reveal:
-        - bash
-        - runtime
-        - cloud
-        - dev
-        - custom
-        - vm
-      short: 範囲を決める
+    - short: 範囲を決める
       verdict: 守りたいのがコマンドの範囲か、開発環境一式か、OSごとかで、候補が変わる
-    - focus:
-        - bash
-        - runtime
-      short: 軽い方式
-      state:
-        bash: chosen
-        runtime: chosen
+    - short: 軽い方式
+      focus: [sandbox]
+      state: { sandbox: chosen }
       verdict: ○ コマンド実行のファイル・ネットワーク範囲だけなら、Docker不要のサンドボックス系で手間は小さい
-    - focus:
-        - dev
-      gaps:
-        - g1
-      short: 環境の再現
-      state:
-        bash: light
-        dev: chosen
-        runtime: light
+    - short: 環境の再現
+      focus: [container]
+      gaps: [g1]
+      state: { sandbox: light, container: chosen }
       verdict: 同じ依存関係をチームで再現したいなら、環境をコードで定義できるDevコンテナが候補になる
-    - focus:
-        - vm
-      gaps:
-        - g2
-      short: 強い隔離
-      state:
-        dev: mid
-        vm: chosen
+    - short: 強い隔離
+      focus: [vm]
+      gaps: [g2]
+      state: { container: heavy, vm: chosen }
       verdict: △ OSごと分ける仮想マシンは隔離が強い代わりに、準備と起動の手間が一番大きい
-    - focus:
-        - cloud
-      short: 共有範囲
-      state:
-        cloud: chosen
-        vm: heavy
+    - short: 共有範囲
+      focus: [cloud]
+      state: { cloud: chosen, vm: heavy }
       verdict: × どの方式でも、共有を許可したフォルダやネットワークの中では操作が実行される。分離=絶対安全ではない
   summary:
-    columns:
-      - 分離されるもの
-      - 手間
-      - 向く場面
+    columns: [分離されるもの, 手間, 向く場面]
     note: 表は一般的な整理。各ツールの最新仕様は公式ドキュメントで確認する。
     rows:
-      - cells:
-          - コマンド・プロセスの範囲
-          - 小
-          - 手軽に切り離したい
-        label: サンドボックス系
-      - cells:
-          - 依存を含む環境一式
-          - 中〜大
-          - 環境を再現・共有したい
-        label: コンテナ系
-      - cells:
-          - OSごと
-          - 大
-          - 強い隔離が要る
-        label: 仮想マシン
-      - cells:
-          - 手元とは別の環境
-          - 小〜中
-          - 手元を汚したくない
-        label: クラウドセッション
-  tiers:
-    - bar: 12
-      extra: 不要
-      id: bash
-      key: light
-      label: サンドボックス化Bash
-      value: 小
-    - bar: 18
-      extra: 不要
-      id: runtime
-      key: light
-      label: サンドボックスランタイム
-      value: 小
-    - bar: 35
-      extra: 不要
-      id: cloud
-      key: mid
-      label: クラウドセッション
-      value: 小〜中
-    - bar: 50
-      extra: 通常必要
-      id: dev
-      key: mid
-      label: Devコンテナ
-      value: 中
-    - bar: 68
-      extra: 通常必要
-      id: custom
-      key: heavy
-      label: カスタムコンテナ
-      value: 中〜大
-    - bar: 92
-      extra: 別の仮想化ソフト
-      id: vm
-      key: heavy
-      label: 仮想マシン
-      value: 大
+      - { label: サンドボックス系, cells: [コマンド・プロセスの範囲, 小, 手軽に切り離したい] }
+      - { label: コンテナ系, cells: [依存を含む環境一式, 中〜大, 環境を再現・共有したい] }
+      - { label: 仮想マシン, cells: [OSごと, 大, 強い隔離が要る] }
+      - { label: クラウドセッション, cells: [手元とは別の環境, 小〜中, 手元を汚したくない] }
 tips:
   - 方式を選ぶ前に、守りたいのがファイルかネットワークかOSかを書き出すと過不足なく選べる
   - 共有フォルダやネットワークの許可範囲を確かめ、要らない共有は切っておくとよい

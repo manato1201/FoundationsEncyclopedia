@@ -11,7 +11,7 @@ operationSteps:
   - label: "機能ごとに分けたいときはSubsystemを使う"
     note: "決まった寿命を持つ、機能ごとの管理者を、Subsystemとして作る"
   - label: "どこからでも取得する"
-    note: "ゲーム中の、どこからでも、Game InstanceやSubsystemを取得できる"
+    note: "World等の文脈があれば、ゲーム中のどこからでも、Game InstanceやSubsystemを取得できる"
   - label: "寿命を意識して選ぶ"
     note: "レベルごと、ゲーム全体など、必要な寿命に合う方を選ぶ"
 visual:
@@ -61,7 +61,7 @@ visual:
       reveal:
         - change
       short: どこからでも取得
-      verdict: ゲーム中のどこからでも、Game InstanceやSubsystemを取得できる
+      verdict: World等の文脈があれば、ゲーム中のどこからでも取得できる
     - playhead: 3
       reveal:
         - level2
@@ -101,7 +101,7 @@ tips:
 ## つまずきやすい点
 
 - Game Instanceに何でも詰め込むと、膨らむ。機能ごとに、Subsystemへ分ける
-- レベルが変わると消える情報は、Game Instanceには入らない。寿命を確認して選ぶ
+- レベルが変わると消えてよい情報をGame Instanceに入れると、意図せず残ってしまう。寿命を確認して選ぶ
 - 名前や場所は、バージョンによって異なる場合がある。
 
 ## 実装例(コード)

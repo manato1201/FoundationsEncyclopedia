@@ -39,6 +39,10 @@ visual:
       label: 顧客1のグループ
       tone: blue
       mark: '1'
+    - key: g2
+      label: 顧客2のグループ
+      tone: pink
+      mark: '2'
     - key: g3
       label: 顧客3のグループ
       tone: amber
@@ -98,9 +102,11 @@ visual:
         0,1: g1
         1,0: g1
         1,1: g1
+        2,0: g2
+        2,1: g2
         4,0: g3
         4,1: g3
-      verdict: 同じcustomer_idの行がかたまりになる。顧客1は2行、顧客3は1行
+      verdict: 同じcustomer_idの行がかたまりになる。顧客1は2行、顧客2は1行、顧客3は1行
     - short: 集計する
       values:
         0,1: 合計1300
@@ -130,7 +136,7 @@ visual:
         0,1: g3
         1,0: g1
         1,1: g1
-      verdict: ○ 結果は顧客3(1500)、顧客1(1300)の順。1行が1グループ
+      verdict: ○ ORDER BY total DESCで降順に並び、顧客3(1500)、顧客1(1300)の順。1行が1グループ
   summary: WHEREは行を、HAVINGは集計後のグループを絞る。結果の1行は1グループに対応する。
 tips:
   - 集計結果で絞る条件はWHEREに書けないので、HAVINGに書く癖を付けるとよい

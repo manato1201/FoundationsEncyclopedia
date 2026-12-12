@@ -87,7 +87,7 @@ visual:
   view: iso
   steps:
     - short: 対象を選ぶ
-      verdict: ○ 上面の4点・1面だけを対象に選ぶ
+      verdict: ○ 上面の1面だけを対象に選ぶ(面のグループ)
       state:
         bottom: body
         front: body
@@ -95,11 +95,6 @@ visual:
       select:
         faces:
           - top
-        verts:
-          - e
-          - f
-          - g
-          - h
     - short: 名前を付ける
       verdict: ○ Groupノードで top という名前を登録する
       state:
@@ -117,15 +112,12 @@ visual:
       state:
         top: colored
     - short: 条件で作る
-      verdict: ○ y>1.5 のような位置条件でも同じグループを自動で作れる
+      verdict: ○ 面の中心の位置や法線の条件でも、同じ面グループを自動で作れる
       state:
         top: top
       select:
-        verts:
-          - e
-          - f
-          - g
-          - h
+        faces:
+          - top
   summary: グループは要素への名前付け。後段は名前を指定するだけで一部にだけ処理できる。
 tips:
   - 効かない場合は、点のグループか面のグループか、種類が合っているか確かめる

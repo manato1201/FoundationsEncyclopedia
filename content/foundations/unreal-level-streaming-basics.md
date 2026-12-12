@@ -20,7 +20,7 @@ visual:
     - 西A
     - 中央B
     - 東C
-    - 奥D
+    - 東端D
   initial:
     - - A
       - B
@@ -61,7 +61,7 @@ visual:
         - 1,2
         - 1,3
       short: 分割
-      verdict: 大きなマップを西A・中央B・東C・奥Dの4つに分ける
+      verdict: 大きなマップを西A・中央B・東C・東端Dの4つに分ける
     - cells:
         0,0: loaded
         0,1: near

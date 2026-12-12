@@ -48,13 +48,17 @@ visual:
       label: mp / mp=
       parent: cls
       hidden: true
+    - id: dyn
+      label: DynamicAttributes
+      note: method_missingの別例
+      hidden: true
     - id: getname
       label: get_name(未定義)
-      parent: cls
+      parent: dyn
       hidden: true
     - id: mm
       label: method_missing
-      parent: cls
+      parent: dyn
       hidden: true
       note: 受け止めて処理
   valueLabel: 由来
@@ -92,8 +96,9 @@ visual:
       focus:
         - name
     - short: method_missing
-      verdict: △ get_nameは未定義でもmethod_missingが受けて"nameの値"を返す
+      verdict: △ 別例のDynamicAttributesでは、get_nameは未定義でもmethod_missingが受けて"nameの値"を返す（AttributeBuilderとは別のクラス）
       reveal:
+        - dyn
         - getname
         - mm
       state:

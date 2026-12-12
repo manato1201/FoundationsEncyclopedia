@@ -12,7 +12,7 @@ operationSteps:
   - label: 被害者のブラウザがスクリプトを実行する
     note: ページを開いた別のユーザーのブラウザ上で、攻撃者のスクリプトが実行される
   - label: Cookie窃取等の被害が発生する
-    note: セッション情報の窃取や、意図しない操作の実行につながる
+    note: HttpOnlyでないCookieの窃取や、意図しない操作の実行につながる
 visual:
   kind: sequence
   question: "攻撃者のスクリプトが、なぜ別の人のブラウザで動く?"
@@ -30,7 +30,7 @@ visual:
     - { id: "open", from: "victim", to: "site", label: "ページを開く", key: "view" }
     - { id: "page", from: "site", to: "victim", label: "HTML(スクリプト入り)", key: "bad" }
     - { id: "run", from: "victim", to: "victim", label: "スクリプトを実行", note: "別のユーザーのブラウザ上で、攻撃者のスクリプトが動く", key: "bad" }
-    - { id: "steal", from: "victim", to: "attacker", label: "Cookie などを送る", note: "セッション情報の窃取や、意図しない操作につながる", key: "bad" }
+    - { id: "steal", from: "victim", to: "attacker", label: "Cookieなどを送る・操作させる", note: "HttpOnlyでないCookieの窃取や、意図しない操作の実行につながる", key: "bad" }
   steps:
     - short: "投稿"
       send: ["post"]
@@ -43,7 +43,7 @@ visual:
       verdict: "× ページを開いた別のユーザーのブラウザが、スクリプトを実行する"
     - short: "被害"
       send: ["steal"]
-      verdict: "× Cookie の窃取や、意図しない操作の実行につながる"
+      verdict: "× HttpOnlyでないCookieの窃取や、被害者としての意図しない操作につながる"
   summary: "本質的な対策は、表示する瞬間のエスケープ(textContent など)。入力の制限だけでは防げない。CSP で被害を減らせる。"
 tips:
   - ユーザー入力を表示するときは、innerHTMLではなくtextContentで入れるとよい

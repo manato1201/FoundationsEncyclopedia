@@ -46,7 +46,7 @@ visual:
       label: 上流の変更
   steps:
     - short: 重い処理
-      verdict: ○ シミュレーションは開くたび再計算され、待ち時間が毎回かかる
+      verdict: △ キャッシュがないと、クックのたびに再計算の待ち時間がかかる
       place:
         result: sim
         old: null

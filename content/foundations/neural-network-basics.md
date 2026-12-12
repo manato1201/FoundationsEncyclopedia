@@ -51,7 +51,7 @@ visual:
       mark: x
       tone: blue
     - key: hidden
-      label: 隠れ層(ReLU後)
+      label: 隠れ層
       mark: h
       tone: violet
     - key: out
@@ -131,7 +131,7 @@ visual:
       nodes:
         'y': out
       notes:
-        'y': 1.0×0.2+2.0×0.0+0.5=0.7
+        'y': ReLU(1.0×0.2+2.0×0.0+0.5)=0.7
       short: 層を重ねる
       verdict: ○ 隠れ層の出力が次の層の入力になり、予測y=0.7が得られた
     - focus:

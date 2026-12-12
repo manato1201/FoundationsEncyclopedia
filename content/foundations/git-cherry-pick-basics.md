@@ -109,28 +109,28 @@ visual:
         r2: いまここ(release)
       verdict: git switch releaseで取り込み先へ移る
     - short: 実行
+      focus:
+        - fix
+        - r2
+      verdict: git cherry-pick a1b2c3dを実行する。変更が重なれば競合で止まり、コミットはまだ作られない
+    - short: 競合解決
       nodes:
+        r2: conflict
+      focus:
+        - r2
+      verdict: △ 競合を直してgit cherry-pick --continueすると、その時点で新しいコミットが作られる
+    - short: 確認
+      nodes:
+        r2: release
         copy: copied
       edges:
         r2>copy: copied
       notes:
-        copy: x9y8z7(新ID)
-      focus:
-        - copy
-      verdict: git cherry-pick a1b2c3dで、修正だけがreleaseの先端に新しいコミットとして付く
-    - short: 競合解決
-      nodes:
-        copy: conflict
-      focus:
-        - copy
-      verdict: △ 変更が重なれば競合する。直してgit cherry-pick --continueで続行する
-    - short: 確認
-      nodes:
-        copy: copied
+        copy: 9f8e7d6(新ID)
       focus:
         - copy
         - fix
-      verdict: ○ 内容は同じでもIDはa1b2c3dとx9y8z7で別物。履歴で確かめる
+      verdict: ○ 修正だけがreleaseの先端に付いた。内容は同じでもIDはa1b2c3dと9f8e7d6で別物
   summary: mergeはブランチ全体、cherry-pickは選んだコミットだけをコピーする。多用すると追跡が難しくなる。
 tips:
   - 取り込む前に、その修正が前のコミットに依存していないかgit showで確かめると競合を減らせる。

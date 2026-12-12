@@ -39,7 +39,7 @@ visual:
         p1: Point(x=1, y=2)
       short: プロパティ
       verdict: 主コンストラクタのxとyが生成の元になる
-    - line: 5
+    - line: 6
       output: |-
         true
         Point(x=1, y=2)

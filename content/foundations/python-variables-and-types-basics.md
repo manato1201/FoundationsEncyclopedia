@@ -55,7 +55,7 @@ visual:
       set:
         a: '[1, 2, 3, 4]'
         b: '[1, 2, 3, 4]'
-      short: typeで確認
+      short: 同じリストを指す
       verdict: b = a は同じリストへの名札。b.append(4) で a も [1, 2, 3, 4] になる
     - line: 11
       output: 十

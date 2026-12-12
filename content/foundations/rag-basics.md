@@ -85,6 +85,12 @@ visual:
       key: answer
       label: '30日以内です(根拠: 返品規程)'
       note: 根拠の箇所も示す
+      to: sys
+    - from: sys
+      id: relay
+      key: answer
+      label: '30日以内です(根拠: 返品規程)'
+      note: 回答と根拠を利用者へ渡す
       to: user
   question: AIが知らない社内資料の質問に、どう答える?
   steps:
@@ -103,6 +109,7 @@ visual:
       verdict: 取り出した断片3件を、質問と一緒にAIへ渡す
     - send:
         - ans
+        - relay
       short: 答える
       verdict: ○ 渡された文章を根拠に答えるので、知らない資料にも答えられる
     - short: 確認

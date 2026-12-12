@@ -13,7 +13,7 @@ operationSteps:
   - label: "公開の範囲を指定する"
     note: "EditAnywhere・BlueprintReadWriteなど、指定子で、できることを決める"
   - label: "コンパイルして確認する"
-    note: "ビルド後、エディタに、公開した項目が表示されるか確認する"
+    note: "ビルド後、詳細パネルへの表示とBlueprintからの呼び出しを確認する"
 visual:
   code: |-
     UCLASS()
@@ -56,10 +56,10 @@ visual:
       short: 公開範囲
       verdict: 指定子でできることを決める。Speedは編集もBlueprintでの読み書きも許可した
     - line: 11
-      output: エディタにSpeedとBoostが表示される
+      output: 詳細パネルにSpeedが出て、BlueprintグラフからBoost()を呼べる
       short: コンパイル確認
-      verdict: ○ ビルド後、エディタに公開した項目が出るか確かめる。generated.hの構成が崩れると失敗する
-  summary: UPROPERTYは変数を、UFUNCTIONは関数をエンジンへ登録する。指定子で編集・読み書きの許可を決め、ガベージコレクションの管理対象にもなる。
+      verdict: ○ ビルド後、Speedの表示とBoost()の呼び出し可否を確かめる。generated.hの構成が崩れると失敗する
+  summary: UPROPERTYは変数を、UFUNCTIONは関数をエンジンへ登録する。指定子で許可を決め、UPROPERTYを付けたUObject参照はガベージコレクションの管理対象にもなる。
   vars:
     - id: AMyActor
       label: AMyActor

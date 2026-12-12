@@ -28,36 +28,36 @@ visual:
       tone: violet
   spans:
     - id: ws
-      from: 1
+      from: 1.5
       to: 9
-      label: 1本の接続を維持
+      label: 接続を維持
       track: conn
       tone: green
       hidden: true
   events:
     - id: hs
       t: 0
-      label: 'Upgrade: websocket'
+      label: Upgrade
       track: conn
       hidden: true
     - id: open
-      t: 1
-      label: 切り替え許可
+      t: 1.5
+      label: 許可
       track: conn
       hidden: true
     - id: c1
-      t: 3
-      label: クライアント→こんにちは
+      t: 3.5
+      label: →こんにちは
       track: msg
       hidden: true
     - id: s1
-      t: 5
-      label: サーバー→新着
+      t: 5.5
+      label: ←新着
       track: msg
       hidden: true
     - id: c2
-      t: 7
-      label: クライアント→返信
+      t: 7.5
+      label: →返信
       track: msg
       hidden: true
     - id: close
@@ -75,7 +75,7 @@ visual:
         - hs
     - short: 切り替え許可
       verdict: ○ 成功すると、同じ接続がWebSocket接続に切り替わる
-      playhead: 1
+      playhead: 1.5
       reveal:
         - open
         - ws
@@ -83,7 +83,7 @@ visual:
         - ws
     - short: 双方向に送る
       verdict: ○ 接続を維持したまま、どちらからでも自由なタイミングで送れる
-      playhead: 7
+      playhead: 7.5
       reveal:
         - c1
         - s1
@@ -104,7 +104,7 @@ visual:
 tips:
   - 切断時に自動で再接続する処理を入れ、通信が止まったままにしない
   - ロードバランサーやプロキシがWebSocketに対応しているか先に確かめる
-  - 接続が状態を持つため、同じクライアントを同じサーバーへ寄せる設計にする
+  - 同じクライアントの接続が同じサーバーに維持される前提で設計するか確かめる
 ---
 
 ## 概要

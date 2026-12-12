@@ -48,10 +48,10 @@ visual:
         3
         4
       set:
-        cond: 'true'
+        cond: null
         i: '5'
       short: 更新と繰り返し
-      verdict: 更新→判定→本体を繰り返し、4まで出力してi=5
+      verdict: 更新→判定→本体を繰り返し、4まで出力してi=5。次の判定で終わる
     - line: 1
       set:
         cond: 'false'

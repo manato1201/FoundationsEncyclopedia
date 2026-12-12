@@ -14,7 +14,7 @@ operationSteps:
   - label: "手順(steps)を並べる"
     note: "`uses:` で、ほかの人が作った部品(例: コードの取得)を呼び、`run:` でコマンドを実行する"
   - label: "結果を確認する"
-    note: "GitHub の Actions タブに、各手順のログと成否が表示される。失敗した手順で止まる"
+    note: "GitHub の Actions タブに、各手順のログと成否が表示される。既定では、失敗した手順より後の手順はスキップされる"
 quiz:
   - question: "ワークフローの YAML ファイルは、どこに置くか"
     choices:
@@ -102,7 +102,7 @@ visual:
         s3: done
       focus:
         - job
-      verdict: ○ Actionsタブに各手順のログと成否が出る。失敗した手順で止まる
+      verdict: ○ Actionsタブに各手順のログと成否が出る。既定では失敗した手順より後はスキップされる
   summary: きっかけ(on)・ジョブ(jobs)・手順(steps)の3段で書く。秘密の値はYAMLに書かずSecretsに登録する。
   legend:
     - key: done

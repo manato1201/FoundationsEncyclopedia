@@ -106,7 +106,7 @@ visual:
         roofB: plain
         roofF: plain
     - short: 範囲を決める
-      verdict: ○ 屋根の4面はグループ roof、壁は全体と決める
+      verdict: ○ 全体に壁材、屋根の4面のグループ roof に屋根材と決める
       select:
         faces:
           - roofL
@@ -114,7 +114,7 @@ visual:
           - roofB
           - roofF
     - short: 割り当てる
-      verdict: ○ Materialノードで roof に屋根材を指定する
+      verdict: ○ Materialノードで全体に壁材を割り当て、roof に屋根材を指定して上書きする
       state:
         roofL: roof
         roofR: roof

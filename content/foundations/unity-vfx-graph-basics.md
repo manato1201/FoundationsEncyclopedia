@@ -16,9 +16,9 @@ operationSteps:
     note: "Visual Effectのコンポーネントで再生して、見た目を確認する"
 visual:
   edges:
-    - from: spawn.粒
+    - from: spawn.発生イベント
       id: e1
-      to: init.粒
+      to: init.発生イベント
     - from: init.粒
       id: e2
       to: update.粒
@@ -36,13 +36,13 @@ visual:
       id: spawn
       label: Spawn
       outputs:
-        - 粒
+        - 発生イベント
       tag: SPAWN
       tone: amber
     - col: 1
       id: init
       inputs:
-        - 粒
+        - 発生イベント
       label: Initialize
       outputs:
         - 粒
@@ -70,7 +70,7 @@ visual:
       show:
         - spawn
       values:
-        spawn.粒: 0個
+        spawn.発生イベント: 0個分
       verdict: Visual Effect Graphのアセットを作る。まだ粒は生まれていない
     - connect:
         - e1
@@ -80,8 +80,8 @@ visual:
       show:
         - init
       values:
-        spawn.粒: 毎秒1000個
-      verdict: Spawnで粒をいつ・いくつ出すかを決める。GPUで数万〜数百万の粒を扱える
+        spawn.発生イベント: 毎秒1000個分
+      verdict: Spawnで発生イベント（いつ・いくつ出すか）を決める。GPUで数万〜数百万の粒を扱える
     - connect:
         - e2
       flow:
@@ -91,7 +91,7 @@ visual:
         - update
       values:
         init.粒: 位置・速さ・寿命
-      verdict: Initializeで、生まれたときの位置・速さ・寿命を決める
+      verdict: Initializeで粒が生成され、生まれたときの位置・速さ・寿命が決まる
     - connect:
         - e3
       flow:
@@ -115,7 +115,7 @@ visual:
         spawn: done
         update: done
       verdict: ○ Outputまでつながると描画される。Visual Effectコンポーネントで再生して見た目を確認する
-  summary: Spawn→Initialize→Update→Outputの順に粒が流れ、GPUで大量のパーティクルを動かす。対応パイプラインと端末を確認する。
+  summary: Spawnの発生イベントを受けてInitializeで粒が生まれ、Update→Outputと流れてGPUで大量のパーティクルを動かす。対応パイプラインと端末を確認する。
 tips:
   - 動かないときは、対応するレンダーパイプライン(URPやHDRP)かどうかを最初に確かめる
   - 対象の端末や古い機材で動くかは、早い段階で実機で確かめるとよい
@@ -130,8 +130,8 @@ tips:
 
 | ブロック | 役割 |
 | --- | --- |
-| Spawn | 粒をいつ・いくつ出すか |
-| Initialize | 生まれたときの状態 |
+| Spawn | 発生イベントを出す(いつ・いくつ出すか) |
+| Initialize | 粒を生成し、生まれたときの状態を決める |
 | Update | 毎フレームの動き |
 | Output | 描画のしかた |
 

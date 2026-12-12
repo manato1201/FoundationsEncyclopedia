@@ -44,7 +44,7 @@ visual:
       label: 新しくできた結果
       mark: 新
       tone: green
-  question: listOfで作った名前の一覧は、filterやmapを通すとどうなる?
+  question: scoresをfilterし、namesをmapすると、それぞれどうなる?
   rowLabel: コレクション
   rows:
     - names(List)
@@ -94,7 +94,7 @@ visual:
       values:
         2,0: Ann
         2,2: Cid
-      verdict: ○ 80点以上で絞るとAnnとCidだけの新しい結果になる
+      verdict: ○ scoresを80点以上で絞るとAnnとCidだけの新しい結果になる
     - cells:
         2,0: result
         2,1: result
@@ -108,7 +108,7 @@ visual:
         2,0: ANN
         2,1: BOB
         2,2: CID
-      verdict: ○ mapは[ANN, BOB, CID]を新しく作り、元のnamesは変わらない
+      verdict: ○ 別操作としてnamesをmapすると[ANN, BOB, CID]ができ、元のnamesは変わらない
   summary: 読み取り専用を基本にし、変える場所だけMutable版にする。filterとmapは元を変えず新しいコレクションを返す。
 tips:
   - 引数や戻り値の型はListやMapで受け、変更が必要な場所の中だけMutable版を使うとよい

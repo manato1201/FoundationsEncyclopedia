@@ -9,7 +9,7 @@ operationSteps:
     note: 元のデータへ戻すことはできない。パスワードの保管に使う
   - label: "暗号化: 鍵を使って変換する"
     note: 通信内容の秘匿に使う
-  - label: 暗号化は同じ鍵で復号できる
+  - label: 暗号化は正しい鍵で復号できる
     note: 鍵が漏洩すると元のデータが復元されてしまう
   - label: 用途に応じて正しく使い分ける
     note: パスワードを暗号化で保管すると、鍵の漏洩がそのまま漏洩に直結し危険
@@ -33,7 +33,7 @@ visual:
     - short: "復号"
       cells:
         hash: { lit: 8, order: all, text: "鍵がなく、戻す手段もない" }
-        enc: { lit: 0, mark: fair, text: "同じ鍵で元どおり", note: "鍵が漏れると誰でも戻せる" }
+        enc: { lit: 0, mark: fair, text: "正しい鍵で元どおり", note: "共通鍵暗号は同じ鍵、公開鍵暗号は秘密鍵" }
       verdict: "暗号化は、鍵があれば元のデータに戻せる"
     - short: "使い分け"
       cells:

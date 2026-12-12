@@ -8,7 +8,7 @@ operationSteps:
   - label: "アセットをAddressableにする"
     note: "アセットへ、アドレス(文字列のキー)を設定する"
   - label: "グループに分ける"
-    note: "アセットを、グループにまとめて、配信の単位を決める"
+    note: "アセットをグループにまとめ、Bundle Modeでバンドルへの詰め方を決める"
   - label: "ビルドする"
     note: "アセットバンドルとして、ビルドする"
   - label: "アドレスで読み込む"
@@ -37,7 +37,7 @@ visual:
       note: アセットの置き場
     - id: bundle
       label: アセットバンドル
-      note: グループ単位の配信物
+      note: グループ設定で詰め方が決まる配信物
     - id: mem
       label: メモリ
       note: 読み込み済み
@@ -68,7 +68,7 @@ visual:
       highlight:
         - bg
         - bgm
-      verdict: 敵グループと背景グループに分け、配信の単位を決める
+      verdict: 敵グループと背景グループに分け、詰め方や配置をグループ設定で決める
     - short: ビルド
       place:
         slime: bundle
@@ -76,7 +76,7 @@ visual:
         bgm: bundle
       zoneFocus:
         - bundle
-      verdict: グループごとにアセットバンドルになる。同梱かリモート配信かはここで決まる
+      verdict: グループの設定(Bundle Mode)で決まる詰め方でアセットバンドルになる。同梱かリモート配信かはグループ設定で決めておく
     - short: 読み込む
       place:
         slime: mem
@@ -95,7 +95,7 @@ visual:
       highlight:
         - slime
       verdict: △ Releaseを忘れると参照カウントが残り、メモリを圧迫し続ける
-  summary: アドレスというキーで参照し、必要なものだけ読み込んで、使い終わったら解放する。Resourcesに全部入れる方式との違いはこの出し入れ。
+  summary: アドレスというキーで参照し、必要なものだけ読み込んで、使い終わったら解放する。Resourcesとの違いは、全アセットがビルドに含まれるか、アドレス参照で配置(同梱/リモート)を切り替えられるか。
 tips:
   - 読み込みのたびにReleaseと対になっているか確かめると、解放し忘れによるメモリ圧迫を防げる
   - アドレス名は文字列なので、名前を変えたらコード側の指定も合わせて検索して直すとよい

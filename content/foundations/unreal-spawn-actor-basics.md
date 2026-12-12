@@ -11,7 +11,7 @@ operationSteps:
   - label: "Spawn Actorを実行する"
     note: "クラスとTransformを渡して、生成する"
   - label: "生成したActorを受け取る"
-    note: "戻り値の参照を使って、初期設定を行う"
+    note: "戻り値の参照を使って、生成後の調整を行う(BeginPlay前に渡す初期値はDeferred Spawn等が要る)"
   - label: "不要になったら破棄する"
     note: "使い終わったら、Destroy Actorで消す"
 visual:
@@ -63,7 +63,7 @@ visual:
     - highlight:
         - bullet
       short: 参照を受け取る
-      verdict: 戻り値の参照で弾の速度など初期設定を行う
+      verdict: 戻り値の参照で弾の速度などを生成後に調整する
       zoneFocus:
         - world
     - place:
@@ -74,7 +74,7 @@ visual:
       verdict: ○ 命中後にDestroy Actorで弾を消す
       zoneFocus:
         - removed
-  summary: クラスとTransformを渡して生成し、参照で初期設定し、不要になったら破棄する。
+  summary: クラスとTransformを渡して生成し、参照で生成後の調整をし、不要になったら破棄する。
   zones:
     - id: class
       label: クラス定義

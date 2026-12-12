@@ -7,8 +7,8 @@ summary: OSやシェルがプロセスに渡す、キーと値のペアの集合
 operationSteps:
   - label: .envファイルに値を定義する
     menuPath: "API_KEY=secret123"
-  - label: プロセス起動時に環境変数として読み込まれる
-    note: exportされた変数は子プロセスにも引き継がれる
+  - label: 読み込む仕組みで環境変数にする
+    note: .envは自動では読まれない。フレームワークの読み込みやexportで環境変数にし、exportされた変数は子プロセスにも引き継がれる
   - label: コードから参照する
     menuPath: "process.env.API_KEY"
   - label: 環境ごとに異なる値を切り替える
@@ -63,7 +63,7 @@ visual:
       state:
         apikey: exported
         localvar: local
-      verdict: export した API_KEY は環境変数に。export なしの LOCAL はシェル内だけ
+      verdict: .envの値は読み込みの仕組みを通して環境変数になる。exportなしのLOCALはシェル内だけ
       zoneFocus:
         - shell
     - highlight:

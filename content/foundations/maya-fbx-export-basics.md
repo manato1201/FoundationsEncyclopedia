@@ -7,7 +7,7 @@ operationSteps:
   - label: "書き出すものを整える"
     note: "不要なものを消し、名前・ピボット・スケールを整える"
   - label: "履歴を削除し、値を整理する"
-    note: "Delete HistoryとFreeze Transformationsで、シーンを単純にする"
+    note: "静止モデルではDelete HistoryとFreezeで単純にする。スキニング・アニメ付きでは安易に行わない"
   - label: "書き出す対象を選ぶ"
     note: "選択したものだけを書き出すか、シーン全体かを決める"
   - label: "FBXの設定を確認する"
@@ -58,14 +58,14 @@ visual:
         model: raw
         anim: raw
         junk: raw
-      verdict: 名前・ピボット・スケールを整え、不要物を消す
+      verdict: 名前・ピボット・スケールを整える(不要物は次の段で消す)
     - short: 履歴を消す
       place:
         junk: null
       state:
         model: ready
         anim: ready
-      verdict: Delete HistoryとFreezeでシーンを単純にする
+      verdict: 不要物を消し、静止モデルはDelete HistoryとFreezeで単純にする。アニメ付きは履歴を残す
     - short: 対象を選ぶ
       highlight:
         - model
@@ -91,7 +91,7 @@ visual:
   summary: 書き出し前に整え、単位と軸を確認し、取り込み先で見え方を確かめるまでが作業。
 tips:
   - 単位と上方向の軸はソフトで既定が違うので、書き出し設定で毎回確かめる
-  - 履歴削除と値の整理を先に済ませると、取り込み先のトラブルが減る
+  - 静止モデルは履歴削除と値の整理を先に済ませ、スキニング付きでは安易に行わない
   - 書き出したら終わりにせず、取り込み先で大きさと向きを必ず確認する
 ---
 

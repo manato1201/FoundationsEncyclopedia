@@ -14,93 +14,208 @@ operationSteps:
   - label: メモリ上の配置を比較する
     note: 配列は連続領域でキャッシュに乗りやすく、連結リストは散らばりやすい
 visual:
-  columns:
-    - id: array
-      label: 配列
-      tag: 連続メモリ
-      tone: blue
-      units:
-        cols: 8
-        count: 8
-    - id: list
-      label: 連結リスト
-      tag: ポインタで繋ぐ
-      tone: violet
-      units:
-        cols: 8
-        count: 8
-  kind: compare
-  legend:
-    - key: touch
-      label: 触った要素
-      mark: ●
-      tone: amber
+  kind: graph
+  directed: true
   question: 5番目の要素を取り出す・真ん中に挿入する、配列と連結リストはどちらが何回触る?
+  legend:
+  - key: direct
+    label: 直接届く
+    mark: ○
+    tone: green
+  - key: touch
+    label: 辿る・散らばる
+    mark: ●
+    tone: amber
+  - key: shift
+    label: ずらす
+    mark: →
+    tone: pink
+  - key: plain
+    label: 触らない
+    mark: ・
+    tone: gray
+  nodes:
+  - id: a0
+    label: '10'
+    x: 8
+    y: 24
+  - id: a1
+    label: '20'
+    x: 20
+    y: 24
+  - id: a2
+    label: '30'
+    x: 32
+    y: 24
+  - id: a3
+    label: '40'
+    x: 44
+    y: 24
+  - id: a4
+    label: '50'
+    x: 56
+    y: 24
+  - id: a5
+    label: '60'
+    x: 68
+    y: 24
+  - id: a6
+    label: '70'
+    x: 80
+    y: 24
+  - id: a7
+    label: '80'
+    x: 92
+    y: 24
+  - id: l0
+    label: '10'
+    x: 8
+    y: 68
+  - id: l1
+    label: '20'
+    x: 20
+    y: 84
+  - id: l2
+    label: '30'
+    x: 32
+    y: 64
+  - id: l3
+    label: '40'
+    x: 44
+    y: 86
+  - id: l4
+    label: '50'
+    x: 56
+    y: 66
+  - id: l5
+    label: '60'
+    x: 68
+    y: 84
+  - id: l6
+    label: '70'
+    x: 80
+    y: 64
+  - id: l7
+    label: '80'
+    x: 92
+    y: 82
+  edges:
+  - from: l0
+    to: l1
+  - from: l1
+    to: l2
+  - from: l2
+    to: l3
+  - from: l3
+    to: l4
+  - from: l4
+    to: l5
+  - from: l5
+    to: l6
+  - from: l6
+    to: l7
   steps:
-    - cells:
-        array:
-          lit: 1
-          mark: good
-          text: 先頭+5×サイズを計算して直接読む
-        list:
-          lit: 5
-          mark: poor
-          text: 先頭からポインタを5回辿る
-      short: 5番目にアクセス
-      verdict: 配列は計算で直接1回、リストは先頭から5回辿る
-    - cells:
-        array:
-          lit: 1
-          mark: good
-          text: 空き枠に書くだけ(容量内なら)
-        list:
-          lit: 1
-          mark: good
-          text: 末尾の次に繋ぐだけ
-      short: 末尾に追加
-      verdict: 末尾追加はどちらもほぼ1回で済む
-    - cells:
-        array:
-          lit: 4
-          mark: poor
-          text: 後ろの要素を全部1つずつずらす
-        list:
-          lit: 2
-          mark: good
-          text: 前後のポインタを繋ぎ替えるだけ
-      short: 真ん中に挿入
-      verdict: 配列は後ろ4個をずらし、リストは繋ぎ替え2回だけ
-    - cells:
-        array:
-          lit: 8
-          mark: good
-          order: row
-          text: 連続領域。まとめてキャッシュに乗る
-        list:
-          lit: 8
-          mark: fair
-          order: diagonal
-          text: ノードが散らばり、辿るたび読み直し
-      short: メモリ配置
-      verdict: ○ 配列は連続でキャッシュに乗り、リストは散らばる
-  summary:
-    columns:
-      - 配列
-      - 連結リスト
-    note: 理論上リストが速い場面でも、キャッシュ効率で配列が勝つことが多い。
-    rows:
-      - cells:
-          - ○ O(1)
-          - × O(n)
-        label: ランダムアクセス
-      - cells:
-          - × O(n)ずらす
-          - ○ O(1)繋ぎ替え
-        label: 中間への挿入
-      - cells:
-          - ○ 連続
-          - △ 散らばる
-        label: キャッシュ効率
+  - short: 5番目にアクセス
+    nodes:
+      a4: direct
+      l0: touch
+      l1: touch
+      l2: touch
+      l3: touch
+      l4: touch
+    notes:
+      a0: 配列(連続)
+      l0: リスト(散らばる)
+      a4: 直接
+      l4: 5回目
+    focus:
+    - a4
+    - l4
+    verdict: 配列は計算で直接1回、リストは先頭から5回辿る
+  - short: 末尾に追加
+    nodes:
+      a0: plain
+      a1: plain
+      a2: plain
+      a3: plain
+      a4: plain
+      a5: plain
+      a6: plain
+      a7: direct
+      l0: plain
+      l1: plain
+      l2: plain
+      l3: plain
+      l4: plain
+      l5: plain
+      l6: plain
+      l7: direct
+    notes:
+      a7: 書くだけ
+      l7: 繋ぐだけ
+    focus:
+    - a7
+    - l7
+    verdict: 末尾追加はどちらもほぼ1回で済む
+  - short: 真ん中に挿入
+    nodes:
+      a0: plain
+      a1: plain
+      a2: plain
+      a3: plain
+      a4: shift
+      a5: shift
+      a6: shift
+      a7: shift
+      l0: plain
+      l1: plain
+      l2: plain
+      l3: direct
+      l4: direct
+      l5: plain
+      l6: plain
+      l7: plain
+    edges:
+      l3>l4: direct
+    notes:
+      a4: 後ろをずらす
+      l3: 繋ぎ替え
+    focus:
+    - a4
+    - l3
+    - l4
+    verdict: 位置が分かっていればリストは繋ぎ替えだけ。位置探しは先頭から辿る分が別にかかる
+  - short: メモリ配置
+    nodes:
+      a0: direct
+      a1: direct
+      a2: direct
+      a3: direct
+      a4: direct
+      a5: direct
+      a6: direct
+      a7: direct
+      l0: touch
+      l1: touch
+      l2: touch
+      l3: touch
+      l4: touch
+      l5: touch
+      l6: touch
+      l7: touch
+    edges:
+      l0>l1: touch
+      l1>l2: touch
+      l2>l3: touch
+      l3>l4: touch
+      l4>l5: touch
+      l5>l6: touch
+      l6>l7: touch
+    notes:
+      a0: 連続
+      l0: 散らばる
+    verdict: ○ 配列は連続でキャッシュに乗り、リストは散らばる
+  summary: 配列は連続領域に並び計算で直接届く。リストはポインタを辿る代わり、繋ぎ替えで挿入できる。
 tips:
   - 迷ったらまず可変長配列(Listやvector)を選び、挿入が頻繁な具体例が出てから連結リストを検討するとよい
   - 可変長配列の末尾追加は、容量を先に確保しておくと再確保のコピーを避けられる

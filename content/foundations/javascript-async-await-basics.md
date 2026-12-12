@@ -26,13 +26,23 @@ quiz:
 visual:
   approx: true
   code: |-
-    const sleep = (ms, v) => new Promise((r) => setTimeout(() => r(v), ms));
+    const sleep = (ms, v) =>
+      new Promise((r) =>
+        setTimeout(() => r(v), ms));
     async function main() {
       const a = await sleep(100, "A");
       const b = await sleep(100, "B");
-      try { await Promise.reject(new Error("失敗")); }
-      catch (e) { console.log("受け取った:", e.message); }
-      const [c, d] = await Promise.all([sleep(100, "C"), sleep(100, "D")]);
+      try {
+        await Promise.reject(
+          new Error("失敗"));
+      } catch (e) {
+        console.log(
+          "受け取った:", e.message);
+      }
+      const [c, d] = await Promise.all([
+        sleep(100, "C"),
+        sleep(100, "D"),
+      ]);
       console.log(a, b, c, d);
     }
     main();
@@ -45,14 +55,14 @@ visual:
     - output
   question: await で止まるのはどこで、100ms の待ちを2つ並べると何msかかる?
   steps:
-    - line: 2
+    - line: 4
       short: asyncを付ける
       stack:
         - fn: main
           note: async関数
         - fn: <module>
       verdict: async を付けた main は、必ず Promise を返す関数になる
-    - line: 4
+    - line: 6
       set:
         a: '"A"'
         b: '"B"'
@@ -60,25 +70,23 @@ visual:
       short: awaitで待つ
       stack:
         - fn: main
-          note: awaitで待機中
-        - fn: <module>
-      verdict: A を待ってから B を始めるので、100ms の待ちが2回で約200msかかる
-    - line: 11
+          note: awaitで待機中(再開待ち)
+      verdict: 実行順では先にmainの外の表示が出る。Aを待ってからBを始めるので約200msかかる
+    - line: 21
       output: mainの外は先に進む
       short: 他は動く
       stack:
         - fn: <module>
           note: 外の処理は進む
-      verdict: 止まるのは main の続きだけ。main の外の表示は先に出力される
-    - line: 6
+      verdict: 止まるのは main の続きだけ。main の外の表示は待ちの前に既に出力済み
+    - line: 11
       output: '受け取った: 失敗'
       short: try/catch
       stack:
         - fn: main
           note: catchで受ける
-        - fn: <module>
       verdict: reject された Promise は await の位置で例外になり、catch が受ける
-    - line: 7
+    - line: 14
       output: A B C D
       set:
         cd: '"C", "D"'

@@ -11,78 +11,72 @@ operationSteps:
   - label: "typeはユニオンなどを表せる"
     note: "ユニオン型や、タプルなど、幅広い型に使える"
   - label: "拡張のしかたが違う"
-    note: "interface は extends、type は &(交差型)"
+    note: "interfaceは主にextends、typeは主に&(交差型)で拡張する"
   - label: "使い分ける"
     note: "オブジェクトの形は interface、それ以外は type、と決めるチームも多い"
 visual:
-  kind: compare
+  kind: trace
+  language: typescript
   question: interfaceとtypeは、どこで差が出る?
-  columns:
-    - id: iface
-      label: interface
-      tag: IFACE
-      tone: blue
-      units:
-        count: 4
-        cols: 2
-    - id: type
-      label: type
-      tag: TYPE
-      tone: amber
-      units:
-        count: 4
-        cols: 2
+  panes:
+    - vars
+  code: |-
+    interface User {
+      name: string;
+      category: string;
+    }
+    interface User {
+      summary: string;
+    }
+    type Status =
+      "done" | "review";
+    type Admin = User & {
+      role: string;
+    };
+    interface Editor
+      extends User {
+      role: string;
+    }
+    const u: User = {
+      name: "A",
+      category: "IT",
+      summary: "…",
+    };
+    const s: Status = "done";
+  vars:
+    - id: User
+      label: User(interface)
+    - id: Status
+      label: Status(type)
+    - id: ext
+      label: 拡張の書き方
   steps:
     - short: 形を定義
-      cells:
-        iface:
-          lit: 2
-          text: name・categoryを持つ形
-        type:
-          lit: 2
-          text: 同じ形を書ける
+      line: 1
+      set:
+        User: name・categoryを持つ形
       verdict: オブジェクトの形はどちらでもほぼ同じに書ける
     - short: マージ
-      cells:
-        iface:
-          lit: 3
-          text: 同名宣言でsummaryが足される
-          mark: good
-        type:
-          lit: 2
-          text: 同名の再宣言はできない
-          mark: poor
+      line: 5
+      set:
+        User: summaryも足されて結合
+        Status: 同名の再宣言は不可
       verdict: ○ interfaceは同名で複数回宣言すると自動で結合される
     - short: ユニオン
-      cells:
-        iface:
-          lit: 2
-          text: ユニオンは書けない
-          mark: poor
-        type:
-          lit: 4
-          text: '"done"|"review"が書ける'
-          mark: good
+      line: 8
+      set:
+        Status: '"done" | "review"'
       verdict: ○ ユニオンやタプルなど幅広い型はtypeで表す
     - short: 拡張
-      cells:
-        iface:
-          lit: 3
-          text: extendsで拡張
-        type:
-          lit: 3
-          text: '&(交差型)で拡張'
-      verdict: 拡張の書き方は違うが、どちらでも形を足せる
+      line: 10
+      set:
+        ext: typeは&、interfaceはextends
+      verdict: 典型的な拡張の書き方は違うが、互いに取り込んで形を足すこともできる
     - short: 使い分け
-      cells:
-        iface:
-          lit: 4
-          text: オブジェクトの形に
-          mark: good
-        type:
-          lit: 4
-          text: それ以外に
-          mark: good
+      line: 17
+      set:
+        User: オブジェクトの形に
+        Status: それ以外に
       verdict: ○ 形はinterface、それ以外はtypeと決めると一貫性が保てる
   summary: 差は宣言のマージと表せる型の幅。チームで使い分けを決めるのが実務的。
 tips:
@@ -120,7 +114,7 @@ interface FoundationsFrontmatterI {
 ## つまずきやすい点
 
 - `type`はユニオン型・タプル型・条件型など柔軟な表現ができる一方、`interface`は宣言のマージができるため「後からプロパティを拡張する」設計(ライブラリの型定義を利用側が拡張する等)に向く。どちらが優れているというより用途が異なる
-- クラスが実装すべき「契約」を表す場合は`interface`が伝統的に使われてきたが、`type`でも`implements`できるため、この点だけでは決定打にならない
+- クラスが実装すべき「契約」を表す場合は`interface`が伝統的に使われてきたが、オブジェクト型の`type`なら`implements`できる(ユニオン型は不可)ため、この点だけでは決定打にならない
 - プロジェクト内で`interface`と`type`が無秩序に混在すると、レビュー時の一貫性チェックのコストが上がる。多くのスタイルガイド(Next.js公式サンプル含む)は「オブジェクトの形はinterface、それ以外(ユニオン等)はtype」のように使い分けを決めている
 
 ## 実装例(コード)

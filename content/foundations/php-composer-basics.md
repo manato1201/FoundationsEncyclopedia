@@ -9,11 +9,11 @@ operationSteps:
   - label: "composer installで取得する"
     note: "ライブラリを、vendorフォルダへ取得する"
   - label: "composer.lockで版を固定する"
-    note: "取得した正確な版を、記録する"
+    note: "初回の解決時に正確な版を記録し、次回以降のinstallはlockを読んで同じ版を再現する"
   - label: "オートローダーを読み込む"
     note: "vendor/autoload.php を、require する"
   - label: "クラスを使う"
-    note: "useで、クラスを呼び出して、使う"
+    note: "オートローダーがクラスを読み込み、useは名前を短く書くために使う"
 visual:
   kind: sequence
   question: composer.jsonに書いた版の範囲は、どうやって全員の環境で同じ版になる?
@@ -50,12 +50,12 @@ visual:
       from: composer
       to: vendor
       label: composer install
-      note: ライブラリを取得
+      note: ライブラリを取得(lockがあればlockの版を再現)
       key: fetch
     - id: m3
       from: composer
       to: dev
-      label: composer.lockに正確な版を記録
+      label: 初回はlockに正確な版を記録、次回はlockを読む
       key: decl
     - id: m4
       from: app
@@ -79,7 +79,7 @@ visual:
       state:
         vendor: fetch
     - short: 固定
-      verdict: ○ lockに正確な版が残り、次回も同じ版が再現される
+      verdict: ○ 初回の解決時にlockへ正確な版が記録され、次回以降のinstallはlockを読んで同じ版を再現する
       send:
         - m3
       state:
@@ -89,7 +89,7 @@ visual:
       send:
         - m4
     - short: 使う
-      verdict: ○ useで名前を取り込めば、requireの手書きは不要になる
+      verdict: ○ オートローダーがクラスを自動で読み込むのでrequireの手書きは不要。useは名前を短く書くための取り込み
       send:
         - m5
       state:
@@ -108,9 +108,9 @@ visual:
         cells:
           - 依存の宣言
           - ○ 環境の再現
-    note: lockをコミットしないと人ごとに版がずれる
+    note: アプリケーションではlockをコミットしないと人ごとに版がずれる
 tips:
-  - composer.lockは必ずコミットし、環境差が出たらまずlockが同じか確かめるとよい。
+  - アプリケーションのプロジェクトではcomposer.lockをコミットし、環境差が出たらまずlockが同じか確かめるとよい。
   - クラスが見つからないときは、PSR-4の対応と名前空間の綴りが合っているか先に確かめるとよい。
   - プロジェクトで使う道具はglobalに入れず、そのプロジェクトへ入れて版を固定するとよい。
 ---
@@ -141,7 +141,7 @@ composer update                 # 依存関係を最新バージョンに更新
 
 ## つまずきやすい点
 
-- `composer.json`のバージョン指定(`^7.0`等)は「互換性のある範囲での自動更新」を許すが、`composer.lock`をコミットしていないと、開発者ごとに微妙に異なるバージョンがインストールされ、環境差異によるバグの原因になる
+- `composer.json`のバージョン指定(`^7.0`等)は「互換性のある範囲での自動更新」を許すが、アプリケーションのプロジェクトで`composer.lock`をコミットしていないと、開発者ごとに微妙に異なるバージョンがインストールされ、環境差異によるバグの原因になる。ライブラリとして配布するプロジェクトでは、利用側で版が解決されるため通常lockはコミットしない
 - Composerのオートローディング機能(`autoload`セクション)を正しく設定していないと、`require`文を大量に手書きする必要が生じる。PSR-4という命名規約に沿ったディレクトリ構成にすることで、クラス名からファイルパスを自動的に解決できる
 - グローバルインストール(`composer global require`)とプロジェクトローカルへのインストールを混同すると、「あるプロジェクトでは動くのに別のプロジェクトでは動かない」という依存関係の混乱を招く
 

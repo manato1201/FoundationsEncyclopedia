@@ -42,7 +42,7 @@ visual:
   steps:
     - short: "OS へ"
       send: ["askOs"]
-      verdict: "ブラウザは自分で調べず、OS に任せる"
+      verdict: "ブラウザは通常、名前解決を OS に任せる(ブラウザ自身が問い合わせる設定もある)"
     - short: "キャッシュ"
       send: ["cache"]
       verdict: "△ 前に調べた名前なら、ここで即答(TTL の間だけ)"

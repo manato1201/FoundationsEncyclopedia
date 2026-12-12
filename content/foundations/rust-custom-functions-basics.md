@@ -6,7 +6,7 @@ masteryBadge: review
 summary: Rustの関数はfnで定義し、最後の式がセミコロンなしで書かれていれば、それが暗黙的な戻り値になる。
 operationSteps:
   - label: "fnで関数を定義する"
-    note: "引数と戻り値の型を、必ず書く"
+    note: "引数の型は必ず書き、値を返す関数では戻り値の型も書く（()を返す場合は省略できる）"
   - label: "最後の式が戻り値になる"
     note: "セミコロンを付けない式が、値として返る"
   - label: "returnで早期に返す"
@@ -57,7 +57,7 @@ visual:
       set:
         a: '3'
         b: '4'
-      verdict: 引数と戻り値の型は必ず書く。add(3, 4) で a=3、b=4
+      verdict: 引数の型は必ず書き、値を返す関数では戻り値の型も書く（()なら省略可）。add(3, 4) で a=3、b=4
     - short: 最後の式
       line: 2
       set:
@@ -72,8 +72,8 @@ visual:
       line: 14
       set:
         name: '"松浦"'
-      verdict: '&str で借りる引数なら所有権は移らない。Stringで受けると呼び出し元では使えなくなる'
-    - short: Resultで返す
+      verdict: '（仮にgreet(&name)のように）&strで借りる引数なら所有権は移らない。Stringで受けると呼び出し元では使えなくなる'
+    - short: if式の戻り値
       line: 9
       set:
         label: '"優秀"'

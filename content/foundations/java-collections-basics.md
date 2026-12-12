@@ -123,7 +123,7 @@ visual:
         map:
           lit: 2
           order: row
-          text: キーと値を組で回る
+          text: 'for (var e : map.entrySet())でキーと値を組で回る'
       verdict: △ 走査中の削除はConcurrentModificationException。Iteratorのremoveを使う
   summary:
     title: 3つの基本の使い分け
@@ -149,7 +149,7 @@ visual:
           - キー
 tips:
   - 迷ったらArrayListを既定にし、途中への挿入削除が多いと測れてからLinkedListを検討する
-  - 自作クラスをHashMapのキーにするなら、equalsとhashCodeを必ず両方そろえて定義する
+  - equalsを上書きするならhashCodeもそろえる。同一性で判定するならどちらも定義しない
   - 走査しながら消したいときは拡張forをやめ、Iteratorのremoveで消すと例外を避けられる
 ---
 

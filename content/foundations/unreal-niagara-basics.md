@@ -26,6 +26,10 @@ visual:
       parent: system
     - hidden: true
       id: espawn
+      label: Emitter Spawn
+      parent: emitter
+    - hidden: true
+      id: eupdate
       label: Emitter Update
       parent: emitter
     - hidden: true
@@ -73,20 +77,26 @@ visual:
       verdict: 火花を出すEmitterを1つ追加する
     - reveal:
         - espawn
+        - eupdate
         - pspawn
         - pupdate
         - render
       run:
         - espawn
+        - eupdate
         - pspawn
         - pupdate
         - render
       short: モジュール
       state:
+        espawn: spawn
+        eupdate: update
         pspawn: spawn
         pupdate: update
         render: render
       values:
+        espawn: 生成時に一度だけ
+        eupdate: 発生数などを更新
         pspawn: 初速・寿命を設定
         pupdate: 重力で落とす
         render: 小さいスプライト
@@ -111,7 +121,7 @@ visual:
         emitter: 火花が飛ぶ
         system: レベルで再生中
       verdict: ○ レベルに置くと発生・更新・描画が順に回る
-  summary: Emitter Update→Particle Spawn→Particle Update→Renderの順序を押さえると、初期化と更新を取り違えない。
+  summary: Emitter Spawn→Emitter Update→Particle Spawn→Particle Updateの順序を押さえ、Renderは描画設定として分けて見る。
   valueLabel: 粒の状態
 tips:
   - 初期化のつもりの処理はParticle Spawnへ置き、毎フレーム実行されていないか確かめる

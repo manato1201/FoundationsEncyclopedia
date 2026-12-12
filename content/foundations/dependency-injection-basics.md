@@ -110,7 +110,8 @@ visual:
       nodes:
         service: svc
       edges:
-        service>real: bad
+        service>iface: iface
+        service>real: svc
       notes:
         service: 引数で受け取る
       verdict: 注文処理は部品を作らず、コンストラクタで外から受け取る

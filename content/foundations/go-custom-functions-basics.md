@@ -62,11 +62,10 @@ visual:
       output: '失敗: ゼロ除算はできません'
       verdict: ○ err が nil でないので失敗として扱い、result は使わない
     - short: _で捨てる
-      line: 14
+      line: 13
       set:
         max: '5'
-      output: '5'
-      verdict: 使わない min は _ で捨て、max の 5 だけを受け取る
+      verdict: 使わない min は _ で捨て、max の 5 だけを受け取る。次の行で 5 が出力される
   summary: Go の関数は複数値を返せる。慣習として (結果, error) を返し、呼び出し側は err を必ず確認する。不要な値は _ で明示的に捨てる。
 tips:
   - 同じ名前の関数を引数違いで増やせないので、名前を分けるか可変長引数で代用するとよい

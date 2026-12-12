@@ -48,13 +48,13 @@ visual:
       outputs:
         - sin
     - id: add
-      label: Add
+      label: Multiply
       col: 2
       inputs:
         - a
         - b
       outputs:
-        - sum
+        - product
     - id: output
       label: Output
       col: 3
@@ -96,7 +96,7 @@ visual:
       focus:
         - sine
         - add
-      verdict: Time→Sine→Addと、計算の順に線でつなぐ
+      verdict: Time→Sineの結果に振幅amplitudeを掛ける、と計算の順に線でつなぐ
     - short: 出力
       connect:
         - l4
@@ -123,7 +123,7 @@ visual:
       from: sine.sin
       to: add.b
     - id: l4
-      from: add.sum
+      from: add.product
       to: output.displacement
 tips:
   - ノードが増えて見通しが悪くなったら、SnippetノードにVEXを書く形も検討する
@@ -140,8 +140,8 @@ VOP(Vector Operator)ネットワークは、[VEXの基礎](/foundations/houdini-
 典型的なVOPネットワークの構成:
 
 ```
-[Parameter: amplitude] --> [Sine] --> [Add] --> [Output: displacement]
-[Global: Time] ------------^
+[Global: Time] --> [Sine] --\
+[Parameter: amplitude] ------> [Multiply] --> [Output: displacement]
 ```
 
 - 各ノードは1つの計算(数式、条件分岐、ベクトル演算等)を表す

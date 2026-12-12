@@ -47,21 +47,21 @@ visual:
   question: アセットを移すとき、どこで操作すると参照が壊れない?
   steps:
     - place:
-        bp: content
         fbx: outside
-        mat: content
-        mesh: content
       short: ブラウザを開く
-      verdict: Contentフォルダの中身が、コンテンツブラウザに一覧で見える
+      verdict: Contentフォルダの中身が一覧で見える。Chair.fbxはまだプロジェクト外にある
     - highlight:
-        - fbx
+        - mesh
       place:
-        fbx: content
+        mesh: content
       short: インポート
-      verdict: FBXを取り込むと、ゲームで使うアセット(.uasset)に変換される
+      verdict: Chair.fbxをインポートするとSM_Chair(.uasset)になってContentに入る。元FBXは外に残る
     - highlight:
         - mat
         - bp
+      place:
+        bp: content
+        mat: content
       short: アセットを作る
       state:
         bp: ok
@@ -79,8 +79,12 @@ visual:
         - folders
     - highlight:
         - mesh
+      place:
+        mat: explorer
       short: 検索で探す
-      verdict: ○ 名前検索と種類フィルターでSM_Chairを絞り込める。移動は必ずここで行う
+      state:
+        mat: broken
+      verdict: ○ 名前検索でSM_Chairを絞り込める。× エクスプローラーで動かしたM_Woodは参照が壊れる
   summary: 移動・名前変更はコンテンツブラウザで。エクスプローラーで動かすと参照が壊れる。
   zones:
     - id: outside

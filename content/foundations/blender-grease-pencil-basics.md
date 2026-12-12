@@ -17,57 +17,91 @@ operationSteps:
 visual:
   kind: timeline
   question: 線・塗り・下書きを分けると、コマはどう重なる?
-  duration: 24
+  duration: 30
   tick: 6
   unit: フレーム
   tracks:
-    - id: line
-      label: 線レイヤー
-    - id: fill
-      label: 塗りレイヤー
-    - id: rough
-      label: 下書きレイヤー
+  - id: line
+    label: 線
+  - id: fill
+    label: 塗り
+  - id: rough
+    label: 下書き
   steps:
-    - short: オブジェクト追加
-      playhead: 1
-      verdict: 線画専用のGrease Pencilオブジェクトを追加する。線は3D空間の中に存在する
-    - short: 線を描く
-      keys:
-        line:
-          - t: 1
-            v: 1
-            label: 1コマ目
-      playhead: 1
-      verdict: 描画モードでペンのように線(ストローク)を描く。オブジェクトモードでは描けない
-    - short: レイヤーで整理
-      keys:
-        fill:
-          - t: 1
-            v: 1
-            label: 塗り
-        rough:
-          - t: 1
-            v: 1
-            label: 下書き
-      verdict: 線・塗り・下書きをレイヤーに分けると、順序や表示を切り替えて管理できる
-    - short: コマを描く
-      keys:
-        line:
-          - t: 1
-            v: 1
-            label: 1コマ目
-          - t: 12
-            v: 1
-            label: 2コマ目
-          - t: 24
-            v: 1
-            label: 3コマ目
-      playhead: 12
-      verdict: フレームごとに絵を描くと、パラパラ漫画の要領でアニメーションになる
-    - short: 3Dと組み合わせる
-      playhead: 24
-      verdict: ○ 3Dモデルやカメラと一緒に配置できる。カメラを動かすと線画も3Dとして見える
+  - short: オブジェクト追加
+    playhead: 1
+    verdict: 線画専用のGrease Pencilオブジェクトを追加する。線は3D空間の中に存在する
+  - short: 線を描く
+    keys:
+      line:
+      - t: 1
+        label: 線1
+    playhead: 1
+    verdict: 描画モードでペンのように線(ストローク)を描く。オブジェクトモードでは描けない
+  - short: レイヤーで整理
+    keys:
+      fill:
+      - t: 1
+        label: 塗り1
+      rough:
+      - t: 1
+        label: 下書1
+    verdict: 線・塗り・下書きをレイヤーに分けると、順序や表示を切り替えて管理できる
+    reveal:
+    - sline
+    - sfill
+    - srough
+  - short: コマを描く
+    keys:
+      line:
+      - t: 1
+        label: 線1
+      - t: 12
+        label: 線2
+      - t: 24
+        label: 線3
+      fill:
+      - t: 1
+        label: 塗り1
+      - t: 12
+        label: 塗り2
+      - t: 24
+        label: 塗り3
+      rough:
+      - t: 1
+        label: 下書1
+      - t: 12
+        label: 下書2
+      - t: 24
+        label: 下書3
+    playhead: 12
+    verdict: フレームごとに絵を描くと、パラパラ漫画の要領でアニメーションになる
+  - short: 3Dと組み合わせる
+    playhead: 24
+    verdict: ○ 3Dモデルやカメラと一緒に配置できる。カメラを動かすと線画も3Dとして見える
   summary: レイヤーで整理し、フレームごとに描く。線画が3D空間にあるのが特徴。
+  spans:
+  - id: sline
+    from: 1
+    to: 24
+    label: 線のコマ
+    track: line
+    tone: cyan
+    hidden: true
+  - id: sfill
+    from: 1
+    to: 24
+    label: 塗り
+    track: fill
+    tone: amber
+    hidden: true
+  - id: srough
+    from: 1
+    to: 24
+    label: 下書き
+    track: rough
+    tone: gray
+    hidden: true
 tips:
   - 線が描けないときは、描画モードになっているか最初に確かめる
   - 意図しない位置に描かれるときは、描画の面(平面)の設定を確かめる

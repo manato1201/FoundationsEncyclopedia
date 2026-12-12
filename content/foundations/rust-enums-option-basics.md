@@ -34,7 +34,7 @@ visual:
       units:
         count: 2
         cols: 2
-        label: 持つ値
+        label: 値の枠
     - id: rect
       label: Rect(f64, f64)
       tag: SHAPE
@@ -42,7 +42,7 @@ visual:
       units:
         count: 2
         cols: 2
-        label: 持つ値
+        label: 値の枠
     - id: some
       label: Some(3)
       tag: OPTION
@@ -50,7 +50,7 @@ visual:
       units:
         count: 2
         cols: 2
-        label: 持つ値
+        label: 値の枠
     - id: none
       label: None
       tag: OPTION
@@ -58,7 +58,7 @@ visual:
       units:
         count: 2
         cols: 2
-        label: 持つ値
+        label: 値の枠
   steps:
     - short: 場合を定義
       cells:

@@ -44,17 +44,15 @@ visual:
         arg1: '"app"'
       short: シバン
       verdict: 1行目のシバンで使うシェルを指定する。引数 app が $1 に入る
-    - line: 3
+    - line: 2
+      short: setで止まる
+      verdict: set -euo pipefail で、失敗や未定義変数で止まるようにする
+    - line: 4
       output: hello, app
       set:
         name: '"app"'
       short: 変数と引数
-      verdict: ○ ${1:-world} は引数があればそれ、なければ world。= の前後に空白は入れない
-    - line: 2
-      set:
-        status: 0(成功)
-      short: 条件分岐
-      verdict: set -euo pipefail で、失敗や未定義変数で止まる。if [ -f "$file" ] で分岐できる
+      verdict: ○ 3行目でnameに代入し、4行目のechoでhello, appを出す。${1:-world} は引数があればそれ、なければ world。= の前後に空白は入れない
     - line: 6
       output: |-
         処理: a.txt
@@ -62,10 +60,10 @@ visual:
       set:
         f: '"a.txt" → "b.txt"'
       short: forループ
-      verdict: ○ *.txt のファイルごとに同じ処理を繰り返す。変数は "$f" と囲む
+      verdict: ○ a.txtとb.txtがある場合、*.txt のファイルごとに同じ処理を繰り返す。該当がなければ*.txtのまま1回処理されるので注意。変数は "$f" と囲む
     - line: 7
       set:
-        f: null
+        f: '"b.txt"'
         status: 0(成功)
       short: 実行
       verdict: ○ chmod +x run.sh のあと ./run.sh で実行。結果は $? で確かめる

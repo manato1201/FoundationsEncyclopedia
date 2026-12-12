@@ -9,7 +9,7 @@ operationSteps:
     note: "ホスト名またはIPアドレスを用意する"
   - label: "pingで届くかを確かめる"
     note: "相手に小さな確認の信号(ICMPのエコー)を送り、返事が来るかと、往復にかかった時間を測る"
-  - label: "返事が来ないときは経路を調べる"
+  - label: "経路や遅れの場所を調べる(返事が来ないときも、遅いときも)"
     note: "tracerouteで、相手までに通るルーターを順に表示する"
   - label: "TTLを1ずつ増やして送る"
     note: "寿命(TTL)を1ずつ増やした信号を送ると、途中のルーターが順に自分の存在を返してくる"
@@ -40,7 +40,7 @@ visual:
     - { id: "pick", from: "pc", to: "pc", label: "相手を決める", note: "ホスト名または IP アドレスを用意する", key: "local" }
     - { id: "echo", from: "pc", to: "dst", label: "ping: エコー要求", note: "小さな確認の信号(ICMP のエコー)", key: "ping" }
     - { id: "echoR", from: "dst", to: "pc", label: "エコー応答", note: "返事が来るかと、往復にかかった時間を測る", key: "reply" }
-    - { id: "trace", from: "pc", to: "pc", label: "traceroute を実行", note: "返事が来ないときは、通る道を調べる", key: "local" }
+    - { id: "trace", from: "pc", to: "pc", label: "traceroute を実行", note: "返事が来ないときも、遅いときも、通る道を調べる", key: "local" }
     - { id: "t1", from: "pc", to: "r1", label: "TTL=1 の信号", key: "ttl" }
     - { id: "e1", from: "r1", to: "pc", label: "時間切れを通知", note: "TTL が 0 になった所で、ルーターが自分の存在を返す(ICMP)", key: "reply" }
     - { id: "t2", from: "pc", to: "r2", label: "TTL=2 の信号", key: "ttl" }
@@ -57,7 +57,7 @@ visual:
       verdict: "○ 返事が来れば届いている。往復の時間も分かる"
     - short: "経路を調べる"
       send: ["trace"]
-      verdict: "返事が来ないとき、どこで止まるかを調べる"
+      verdict: "返事が来ないときも遅いときも、どこで止まる・遅れるかを調べる"
     - short: "TTL を増やす"
       send: ["t1", "e1", "t2", "e2", "t3", "fin"]
       verdict: "TTL を 1 ずつ増やすと、途中のルーターが順に返事をする"

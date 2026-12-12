@@ -23,6 +23,7 @@ visual:
     var score int = 100
     count := 10
     message := "Hello"
+    fmt.Println(score, count, message)
 
     var hp int
     var name string
@@ -36,6 +37,8 @@ visual:
       label: score
     - id: count
       label: count
+    - id: message
+      label: message
     - id: hp
       label: hp
     - id: name
@@ -55,9 +58,10 @@ visual:
       line: 2
       set:
         count: 10 (int)
+        message: '"Hello" (string)'
       verdict: count := 10 は型推論つきの短縮宣言。関数の中でのみ使える
     - short: ゼロ値
-      line: 8
+      line: 9
       set:
         hp: '0'
         name: '""'
@@ -65,10 +69,10 @@ visual:
       output: 0  false
       verdict: ○ 初期化しなくてもゼロ値が入る。int は 0、string は空、bool は false
     - short: 型違いはエラー
-      line: 10
+      line: 11
       verdict: × score = "100" は int に文字列を入れるのでコンパイルエラーになる
     - short: 未使用はエラー
-      line: 11
+      line: 12
       verdict: × 宣言したのに使わない変数もコンパイルエラー。消し忘れにすぐ気づける
   summary: Go は静的型付けで、:= による型推論を多用する。未初期化でもゼロ値が入り、型違いと未使用変数はコンパイルエラー。
 tips:

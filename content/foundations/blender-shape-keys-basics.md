@@ -19,10 +19,10 @@ visual:
   question: スライダーの値を変えると、表情はどう混ざる?
   max: 100
   unit: '%'
-  scaleLabel: スライダーの値(0〜1を%表示)
+  scaleLabel: キー値(0〜1を%表示。Basisは土台でスライダーなし)
   bars:
     - id: basis
-      label: Basis(基準)
+      label: Basis(基準・土台)
       tone: gray
     - id: smile
       label: Smile
@@ -34,40 +34,50 @@ visual:
     - short: Basis
       values:
         basis: 100
-        smile: 0
-        blink: 0
+      labels:
+        basis: 基準(土台)
+        smile: '0'
+        blink: '0'
       verdict: まず基準の形Basisを用意する。値0ではこの形のまま
     - short: キーを追加
       values:
         basis: 100
-        smile: 0
-        blink: 0
+      labels:
+        basis: 基準(土台)
+        smile: '0'
+        blink: '0'
       focus:
         - smile
       verdict: 笑顔用にSmileキーを追加する。追加しただけでは形は変わらない
     - short: 形を保存
       values:
         basis: 100
-        smile: 100
-        blink: 0
+      labels:
+        basis: 基準(土台)
+        smile: '100'
+        blink: '0'
       verdict: Smileを選んで口角を上げた形を記録する。値1でその形そのものになる
     - short: 混ぜ合わせる
       values:
         basis: 100
-        smile: 50
-        blink: 80
+      labels:
+        basis: 基準(土台)
+        smile: '50'
+        blink: '80'
       verdict: Smile 0.5とBlink 0.8を重ねると、半分の笑顔にまばたきが混ざる
     - short: キーフレーム
       values:
         basis: 100
-        smile: 90
-        blink: 0
+      labels:
+        basis: 基準(土台)
+        smile: '90'
+        blink: '0'
       focus:
         - smile
       verdict: ○ 値にキーフレームを打つと、表情の変化をアニメーションできる
   summary: Basisからの変形をキーごとに保存し、0〜1のスライダーで混ぜ合わせる。
 tips:
-  - 頂点数や順序が変わる編集は対応を崩すので、シェイプキーの前に形を確定させる。
+  - 頂点の追加・削除は可能だが、変形の再調整が必要になることがあるので、大きな形はシェイプキーの前に確定させる。
   - 値を1超や0未満にすると強調された形になるため、意図しないときは範囲を制限する。
   - 複数キーは変形が重なるので、組み合わせた状態の見え方も確認しておく。
 ---

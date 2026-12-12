@@ -3,18 +3,18 @@ name: CORS(オリジン間リソース共有)の基礎
 category: IT知識
 subcategory: Webの基礎
 masteryBadge: next
-summary: 異なるオリジン(ドメイン)間のリクエストを、ブラウザがデフォルトで制限するセキュリティ機構の緩和策。
+summary: 異なるオリジン(スキーム+ホスト+ポート)間のリクエスト結果の読み取りを、ブラウザがデフォルトで制限する同一オリジンポリシーの緩和策。
 operationSteps:
   - label: ブラウザがプリフライトリクエストを送る
     menuPath: "OPTIONS メソッド"
     note: 単純なリクエスト以外では、本番のリクエストの前に事前確認が送られる
-  - label: サーバーが許可するオリジンを返す
-    menuPath: "Access-Control-Allow-Origin"
-    note: このオリジンからのアクセスを許可するという意思表示
+  - label: サーバーが許可を返す
+    menuPath: "Access-Control-Allow-Origin / Allow-Headers"
+    note: このオリジンとカスタムヘッダを許可するという意思表示
   - label: ブラウザが許可を確認する
     note: 許可されていなければ、ここでリクエスト自体がブロックされる
   - label: 本番のリクエストを送信する
-    note: 許可されていれば、実際のリクエストが送信されレスポンスが読み取れる
+    note: 許可されていれば実際のリクエストが送信され、本番レスポンスにも許可ヘッダがあれば読み取れる
 visual:
   kind: sequence
   question: 別オリジンのAPIは、なぜ本番の前に確認が入る?
@@ -52,8 +52,8 @@ visual:
     - id: allow
       from: api
       to: page
-      label: Access-Control-Allow-Origin
-      note: app.example.comを許可
+      label: Access-Control-Allow-Origin / Allow-Headers
+      note: app.example.comとカスタムヘッダを許可
       key: allow
     - id: check
       from: page
@@ -79,7 +79,7 @@ visual:
       send:
         - pre
     - short: 許可を返す
-      verdict: ○ サーバーは許可するオリジンをヘッダで明示する
+      verdict: ○ サーバーは許可するオリジンとヘッダを明示する
       send:
         - allow
       state:
@@ -91,7 +91,7 @@ visual:
       state:
         page: check
     - short: 本番送信
-      verdict: ○ 許可されていれば本番が送られ、レスポンスが読み取れる
+      verdict: ○ 許可されていれば本番が送られる。本番レスポンスにも許可ヘッダがあれば読み取れる
       send:
         - post
         - resp

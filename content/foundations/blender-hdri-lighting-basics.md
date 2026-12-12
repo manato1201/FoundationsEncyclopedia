@@ -23,27 +23,45 @@ visual:
       tone: green
       mark: ✓
   nodes:
+    - id: coord
+      label: Texture Coordinate
+      col: 0
+      tag: INPUT
+      tone: gray
+      outputs:
+        - Generated
+    - id: map
+      label: Mapping
+      col: 1
+      tag: VECTOR
+      tone: violet
+      inputs:
+        - Vector
+        - 回転Z
+      outputs:
+        - Vector
     - id: env
       label: Environment Texture
-      col: 0
+      col: 2
       tag: TEXTURE
       tone: amber
+      inputs:
+        - Vector
       outputs:
         - Color
     - id: bg
       label: Background
-      col: 1
+      col: 3
       tag: SHADER
       tone: cyan
       inputs:
         - Color
         - Strength
-        - 回転
       outputs:
         - Background
     - id: out
       label: World Output
-      col: 2
+      col: 4
       tag: OUTPUT
       tone: pink
       inputs:
@@ -55,6 +73,12 @@ visual:
     - id: e2
       from: bg.Background
       to: out.Surface
+    - id: e3
+      from: coord.Generated
+      to: map.Vector
+    - id: e4
+      from: map.Vector
+      to: env.Vector
   steps:
     - short: HDRIを用意
       show:
@@ -68,9 +92,16 @@ visual:
         - e2
       verdict: 背景(ワールド)の設定で、ノードを使う設定にする
     - short: 環境テクスチャ
+      show:
+        - coord
+        - map
       connect:
         - e1
+        - e3
+        - e4
       flow:
+        - e3
+        - e4
         - e1
         - e2
       values:
@@ -81,13 +112,15 @@ visual:
         - e1
         - e2
       values:
-        bg.回転: 90°
+        map.回転Z: 90°
         bg.Strength: '0.7'
       focus:
-        - bg
-      verdict: HDRIを90°回すと影の向きが変わる。強さを下げると全体が少し暗くなる
+        - map
+      verdict: Mappingの回転Zを90°にするとHDRIが回り、影の向きが変わる。強さを下げると全体が少し暗くなる
     - short: レンダリング確認
       state:
+        coord: live
+        map: live
         env: live
         bg: live
         out: live

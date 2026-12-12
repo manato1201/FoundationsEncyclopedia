@@ -99,6 +99,12 @@ visual:
       playhead: 0.3
       keys:
         buf:
+          - t: 0.05
+            v: 1
+            label: ジャンプ押下
+          - t: 0.12
+            v: 0
+            label: 実行してクリア
           - t: 0.2
             v: 1
             label: 別の入力

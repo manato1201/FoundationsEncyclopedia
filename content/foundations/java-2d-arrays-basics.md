@@ -17,7 +17,7 @@ operationSteps:
     note: "grid.length と grid[i].length で、範囲を決める"
 visual:
   kind: grid
-  question: grid[2][3] は、どの行の何番目を指す?
+  question: jagged[1][3] は、どの行の何番目を指す?
   legend:
     - key: row
       label: 行(内側の配列)
@@ -118,7 +118,7 @@ visual:
       callout:
         value: jagged[1][3] = 4
         label: 行1の列3
-      verdict: ○ jagged[1][3]は行1の4番目で値は4
+      verdict: ○ jagged[1][3]は行1の4番目で値は4。長さ1の行2では[2][3]は範囲外
     - short: 二重ループ
       cells:
         0,0: done

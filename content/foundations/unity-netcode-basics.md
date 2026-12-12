@@ -39,6 +39,10 @@ visual:
     - from: s
       id: spawn
       label: NetworkObjectを生成・同期
+      to: a
+    - from: s
+      id: spawn-b
+      label: NetworkObjectを生成・同期
       to: b
     - from: a
       id: rpc
@@ -51,11 +55,19 @@ visual:
     - from: s
       id: sync
       label: NetworkVariable hp=70 を同期
+      to: a
+    - from: s
+      id: sync-b
+      label: NetworkVariable hp=70 を同期
       to: b
     - from: s
       id: fx
       label: ClientRpcで演出だけ再生
       to: a
+    - from: s
+      id: fx-b
+      label: ClientRpcで演出だけ再生
+      to: b
   question: クライアントがダメージを与えたとき、HPの確定はどこで行われる?
   steps:
     - short: 役割決定
@@ -68,16 +80,19 @@ visual:
       verdict: NetworkManager が接続を受け付け、クライアントAが参加する
     - send:
         - spawn
+        - spawn-b
       short: Object同期
       verdict: NetworkObject を付けた敵が、全クライアントに生成・同期される
     - send:
         - rpc
         - calc
       short: 状態同期
-      verdict: ○ ダメージは ServerRpc で依頼し、hp の確定はサーバーだけが行う(100→70)
+      verdict: ○ ダメージは RequireOwnership=false の ServerRpc で依頼し、サーバーが妥当性を検証して hp を確定する(100→70)
     - send:
         - sync
+        - sync-b
         - fx
+        - fx-b
       short: RPC呼び出し
       verdict: hp=70 は NetworkVariable で全員へ同期され、演出は ClientRpc で再生される
     - short: 接続確認
@@ -103,7 +118,9 @@ public class PlayerHealth : NetworkBehaviour
     // NetworkVariableは自動的に全クライアントへ同期される
     private NetworkVariable<int> hp = new NetworkVariable<int>(100);
 
-    [ServerRpc]
+    // 敵がサーバー所有でも非所有者から呼べるよう RequireOwnership=false。
+    // その分、サーバー側で妥当性(距離・クールダウン等)を検証してから確定する
+    [ServerRpc(RequireOwnership = false)]
     void TakeDamageServerRpc(int amount)
     {
         // サーバー上でのみ実行される処理(信頼できる計算はサーバー側で行う)

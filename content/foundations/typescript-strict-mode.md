@@ -62,7 +62,7 @@ visual:
         - 1,0
         - 2,0
         - 3,0
-      verdict: ○ 4つの検査が一度に有効になり、個別に並べなくてよい
+      verdict: ○ 主な検査が一度に有効になり個別に並べなくてよい。alwaysStrictは「use strict」付与で検査ではない
     - short: 暗黙any
       cells:
         0,1: err

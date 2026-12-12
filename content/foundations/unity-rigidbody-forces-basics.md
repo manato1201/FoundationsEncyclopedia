@@ -44,7 +44,7 @@ visual:
             v: 8
       playhead: 1
       short: 動かし方
-      verdict: AddForce か速度の直接設定かを決める。Impulse は一瞬で速度が跳ねる
+      verdict: AddForce の ForceMode を決める。Impulse は一瞬で速度が跳ねる(速度の直接設定とは別)
     - keys:
         force:
           - t: 0
@@ -62,7 +62,7 @@ visual:
             v: 7
       playhead: 3
       short: FixedUpdate
-      verdict: ○ Force は FixedUpdate のたびに少しずつ加速し、Impulse は抵抗で減速する
+      verdict: ○ Force は FixedUpdate のたびに少しずつ加速し、Impulse は抵抗(linearDamping)があると減速する
     - keys:
         force:
           - t: 0
@@ -84,7 +84,7 @@ visual:
             v: 6
       playhead: 4
       short: ForceMode
-      verdict: 継続は Force、跳躍のような一瞬は Impulse、質量無視は VelocityChange
+      verdict: 継続は Force(質量を考慮)・Acceleration(質量を無視)、跳躍のような一瞬は Impulse(質量を考慮)・VelocityChange(質量を無視)
     - playhead: 5
       short: 質量・抵抗
       verdict: 質量が大きいほど同じ力でも加速は鈍く、抵抗が大きいほど減速は速い
@@ -122,6 +122,7 @@ tips:
 | --- | --- |
 | Force | 継続的な力(質量を考慮) |
 | Impulse | 一瞬の衝撃(質量を考慮) |
+| Acceleration | 継続的な加速(質量を無視) |
 | VelocityChange | 速度を直接変える(質量を無視) |
 
 ## つまずきやすい点

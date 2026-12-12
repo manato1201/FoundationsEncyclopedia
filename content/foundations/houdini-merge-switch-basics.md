@@ -75,12 +75,6 @@ visual:
       outputs:
         - geo
       tag: 番号で選ぶ
-    - id: out
-      label: 出力
-      col: 4
-      inputs:
-        - geo
-      outputs: []
   edges:
     - id: e1
       from: wall.geo
@@ -94,9 +88,6 @@ visual:
     - id: e4
       from: verB.geo
       to: switch.1
-    - id: e5
-      from: switch.geo
-      to: out.geo
   steps:
     - short: パーツを用意
       verdict: ○ 壁と屋根を別ノードで作る
@@ -107,7 +98,7 @@ visual:
         wall: in
         roof: in
     - short: Merge
-      verdict: ○ 2入力が1つのジオメトリになる。区別はここで消える
+      verdict: ○ 2入力が1つのジオメトリになる。グループや名前を付けていないと、後から区別しにくくなる
       show:
         - merge
       connect:
@@ -130,11 +121,9 @@ visual:
         - verA
         - verB
         - switch
-        - out
       connect:
         - e3
         - e4
-        - e5
       state:
         verA: chosen
         switch: chosen
@@ -142,7 +131,6 @@ visual:
         switch.geo: 案A
       flow:
         - e3
-        - e5
     - short: 切り替えて比較
       verdict: △ 番号を1に変えると案Bに替わる。範囲外は空になる
       state:
@@ -152,7 +140,6 @@ visual:
         switch.geo: 案B
       flow:
         - e4
-        - e5
       focus:
         - switch
   summary: Mergeは全部を1つに、Switchは番号で1つだけを選ぶ。

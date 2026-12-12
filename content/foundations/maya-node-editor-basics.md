@@ -30,53 +30,81 @@ visual:
       tone: amber
       outputs:
         - translateX
+    - id: calc
+      label: 計算ノード
+      col: 1
+      row: 0
+      tag: CALC
+      tone: green
+      inputs:
+        - 入力
+      outputs:
+        - 出力
     - id: cube
       label: polyCube1
       col: 1
+      row: 1
       tag: CREATE
+      tone: cyan
+      outputs:
+        - outputMesh
+    - id: transform
+      label: pCube1
+      col: 2
+      row: 0
+      tag: TRANSFORM
       tone: cyan
       inputs:
         - translateX
-      outputs:
-        - outputMesh
     - id: shape
       label: pCubeShape1
       col: 2
+      row: 1
       tag: SHAPE
       tone: violet
       inputs:
         - inMesh
       outputs:
-        - 面
+        - instObjGroups
     - id: sg
       label: シェーディングG
       col: 3
+      row: 1
       tag: SG
       tone: pink
       inputs:
-        - 面
+        - dagSetMembers
   edges:
     - id: e1
       from: loc.translateX
-      to: cube.translateX
+      to: transform.translateX
     - id: e2
       from: cube.outputMesh
       to: shape.inMesh
     - id: e3
-      from: shape.面
-      to: sg.面
+      from: shape.instObjGroups
+      to: sg.dagSetMembers
+    - id: e4
+      from: loc.translateX
+      to: calc.入力
+    - id: e5
+      from: calc.出力
+      to: transform.translateX
   steps:
     - short: 開く
       show:
         - cube
+        - transform
         - shape
-      verdict: 選んだ立方体のノードが図として表示される
+        - sg
+      verdict: 作成・トランスフォーム・シェイプの各ノードが表示される
     - short: つながりを見る
       connect:
         - e2
+        - e3
       flow:
         - e2
-      verdict: polyCube1のoutputMeshがpCubeShape1のinMeshへ渡る
+      verdict: outputMeshはinMeshへ渡り、シェーディングGとは所属でつながる
     - short: 属性をつなぐ
       show:
         - loc
@@ -85,29 +113,31 @@ visual:
       flow:
         - e1
       values:
-        cube.translateX: locatorと連動
-      verdict: locator1.translateXを立方体のtranslateXへつなぐ
+        transform.translateX: locatorと連動
+      verdict: locator1.translateXをトランスフォームpCube1のtranslateXへつなぐ
     - short: ノード追加
       show:
-        - sg
+        - calc
+      disconnect:
+        - e1
       connect:
-        - e3
+        - e4
+        - e5
       flow:
-        - e3
-      verdict: シェーディンググループまでつながり、描画の経路がそろう
+        - e4
+        - e5
+      verdict: 新しい計算ノードを追加し、locatorとpCube1の接続の間に挟む
     - short: 結果確認
       flow:
-        - e1
-        - e2
-        - e3
+        - e4
+        - e5
       state:
         loc: done
-        cube: done
-        shape: done
-        sg: done
+        calc: done
+        transform: done
       focus:
-        - cube
-      verdict: ○ locatorを動かすと下流へ再計算が伝わり、立方体が連動する
+        - transform
+      verdict: ○ locatorを動かすと計算ノード経由でpCube1が連動する(メッシュ経路とは別)
   summary: Mayaの全要素は属性を持つノードの接続。値の変更は下流へ伝播する。
 tips:
   - 見た目がおかしいときはUIでなくノードエディタで実際の接続を確かめる
@@ -124,9 +154,12 @@ Mayaの内部データは、全て「依存グラフ(Dependency Graph)」と呼�
 ノードエディタで確認できる典型的な接続:
 
 ```
-[polyCube1] --outputMesh--> [pCubeShape1] --inMesh--> [シェーディンググループ]
+[polyCube1(作成)] --outputMesh--> [pCubeShape1]のinMeshへ入力
+[pCubeShape1] --instObjGroups--> [シェーディンググループ]のdagSetMembers(所属関係)
+[locator1] --translateX--> [pCube1(トランスフォーム)]のtranslateXへ入力
 ```
 
+- 作成ノード(polyCube1)・トランスフォーム(pCube1)・シェイプ(pCubeShape1)は別のノードで、位置のtranslateXはトランスフォームの属性
 - 各ノードは複数の入力・出力アトリビュートを持つ
 - ある属性の値が変わると、そこから接続されている下流のノードへ再計算が伝播していく
 

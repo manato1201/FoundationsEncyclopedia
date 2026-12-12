@@ -19,18 +19,18 @@ visual:
   question: ラップされた ErrNotFound は、呼び出し元でどう判定できる?
   language: go
   code: |-
-    var ErrNotFound = errors.New("見つかりません")
-
+    var ErrNotFound =
+      errors.New("見つかりません")
     func findEntry(id string) (*Entry, error) {
-        if !exists(id) {
-            return nil, fmt.Errorf("findEntry: %w", ErrNotFound)
-        }
-        // ...
+      if !exists(id) {
+        return nil, fmt.Errorf(
+          "findEntry: %w", ErrNotFound)
+      }
+      // ...
     }
-
     entry, err := findEntry("x")
     if errors.Is(err, ErrNotFound) {
-        fmt.Println("該当なしとして扱う")
+      fmt.Println("該当なしとして扱う")
     }
   vars:
     - id: entry
@@ -42,16 +42,16 @@ visual:
     - output
   steps:
     - short: 2値を返す
-      line: 5
+      line: 6
       set:
         entry: nil
         err: '"findEntry: 見つかりません"'
       verdict: 見つからなければ entry は nil、err に理由が入って返る。例外は飛ばない
     - short: err確認
       line: 10
-      verdict: 呼び出し側は if err != nil 相当の確認を、その場で必ず行う
+      verdict: 呼び出し側は errors.Is(err, ErrNotFound) で種別を判定する。その他のエラーは別途 err != nil で処理が要る
     - short: ラップ
-      line: 5
+      line: 6
       callout:
         value: '%w'
         label: 元のエラーを包む書式

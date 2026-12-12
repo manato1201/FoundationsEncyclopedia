@@ -26,17 +26,17 @@ quiz:
 visual:
   items:
     - id: e0
-      label: '0'
+      label: 要素 0
     - id: e1
-      label: '1'
+      label: 要素 1
     - id: e2
-      label: '2'
+      label: 要素 2
     - id: e3
-      label: '3'
+      label: 要素 3
     - id: e4
-      label: '4'
+      label: 要素 4
     - id: e5
-      label: '5'
+      label: 要素 5
   kind: tree
   legend:
     - key: root
@@ -47,6 +47,10 @@ visual:
       label: 調べ中
       mark: ▶
       tone: pink
+    - key: member
+      label: メンバー
+      tone: gray
+      mark: ・
   mode: tree
   question: 0〜5を合体していくと、代表はどう決まる?
   steps:
@@ -59,36 +63,76 @@ visual:
         e4: root
         e5: root
       verdict: 最初は全員が自分だけのグループで、自分が代表
+      values:
+        e0: 自分
+        e1: 自分
+        e2: 自分
+        e3: 自分
+        e4: 自分
+        e5: 自分
     - focus:
         - e1
         - e3
       parent:
         e1: e0
         e3: e2
-      short: findで代表
+      short: unionで合体
       state:
+        e0: root
         e1: cur
+        e2: root
         e3: cur
+        e4: root
+        e5: root
       verdict: union(0,1)とunion(2,3)で、代表は0と2になる
+      values:
+        e0: 自分
+        e1: '0'
+        e2: 自分
+        e3: '2'
+        e4: 自分
+        e5: 自分
     - focus:
         - e2
       parent:
         e2: e0
         e5: e4
-      short: unionで合体
+      short: さらに合体
       state:
+        e0: root
+        e1: member
         e2: cur
+        e3: member
         e4: root
         e5: cur
-      verdict: 代表2を0の下に繋ぎ、{0,1,2,3}が1つのグループに
+      verdict: 代表2を0の下に繋ぎ、{0,1,2,3}が1つのグループに。union(4,5)で4と5も合体する
+      values:
+        e0: 自分
+        e1: '0'
+        e2: '0'
+        e3: '2'
+        e4: 自分
+        e5: '4'
     - focus:
         - e3
       parent:
         e3: e0
       short: 経路圧縮
       state:
+        e0: root
+        e1: member
+        e2: member
         e3: cur
+        e4: root
+        e5: member
       verdict: find(3)の途中で3を直接0に繋ぎ替え、次から速い
+      values:
+        e0: 自分
+        e1: '0'
+        e2: '0'
+        e3: '0'
+        e4: 自分
+        e5: '4'
     - focus:
         - e1
         - e3
@@ -97,11 +141,20 @@ visual:
       state:
         e0: root
         e1: cur
+        e2: member
         e3: cur
         e4: root
         e5: cur
       verdict: ○ 1と3は代表0で同じ、5は代表4で別グループ
+      values:
+        e0: 自分
+        e1: '0'
+        e2: '0'
+        e3: '0'
+        e4: 自分
+        e5: '4'
   summary: 代表が同じかどうかで判定し、合体は代表同士を繋ぐだけ。分割は基本的にできない。
+  valueLabel: 親
 tips:
   - 経路圧縮と小さい木を大きい木へ繋ぐ工夫を両方入れると、ほぼ定数時間で使える
   - 代表の値は合体のたびに変わるため、代表そのものに意味を持たせないよう注意するとよい
@@ -138,5 +191,5 @@ def find(x):
     return x
 
 def union(a, b):
-    parent[find(a)] = find(b)
+    parent[find(b)] = find(a)
 ```

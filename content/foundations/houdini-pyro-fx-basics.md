@@ -87,7 +87,7 @@ visual:
         - 3,2
         - 0,2
     - short: レンダリング
-      verdict: ○ ボリュームとして描く。細かいほど重いので解像度は最後に上げる
+      verdict: ○ ボリュームとして描く。細かくするならDivision Sizeを下げてシミュレーションからやり直す
       cells:
         0,1: thin
         0,3: thin

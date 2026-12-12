@@ -40,8 +40,8 @@ visual:
     - short: 値の確認
       line: 2
       set:
-        check: Geometry Spreadsheet
-      output: '@P.y の列に 0.00 / 0.50 / 0.00 が並ぶ'
+        check: Spreadsheet
+      output: 増分 +0.00 / +0.50 / +0.00
       verdict: アトリビュート値を数値で確かめてデバッグする
     - short: 接続
       set:
@@ -53,13 +53,13 @@ visual:
     - id: runover
       label: Run Over
     - id: p0
-      label: '@P.x=0 の点 y'
+      label: x=0のy
     - id: p1
-      label: '@P.x=1.57 の点 y'
+      label: x=1.57のy
     - id: p2
-      label: '@P.x=3.14 の点 y'
+      label: x=3.14のy
     - id: check
-      label: 確認場所
+      label: 確認
     - id: up
       label: 上流
     - id: down

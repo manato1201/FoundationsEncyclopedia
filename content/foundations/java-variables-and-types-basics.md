@@ -14,7 +14,7 @@ operationSteps:
   - label: "型が合わない代入はエラー"
     note: "静的型付けで、コンパイル時に検出される"
   - label: "キャストで型を変える"
-    note: "大きい型から小さい型へは、明示のキャストが要る"
+    note: "縮小変換(doubleからintなど)には明示のキャストが要り、小数は切り捨て"
 visual:
   kind: compare
   question: intの100とStringの"Player"は、変数の中にどう入っている?
@@ -98,7 +98,7 @@ visual:
           order: row
           text: intはIntegerへ自動変換される
           note: オートボクシング
-      verdict: ○ 大きい型から小さい型へは明示のキャストが要る。varは型推論で動的型ではない
+      verdict: ○ 縮小変換には明示のキャストが要る。varは型推論で動的型ではない
   summary:
     title: 値か、参照か
     columns:
@@ -116,7 +116,7 @@ visual:
       - label: 比較
         cells:
           - '==で値'
-          - 内容はequals
+          - String等は内容をequals(既定は同一性)
 tips:
   - Stringの比較で==を見つけたら、内容を比べたい場面でないか確かめてequalsに直す
   - 大量のループでIntegerなどラッパークラスを使うと変換コストが出るので、intで済むか見直す

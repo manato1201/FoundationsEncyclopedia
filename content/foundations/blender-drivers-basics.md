@@ -31,7 +31,7 @@ visual:
       outputs:
         - 値
     - id: expr
-      label: 式 var*30
+      label: 式 var*0.5236
       col: 1
       tag: DRIVER
       tone: cyan
@@ -79,16 +79,16 @@ visual:
         - e1
         - e2
       values:
-        expr.結果: '30'
+        expr.結果: '0.5236'
         door.Rotation Z: 30°
-      verdict: 式 var*30 で計算する。varが1なら扉は30°開く。キーフレームは使わない
+      verdict: 回転はラジアンで扱うので、式は var*0.5236(30°)にする。varが1なら扉は30°開く。キーフレームは使わない
     - short: 動かして確認
       flow:
         - e1
         - e2
       values:
         var.値: '2'
-        expr.結果: '60'
+        expr.結果: '1.0472'
         door.Rotation Z: 60°
       state:
         var: live

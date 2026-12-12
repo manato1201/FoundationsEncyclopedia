@@ -14,7 +14,7 @@ operationSteps:
   - label: "両方を混ぜられる"
     note: "1つのテーブルで、配列と連想配列を併用できる"
   - label: "pairsとipairsで回る"
-    note: "pairs は全てのキー、ipairs は番号の並びを、順に取り出す"
+    note: "pairsは全キーを順序不定で、ipairsは番号の並びを順番に取り出す"
 visual:
   colLabel: キー
   cols:

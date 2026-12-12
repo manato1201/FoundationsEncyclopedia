@@ -14,7 +14,7 @@ operationSteps:
   - label: mainへ戻る
     note: git checkout main で本流に戻る。featureの変更はまだ入っていない
   - label: mergeで統合する
-    note: git merge feature/add-login で変更をmainに取り込む
+    note: git merge --no-ff feature/add-login で、マージコミットを作って変更をmainに取り込む
 visual:
   kind: graph
   directed: true
@@ -114,7 +114,7 @@ visual:
         m3: mainの先端
       focus:
         - m3
-      verdict: ○ mergeで統合され、featureの履歴を残したままmainが進む
+      verdict: ○ --no-ffでマージコミット「統合」を作り、featureの履歴を残したままmainが進む
   summary: ブランチで並行作業し、完成したらmergeで本流へ。mainを直接触らないのが基本形。
 tips:
   - 作業を始める前にgit branch --show-currentで、いまmainにいないか確かめる習慣が事故を防ぐ。
@@ -134,7 +134,7 @@ git checkout -b feature/add-login   # mainから分岐した新しいブラン�
 git add .
 git commit -m "ログイン画面を追加"    # 変更をブランチに記録
 git checkout main
-git merge feature/add-login          # featureブランチの変更をmainに統合
+git merge --no-ff feature/add-login  # マージコミットを作ってmainに統合(付けないとfast-forwardになる)
 ```
 
 ## つまずきやすい点

@@ -33,6 +33,10 @@ visual:
       to: brake.入力
   kind: nodes
   legend:
+    - key: 'off'
+      label: 外した対応
+      mark: 外
+      tone: gray
     - key: 'on'
       label: 有効な対応
       mark: 有
@@ -109,7 +113,7 @@ visual:
         - pad
         - walkctx
         - carctx
-      verdict: SpaceとパッドAの両方を、歩行用ContextでJumpに対応させる
+      verdict: SpaceとパッドAを歩行用ContextでJumpに、Spaceは乗り物用ContextでBrakeにも対応させる
     - connect:
         - a1
       flow:
@@ -125,7 +129,7 @@ visual:
       short: 処理を結ぶ
       values:
         jump.入力: 押された
-      verdict: アクションに処理を結びつけると、入力の瞬間にジャンプする
+      verdict: 押下イベント(Started等)に処理を結びつけると、押した瞬間にジャンプする
     - connect:
         - a2
       disconnect:
@@ -136,8 +140,8 @@ visual:
       short: 状況で切替
       state:
         carctx: 'on'
-        walkctx: 'on'
-      verdict: ○ 乗り物用Contextに替えると、同じSpaceがブレーキになる
+        walkctx: 'off'
+      verdict: ○ 歩行用Contextを外して乗り物用を追加すると、同じSpaceがブレーキになる
   summary: アクション=操作の単位、マッピング=キーとの対応表。有効化と切替で状況に合わせる。
 tips:
   - キーを押しても反応しないときは、Contextを追加する処理が実行されているかまず確かめる

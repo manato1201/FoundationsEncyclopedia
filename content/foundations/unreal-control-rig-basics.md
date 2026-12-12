@@ -9,11 +9,11 @@ operationSteps:
   - label: コントロールを配置する
     note: ボーンを動かすための、操作用のコントロールを作って配置する
   - label: コントロールとボーンをつなぐ
-    note: コントロールを動かすと、対応するボーンが動くよう、グラフで結びつける
+    note: IKを使って肘も含めて解くなど、コントロールを動かすとボーンが追従するよう、グラフで結びつける
   - label: Sequencerで操作してアニメーションを作る
     note: SequencerのなかでControl Rigを操作して、キーを打ち、アニメーションを作る
   - label: アニメーションとして使う
-    note: 作ったアニメーションを、ゲーム内で再生する。リグの設定を、実行中の動きに使うこともできる
+    note: ベイクしてAnim Sequenceにすればゲーム内で再生できる。Sequencerのまま再生する方法もある
 visual:
   kind: mesh
   labels: true
@@ -60,38 +60,42 @@ visual:
           - - elbow
             - hand
       short: ボーンとつなぐ
-      verdict: リググラフでコントロールと手のボーンを結びつける
+      verdict: リググラフでコントロールと手のボーンを結びつけ、IKで肘も含めて解く
     - move:
         ctrl:
-          - 2.4
-          - 4.4
+          - 2.1
+          - 4.2
           - 0
         elbow:
-          - 1.7
-          - 3.2
+          - 1.576
+          - 2.796
           - 0
         hand:
-          - 2.4
-          - 3.6
+          - 2.1
+          - 3.4
           - 0
       short: Sequencerで操作
-      verdict: コントロールを上に引くと、手が付いてきて腕が上がる
+      verdict: IKで解くので、コントロールを上に引くと肘も含めて腕全体が上がる（ボーン長は保たれる）
     - move:
         ctrl:
-          - 3.2
-          - 4.4
+          - 2.2
+          - 4.0
+          - 0
+        elbow:
+          - 1.596
+          - 2.675
           - 0
         hand:
+          - 2.2
           - 3.2
-          - 3.6
           - 0
       select:
         verts:
           - hand
           - ctrl
       short: アニメーション化
-      verdict: ○ キーを打てばアニメーションになり、ゲーム内で再生できる
-  summary: コントロール=アニメーターが動かす部品、リググラフ=ボーンとの関係、Sequencer=キー打ち。
+      verdict: ○ ベイクしてAnim Sequenceにすればゲーム内で再生できる。Sequencerのまま再生する方法もある
+  summary: コントロール=アニメーターが動かす部品、リググラフ=IKなどボーンとの関係、Sequencer=キー打ち。
   verts:
     chest:
       - 0

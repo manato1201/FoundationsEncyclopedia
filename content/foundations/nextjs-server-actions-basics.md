@@ -111,9 +111,9 @@ visual:
           - 関数内で認証・認可
         label: 直接POSTで呼べる
       - cells:
-          - △ 文字列化と検証が要る
-          - trimと空チェック
-        label: FormDataは型なし
+          - △ 文字列とは限らない
+          - 型の確認と検証
+        label: FormDataの値は string | File | null
       - cells:
           - △ キャッシュ未更新
           - revalidatePath/Tag
@@ -121,7 +121,7 @@ visual:
     title: 守ること
 tips:
   - Server Actionの冒頭で認証と認可を毎回確認し、画面側の非表示に頼らない
-  - FormDataの値は文字列化と検証を通してから保存に使うとよい
+  - FormDataの値はstring | File | nullなので、型確認と検証を通してから使うとよい
   - 保存後に表示が古いときは、revalidatePathの呼び忘れをまず確かめる
 ---
 
@@ -166,7 +166,7 @@ export default function Page() {
 ## つまずきやすい点
 
 - Server Action は、画面を経由せず、直接 POST でも呼べる。**関数の中で、毎回、認証と認可を確認する**(公式ドキュメントも、同じ注意をしている)
-- 受け取る`FormData`の値は、型が保証されていない。文字列への変換や、検証を行ってから使う
+- 受け取る`FormData.get()`の値は`string | File | null`で、文字列とは限らない(ファイル入力では`File`が返る)。型を確認し、検証を行ってから使う。文字列化だけで済ませると、`File`の中身が失われる
 - 変更しても、表示が古いままのときは、`revalidatePath`か`revalidateTag`で、キャッシュを更新していないことが多い
 - 参照できる範囲は、サーバー側のコードだけ。ブラウザ専用の API(`window`など)は、使えない
 

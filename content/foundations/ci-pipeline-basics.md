@@ -3,18 +3,18 @@ name: CIパイプラインの基本ステージ
 category: Framework
 subcategory: テスト・CI
 masteryBadge: next
-summary: コードのpushをきっかけに、ビルド→テスト→デプロイを自動実行する仕組みの基本構成。
+summary: コードのpushをきっかけに、lint・型チェック→テスト→ビルドを自動実行する仕組みの基本構成。
 operationSteps:
   - label: "コードをpushする"
     note: "pushやプルリクエストが、パイプラインのきっかけになる"
   - label: "環境を用意する"
     note: "実行用の環境を作り、依存を取得する"
-  - label: "ビルドする"
-    note: "コードを、ビルドして、実行できる形にする"
+  - label: "lint・型チェックする"
+    note: "lintと型チェックで静的な誤りを確かめる"
   - label: "テストを実行する"
-    note: "自動テストを実行し、結果を確認する"
-  - label: "成果物を作る"
-    note: "テストを通った成果物(パッケージなど)を作る"
+    note: "自動テストで壊れていないか確かめる"
+  - label: "ビルド・成果物を作る"
+    note: "テストを通ってから本番用にビルドし、成果物を作る"
   - label: "結果を通知する"
     note: "成功か失敗かを、開発者へ知らせる"
 visual:
@@ -40,7 +40,7 @@ visual:
       label: リポジトリ
     - id: runner
       label: CI実行環境
-      note: 毎回まっさら
+      note: 原則として使い捨て
   messages:
     - id: push
       from: dev
@@ -50,13 +50,18 @@ visual:
     - id: checkout
       from: runner
       to: repo
-      label: チェックアウト+依存取得
-      note: npm install等
+      label: チェックアウト
+      note: 最新コードを取得
+      key: work
+    - id: deps
+      from: runner
+      to: runner
+      label: 依存を取得(npm install等)
       key: work
     - id: build
       from: runner
       to: runner
-      label: lint・型チェック・ビルド
+      label: lint・型チェック
       key: work
     - id: test
       from: runner
@@ -66,8 +71,8 @@ visual:
     - id: artifact
       from: runner
       to: runner
-      label: 成果物を作成
-      note: テストを通ったものだけ
+      label: ビルド・成果物を作成
+      note: テスト通過後
       key: ok
     - id: notify
       from: runner
@@ -82,26 +87,27 @@ visual:
     - short: 環境を用意
       send:
         - checkout
+        - deps
       verdict: 実行環境を作り、最新コードと依存を取得する
-    - short: ビルド
+    - short: lint・型チェック
       send:
         - build
-      verdict: lintと型チェックを通し、実行できる形にビルドする
+      verdict: lintと型チェックで静的な誤りを確かめる
     - short: テスト
       send:
         - test
       verdict: 自動テストで壊れていないか確かめる。flakyな失敗は信頼を失う
-    - short: 成果物
+    - short: ビルド・成果物
       send:
         - artifact
       state:
         runner: ok
-      verdict: ○ テストを通った成果物だけを作る
+      verdict: ○ テストを通ってから本番用にビルドし、成果物を作る
     - short: 通知
       send:
         - notify
       verdict: ○ 成功か失敗かを開発者へ知らせる。手動の確認漏れを減らす
-  summary: pushをきっかけに、環境用意→ビルド→テスト→成果物→通知を自動で回す。直列で遅いなら並列化とキャッシュを検討する。
+  summary: pushをきっかけに、環境用意→lint・型チェック→テスト→ビルド・成果物→通知を自動で回す。直列で遅いなら並列化とキャッシュを検討する。
 tips:
   - CIでだけ落ちたら、まずNodeの版・環境変数・パス区切りなど実行環境の差を疑うとよい
   - たまに落ちるテストは放置せず、その場で直すか切り離してCIへの信頼を守る
@@ -140,5 +146,6 @@ jobs:
       - run: npm install
       - run: npm run lint
       - run: npx tsc --noEmit
+      - run: npm test
       - run: npm run build
 ```

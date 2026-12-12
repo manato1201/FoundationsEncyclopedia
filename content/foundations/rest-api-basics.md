@@ -8,7 +8,7 @@ operationSteps:
   - label: リソースをURLで表現する
     menuPath: "/api/entries/123"
   - label: 適切なHTTPメソッドを選ぶ
-    note: GET/POST/PUT/DELETEのいずれかで操作を表す
+    note: 主にGET/POST/PUT/DELETE（部分更新はPATCH）で操作を表す
   - label: リクエストを送信する
   - label: レスポンスのステータスコードとボディを確認する
 visual:
@@ -64,7 +64,7 @@ visual:
       send:
         - url
     - short: メソッド選択
-      verdict: 操作はGET・POST・PUT・DELETEのメソッドで表す
+      verdict: 操作は主にGET・POST・PUT・DELETE（部分更新はPATCH）のメソッドで表す
       send:
         - method
     - short: 送信

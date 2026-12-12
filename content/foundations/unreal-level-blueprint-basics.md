@@ -16,6 +16,9 @@ operationSteps:
     note: "ほかのレベルでも使う処理は、通常のBlueprintにする"
 visual:
   edges:
+    - from: doorref.参照
+      id: e0
+      to: door.参照
     - from: begin.開始
       id: e1
       to: door.開く
@@ -45,15 +48,25 @@ visual:
       outputs:
         - 開始
       tag: EVENT
+      row: 0
+    - col: 1
+      id: doorref
+      label: 配置済みドア
+      outputs:
+        - 参照
+      tag: ACTOR
+      row: 0
     - col: 2
       id: door
       inputs:
+        - 参照
         - 開く
       label: ドアを開く
-      tag: ACTOR
+      tag: FUNCTION
+      row: 0
     - col: 0
       id: trigger
-      label: Trigger Box Overlap
+      label: Trigger Overlap
       outputs:
         - 接触
       row: 1
@@ -62,7 +75,7 @@ visual:
       id: branch
       inputs:
         - 接触
-      label: Branch プレイヤーか
+      label: Branch
       outputs:
         - 'True'
         - 'False'
@@ -77,12 +90,12 @@ visual:
       tag: 演出
       outputs:
         - 完了
-    - col: 3
+    - col: 2
       id: common
       inputs:
         - 共通処理
       label: 通常Blueprint
-      row: 1
+      row: 2
       tag: 再利用
   question: トリガーに入ったのがプレイヤーなら、イベントはどうなる?
   steps:
@@ -94,16 +107,17 @@ visual:
         - begin
       verdict: このレベル専用のレベルブループリントを開く
     - focus:
-        - door
+        - doorref
         - trigger
       short: 参照
       show:
-        - door
+        - doorref
         - trigger
       values:
-        door.開く: 配置済みドアを参照
-      verdict: レベル内のドアとTrigger Boxをノードとして参照する
+        doorref.参照: 配置済みドアへの参照
+      verdict: レベル内のドアとTrigger Boxを参照ノードとして置く(開く処理は別)
     - connect:
+        - e0
         - e1
         - e2
         - e3
@@ -112,6 +126,7 @@ visual:
       short: イベント
       show:
         - branch
+        - door
         - event
       values:
         branch.False: 敵なら止める

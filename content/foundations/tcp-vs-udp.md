@@ -30,7 +30,7 @@ visual:
     - { id: "data", from: "client", to: "server", label: "データ", key: "rel" }
     - { id: "wait", from: "client", to: "client", label: "届いた印が来ない", note: "到達確認(ACK)がないので、届いていないと判断する", key: "rel" }
     - { id: "resend", from: "client", to: "server", label: "同じデータを再送", key: "rel" }
-    - { id: "ack2", from: "server", to: "client", label: "ACK", note: "届いたことを知らせる(順序も保証される)", key: "rel" }
+    - { id: "ack2", from: "server", to: "client", label: "ACK", note: "届いたことを知らせる", key: "rel" }
     - { id: "dgram", from: "client", to: "server", label: "データグラム(UDP)", note: "接続の手順なしで、いきなり送る", key: "udp" }
     - { id: "nocheck", from: "client", to: "client", label: "届いたかは確かめない", note: "到達確認も再送もない。欠けても、そのまま", key: "udp" }
   steps:
@@ -39,7 +39,7 @@ visual:
       verdict: "TCP は、通信の前に、双方向の準備確認をする(3 ウェイハンドシェイク)"
     - short: "TCP: 再送"
       send: ["data", "wait", "resend", "ack2"]
-      verdict: "○ 届かなければ再送する。確実に、順序どおりに届く"
+      verdict: "○ 届かなければ再送し、シーケンス番号で並べ替えるので、順序どおりに届く"
     - short: "UDP: すぐ送る"
       send: ["dgram"]
       verdict: "UDP は接続の手順がなく、すぐに送れる"

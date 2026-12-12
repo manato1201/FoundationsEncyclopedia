@@ -30,7 +30,7 @@ visual:
     - { id: "open", from: "browser", to: "siteB", label: "サイト B を開く", note: "罠と気づかずに開く", key: "trap" }
     - { id: "trap", from: "siteB", to: "browser", label: "自動送信フォーム入りのページ", note: "A へ送るフォームが入っている", key: "trap" }
     - { id: "forged", from: "browser", to: "siteA", label: "POST /transfer(Cookie つき)", note: "A の Cookie を自動で付ける", key: "forged" }
-    - { id: "exec", from: "siteA", to: "siteA", label: "本人の依頼と誤認して実行", note: "トークンや SameSite がないと見分けられない", key: "forged" }
+    - { id: "exec", from: "siteA", to: "siteA", label: "本人の依頼と誤認して実行", note: "トークン検証がなく、SameSiteでもCookie送信を止められないと、本人の操作と見分けがつかない", key: "forged" }
   steps:
     - short: "A にログイン"
       send: ["login", "cookie"]
@@ -69,7 +69,7 @@ CSRF(Cross-Site Request Forgery)は、あるサイトにログイン中のユー
 
 - CSRF対策として広く使われる「CSRFトークン」は、フォームごとに予測不可能なランダムな値を埋め込み、サーバー側でその値を検証する仕組み。攻撃者はこのトークンの値を知る手段がないため、偽のリクエストを作れなくなる
 - `SameSite`Cookie属性(`Strict`/`Lax`/`None`)を適切に設定することでも、異なるサイトからのCookie送信を制限しCSRFの緩和になる。ただし全てのブラウザ・全ての状況を完全にカバーするわけではなく、他の対策と併用するのが安全
-- GETリクエストのように「副作用を持たないはずの操作」(データの参照のみ)であれば、URLを直接開かせるだけの単純なCSRFで済んでしまう。データを変更する操作は必ずPOST等の副作用を伴うメソッドに限定し、GETでは絶対に状態変更を行わない設計が前提になる
+- 本来は副作用を持たないはずのGETで状態変更を実装してしまうと、URLを開かせるだけの単純なCSRFで実行できてしまう。データを変更する操作は必ずPOST等の副作用を伴うメソッドに限定し、GETでは絶対に状態変更を行わない設計が前提になる
 
 ## 実装例(コード)
 

@@ -18,67 +18,35 @@ visual:
   kind: bars
   question: サンプル数を上げると、ノイズと時間はどうなる?
   approx: true
-  legend:
-    - key: noise
-      label: ノイズの多さ
-      tone: pink
-      mark: 噪
-    - key: time
-      label: レンダリング時間
-      tone: amber
-      mark: 時
   bars:
-    - id: noise
-      label: ノイズ
-      tone: pink
-    - id: time
-      label: 時間
-      tone: amber
-  max: 100
+    - { id: samples, label: サンプル数, tone: cyan }
+    - { id: noise, label: ノイズの多さ, tone: pink }
+    - { id: time, label: レンダリング時間, tone: amber }
+  max: 70
   unit: 目安
-  scaleLabel: 相対的な目安
+  scaleLabel: 0〜70の相対目安
   steps:
     - short: シーンを組む
       verdict: ○ Solarisでモデル・ライト・カメラを配置する
-      values:
-        noise: 80
-        time: 20
-      labels:
-        noise: 未調整
-        time: プレビュー
+      values: { samples: 25, noise: 65, time: 25 }
+      labels: { samples: "25 少なめ", noise: "65 未調整", time: "25 プレビュー" }
     - short: 設定を作る
       verdict: ○ 解像度とサンプル数を決める。ここが品質と時間のつまみ
-      values:
-        noise: 60
-        time: 35
-      focus:
-        - noise
-        - time
+      values: { samples: 45, noise: 50, time: 40 }
+      labels: { samples: "45 決める", noise: "50", time: "40" }
+      focus: [samples, noise, time]
     - short: プレビュー
       verdict: ○ Karmaプレビューで見た目とノイズの出方を確かめる
-      values:
-        noise: 45
-        time: 35
-      labels:
-        noise: ざらつきあり
+      values: { samples: 45, noise: 50, time: 40 }
+      labels: { samples: "45", noise: "50 ざらつき", time: "40" }
     - short: ROPで書き出す
       verdict: ○ サンプルを上げて本番出力。滑らかになるが時間は伸びる
-      values:
-        noise: 15
-        time: 85
-      labels:
-        noise: 滑らか
-        time: 本番
+      values: { samples: 70, noise: 18, time: 65 }
+      labels: { samples: "70 上げる", noise: "18 滑らか", time: "65 本番" }
     - short: 確認・調整
       verdict: △ ノイズが残る場所だけ見て、上げすぎない水準を探す
-      values:
-        noise: 20
-        time: 60
-      labels:
-        noise: 許容範囲
-        time: 調整後
-      focus:
-        - noise
+      values: { samples: 55, noise: 25, time: 52 }
+      labels: { samples: "55 調整後", noise: "25 許容範囲", time: "52 調整後" }
   summary: Karmaはサンプル数でノイズと時間を交換する。プレビューで水準を見極めてから本番を回す。
 tips:
   - いきなり本番品質にせず、プレビューでノイズの出方を確かめてから上げる

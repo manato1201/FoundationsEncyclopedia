@@ -19,7 +19,7 @@ visual:
     - id: shader
       label: シェーダー
     - id: old
-      label: 未使用テクスチャ
+      label: 未使用テクスチャ(参照が残る)
   kind: zones
   legend:
     - key: used
@@ -57,7 +57,7 @@ visual:
         old: cook
         shader: cook
       short: 出力先
-      verdict: 出力先を決めると、アセットの変換が始まる
+      verdict: 出力先を決めると変換が始まる。参照が残る未使用テクスチャも対象になる
       zoneFocus:
         - cook
         - output
@@ -71,7 +71,7 @@ visual:
       verdict: △ 参照が残る未使用テクスチャも入り、容量が膨らむ
       zoneFocus:
         - output
-  summary: クッキングで変換して配布形式にする。未使用アセットの参照が残ると、そのまま容量に乗る。
+  summary: クッキングで変換して配布形式にする。参照が残る未使用アセットは容量に乗り、参照が無ければ入らない。
   zones:
     - id: project
       label: プロジェクト

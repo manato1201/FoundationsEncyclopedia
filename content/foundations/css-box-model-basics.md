@@ -301,8 +301,8 @@ visual:
           - 150px
       - label: 背景色
         cells:
-          - contentとpaddingに付く
-          - contentとpaddingに付く
+          - contentとpadding(とborderの下)に付く
+          - contentとpadding(とborderの下)に付く
     note: marginには背景色が付かない。余白に色が要るならpaddingを使う。
 tips:
   - レイアウトがずれたら、開発者ツールの要素欄で4層の大きさを図で確かめる
@@ -329,7 +329,7 @@ CSSでは、すべての要素が**箱**として扱われる。箱は、内側�
 | --- | --- | --- |
 | content | 文字や画像などの中身 | 付く |
 | padding | 中身と枠線の間 | 付く |
-| border | 枠線 | (枠線自体) |
+| border | 枠線 | 付く(borderの下にも。既定のbackground-clip) |
 | margin | 他の要素との間 | 付かない(透明) |
 
 - 既定の`box-sizing: content-box`では、占める幅は、`width + padding左右 + border左右`

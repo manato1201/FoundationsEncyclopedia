@@ -30,7 +30,7 @@ visual:
       mark: ▶
       tone: green
     - key: stop
-      label: yieldで停止
+      label: 停止中(suspended)
       mark: 止
       tone: amber
     - key: dead

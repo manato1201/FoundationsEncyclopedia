@@ -44,19 +44,19 @@ visual:
       short: GameMode
       state:
         mode: server
-      verdict: GameModeは勝敗などのルールを担当し、サーバーにだけ存在する
+      verdict: GameModeは勝敗などのルールを担当し、マルチプレイではサーバーにだけ存在する
     - highlight:
         - controller
       place:
         controller: player
       short: 入力を受ける
-      verdict: PlayerControllerが入力を受け取り、操作する対象を動かす
+      verdict: PlayerController(サーバーと所有クライアントに存在)が入力を受け取り、操作する対象を動かす
     - highlight:
         - pawn
       place:
         pawn: player
       short: 体になる
-      verdict: Pawnは世界の中の体で、破棄されてもPlayerControllerは残る
+      verdict: Pawnは全クライアントへ複製される世界の中の体で、破棄されてもPlayerControllerは残る
     - place:
         pstate: shared
       short: 個人の情報
@@ -69,7 +69,7 @@ visual:
       state:
         gstate: shared
       verdict: ○ 経過時間はGameStateに置くと、全員が知ることができる
-  summary: ルールはGameMode(サーバーだけ)、共有したい情報はGameStateとPlayerStateに置く。
+  summary: ルールはGameMode(マルチプレイではサーバーだけ)、共有したい情報はGameStateとPlayerStateに置く。
   zones:
     - id: server
       label: サーバー
@@ -79,7 +79,7 @@ visual:
       note: クライアントにも見える
     - id: player
       label: プレイヤー側
-      note: 入力と体
+      note: 入力と体(複製・共有の範囲は各段の説明参照)
 tips:
   - クライアントから参照できない情報は、GameModeではなくGameStateやPlayerStateへ移すとよい
   - 体に固有の操作はPawn、プレイヤーとしての操作はPlayerControllerに置くと迷いにくい

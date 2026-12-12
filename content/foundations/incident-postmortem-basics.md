@@ -31,7 +31,7 @@ visual:
   tick: 20
   tracks:
     - id: impact
-      label: 影響を受けた利用者(%)
+      label: 影響(%)
       curve: true
       range:
         - 0
@@ -42,11 +42,11 @@ visual:
   events:
     - id: detect
       t: 10
-      label: アラートで検知
+      label: 検知
       track: work
     - id: contact
       t: 20
-      label: 関係者へ連絡
+      label: 連絡
       track: work
       hidden: true
     - id: rollback
@@ -61,7 +61,7 @@ visual:
       hidden: true
     - id: postmortem
       t: 110
-      label: ポストモーテム
+      label: 振り返り
       track: work
       hidden: true
   steps:
@@ -73,7 +73,7 @@ visual:
             v: 0
           - t: 10
             v: 80
-            label: 影響80%
+            label: 80%
       focus:
         - detect
       verdict: △ 監視アラートで障害に気づく。影響は利用者の8割に及ぶ
@@ -98,7 +98,7 @@ visual:
             v: 80
           - t: 60
             v: 0
-            label: 影響0%
+            label: 0%
       focus:
         - rollback
       verdict: 原因が分からなくても、まず切り戻して影響を止める

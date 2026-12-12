@@ -9,8 +9,8 @@ operationSteps:
     menuPath: Add > Armature
   - label: ボーンを配置・接続する
     note: 関節ごとにボーンを配置し、親子関係(階層)を設定する
-  - label: メッシュにアーマチュアモディファイアを追加する
-    note: メッシュがボーンに追従するようになる
+  - label: 自動ウェイトで親子付けする
+    note: Armature Deform(自動ウェイト)で親子付けすると、モディファイアと頂点グループが作られ、メッシュがボーンに追従するようになる
   - label: ウェイトペイントで影響範囲を調整する
     menuPath: Weight Paint モード
     note: 関節周辺の不自然な変形を、頂点ごとの影響度を塗って補正する
@@ -73,7 +73,7 @@ visual:
         mesh: done
       focus:
         - mesh
-      verdict: メッシュにアーマチュアモディファイアを付けると、ボーンの動きに追従する
+      verdict: 自動ウェイトで親子付けすると、モディファイアと頂点グループが作られ、メッシュがボーンの動きに追従する
     - short: ウェイト調整
       values:
         upperarm: 肘付近 0.5

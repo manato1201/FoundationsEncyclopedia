@@ -46,7 +46,7 @@ visual:
           note: 3 * ? 待ち
         - fn: factorial(2)
           note: 2 * ? 待ち
-      verdict: 呼び出しが3段積まれる。まだ答えは出ていない
+      verdict: 呼び出しが3段積まれる。次にfactorial(1)を呼ぶと4段になる。まだ答えは出ていない
     - line: 3
       set:
         ans: '1'
@@ -58,7 +58,9 @@ visual:
           note: 3 * ? 待ち
         - fn: factorial(2)
           note: 2 * 1
-      verdict: factorial(1)は再帰せず1を返す
+        - fn: factorial(1)
+          note: 1を返す
+      verdict: factorial(1)は再帰せず1を返す（最大で4段）
     - line: 4
       set:
         ans: '6'

@@ -16,10 +16,10 @@ operationSteps:
   - label: "ほかのシーンで再利用する"
     note: "別のシーンでも、同じノードとして使える"
   - label: "更新して配布する"
-    note: "HDAを更新すると、使っている場所にも反映される"
+    note: "HDAを更新して再ロードすると、使っている場所の内部処理にも反映される(設定済みの値は保たれる)"
 visual:
   kind: nodes
-  question: 5個のノードの処理は、1個のカスタムノードにどうなる?
+  question: 3個のノードの処理は、1個のカスタムノードにどうなる?
   legend:
     - key: inside
       label: 内部の処理
@@ -73,13 +73,15 @@ visual:
         - geo
       outputs: []
       tag: 使用
+      row: 0
     - id: sceneB
       label: シーンB
-      col: 5
+      col: 4
       inputs:
         - geo
       outputs: []
       tag: 使用
+      row: 1
   edges:
     - id: e1
       from: scatter.pts
@@ -125,7 +127,7 @@ visual:
       focus:
         - hda
     - short: パラメーター公開
-      verdict: ○ 密度だけを外に出す。内部の配線は触らせない
+      verdict: ○ 密度と木の形だけを外に出す。内部の配線は触らせない
       values:
         hda.密度: '200'
         hda.木の形: 松
@@ -148,9 +150,9 @@ visual:
         - e3
         - e4
     - short: 更新・配布
-      verdict: △ HDAを直すと使用先にも反映される。共有時は影響範囲を見る
+      verdict: △ 定義を更新し再ロードすると内部処理が使用先に反映される。設定済みの密度200はそのまま
       values:
-        hda.密度: '300'
+        hda.密度: '200'
       focus:
         - hda
         - sceneA

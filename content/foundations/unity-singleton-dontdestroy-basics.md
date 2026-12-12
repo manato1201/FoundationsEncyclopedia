@@ -21,7 +21,7 @@ visual:
     - id: gm2
       label: GameManager(2つ目)
     - id: bgm
-      label: BGM再生
+      label: BGM再生(GameManagerの子)
   kind: zones
   legend:
     - key: only
@@ -56,7 +56,7 @@ visual:
         gm: keep
         gm2: null
       short: 保持する
-      verdict: ○ DontDestroyOnLoad で、Game へ切り替えても GameManager は残る
+      verdict: ○ DontDestroyOnLoad で、Game へ切り替えても GameManager と子オブジェクトのBGM再生は残る。別オブジェクトなら個別に DontDestroyOnLoad が要る
     - short: 使いすぎない
       verdict: △ 便利さの反面、依存が増えてテストしにくくなる。必要なものに絞る
       zoneFocus:

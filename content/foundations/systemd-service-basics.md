@@ -58,7 +58,7 @@ visual:
       short: ユニット作成
       state:
         unit: written
-      verdict: ExecStart と Restart=on-failure を .service ファイルに書く
+      verdict: ExecStart と Restart=on-failure、[Install] の WantedBy を .service ファイルに書く(WantedBy があって初めて enable で登録できる)
       zoneFocus:
         - file
     - highlight:

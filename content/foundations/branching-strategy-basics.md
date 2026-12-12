@@ -24,132 +24,176 @@ quiz:
     answer: 0
     explanation: "mainを常に出せる状態に保ち、機能ごとの短いブランチで進める。"
 visual:
-  kind: compare
+  kind: graph
+  directed: true
   question: リリースの出し方で、ブランチの型はどう変わる?
   legend:
-    - key: branch
-      label: 常にあるブランチ
-      tone: blue
-      mark: B
-  columns:
-    - id: gitflow
-      label: Git Flow
-      tag: 定期リリース
-      tone: violet
-      units:
-        count: 5
-        cols: 5
-        label: main・develop・release・hotfix・feature
-    - id: github
-      label: GitHub Flow
-      tag: 継続公開
-      tone: green
-      units:
-        count: 2
-        cols: 2
-        label: main・feature
-    - id: trunk
-      label: トランクベース
-      tag: 頻繁に統合
-      tone: amber
-      units:
-        count: 1
-        cols: 1
-        label: main(短命ブランチはすぐ統合)
+  - key: good
+    label: 向いている
+    mark: ○
+    tone: green
+  - key: fair
+    label: 条件しだい
+    mark: △
+    tone: amber
+  - key: poor
+    label: 向かない
+    mark: ×
+    tone: pink
+  nodes:
+  - id: gf-main
+    label: main
+    x: 34
+    y: 8
+  - id: gf-dev
+    label: dev
+    x: 14
+    y: 34
+  - id: gf-feat
+    label: feat
+    x: 14
+    y: 60
+  - id: gf-rel
+    label: release
+    x: 10
+    y: 88
+  - id: gf-hot
+    label: hotfix
+    x: 34
+    y: 88
+  - id: gh-main
+    label: main
+    x: 64
+    y: 8
+  - id: gh-feat
+    label: feat
+    x: 64
+    y: 44
+  - id: tr-main
+    label: main
+    x: 88
+    y: 8
+  - id: tr-feat
+    label: 短命
+    x: 88
+    y: 44
+  edges:
+  - from: gf-feat
+    to: gf-dev
+  - from: gf-dev
+    to: gf-rel
+  - from: gf-rel
+    to: gf-main
+  - from: gf-hot
+    to: gf-main
+  - from: gh-feat
+    to: gh-main
+  - from: tr-feat
+    to: tr-main
   steps:
-    - short: 状況確認
-      cells:
-        gitflow:
-          lit: 5
-          text: リリースは定期的か
-        github:
-          lit: 2
-          text: 常に出せるか
-        trunk:
-          lit: 1
-          text: 自動テストは整ったか
-      verdict: 選ぶ前に、リリース頻度・人数・テストの自動化を確認する
-    - short: Git Flow
-      cells:
-        gitflow:
-          lit: 5
-          mark: good
-          text: 役割ごとに分けて管理
-          note: 複数バージョン保守向き
-        github:
-          lit: 2
-          mark: fair
-          text: 保守用に分けにくい
-        trunk:
-          lit: 1
-          mark: poor
-          text: 版ごとの保守に弱い
-      verdict: ○ 定期リリースや複数バージョン保守なら、develop・release・hotfixを持つGit Flow
-    - short: GitHub Flow
-      cells:
-        gitflow:
-          lit: 5
-          mark: fair
-          text: 管理は手厚いが複雑
-        github:
-          lit: 2
-          mark: good
-          text: mainを常に出せる状態に
-          note: PRで統合
-        trunk:
-          lit: 1
-          mark: fair
-          text: 統合の頻度が要る
-      verdict: ○ 継続的に公開するWebサービスなら、main+機能ブランチのGitHub Flow
-    - short: トランクベース
-      cells:
-        gitflow:
-          lit: 5
-          mark: poor
-          text: 統合が遅れ競合が育つ
-        github:
-          lit: 2
-          mark: fair
-          text: 短命なら近い
-        trunk:
-          lit: 1
-          mark: good
-          text: 小まめにmainへ統合
-          note: フィーチャーフラグ併用
-      verdict: ○ 自動テストが整い頻繁に出すなら、短命ブランチのトランクベース
-    - short: 見直し
-      cells:
-        gitflow:
-          lit: 5
-          mark: fair
-          text: 合わない手間は省く
-        github:
-          lit: 2
-          mark: fair
-          text: 困りごとで調整
-        trunk:
-          lit: 1
-          mark: fair
-          text: ルールを書いて共有
-      verdict: 型を厳密に真似ることが目的ではない。運用の困りごとを見てREADMEのルールを直す
+  - short: 状況確認
+    nodes: {}
+    notes:
+      gf-rel: Git Flow
+      gh-feat: GitHub Flow
+      tr-feat: トランク
+    focus: []
+    verdict: 選ぶ前に、リリース頻度・人数・テストの自動化を確認する
+  - short: Git Flow
+    nodes:
+      gf-main: good
+      gf-dev: good
+      gf-feat: good
+      gf-rel: good
+      gf-hot: good
+      gh-main: fair
+      gh-feat: fair
+      tr-main: poor
+      tr-feat: poor
+    notes:
+      gf-rel: Git Flow
+      gh-feat: GitHub Flow
+      tr-feat: トランク
+    focus:
+    - gf-main
+    - gf-dev
+    - gf-feat
+    - gf-rel
+    - gf-hot
+    verdict: ○ 定期リリースや複数バージョン保守なら、develop・release・hotfixを持つGit Flow
+  - short: GitHub Flow
+    nodes:
+      gf-main: fair
+      gf-dev: fair
+      gf-feat: fair
+      gf-rel: fair
+      gf-hot: fair
+      gh-main: good
+      gh-feat: good
+      tr-main: fair
+      tr-feat: fair
+    notes:
+      gf-rel: Git Flow
+      gh-feat: GitHub Flow
+      tr-feat: トランク
+    focus:
+    - gh-main
+    - gh-feat
+    verdict: ○ 継続的に公開するWebサービスなら、main+機能ブランチのGitHub Flow
+  - short: トランクベース
+    nodes:
+      gf-main: poor
+      gf-dev: poor
+      gf-feat: poor
+      gf-rel: poor
+      gf-hot: poor
+      gh-main: fair
+      gh-feat: fair
+      tr-main: good
+      tr-feat: good
+    notes:
+      gf-rel: Git Flow
+      gh-feat: GitHub Flow
+      tr-feat: トランク
+    focus:
+    - tr-main
+    - tr-feat
+    verdict: ○ 自動テストが整い頻繁に出すなら、短命ブランチのトランクベース
+  - short: 見直し
+    nodes:
+      gf-main: fair
+      gf-dev: fair
+      gf-feat: fair
+      gf-rel: fair
+      gf-hot: fair
+      gh-main: fair
+      gh-feat: fair
+      tr-main: fair
+      tr-feat: fair
+    notes:
+      gf-rel: Git Flow
+      gh-feat: GitHub Flow
+      tr-feat: トランク
+    focus: []
+    verdict: 型を厳密に真似ることが目的ではない。運用の困りごとを見てREADMEのルールを直す
   summary:
     columns:
-      - Git Flow
-      - GitHub Flow
-      - トランクベース
+    - Git Flow
+    - GitHub Flow
+    - トランクベース
     rows:
-      - label: 常にあるブランチ
-        cells:
-          - 5種前後
-          - main+feature
-          - ほぼmainだけ
-      - label: 向く場面
-        cells:
-          - ○ 定期リリース
-          - ○ 継続公開
-          - ○ 頻繁な統合
+    - label: ブランチの種類
+      cells:
+      - 5種(常設はmain・develop)
+      - main+短命のfeature
+      - ほぼmainだけ
+    - label: 向く場面
+      cells:
+      - ○ 定期リリース
+      - ○ 継続公開
+      - ○ 頻繁な統合
 tips:
-  - ブランチが長生きしそうなら、統合を待たずにmainの最新をこまめに取り込んで競合を小さく保つとよい。
+  - ブランチが長生きしそうなら、統合を待たずに分岐元(mainやdevelop)の最新をこまめに取り込んで競合を小さく保つとよい。
   - 決めたルールはREADMEに書き、新メンバーが最初のPRで迷わないかで確かめるとよい。
   - 型に迷ったら、まずGitHub Flowで始めて困りごとが出た所だけ足すと、複雑さを持ち込まずに済む。
 ---

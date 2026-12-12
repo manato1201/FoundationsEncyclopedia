@@ -26,7 +26,6 @@ visual:
       to: enemy
     - from: enemy
       id: r3
-      label: '1000'
       to: end
   kind: graph
   legend:
@@ -45,24 +44,24 @@ visual:
   nodes:
     - id: self
       label: 自分
-      x: 8
-      'y': 50
+      x: 6
+      'y': 42
     - id: wall
       label: 壁
-      x: 45
-      'y': 50
+      x: 38
+      'y': 42
     - id: enemy
       label: 敵
-      x: 78
-      'y': 50
+      x: 66
+      'y': 42
     - id: end
       label: 終点
-      x: 95
-      'y': 50
+      x: 92
+      'y': 42
     - id: ground
       label: 地面
-      x: 45
-      'y': 88
+      x: 38
+      'y': 85
   question: 前方1000へ線を飛ばすと、壁と敵のどちらに当たる?
   steps:
     - focus:
@@ -72,7 +71,7 @@ visual:
         end: ray
         self: ray
       notes:
-        end: Start+前方×1000
+        end: 前方×1000
         self: Start
       short: 始点終点
       verdict: 始点は自分の位置、終点は前方1000の位置にする
@@ -99,8 +98,8 @@ visual:
         - wall
         - enemy
       notes:
-        enemy: 結果には出ない
-        wall: Hit Actor=壁
+        enemy: 出ない
+        wall: Hit=壁
       short: 結果
       verdict: ヒット結果は壁と当たった位置を返し、敵は返らない
     - focus:
@@ -116,7 +115,7 @@ visual:
 tips:
   - 自分に当たる場合はActors to Ignoreへ自分を入れ、始点付近の誤判定を確かめる
   - 当たらないときは距離より先に、相手のコリジョンが選んだチャンネルへ反応するか確かめる
-  - 終点までの長さを用途に合わせ、壁の先まで届く線になっていないか確かめるとよい
+  - 壁が反応しない設定だと線が素通りするので、チャンネルと長さの両方を確かめるとよい
 ---
 
 ## 概要

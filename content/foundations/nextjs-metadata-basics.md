@@ -13,7 +13,7 @@ operationSteps:
   - label: "動的なメタデータを作る"
     note: "generateMetadataで、データから値を作る"
   - label: "HTMLのheadに反映される"
-    note: "ビルド結果の、headに、タグとして出力される"
+    note: "レンダリング結果のHTMLのheadにタグとして出力される(静的生成ならビルド時、動的生成ならリクエスト時)"
 visual:
   items:
     - id: title
@@ -54,25 +54,30 @@ visual:
     - highlight:
         - og
       place:
-        og: share
+        og: head
       short: OGPを設定
-      verdict: ○ openGraphが共有時の画像とタイトルを決める
+      verdict: ○ openGraphのogタグもheadに出力され、クローラーが読んで共有プレビューを作る
       zoneFocus:
+        - head
         - share
     - highlight:
         - title
       short: 動的に作る
       state:
+        description: dynamic
+        og: dynamic
         title: dynamic
-      verdict: ○ generateMetadataで記事名からtitleを作る
+      verdict: ○ generateMetadataで記事名からtitleなどを作る(同一ファイルでは静的metadataと併用不可)
     - highlight:
         - title
         - description
+        - og
       place:
         description: head
+        og: head
         title: head
       short: headへ反映
-      verdict: ○ ビルド結果のheadにタグとして出力される
+      verdict: ○ レンダリング結果のheadにタグとして出力される(静的はビルド時、動的はリクエスト時)
       zoneFocus:
         - head
   summary:

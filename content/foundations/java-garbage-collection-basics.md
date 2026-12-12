@@ -92,7 +92,7 @@ visual:
       zoneFocus:
         - root
         - old
-      verdict: ルートからたどれる設定オブジェクトは生き残り、Old世代へ移る
+      verdict: ルートからたどれる設定オブジェクトは生き残り、GCを何度も生き延びるとOld世代へ移る
     - short: 回収
       place:
         o1: gone

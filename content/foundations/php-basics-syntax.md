@@ -9,7 +9,7 @@ operationSteps:
   - label: "変数は$を付ける"
     note: "$name = \"A\"; のように、変数の名前に $ を付ける"
   - label: "echoで出力する"
-    note: "echo で、文字列を出力する"
+    note: "echo で、式の結果を出力する"
   - label: "HTMLに埋め込める"
     note: "HTMLの中に、PHPのコードを混ぜられる"
   - label: "サーバーで実行される"
@@ -73,7 +73,7 @@ visual:
       zoneFocus:
         - server
     - short: echo
-      verdict: ○ echoと<?= ?>は文字列を出力する命令
+      verdict: ○ echoは出力のための言語構造で、<?= ?>はその短縮記法。式の結果を出力する
       place:
         echo: server
       state:

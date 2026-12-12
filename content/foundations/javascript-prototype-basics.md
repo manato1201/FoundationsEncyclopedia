@@ -54,7 +54,7 @@ visual:
       x: 40
       'y': 50
     - id: obj
-      label: Object
+      label: Object.prototype
       x: 66
       'y': 50
     - id: 'null'
@@ -69,7 +69,6 @@ visual:
         dog: own
       notes:
         dog: name="ポチ"
-        obj: .prototype
       short: 作る
       verdict: dog は name="ポチ" を持ち、animal をプロトタイプに持つ
     - focus:
@@ -108,7 +107,7 @@ visual:
       verdict: ○ どこにも無ければ null までたどり、結果は undefined になる
   summary: プロパティは自分→プロトタイプ→その先とたどって探し、null まで無ければ undefined になる。
 tips:
-  - 自分のプロパティか原型由来かはhasOwnPropertyで確かめるとよい
+  - 自分のプロパティか原型由来かはObject.hasOwn(dog, "name")で確かめるとよい
   - Object.prototypeやArray.prototypeへの直接の書き換えは避けるとよい
   - チェーンが深いと探索のコストが増えるので、継承の段数を確かめて使う
 ---

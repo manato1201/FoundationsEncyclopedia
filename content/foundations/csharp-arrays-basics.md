@@ -64,7 +64,7 @@ visual:
       line: 5
       verdict: × scores[5] は末尾+1で、IndexOutOfRangeException になる
     - short: 関数へ渡す
-      line: 10
+      line: 11
       set:
         numbers: '{2, 4, 6}'
       verdict: ○ DoubleAll の書き換えが呼び出し元にも反映され、numbers は {2, 4, 6} になる

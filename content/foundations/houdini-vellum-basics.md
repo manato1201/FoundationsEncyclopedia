@@ -17,7 +17,7 @@ operationSteps:
 visual:
   kind: mesh
   view: front
-  question: 拘束を弱くすると、布の垂れ方はどうなる?
+  question: 上辺を固定した布は、重力でどう垂れる?
   legend:
     - key: cloth
       label: 布の面
@@ -151,7 +151,7 @@ visual:
           - f01
           - f10
           - f11
-      verdict: 重力で中央が垂れる。拘束が伸びを抑える
+      verdict: 上辺を固定した前提で、重力で中央が垂れる。拘束が伸びを抑える
     - short: キャッシュ
       move:
         p11:

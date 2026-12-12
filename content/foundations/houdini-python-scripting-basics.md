@@ -9,10 +9,10 @@ operationSteps:
     note: "Pythonシェルや、Python Sopなどで、`import hou` を使える状態にする"
   - label: "ノードを取得する"
     note: "hou.nodeで、パスを指定して、ノードを取得する"
-  - label: "パラメーターを読み書きする"
-    note: "ノードのパラメーターの値を、取得したり、設定したりする"
   - label: "ノードを作る・つなぐ"
     note: "createNodeでノードを作り、setInputでつなぐ"
+  - label: "パラメーターを読み書きする"
+    note: "ノードのパラメーターの値を、取得したり、設定したりする"
   - label: "ジオメトリのデータを読む"
     note: "geometry()で、点や面のデータを取得する"
   - label: "作業を自動化する"
@@ -28,6 +28,7 @@ visual:
     geo = obj.createNode("geo", "my_geo")
     box = geo.createNode("box")
     box.parm("sizex").set(2.0)
+    pts = box.geometry().points()
     for node in obj.children():
         print(node.name(), node.type().name())
   vars:
@@ -39,6 +40,8 @@ visual:
       label: box
     - id: sizex
       label: box sizex
+    - id: pts
+      label: pts
   panes:
     - vars
     - output
@@ -49,32 +52,30 @@ visual:
       set:
         obj: 未取得
     - short: ノード取得
-      verdict: ○ hou.node("/obj")でOBJレベルを取得する
+      verdict: △ hou.node("/obj")でOBJレベルを取得する。パスが違うとNoneが返るので確認する
       line: 3
       set:
         obj: /obj
-    - short: パラメーター
-      verdict: △ パスが違うとNoneが返り、後で分かりにくく落ちる
-      line: 6
-      set:
-        sizex: '2.0'
     - short: 作る・つなぐ
       verdict: ○ createNodeでgeoとboxを作る。手作業と同じ結果になる
       line: 5
       set:
         geo: /obj/my_geo
         box: /obj/my_geo/box1
+    - short: パラメーター
+      verdict: ○ box.parm("sizex").set(2.0)で、作ったノードの値を書き換える
+      line: 6
+      set:
+        sizex: '2.0'
     - short: データを読む
-      verdict: ○ geometry()で点や面のデータをPythonから読める
+      verdict: ○ geometry().points()で点のデータをPythonから読める
       line: 7
       set:
-        box: /obj/my_geo/box1 (点8)
+        pts: 8点
     - short: 自動化
       verdict: ○ 子ノードを走査して一覧化する。繰り返し作業を置き換える
-      line: 8
-      output: |-
-        my_geo geo
-        camera cam
+      line: 9
+      output: my_geo geo
   summary: houはシーン全体の操作と自動化用。点ごとの高速計算はVEXと役割を分ける。
 tips:
   - hou.nodeの結果がNoneでないか確認してから使うと、パスの綴り間違いに早く気づく

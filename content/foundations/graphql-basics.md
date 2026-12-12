@@ -60,12 +60,12 @@ visual:
       cells:
         rest:
           lit: 0
-          text: 指定はできない
+          text: 通常はサーバー側で決まる
         gql:
           lit: 3
           order: row
           text: user { name posts { title } }
-          note: 3項目だけ指定
+          note: userの下でname・posts・titleを指定
     - short: 1つの入口へ
       verdict: RESTはリソースごとのURL、GraphQLは通常1つのURLへ送る
       cells:
@@ -79,7 +79,7 @@ visual:
           order: all
           text: 1回のリクエスト
     - short: 指定どおり返る
-      verdict: ○ 指定した3項目だけが、同じ形のJSONで返る
+      verdict: ○ 指定したnameとtitleを含む入れ子JSONが、同じ形で返る
       cells:
         rest:
           lit: 8
@@ -90,7 +90,7 @@ visual:
           lit: 3
           order: all
           mark: good
-          text: nameとtitleだけ返る
+          text: nameとtitleを含む入れ子で返る
     - short: 過剰取得なし
       verdict: 過剰な取得と複数回の取得を避けられる。ただし重いクエリの制限は要る
       cells:

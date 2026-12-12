@@ -10,8 +10,8 @@ operationSteps:
     note: "Screen Space Overlay・Camera・World Spaceから選ぶ"
   - label: "UI要素を配置する"
     note: "Canvasの下に、ボタンやテキストを置く"
-  - label: "Canvas Scalerで解像度に対応する"
-    note: "画面サイズが変わっても、大きさをそろえる"
+  - label: "Canvas ScalerをScale With Screen Sizeにする"
+    note: "基準解像度(Reference Resolution)を設定し、画面サイズが変わっても大きさをそろえる"
   - label: "EventSystemで入力を受け取る"
     note: "クリックなどが、UIへ届くようにする"
 visual:
@@ -109,7 +109,7 @@ visual:
           order: diagonal
           text: 空間の大きさのまま
           note: 近づくと大きく見える
-      verdict: △ Canvas Scalerを怠ると、端末の画面サイズでレイアウトが崩れる
+      verdict: △ Canvas ScalerをScale With Screen Sizeにして基準解像度を設定しないと、端末の画面サイズでレイアウトが崩れる
     - short: 入力を受け取る
       cells:
         overlay:

@@ -48,9 +48,19 @@ visual:
         - Image
       outputs:
         - Image
+    - id: mix
+      label: Mix(合成)
+      col: 3
+      tag: COLOR
+      tone: green
+      inputs:
+        - 元画像
+        - 加工結果
+      outputs:
+        - Image
     - id: out
       label: Composite
-      col: 3
+      col: 4
       tag: OUTPUT
       tone: pink
       inputs:
@@ -64,6 +74,12 @@ visual:
       to: glare.Image
     - id: e3
       from: glare.Image
+      to: mix.加工結果
+    - id: e4
+      from: rl.Image
+      to: mix.元画像
+    - id: e5
+      from: mix.Image
       to: out.Image
   steps:
     - short: 有効にする
@@ -78,30 +94,38 @@ visual:
       show:
         - blur
         - glare
+        - mix
       connect:
         - e1
         - e2
+        - e3
+        - e4
       flow:
         - e1
         - e2
-      verdict: ぼかしとグロー(光のにじみ)を直列につなぐ。再レンダリングなしで効果を足せる
+        - e3
+        - e4
+      verdict: ぼかしやグローは元画像に重ねて合成する。直列に通すと全体がぼける
     - short: 出力へ
       connect:
-        - e3
+        - e5
       flow:
-        - e3
+        - e5
       focus:
         - out
-      verdict: 最後のGlareをComposite出力へつなぐと、加工結果が最終画像になる
+      verdict: 合成した結果をComposite出力へつなぐと、加工結果が最終画像になる
     - short: 書き出す
       flow:
         - e1
         - e2
         - e3
+        - e4
+        - e5
       state:
         rl: done
         blur: done
         glare: done
+        mix: done
         out: done
       verdict: ○ 仕上がりを確認して書き出す。パスを分けて出しておくと、あとから調整しやすい
   summary: 入力→加工→出力の順につなぐ。再レンダリングせずに色調整や効果を足せる。

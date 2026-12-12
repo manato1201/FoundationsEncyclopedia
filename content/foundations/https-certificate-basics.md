@@ -2,12 +2,12 @@
 name: SSL/TLS証明書の基礎
 category: IT知識
 subcategory: セキュリティ
-summary: サーバーの公開鍵と身元情報を、信頼できる第三者(認証局)が保証する電子的な証明書。
+summary: サーバーの公開鍵とドメインとの対応を、信頼できる第三者(認証局)が保証する電子的な証明書。
 operationSteps:
   - label: サーバーが証明書を提示する
     note: ドメイン名・公開鍵・発行者・有効期限を含む
   - label: ブラウザが認証局の署名を検証する
-    note: あらかじめ信頼するCAのリストと照合する
+    note: 中間CAを経て信頼するルートまでつながるか、有効期限も含めて確かめる
   - label: ドメイン名が記載と一致するか確認する
   - label: 検証に成功すれば安全な通信を開始する
     note: いずれかに失敗するとブラウザが警告を表示する
@@ -26,9 +26,9 @@ visual:
   messages:
     - { id: "issue", from: "ca", to: "server", label: "署名つきで発行", note: "事前に、CA が証明書に署名してサーバーへ渡している", key: "issue" }
     - { id: "present", from: "server", to: "browser", label: "証明書を提示", note: "ドメイン名・公開鍵・発行者・有効期限・CA の署名", key: "present" }
-    - { id: "sig", from: "browser", to: "browser", label: "CA の署名を検証", note: "あらかじめ信頼する CA のリストと照合する", key: "check" }
+    - { id: "sig", from: "browser", to: "browser", label: "CA の署名を検証", note: "中間CAを経て信頼するルートまでつながるか、有効期限も確かめる", key: "check" }
     - { id: "domain", from: "browser", to: "browser", label: "ドメイン名を照合", note: "接続先の名前が、証明書の記載と一致するか", key: "check" }
-    - { id: "start", from: "browser", to: "server", label: "安全な通信を開始", note: "確かめた公開鍵を使って、暗号化の通信へ進む", key: "ok" }
+    - { id: "start", from: "browser", to: "server", label: "安全な通信を開始", note: "証明書で相手を確かめ、鍵交換で作った鍵で暗号化通信へ進む", key: "ok" }
   steps:
     - short: "提示"
       send: ["issue", "present"]
@@ -43,7 +43,7 @@ visual:
       send: ["start"]
       state: { browser: "ok", server: "ok" }
       verdict: "○ すべて通れば開始。どれかに失敗したら、ブラウザが警告を出す"
-  summary: "証明書は、サーバーの公開鍵と身元を、信頼できる CA の署名で保証する。署名とドメイン名の両方が合って、はじめて安全な通信を始める。"
+  summary: "証明書は、サーバーの公開鍵とドメインとの対応を、信頼できる CA の署名で保証する。署名のチェーン・有効期限・ドメイン名が合って、はじめて安全な通信を始める。"
 tips:
   - HTTPS化したら、自動更新が動くかをcertbot renew --dry-runのようなテストで確かめるとよい。
   - 警告が出たら、署名・ドメイン名・有効期限のどれで失敗したかで確かめるとよい。
@@ -52,7 +52,7 @@ tips:
 
 ## 概要
 
-SSL/TLS証明書は、Webサーバーが「本当にそのドメインの正当な運営者である」ことを証明するための電子的な証明書。認証局(CA: Certificate Authority)と呼ばれる信頼された第三者機関が発行し、ブラウザはあらかじめ信頼するCAのリストを持っていて、そのCAが発行した証明書を検証する。
+SSL/TLS証明書は、Webサーバーが「そのドメインの管理者である」ことを証明するための電子的な証明書(DV証明書では、組織の身元や信頼性までは保証しない)。認証局(CA: Certificate Authority)と呼ばれる信頼された第三者機関が発行し、ブラウザはあらかじめ信頼するCAのリストを持っていて、そのCAが発行した証明書を検証する。
 
 ## 基礎文法
 

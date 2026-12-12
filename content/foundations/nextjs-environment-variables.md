@@ -99,7 +99,7 @@ visual:
 tips:
   - 変数を足す前に「公開してよいか」を決め、秘密にはNEXT_PUBLIC_を付けない
   - 公開変数の値を変えたら、再ビルドしないと反映されない点で確かめる
-  - 必須変数はnext.config.tsで起動時に検証し、不足を早く落とすとよい
+  - ビルド時に必要な変数はnext.config.tsで、実行時だけの変数は利用箇所で検証する
 ---
 
 ## 概要
@@ -131,8 +131,9 @@ const analyticsId = process.env.NEXT_PUBLIC_ANALYTICS_ID;
 ## 実装例(コード)
 
 ```typescript
-// next.config.tsでビルド時に環境変数を検証する例
-if (!process.env.DATABASE_URL) {
-  throw new Error("DATABASE_URLが設定されていません");
+// next.config.tsはビルド時にも読み込まれるため、ビルド時に必要な変数の検証に向く
+// 実行時だけ渡される変数(DATABASE_URL等)は、サーバー起動時・利用箇所で検証する
+if (!process.env.NEXT_PUBLIC_ANALYTICS_ID) {
+  throw new Error("NEXT_PUBLIC_ANALYTICS_IDが設定されていません");
 }
 ```

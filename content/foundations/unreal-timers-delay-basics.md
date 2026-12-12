@@ -24,7 +24,7 @@ visual:
       verdict: あとで実行したい処理を決める。Tickで毎フレーム確認するより効率がよい
     - keys:
         delay:
-          - label: 続きを実行
+          - label: 続き
             t: 2
             v: 1
       playhead: 2
@@ -68,13 +68,13 @@ visual:
   tick: 1
   tracks:
     - id: delay
-      label: Delay(1回だけ)
+      label: Delay 1回
       range:
         - 0
         - 1
       tone: amber
     - id: timer
-      label: Set Timer(1秒ごと)
+      label: Timer 1秒ごと
       range:
         - 0
         - 1

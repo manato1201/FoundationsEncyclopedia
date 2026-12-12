@@ -11,7 +11,7 @@ operationSteps:
   - label: Jobを定義する
     note: 構造体(IJob・IJobParallelForなど)に、処理を書く
   - label: Jobを予約して実行する
-    note: Scheduleで予約すると、複数のワーカースレッドで並列に実行される
+    note: IJobParallelForをScheduleすると、要素を分担して複数のワーカースレッドで並列に実行される(IJob単体は1スレッド)
   - label: 完了を待って結果を使う
     note: Completeで完了を待ってから、結果を読む。使い終わったNativeArrayは解放する
 visual:
@@ -53,7 +53,7 @@ visual:
           order: row
           text: 通常の配列やクラス
         job:
-          lit: 4
+          lit: 0
           order: row
           text: NativeArrayに入れる
           note: 専用の入れ物
@@ -65,7 +65,7 @@ visual:
           order: row
           text: for文で回す
         job:
-          lit: 8
+          lit: 0
           order: row
           text: IJobParallelForのExecute
           note: 要素ごとに呼ばれる
@@ -83,7 +83,7 @@ visual:
           mark: good
           text: 複数コアで分担
           note: Burstが高速な機械語へ
-      verdict: ○ Scheduleで予約すると、ワーカースレッドが分担して並列に実行する
+      verdict: ○ IJobParallelForをScheduleで予約すると、ワーカースレッドが分担して並列に実行する
     - short: 完了を待つ
       cells:
         single:

@@ -45,6 +45,8 @@ visual:
       label: Assets
     - id: settings
       label: ProjectSettings
+    - id: packages
+      label: Packages
     - id: library
       label: Library
     - id: temp
@@ -56,6 +58,7 @@ visual:
       place:
         assets: proj
         settings: proj
+        packages: proj
         library: proj
         temp: proj
         meta: proj
@@ -79,16 +82,18 @@ visual:
       place:
         assets: repo
         settings: repo
+        packages: repo
         meta: repo
       state:
         assets: keep
         settings: keep
+        packages: keep
         meta: meta
       highlight:
         - meta
       zoneFocus:
         - repo
-      verdict: ○ .metaにはアセットの識別子が入る。含め忘れると他人の環境で参照が切れる
+      verdict: ○ Assets・Packages・ProjectSettingsと.metaを含める。.metaを忘れると他人の環境で参照が切れる
     - short: テキスト保存
       highlight:
         - assets
@@ -98,7 +103,7 @@ visual:
         - repo
         - ignored
       verdict: Metaファイルの扱いなどの設定をチーム全員で同じにし、差分の出方をそろえる
-  summary: 再生成できるものは除外し、識別子を持つ.metaは必ず含める。この線引きが参照切れを防ぐ。
+  summary: 再生成できるものは除外し、Assets・Packages・ProjectSettingsと識別子を持つ.metaは必ず含める。
 tips:
   - 新規アセットを追加したら、対応する.metaも一緒にコミットされているか確かめる
   - 大きな動画・音声・モデルが多い場合は、Git LFSの利用を検討するとよい

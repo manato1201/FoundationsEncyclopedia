@@ -16,7 +16,7 @@ operationSteps:
     note: ノードの値をモディファイアの入力として公開すると、ノードを開かずに調整できる
 visual:
   kind: nodes
-  question: 数を増やすと、木のインスタンスはどう増える?
+  question: 密度を増やすと、木のインスタンスはどう増える?
   legend:
     - key: live
       label: 結果に反映される
@@ -31,9 +31,27 @@ visual:
       outputs:
         - Geometry
         - 数
+    - id: tree
+      label: 木オブジェクト
+      col: 0
+      row: 1
+      tag: OBJECT
+      tone: green
+      outputs:
+        - Geometry
+    - id: dist
+      label: Distribute Points
+      col: 1
+      tag: PROCESS
+      tone: violet
+      inputs:
+        - Mesh
+        - Density
+      outputs:
+        - Points
     - id: inst
       label: Instance on Points
-      col: 1
+      col: 2
       tag: PROCESS
       tone: cyan
       inputs:
@@ -43,7 +61,7 @@ visual:
         - Instances
     - id: gout
       label: Group Output
-      col: 2
+      col: 3
       tag: OUTPUT
       tone: pink
       inputs:
@@ -51,8 +69,17 @@ visual:
   edges:
     - id: e1
       from: gin.Geometry
-      to: inst.Points
+      to: dist.Mesh
     - id: e2
+      from: dist.Points
+      to: inst.Points
+    - id: e3
+      from: tree.Geometry
+      to: inst.Instance
+    - id: e4
+      from: gin.数
+      to: dist.Density
+    - id: e5
       from: inst.Instances
       to: gout.Geometry
   steps:
@@ -65,28 +92,38 @@ visual:
       verdict: 元の形が入る入力と、結果が出る出力が土台になる。出力へつながっていない処理は結果に効かない
     - short: 処理を追加
       show:
+        - dist
+        - tree
         - inst
       connect:
         - e1
         - e2
+        - e3
+        - e4
+        - e5
       flow:
         - e1
         - e2
+        - e3
+        - e5
       values:
-        gin.数: '10'
-      verdict: 複製(インスタンス化)のノードをつなぐと、点の位置に木が10本並ぶ
+        gin.数: 密度10
+      verdict: 点を撒くノードと木オブジェクトをつなぐと、点の位置に木が並ぶ(本数は密度で決まる)
     - short: 調整する
       flow:
-        - e1
         - e2
+        - e4
+        - e5
       values:
-        gin.数: '100'
+        gin.数: 密度100
       focus:
         - inst
-      verdict: 数を100に変えるだけで形が作り直される。手作業で100本置く必要はない
+      verdict: 密度を100に変えるだけで点が増え、形が作り直される。手作業で1本ずつ置く必要はない
     - short: 入力値として公開
       state:
         gin: live
+        dist: live
+        tree: live
         inst: live
         gout: live
       verdict: ○ 数をモディファイアの入力として公開すると、ノードを開かずに調整できる

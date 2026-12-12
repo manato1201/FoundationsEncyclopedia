@@ -12,7 +12,7 @@ operationSteps:
     note: 利用可能なサーバー群の中から実行先を自動的に選ぶ
   - label: ヘルスチェックで稼働を監視する
     note: 各Podが正常に応答するか継続的に確認する
-  - label: 落ちたPodを自動的に再起動する
+  - label: 落ちた分のPodを自動的に作り直す
     note: 実際の状態が宣言した状態と異なれば自動的に調整される
 visual:
   directed: true
@@ -111,7 +111,7 @@ visual:
       notes:
         pod2: 応答なし
       short: 監視
-      verdict: ヘルスチェックでPod2の異常を検知。実際の状態(2個)が宣言(3個)とずれた
+      verdict: Pod2が落ちて消え、実際の状態(2個)が宣言(3個)とずれた。なおヘルスチェックの失敗は、同じPod内でのコンテナ再起動やトラフィック停止につながる
     - edges:
         nodeB>pod4: new
       focus:

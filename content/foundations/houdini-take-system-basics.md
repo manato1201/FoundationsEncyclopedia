@@ -23,37 +23,37 @@ visual:
       tag: 基準
       tone: gray
       units:
-        count: 4
-        cols: 4
+        count: 2
+        cols: 2
         label: 設定の数
     - id: ta
       label: Take A
       tag: 差分
       tone: pink
       units:
-        count: 4
-        cols: 4
+        count: 2
+        cols: 2
     - id: tb
       label: Take B
       tag: 差分
       tone: blue
       units:
-        count: 4
-        cols: 4
+        count: 2
+        cols: 2
     - id: tc
       label: Take C
       tag: 差分
       tone: green
       units:
-        count: 4
-        cols: 4
+        count: 2
+        cols: 2
   steps:
     - short: 決める
       cells:
         main:
-          lit: 4
+          lit: 2
           order: all
-          text: 色・大きさ等の基準
+          text: 色・大きさの基準
         ta:
           lit: 0
           order: all
@@ -70,7 +70,7 @@ visual:
     - short: Take作成
       cells:
         main:
-          lit: 4
+          lit: 2
           order: all
           text: 基準のまま
         ta:
@@ -89,7 +89,7 @@ visual:
     - short: 差分を記録
       cells:
         main:
-          lit: 4
+          lit: 2
           order: all
           text: 基準のまま
         ta:
@@ -111,7 +111,7 @@ visual:
     - short: 切り替え
       cells:
         main:
-          lit: 4
+          lit: 2
           order: all
           text: 基準のまま
         ta:
@@ -129,11 +129,11 @@ visual:
           order: all
           text: 2倍が反映される
           mark: good
-      verdict: 切り替えると、そのTakeの差分だけがシーンに出る
+      verdict: 切り替えると、基準設定にそのTakeの差分が上書きされて出る
     - short: 書き出し
       cells:
         main:
-          lit: 4
+          lit: 2
           order: all
           text: 基準を書き出す
         ta:
@@ -152,10 +152,10 @@ visual:
           text: 2倍版を書き出す
           mark: good
       verdict: ○ 1ファイルのまま、Takeごとに別の結果を出せる
-  summary: Takeは完全な複製ではなく差分。基準を変えると全Takeに伝わる点に注意。
+  summary: Takeは完全な複製ではなく差分。基準の変更は、上書きしていない項目だけ全Takeに伝わる点に注意。
 tips:
   - Take名には変更内容を入れておくと、増えたときにどれが何か迷わない
-  - Main Take側を直す前に、その変更が全Takeへ伝わってよいか確かめる
+  - Main Take側を直す前に、上書きしていない項目の変更が全Takeへ伝わってよいか確かめる
   - 長期管理するバリエーションは、Take任せにせずバージョン管理と組み合わせる
 ---
 

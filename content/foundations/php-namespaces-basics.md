@@ -8,10 +8,10 @@ operationSteps:
     note: "ファイルの先頭に、namespace 名前; を書く"
   - label: "クラスが名前空間に属する"
     note: "同じクラス名でも、名前空間が違えば、別物になる"
-  - label: "useでクラスを取り込む"
-    note: "use で、完全な名前を、短く使えるようにする"
+  - label: "useで短い別名を付ける(読み込みはオートロード)"
+    note: "use で、完全な名前を、短く使えるようにする。クラスファイルの読み込み自体は行わない"
   - label: "オートロードと対応させる"
-    note: "名前空間とフォルダを対応させると、自動で読み込まれる"
+    note: "ComposerにPSR-4の対応を登録し、名前空間とフォルダをそろえると自動で読み込まれる"
   - label: "名前の衝突を避ける"
     note: "複数のライブラリを使っても、クラス名が衝突しない"
 visual:
@@ -59,6 +59,10 @@ visual:
     - id: vendor
       label: Vendor
       x: 85
+      'y': 50
+    - id: userV
+      label: User
+      x: 85
       'y': 75
   edges:
     - from: ctrl
@@ -70,7 +74,7 @@ visual:
     - from: svc
       to: repo
       label: as Repo
-    - from: vendor
+    - from: userV
       to: userC
       label: 同名でも別
   steps:
@@ -100,7 +104,7 @@ visual:
       focus:
         - ctrl
     - short: 対応
-      verdict: ○ 名前空間とフォルダが対応すると自動で読み込まれる
+      verdict: ○ ComposerにPSR-4の対応を登録し、名前空間とフォルダをそろえると自動で読み込まれる
       nodes:
         svc: svc
         repo: svc
@@ -116,15 +120,20 @@ visual:
       verdict: ○ 外部ライブラリのUserとも住所が違えば衝突しない
       nodes:
         vendor: ext
+        userV: ext
       edges:
-        vendor>userC: ext
+        userV>userC: ext
+      notes:
+        userV: Vendor\User
+        userC: App\Controllers\User
       focus:
         - vendor
+        - userV
         - userC
   summary: クラス名は名前空間とセットで初めて一意になる
 tips:
   - useを忘れたときは完全修飾名で書けるが、まずuseの追加漏れを疑って確かめるとよい。
-  - 新しいクラスはフォルダと名前空間をそろえて作り、オートロードが効くかすぐ確かめるとよい。
+  - 新しいクラスはPSR-4の登録に沿ってフォルダと名前空間をそろえ、オートロードが効くか確かめるとよい。
   - 同名クラスが増えたら、asで別名を付けてどちらのUserか読める形にするとよい。
 ---
 
@@ -147,7 +156,7 @@ class User {
 <?php
 namespace App\Controllers;
 
-use App\Models\User; // 別の名前空間のクラスを使う場合はuseでインポートする
+use App\Models\User; // 別の名前空間のクラスに短い別名を付ける(読み込みはオートロード)
 
 class UserController {
     public function show(): User {
@@ -158,8 +167,8 @@ class UserController {
 
 ## つまずきやすい点
 
-- `use`でインポートし忘れると、そのスコープ内では完全修飾名(`\App\Models\User`のようにバックスラッシュから書く)でしか参照できない。IDEの自動補完に頼らず手書きすると忘れやすい
-- 名前空間とディレクトリ構造を一致させる規約(PSR-4)を守っていないと、Composerのオートローディングが機能せず「クラスが見つからない」エラーになる
+- `use`で短い別名を付け忘れると、そのスコープ内では完全修飾名(`\App\Models\User`のようにバックスラッシュから書く)でしか参照できない。IDEの自動補完に頼らず手書きすると忘れやすい
+- Composerの`composer.json`にPSR-4のプレフィックスとディレクトリの対応を登録し、名前空間とディレクトリ構造をそろえていないと、オートローディングが機能せず「クラスが見つからない」エラーになる
 - グローバル名前空間の関数(`strlen`等のPHP組み込み関数)は、名前空間内からでも`\`を付けずにそのまま呼べる。逆に自作の名前空間付き関数と組み込み関数が同名の場合、意図しない方が呼ばれることがあるため注意が必要
 
 ## 実装例(コード)

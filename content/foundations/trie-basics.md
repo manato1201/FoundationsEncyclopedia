@@ -83,7 +83,7 @@ visual:
         - e
         - 'y'
       short: 枝を作る
-      verdict: appleとapplyはlから先だけ枝を作り、appまでは共有
+      verdict: appleとapplyはapplまで共有し、lの先のeとyで枝分かれする
     - focus:
         - p2
         - e

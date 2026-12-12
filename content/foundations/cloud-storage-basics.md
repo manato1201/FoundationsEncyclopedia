@@ -7,7 +7,7 @@ operationSteps:
   - label: バケットを作成する
     note: オブジェクトを入れる入れ物を用意する
   - label: オブジェクトキーを指定してアップロードする
-    menuPath: "aws s3 cp local-file.png s3://bucket/images/photo.png"
+    menuPath: "aws s3 cp ./local-file.png s3://my-app-assets/images/2026/08/photo.png"
   - label: URLで直接アクセスする
     note: オブジェクトキーがそのままアクセスパスの一部になる
   - label: 公開範囲を設定する

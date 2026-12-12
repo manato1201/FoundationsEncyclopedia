@@ -9,8 +9,8 @@ operationSteps:
     note: ":name のように、コロンを付ける"
   - label: "同じ名前は同じオブジェクト"
     note: "同じシンボルは、常に1つのオブジェクトを指す"
-  - label: "文字列は毎回別のオブジェクト"
-    note: "同じ内容の文字列でも、別のオブジェクトになる"
+  - label: "文字列は通常、毎回別のオブジェクト"
+    note: "通常は同じ内容の文字列でも別のオブジェクトになる（凍結文字列リテラルでは再利用）"
   - label: "ハッシュのキーに使う"
     note: "{ name: \"A\" } のように、キーとして、よく使う"
   - label: "識別子として軽い"
@@ -61,7 +61,7 @@ visual:
           mark: fair
           text: 書くたび増えていく
     - short: 文字列
-      verdict: △ 文字列は同じ内容でも毎回別のオブジェクトになる
+      verdict: △ 文字列は通常、同じ内容でも毎回別のオブジェクトになる
       cells:
         sym:
           lit: 1
@@ -71,8 +71,8 @@ visual:
           lit: 6
           order: row
           mark: poor
-          text: 6回書けば6個できる
-          note: object_id不一致
+          text: 通常は6回書けば6個できる
+          note: 通常はobject_id不一致（frozen_string_literal有効時は同じ凍結文字列が再利用される）
     - short: キー
       verdict: '○ { name: "Alice" } のようにハッシュのキーで頻出する'
       cells:

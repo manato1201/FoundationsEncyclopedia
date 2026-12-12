@@ -15,18 +15,18 @@ visual:
   directed: true
   edges:
     - from: yml
-      label: build . / 3000
+      label: build・3000
       to: web
     - from: yml
-      label: postgres:16
+      label: postgres
       to: db
     - from: web
       hidden: true
-      label: depends_on
+      label: 依存
       to: db
     - from: db
       hidden: true
-      label: volumes
+      label: 保存
       to: vol
   kind: graph
   legend:
@@ -50,22 +50,22 @@ visual:
     - id: yml
       label: YAML
       x: 50
-      'y': 8
+      'y': 6
     - hidden: true
       id: web
       label: web
-      x: 25
-      'y': 45
+      x: 16
+      'y': 46
     - hidden: true
       id: db
       label: db
-      x: 75
-      'y': 45
+      x: 84
+      'y': 46
     - hidden: true
       id: vol
       label: db-data
-      x: 75
-      'y': 82
+      x: 84
+      'y': 90
   question: webは、データベースの住所をどう知る?
   steps:
     - focus:
@@ -73,7 +73,7 @@ visual:
       nodes:
         yml: defined
       notes:
-        yml: docker-compose.yml
+        yml: compose.yml
       short: 定義
       verdict: web(build .、3000番公開)とdb(postgres:16)を、1つのYAMLにまとめて定義する
     - edges:

@@ -10,9 +10,9 @@ operationSteps:
   - label: "通常の複製を行う"
     note: "Ctrl+D(Edit > Duplicate)で、独立したコピーができる。元とコピーは、形も別のデータになる"
   - label: "Duplicate Special"
-    note: "Edit > Duplicate Special のオプションで、コピー数・移動量・回転・拡大を指定する"
-  - label: "Instanceを選ぶ"
-    note: "オプションの Geometry type を Instance にすると、形(シェイプ)を共有するコピーになる"
+    note: "Edit > Duplicate Special のオプションで、コピー数・移動量とGeometry typeを指定してから実行する"
+  - label: "Instanceで実行する"
+    note: "実行前にGeometry typeをInstanceに選ぶと、形を共有するコピーが並ぶ。実行後の切替はできない"
   - label: "形を編集して確かめる"
     note: "元の頂点を動かすと、インスタンスにも反映される。位置・回転・拡大は、それぞれ別に設定できる"
 quiz:
@@ -58,7 +58,7 @@ visual:
       values:
         inst1: x=3
         inst2: x=6
-      verdict: Duplicate Specialで数と移動量を指定して並べる
+      verdict: Duplicate Specialのオプションで数・移動量・Geometry typeを指定する(まだ実行前)
     - short: Instance
       values:
         inst1: 形を共有 x=3
@@ -66,7 +66,7 @@ visual:
       focus:
         - inst1
         - inst2
-      verdict: Instanceにすると形は1つを共有し、位置だけ別々に持つ
+      verdict: Instanceを選んで実行すると形は1つを共有し、位置だけ別々に持つコピーが並ぶ
     - short: 形を編集
       values:
         pillar: 半径0.8 高さ4

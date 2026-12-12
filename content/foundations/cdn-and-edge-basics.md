@@ -9,7 +9,7 @@ operationSteps:
     note: 中央のデータセンターより地理的に近い場所で処理される
   - label: エッジ上でコードが実行される
     menuPath: "Edge Functions 等"
-  - label: 往復が減り応答が高速化する
+  - label: 往復の遅延が減りやすい
     note: 中央サーバーまでの距離による遅延を避けられる
 visual:
   approx: 距離と遅延は桁の目安
@@ -87,7 +87,7 @@ visual:
           order: row
           text: 往復が短く速い
       short: 応答
-      verdict: ○ 近くで処理した分だけ速くなる。中央のDBへの往復は別に残る
+      verdict: ○ 近くで処理すれば往復の遅延は減りやすい。ただし中央のDBへの往復など、別の遅延が残れば全体は速くならない
   summary:
     columns:
       - 中央で処理

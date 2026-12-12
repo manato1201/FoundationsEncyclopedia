@@ -27,7 +27,12 @@ visual:
       return id.toFixed(0);
     }
     function isFrontmatter(v: unknown): v is { name: string } {
-      return typeof v === "object" && v !== null && "name" in v;
+      return typeof v === "object" && v !== null && "name" in v && typeof (v as { name: unknown }).name === "string";
+    }
+    function process(data: unknown) {
+      if (isFrontmatter(data)) {
+        console.log(data.name);
+      }
     }
   vars:
     - id: id
@@ -51,12 +56,12 @@ visual:
         id: string (この分岐内)
       verdict: ○ 分岐の中ではidはstringとして扱え、toUpperCaseが使える
     - short: 型ガード
-      line: 7
+      line: 10
       set:
         data: unknown
-      verdict: v is Tの形で、独自の判定関数を作れる
+      verdict: isFrontmatter(data)で判定する前は、dataはunknownのまま
     - short: 安全に使う
-      line: 8
+      line: 12
       set:
         data: '{ name: string } (絞り込み後)'
       verdict: ○ ガードを通った後はnameへ安全にアクセスできる
@@ -99,7 +104,12 @@ function formatId(id: string | number): string {
 function isFoundationsFrontmatter(
   value: unknown,
 ): value is FoundationsFrontmatter {
-  return typeof value === "object" && value !== null && "name" in value;
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "name" in value &&
+    typeof (value as { name: unknown }).name === "string"
+  );
 }
 
 function process(data: unknown) {

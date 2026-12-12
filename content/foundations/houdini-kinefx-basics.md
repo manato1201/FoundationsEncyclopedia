@@ -28,7 +28,7 @@ visual:
       tone: amber
       mark: 動
     - key: mesh
-      label: バインドした面
+      label: バインド確認済みの部位
       tone: green
       mark: 面
   nodes:
@@ -60,6 +60,10 @@ visual:
       label: 右脚
       x: 60
       'y': 82
+    - id: handR
+      label: 右手
+      x: 88
+      'y': 28
   edges:
     - from: hip
       to: chest
@@ -73,6 +77,8 @@ visual:
       to: legL
     - from: hip
       to: legR
+    - from: armR
+      to: handR
   steps:
     - short: 骨を作る
       verdict: ○ 骨を点と線のジオメトリとして作る。腰が根になる
@@ -84,6 +90,7 @@ visual:
         armR: bone
         legL: bone
         legR: bone
+        handR: bone
       focus:
         - hip
     - short: ノードで編集
@@ -102,9 +109,10 @@ visual:
       verdict: ○ 右腕を上げる動きを適用する。子も一緒についてくる
       nodes:
         armR: moved
-        head: moved
+        handR: moved
       notes:
         armR: 挙手
+        handR: 子の右手も一緒
       focus:
         - armR
     - short: バインド確認

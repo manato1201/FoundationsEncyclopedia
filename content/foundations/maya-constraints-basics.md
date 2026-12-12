@@ -8,7 +8,7 @@ operationSteps:
   - label: "動かす側と動かされる側を決める"
     note: "追従する対象(ターゲット)と、追従させるオブジェクトを決める"
   - label: "コンストレイントの種類を選ぶ"
-    note: "位置・回転・親子などから、目的に合うものを選ぶ"
+    note: "位置・回転・親子などから選ぶ。位置関係を保つならMaintain Offsetを有効にする"
   - label: "ターゲットを選んでからオブジェクトを選ぶ"
     note: "選択の順序に従って、コンストレイントを作る"
   - label: "ターゲットを動かして確認する"
@@ -69,7 +69,7 @@ visual:
     - short: 種類を選ぶ
       focus:
         - f1
-      verdict: 位置と回転の両方を追うParent Constraintを選ぶ
+      verdict: Parent Constraintを選び、Maintain Offsetで手と剣の位置関係を保つ
     - short: 順に選ぶ
       focus:
         - t1

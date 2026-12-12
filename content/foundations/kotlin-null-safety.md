@@ -52,8 +52,8 @@ visual:
     - line: 5
       output: 名無し
       short: コンパイル検出
-      verdict: ○ nullの可能性を残したまま使うコードは実行前に弾かれる
-  summary: 型にnullの可否を書くことで、?.と?:の安全な扱いをコンパイル時に強制できる。
+      verdict: ○ 非nullが要る場所へString?をそのまま渡すとコンパイル時に検出される
+  summary: 型にnullの可否を書き、非nullが要る場所ではそのまま使えないようコンパイル時に検出できる。
   vars:
     - id: name
       label: 'name: String'
@@ -65,7 +65,7 @@ visual:
       label: displayName
 tips:
   - '!!で黙らせる前に、?.や?:でnullの場合の値を決められないか先に考える'
-  - JavaのAPIの戻り値はプラットフォーム型になるので、境界でnullでないか確かめる
+  - null許容注釈の無いJavaのAPIの戻り値はプラットフォーム型になるので境界で確かめる
   - '?.letの入れ子が深くなったら、早めに既定値を決めて通常の分岐に書き換えるとよい'
 ---
 

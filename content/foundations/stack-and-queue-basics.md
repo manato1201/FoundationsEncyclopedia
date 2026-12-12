@@ -14,61 +14,94 @@ operationSteps:
   - label: キューからdequeueする
     note: 最初にenqueueした要素が取り出される
 visual:
-  columns:
+  kind: zones
+  question: 1、2、3を入れて1つ取り出すと、スタックとキューはどちらが出る?
+  arrows: false
+  legend:
+    - key: inStack
+      label: 積んである
+      tone: amber
+      mark: 積
+    - key: inQueue
+      label: 並んでいる
+      tone: blue
+      mark: 並
+    - key: out
+      label: 取り出した
+      tone: green
+      mark: 出
+  zones:
     - id: stack
       label: スタック
-      tag: LIFO 後入れ先出し
-      tone: amber
-      units:
-        cols: 3
-        count: 6
+      note: 上から取る(LIFO)
     - id: queue
       label: キュー
-      tag: FIFO 先入れ先出し
-      tone: blue
-      units:
-        cols: 3
-        count: 6
-  kind: compare
-  question: 1、2、3を入れて1つ取り出すと、スタックとキューはどちらが出る?
+      note: 先頭から取る(FIFO)
+    - id: out
+      label: 取り出したもの
+      note: 出た順
+  items:
+    - id: s1
+      label: 1(下)
+    - id: s2
+      label: '2'
+    - id: s3
+      label: 3(上)
+    - id: q1
+      label: 1(先頭)
+    - id: q2
+      label: '2'
+    - id: q3
+      label: 3(末尾)
   steps:
-    - cells:
-        queue:
-          lit: 0
-          text: まだ空
-        stack:
-          lit: 3
-          text: 下から1、2、3と積む
-      short: pushする
+    - short: pushする
+      place:
+        s1: stack
+        s2: stack
+        s3: stack
+      state:
+        s1: inStack
+        s2: inStack
+        s3: inStack
+      highlight:
+        - s3
+      zoneFocus:
+        - stack
       verdict: スタックに1、2、3を積む。3が一番上
-    - cells:
-        queue:
-          lit: 0
-          text: まだ空
-        stack:
-          lit: 2
-          mark: good
-          text: 3が出て、残りは1、2
-      short: popする
+    - short: popする
+      place:
+        s3: out
+      state:
+        s3: out
+      highlight:
+        - s3
+      zoneFocus:
+        - out
       verdict: popで出るのは最後に入れた3
-    - cells:
-        queue:
-          lit: 3
-          text: 先頭から1、2、3と並ぶ
-        stack:
-          lit: 2
-          text: 残りは1、2のまま
-      short: enqueueする
+    - short: enqueueする
+      place:
+        q1: queue
+        q2: queue
+        q3: queue
+      state:
+        q1: inQueue
+        q2: inQueue
+        q3: inQueue
+      highlight:
+        - q1
+      zoneFocus:
+        - queue
       verdict: キューに1、2、3を並べる。先頭は1
-    - cells:
-        queue:
-          lit: 2
-          mark: good
-          text: 1が出て、残りは2、3
-        stack:
-          lit: 2
-          text: 次に出るのは2
-      short: dequeueする
+    - short: dequeueする
+      place:
+        q1: out
+      state:
+        q1: out
+      highlight:
+        - q1
+        - s3
+      zoneFocus:
+        - out
       verdict: ○ dequeueで出るのは最初に入れた1。順序が正反対
   summary:
     columns:
@@ -86,7 +119,7 @@ visual:
 tips:
   - 直前の状態に戻る処理はスタック、先着順に処理するものはキュー、と対応で覚えるとよい
   - キューをリストの先頭削除で実装するとO(n)になるため、dequeなど両端対応の構造を使うとよい
-  - 優先度付きキューは名前が似ていてもヒープ実装なので、計算量を混同しないよう注意するとよい
+  - 優先度付きキューは名前が似ていても多くはヒープ実装なので、計算量を混同しないよう注意するとよい
 ---
 
 ## 概要

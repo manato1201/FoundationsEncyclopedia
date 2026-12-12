@@ -18,70 +18,50 @@ visual:
   kind: zones
   question: モデルをゲームエンジンへ渡すと、大きさや向きはどうなる?
   legend:
-    - key: ready
-      label: 整えた
-      tone: green
-      mark: 整
-    - key: check
-      label: 確認中
-      tone: amber
-      mark: 確
-    - key: bad
-      label: ずれている
-      tone: pink
-      mark: ず
+    - { key: ready, label: 整えた, tone: green, mark: 整 }
+    - { key: check, label: 確認中, tone: amber, mark: 確 }
+    - { key: bad, label: ずれている, tone: pink, mark: ず }
   zones:
-    - id: houdini
-      label: Houdini
-    - id: file
-      label: FBX / glTF
-    - id: engine
-      label: 取り込み先
+    - { id: houdini, label: Houdini, note: 整える(元データは残る) }
+    - { id: file, label: FBX / glTF, note: ファイルで渡す(コピー) }
+    - { id: engine, label: 取り込み先, note: 実寸で確認する }
   items:
-    - id: model
-      label: モデル
-    - id: uv
-      label: UV・法線
-    - id: junk
-      label: 不要な要素
+    - { id: h-model, label: モデル本体 }
+    - { id: h-attr, label: UV・法線・カラー }
+    - { id: h-scale, label: スケール・向き・名前 }
+    - { id: h-junk, label: 不要な要素 }
+    - { id: f-model, label: モデル本体 }
+    - { id: f-attr, label: UV・法線・カラー }
+    - { id: f-scale, label: スケール・向き・名前 }
+    - { id: f-anim, label: アニメーション }
+    - { id: e-model, label: モデル(実寸) }
+    - { id: e-attr, label: UV・法線・カラー }
+    - { id: e-scale, label: スケール・向き }
+    - { id: e-name, label: 名前 }
   steps:
     - short: 整える
       verdict: ○ 不要な要素を消し、スケール・向き・名前を整える
-      place:
-        model: houdini
-        uv: houdini
-        junk: null
-      state:
-        model: ready
-      highlight:
-        - model
+      place: { h-model: houdini, h-attr: houdini, h-scale: houdini, h-junk: houdini }
+      state: { h-model: ready, h-attr: ready, h-scale: ready, h-junk: bad }
+      highlight: [h-model, h-junk]
     - short: 形式を選ぶ
       verdict: ○ 取り込み先に合うFBXかglTFを選ぶ
-      zoneFocus:
-        - file
+      zoneFocus: [file]
+      place: { h-junk: null }
     - short: 属性を確認
       verdict: ○ UV・法線・カラーが含まれているか書き出し前に見る
-      state:
-        uv: check
-      highlight:
-        - uv
+      state: { h-attr: check }
+      highlight: [h-attr, h-scale]
     - short: 書き出す
       verdict: ○ ファイルとして渡す。ここで情報が落ちると先では戻らない
-      place:
-        model: file
-        uv: file
-      highlight:
-        - model
-        - uv
+      place: { f-model: file, f-attr: file, f-scale: file, f-anim: file }
+      state: { f-model: ready, f-attr: check, f-scale: ready, f-anim: check }
+      highlight: [f-model, f-attr]
     - short: 取り込み先で確認
       verdict: △ 単位や軸が違うと大きさ・向きがずれる。実寸で確かめる
-      place:
-        model: engine
-        uv: engine
-      state:
-        model: bad
-      highlight:
-        - model
+      place: { e-model: engine, e-attr: engine, e-scale: engine, e-name: engine }
+      state: { e-model: bad, e-attr: check, e-scale: bad, e-name: ready }
+      highlight: [e-model, e-scale]
   summary: 書き出しは整える・形式・属性確認・書き出し・取り込み先確認までが1セット。
 tips:
   - 書き出し直後に取り込み先で実寸と向きを確かめ、単位や軸のずれを早く見つける

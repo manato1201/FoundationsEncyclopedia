@@ -67,7 +67,7 @@ visual:
         tex: raw
       zoneFocus:
         - dcc
-      verdict: モデルとテクスチャをDCCツールで作る。まだエンジンでは読めない
+      verdict: モデルとテクスチャをDCCツールで作る。そのままではエンジン向けに最適化されていない
     - short: 書き出す
       place:
         model: exp

@@ -30,7 +30,11 @@ visual:
       id: wi
       label: 速さ=0
       to: idle
-    - from: walk
+    - from: run
+      id: rw
+      label: 速さ≦400
+      to: walk
+    - from: machine
       id: out
       label: 出力
       to: pose
@@ -57,10 +61,14 @@ visual:
       label: 走る
       x: 85
       'y': 50
-    - id: pose
-      label: ポーズ
+    - id: machine
+      label: ステートマシン全体
       x: 50
-      'y': 85
+      'y': 65
+    - id: pose
+      label: 最終ポーズ
+      x: 50
+      'y': 90
   question: 速さが変わると、待機・歩く・走るはどう切り替わる?
   steps:
     - nodes:
@@ -91,15 +99,17 @@ visual:
       verdict: Speedが250になると条件を満たし、待機から歩くへ遷移する
     - edges:
         out: now
+        rw: next
         wr: now
       nodes:
+        machine: now
         pose: now
         run: now
         walk: next
       notes:
         run: Speed=600
       short: ポーズ出力
-      verdict: ○ Speed=600で走るへ移り、Anim Graphが最終ポーズを出力する
+      verdict: ○ Speed=600で走るへ移り、ステートマシン全体からAnim Graphが最終ポーズを出力する。速さが400以下に戻れば歩くへ戻る
   summary: Event Graph=値を更新、Anim Graph=状態と遷移でポーズを決める。役割を分けて読む。
 tips:
   - アニメーションに反映されないときは、Event Graphの値とAnim Graphの条件のどちらが止まっているか切り分ける

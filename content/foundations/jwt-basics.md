@@ -38,7 +38,7 @@ visual:
     - { id: "login", from: "client", to: "server", label: "ID・パスワード", key: "auth" }
     - { id: "authn", from: "server", to: "server", label: "本人確認", note: "ID・パスワードなどで確かめる", key: "auth" }
     - { id: "sign", from: "server", to: "server", label: "署名つきの JWT を作る", note: "ユーザー ID・有効期限などのデータに、署名を付ける", key: "jwt" }
-    - { id: "issue", from: "server", to: "client", label: "JWT", note: "ヘッダー.ペイロード.署名 の 3 つを、ドットでつないだ文字列", key: "jwt" }
+    - { id: "issue", from: "server", to: "client", label: "JWT", note: "署名付きJWTはヘッダー.ペイロード.署名 の3つをドットでつないだ文字列", key: "jwt" }
     - { id: "call", from: "client", to: "server", label: "リクエスト + JWT", note: "例: Authorization ヘッダーに付けて送る", key: "jwt" }
     - { id: "verify", from: "server", to: "server", label: "署名と有効期限を検証", note: "正しい鍵で署名を確かめ、期限切れでないかを見る", key: "check" }
     - { id: "ok", from: "server", to: "client", label: "処理して応答", note: "改ざんや期限切れなら、拒否する", key: "ok" }
@@ -59,7 +59,7 @@ visual:
     - short: "処理を進める"
       send: ["ok"]
       verdict: "検証できたら処理する。改ざんや期限切れは拒否する"
-  summary: "署名は、改ざんを見つけるためのもの。ペイロードは誰でも読めるので、パスワードなどの秘密の情報は入れない。"
+  summary: "署名付きJWTの署名は改ざん検知用。ペイロードは誰でも読めるので、秘密の情報は入れない。"
 tips:
   - ペイロードに入れる項目は、誰でも読める前提で秘密が混ざっていないか確かめるとよい。
   - 有効期限は短くし、盗まれた場合に備えた更新の仕組みも合わせて用意するとよい。

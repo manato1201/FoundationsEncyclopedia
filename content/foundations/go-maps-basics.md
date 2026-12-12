@@ -40,20 +40,20 @@ visual:
       tone: gray
       mark: ×
   rows:
+    - 値
+    - ok
+  cols:
     - apple
     - pear
     - kiwi
-  cols:
-    - 値
-    - ok
-  rowLabel: キー
-  colLabel: 読み取り結果
+  rowLabel: 読み取り
+  colLabel: キー
   initial:
     - - ''
       - ''
-    - - ''
       - ''
     - - ''
+      - ''
       - ''
   steps:
     - short: mapを作る
@@ -66,28 +66,28 @@ visual:
       verdict: 'stock := map[string]int{"apple": 3} で、apple に 3 が入る'
     - short: 読み書き
       cells:
-        1,0: stored
+        0,1: stored
       values:
-        1,0: '5'
+        0,1: '5'
       focus:
-        - 1,0
+        - 0,1
       verdict: stock["pear"] = 5 で追加でき、stock["pear"] で 5 が読める
     - short: ゼロ値
       cells:
-        2,0: zero
+        0,2: zero
       values:
-        2,0: '0'
+        0,2: '0'
       focus:
-        - 2,0
+        - 0,2
       verdict: △ 存在しない kiwi を読んでもエラーにならず、int のゼロ値 0 が返る
     - short: カンマok
       cells:
-        2,1: zero
+        1,2: zero
       values:
-        2,1: 'false'
+        1,2: 'false'
       focus:
-        - 2,0
-        - 2,1
+        - 0,2
+        - 1,2
       verdict: ○ n, ok := stock["kiwi"] の ok=false で、本当に無いと区別できる
     - short: delete
       cells:

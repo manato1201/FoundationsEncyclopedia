@@ -12,7 +12,7 @@ operationSteps:
   - label: "gitの操作で自動実行される"
     note: "コミットなどを行うと、対応するフックが自動で動く"
   - label: "結果で操作が止まる"
-    note: "フックが失敗(0以外で終了)すると、コミットなどが中止される"
+    note: "pre-commitなど事前フックが失敗(0以外で終了)すると、コミットなどが中止される。事後フックでは取り消せない"
   - label: "チームで共有する方法を決める"
     note: "`.git` の中身はクローンで共有されないため、共有用の仕組みを使う"
 quiz:
@@ -41,7 +41,7 @@ visual:
     - id: git
       label: git
     - id: hook
-      label: pre-commitフック
+      label: pre-commit
     - id: team
       label: チーム共有
   messages:
@@ -49,12 +49,12 @@ visual:
       from: dev
       to: dev
       label: 種類を選ぶ
-      note: pre-commit / commit-msg / pre-push
+      note: pre-commitなど
     - id: m2
       from: dev
       to: git
-      label: スクリプトを置く
-      note: .git/hooks/pre-commit(実行権限つき)
+      label: 置く
+      note: .git/hooks/へ
     - id: m3
       from: dev
       to: git
@@ -63,7 +63,7 @@ visual:
       from: git
       to: hook
       label: 自動で実行
-      note: npm run lint
+      note: lint実行
     - id: m5
       from: hook
       to: git
@@ -72,8 +72,8 @@ visual:
     - id: m6
       from: dev
       to: team
-      label: 共有方法を決める
-      note: core.hooksPathなど
+      label: 共有方法
+      note: hooksPathで共有
   steps:
     - short: 種類を選ぶ
       send:
@@ -100,7 +100,7 @@ visual:
       send:
         - m6
       verdict: △ .gitの中身はクローンで共有されない。core.hooksPath等で共有方法を決める
-  summary: フックは操作の前後に自動実行され、失敗で操作を止める。ただし--no-verifyで回避できるのでCIでも確認する。
+  summary: フックは操作の前後に自動実行され、事前フックの失敗で操作を止める。ただし一部は--no-verifyで回避できるのでCIでも確認する。
 tips:
   - フックが重いとコミットのたびに待たされるので、短い検査だけに絞るとよい。
   - '--no-verifyで回避できるため、最終確認はCI側にも同じ検査を置くとよい。'

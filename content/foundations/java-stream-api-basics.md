@@ -21,15 +21,15 @@ visual:
       tone: gray
       mark: 元
     - key: kept
-      label: 条件に合う
+      label: 条件に合う(予定)
       tone: green
       mark: ○
     - key: dropped
-      label: 条件に合わない
+      label: 条件に合わない(予定)
       tone: pink
       mark: ×
     - key: converted
-      label: 変換済み
+      label: 変換予定
       tone: cyan
       mark: 変
   zones:
@@ -79,7 +79,7 @@ visual:
         bob: dropped
       zoneFocus:
         - pipe
-      verdict: 長さ3超のAlice・Charlie・Daveが残り、Bobは外れる。ただし実行はまだ先
+      verdict: 図は予定のプレビュー。長さ3超が残りBobは外れるはずだが、実行はまだ先
     - short: map
       state:
         alice: converted
@@ -91,7 +91,7 @@ visual:
         - dave
       zoneFocus:
         - pipe
-      verdict: toUpperCaseで大文字化する指定を積む。中間操作は遅延評価される
+      verdict: toUpperCaseで大文字化する指定を積むだけ。変換はまだ行われていない
     - short: collect
       place:
         alice: result

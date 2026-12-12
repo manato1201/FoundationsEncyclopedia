@@ -59,7 +59,7 @@ visual:
     - highlight:
         - shell1
       short: コマンド実行
-      verdict: 長い処理をセッションの中で実行する。画面はサーバー側にある
+      verdict: 長い処理をセッションの中で実行する。画面はtmuxサーバープロセス側にある
       zoneFocus:
         - session
     - highlight:
@@ -95,14 +95,14 @@ visual:
       verdict: ○ tmux attach -t work で同じ画面に戻り、続きが見える
       zoneFocus:
         - session
-  summary: tmux はセッションをサーバー側に残すので、デタッチしても処理が続く。閉じると処理も止まり、サーバー再起動でセッションは消える。
+  summary: tmux はセッションをtmuxサーバープロセス側(SSH先ならそのマシン)に残すので、デタッチしても処理が続く。閉じると処理も止まり、そのマシンの再起動でセッションは消える。
   zones:
     - id: terminal
       label: 手元の端末
       note: SSH接続
     - id: session
       label: tmuxセッション work
-      note: サーバー側に残る
+      note: tmuxサーバー側に残る
     - id: away
       label: 離席中
       note: 接続なし

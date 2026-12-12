@@ -8,7 +8,7 @@ operationSteps:
   - label: "GameObjectを作る"
     note: "Hierarchyで右クリックして、Create Empty などから作る。最初から Transform(位置・回転・拡縮)を持っている"
   - label: "Componentを追加する"
-    note: "Inspectorの Add Component から、Rigidbody・Collider・MeshRenderer・自作スクリプトなどを付ける"
+    note: "Inspectorの Add Component から、Rigidbody・Collider・MeshFilter・MeshRenderer・自作スクリプトなどを付ける"
   - label: "Componentが性質を決める"
     note: "同じ空のGameObjectでも、付けたComponentの組み合わせで、物理・描画・音などの性質が決まる"
   - label: "スクリプトもComponent"
@@ -38,20 +38,21 @@ visual:
     - { id: tf, label: "Transform" }
     - { id: rb, label: "Rigidbody" }
     - { id: col, label: "BoxCollider" }
+    - { id: mf, label: "MeshFilter" }
     - { id: mr, label: "MeshRenderer" }
     - { id: jp, label: "Jumper(スクリプト)" }
   steps:
     - short: "作る"
-      place: { tf: go, rb: lib, col: lib, mr: lib, jp: lib }
+      place: { tf: go, rb: lib, col: lib, mf: lib, mr: lib, jp: lib }
       state: { tf: core }
       highlight: [tf]
       zoneFocus: [go]
       verdict: "Create Empty の直後は Transform(位置・回転・拡縮)だけを持つ、空の入れ物"
     - short: "Add Component"
-      place: { rb: go, col: go, mr: go }
-      state: { rb: added, col: added, mr: added }
-      highlight: [rb, col, mr]
-      verdict: "Add Component で、Rigidbody・BoxCollider・MeshRenderer を付ける"
+      place: { rb: go, col: go, mf: go, mr: go }
+      state: { rb: added, col: added, mf: added, mr: added }
+      highlight: [rb, col, mf, mr]
+      verdict: "Add Component で、Rigidbody・BoxCollider・MeshFilter・MeshRenderer を付ける"
     - short: "性質が決まる"
       zoneFocus: [go]
       verdict: "○ 重力で落ちる・ぶつかる・見える。どれも付けた Component が持つ性質"
@@ -68,7 +69,7 @@ visual:
   summary: "GameObject は入れ物。落ちる・ぶつかる・見える・跳ぶといった振る舞いは、付けた Component が持つ。"
 tips:
   - GetComponentはUpdateで毎回呼ばず、AwakeやStartで一度だけ取って変数に保存するとよい
-  - 付け忘れを防ぎたい依存は、RequireComponentで必須にしておくと実行前に気づける
+  - 付け忘れを防ぎたい依存は、RequireComponentで必須にすると付けた時点で自動追加される
   - 子のComponentはGetComponentでは取れないので、GetComponentInChildrenを使うか確かめる
 ---
 

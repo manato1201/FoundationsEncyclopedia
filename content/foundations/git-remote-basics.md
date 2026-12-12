@@ -12,7 +12,7 @@ operationSteps:
   - label: "fetchで更新を確認する"
     note: "`git fetch` は、リモートの新しいコミットを受け取るが、手元のブランチは動かさない"
   - label: "pullで取り込む"
-    note: "`git pull` は、fetch に続けて、手元のブランチに統合する(既定は merge)"
+    note: "`git pull` は、fetch に続けて、手元のブランチに統合する。統合方法(merge / rebase)は設定で決まり、未設定で分岐していると止まることがある"
   - label: "pushで手元の履歴を送る"
     note: "`git push` で、手元のコミットをリモートへ送る。リモートに新しい更新があると、拒否される"
 quiz:
@@ -72,7 +72,7 @@ visual:
       zoneFocus:
         - remote
         - local
-      verdict: cloneで履歴をすべて受け取り、接続先がoriginとして記録される
+      verdict: cloneで履歴を複製して受け取る(リモートにも残る)。接続先がoriginとして記録される
     - short: 手元で積む
       place:
         mine: local
@@ -100,7 +100,7 @@ visual:
         - theirs
       zoneFocus:
         - local
-      verdict: pullはfetchに続けて統合するので、相手のコミットが手元のmainに入る
+      verdict: pullはfetchに続けて統合するので、相手のコミットが手元のmainにも入る(origin/mainの記録も残る)
     - short: push
       place:
         mine: remote
@@ -110,8 +110,8 @@ visual:
         - mine
       zoneFocus:
         - remote
-      verdict: ○ pushで自分のコミットがリモートへ送られ、共有される
-  summary: fetchは受け取るだけ、pullは受け取って統合、pushは送る。origin/mainは最後に確認した時点の記録。
+      verdict: ○ pushで自分のコミットがリモートへ複製され、共有される(手元にも残る)
+  summary: fetchは受け取るだけ、pullは受け取って統合、pushは送る。コミットは移動ではなく複製され、元の場所にも残る。図は注目している場所を示す。
 tips:
   - pushがrejectedになったら、先にfetchしてmain..origin/mainで相手の更新を確かめてから統合するとよい。
   - force pushが必要な場面では--force-with-leaseを選び、他人の更新を消さないようにするとよい。

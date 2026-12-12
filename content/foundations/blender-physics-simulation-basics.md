@@ -23,82 +23,128 @@ visual:
   tick: 10
   unit: フレーム
   tracks:
-    - id: cloth
-      label: 布の高さ(m)
-      curve: true
-      range:
-        - 0
-        - 2
-      tone: cyan
+  - id: cloth
+    label: 布の高さ
+    curve: true
+    range:
+    - 0
+    - 2
+    tone: cyan
   spans:
-    - id: bake
-      from: 0
-      to: 60
-      label: ベイク済みキャッシュ
-      track: cloth
-      tone: green
-      hidden: true
+  - id: bake
+    from: 30
+    to: 60
+    label: ベイク済み
+    track: cloth
+    tone: green
+    hidden: true
   steps:
-    - short: 種類を選ぶ
-      playhead: 0
-      keys:
-        cloth:
-          - t: 0
-            v: 2
-            label: 布 2m
-      verdict: 布には Cloth、硬い物には Rigid Body と、動かしたいものに合う物理を選ぶ
-    - short: 物理を設定
-      keys:
-        cloth:
-          - t: 0
-            v: 2
-            label: 開始
-      verdict: 布オブジェクトに Cloth を割り当てると、重力で落ち始める準備ができる
-    - short: 衝突相手
-      keys:
-        cloth:
-          - t: 0
-            v: 2
-          - t: 20
-            v: 0.8
-          - t: 30
-            v: 0.4
-            label: 床に着く
-      playhead: 30
-      verdict: 床をコリジョンにすると、布は30フレーム付近で床に沿って止まる
-    - short: パラメーター
-      keys:
-        cloth:
-          - t: 0
-            v: 2
-          - t: 20
-            v: 1.1
-          - t: 40
-            v: 0.4
-            label: 摩擦を上げた
-      playhead: 40
-      verdict: 摩擦や硬さを上げると、落ち方と広がり方が変わる(着地が遅くなる)
-    - short: 再生
-      keys:
-        cloth:
-          - t: 0
-            v: 2
-          - t: 20
-            v: 1.1
-          - t: 40
-            v: 0.4
-          - t: 60
-            v: 0.4
-            label: 静止
-      playhead: 60
-      verdict: ○ 最初のフレームから順に再生する。途中だけ単独では計算できない
-    - short: ベイク
-      reveal:
-        - bake
-      focus:
-        - bake
-      playhead: 60
-      verdict: ベイクして結果を固定すると、再計算なしで通常のアニメーションとして再生できる
+  - short: 種類を選ぶ
+    playhead: 0
+    keys:
+      cloth:
+      - t: 0
+        v: 2
+        label: 布 2m
+    verdict: 布には Cloth、硬い物には Rigid Body と、動かしたいものに合う物理を選ぶ
+  - short: 物理を設定
+    keys:
+      cloth:
+      - t: 0
+        v: 2
+        label: 開始
+    verdict: 布オブジェクトに Cloth を割り当てると、重力で落ち始める準備ができる
+  - short: 衝突相手
+    keys:
+      cloth:
+      - t: 0
+        v: 2
+      - t: 5
+        v: 1.85
+      - t: 10
+        v: 1.45
+      - t: 15
+        v: 0.95
+      - t: 20
+        v: 0.5
+      - t: 25
+        v: 0.15
+      - t: 30
+        v: 0.05
+        label: 床 0.05m
+    playhead: 30
+    verdict: 床をコリジョンにすると、布は30フレーム付近で床に沿って止まる
+  - short: パラメーター
+    keys:
+      cloth:
+      - t: 0
+        v: 2
+      - t: 5
+        v: 1.85
+      - t: 10
+        v: 1.45
+      - t: 15
+        v: 0.95
+      - t: 20
+        v: 0.5
+      - t: 25
+        v: 0.15
+      - t: 30
+        v: 0.05
+        label: 摩擦↑
+    playhead: 30
+    verdict: 摩擦を上げると着地後に滑りにくくなり、硬さで広がり方が変わる。落下の速さは主に重力と空気抵抗で決まる
+  - short: 再生
+    keys:
+      cloth:
+      - t: 0
+        v: 2
+      - t: 5
+        v: 1.85
+      - t: 10
+        v: 1.45
+      - t: 15
+        v: 0.95
+      - t: 20
+        v: 0.5
+      - t: 25
+        v: 0.15
+      - t: 30
+        v: 0.05
+      - t: 45
+        v: 0.05
+      - t: 60
+        v: 0.05
+        label: 静止
+    playhead: 60
+    verdict: ○ 最初のフレームから順に再生する。途中だけ単独では計算できない
+  - short: ベイク
+    reveal:
+    - bake
+    focus:
+    - bake
+    playhead: 60
+    verdict: ベイクして結果を固定すると、再計算なしで通常のアニメーションとして再生できる
+    keys:
+      cloth:
+      - t: 0
+        v: 2
+      - t: 5
+        v: 1.85
+      - t: 10
+        v: 1.45
+      - t: 15
+        v: 0.95
+      - t: 20
+        v: 0.5
+      - t: 25
+        v: 0.15
+      - t: 30
+        v: 0.05
+      - t: 45
+        v: 0.05
+      - t: 60
+        v: 0.05
   summary: 物理は開始フレームから逐次計算する。調整と再生を繰り返し、決まったらベイクして固定する。
 tips:
   - 再生は必ず開始フレームから行い、途中のフレームだけ見て結果を判断しない。

@@ -62,7 +62,7 @@ visual:
           order: all
           mark: good
           text: 他はモックに置き換える
-          note: total_price([100,200])=330
+          note: 'total_price([100,200], 税10%)=330'
         integ:
           lit: 0
           order: all

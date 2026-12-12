@@ -13,7 +13,7 @@ operationSteps:
   - label: 条件に合う行動を実行する
     note: Selectorは、成功する枝を1つ選ぶ。Sequenceは、枝を順にすべて実行する
   - label: 状況が変わったら再評価する
-    note: Blackboardの値が変わると、条件が評価し直されて、別の行動に切り替わる
+    note: DecoratorのObserver AbortsをLower Priority/Bothにすると、Blackboardの変化で実行中の行動を中断して再評価する
 visual:
   items:
     - id: root
@@ -21,11 +21,8 @@ visual:
       note: 成功する枝を1つ選ぶ
     - id: chase
       label: 'Sequence: 追跡'
-      note: 左が優先
+      note: 'Decorator「敵が見える」付き／左が優先'
       parent: root
-    - id: see
-      label: 'Decorator: 敵が見える'
-      parent: chase
     - id: move
       label: 'Task: 敵へ移動'
       parent: chase
@@ -42,6 +39,10 @@ visual:
       label: 条件で不成立
       mark: ×
       tone: gray
+    - key: abort
+      label: 中断
+      mark: ■
+      tone: pink
   mode: tree
   question: 敵が見えたら、巡回と追跡のどちらが選ばれる?
   steps:
@@ -60,11 +61,10 @@ visual:
     - run:
         - root
         - chase
-        - see
       short: 左から評価
       state:
-        see: skip
-      verdict: 左の追跡から評価するが、敵が見えないので条件が不成立になる
+        chase: skip
+      verdict: 左の追跡に付いたDecorator「敵が見える」が不成立なので、追跡は実行されない
     - run:
         - root
         - patrol
@@ -76,21 +76,20 @@ visual:
     - run:
         - root
         - chase
-        - see
         - move
       short: 再評価
       state:
+        chase: run
         move: run
-        patrol: skip
-        see: run
+        patrol: abort
       values:
         root: 敵=見えた / 目的地=敵の位置
-      verdict: ○ Blackboardが変わると再評価され、巡回から追跡へ切り替わる
-  summary: 左の枝ほど優先。Blackboardの値が変わると条件が評価し直され、行動が切り替わる。
+      verdict: ○ Observer Aborts=Lower Priority/Bothなら、Blackboardの変化で巡回を中断して追跡へ切り替わる
+  summary: 左の枝ほど優先。Decoratorは枝に付く条件。Observer Abortsを設定するとBlackboardの変化で中断・再評価される。
   valueLabel: Blackboard
 tips:
   - 優先したい行動は木の左に置き、順番が意図どおりか実行画面で確かめるとよい
-  - 行動が切り替わらないときは、Blackboardの値を更新する処理が動いているか確かめる
+  - 切り替わらないときはBlackboardの更新とDecoratorのObserver Abortsを確かめる
   - 判断が増えたら1つの木に詰め込まず、サブツリーに分けて読みやすくするとよい
 ---
 
@@ -111,7 +110,7 @@ Behavior Treeは、Unreal Engineで、AIの行動を**木の形**で組む仕組
 ## つまずきやすい点
 
 - 左の枝ほど優先される。優先したい行動を、左に置く
-- Blackboardの値を更新しないと、条件が変わらず、行動が切り替わらない。値を更新する処理が動いているかを確認する
+- Blackboardの値を更新しないと条件が変わらない。また、実行中の行動を中断して切り替えるには、DecoratorのObserver AbortsをLower PriorityまたはBothにする必要がある（既定のNoneでは実行中のTaskが終わるまで切り替わらない）
 - 複雑な判断を1つの木に詰め込むと、読みにくくなる。サブツリーに分ける
 
 ## 実装例(コード)

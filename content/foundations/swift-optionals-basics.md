@@ -64,7 +64,7 @@ visual:
         nick: box
       zoneFocus:
         - box
-      verdict: △ 使う前にnilかどうかを確認しないと中身は取り出せない
+      verdict: △ そのままでは非オプショナルとして使えない。if letや??で、nilの場合の行き先を決めて取り出す
     - short: if let
       place:
         nick: else

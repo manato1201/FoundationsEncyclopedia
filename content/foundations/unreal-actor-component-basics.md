@@ -7,10 +7,10 @@ summary: シーンに配置できる基本単位(Actor)と、その振る舞い�
 operationSteps:
   - label: "Actorを配置する"
     note: "シーンに置ける、基本の単位として、Actorを置く"
+  - label: "ルートコンポーネントを確認する"
+    note: "位置・回転・スケールは、ルートのSceneComponentが持つ。最初のSceneComponentがルートになる"
   - label: "コンポーネントを追加する"
-    note: "見た目や動きなどの、部品を、Actorへ付ける"
-  - label: "ルートコンポーネントを決める"
-    note: "Actorの位置の基準になる、ルートを決める"
+    note: "見た目や動きなどの、部品を、ルートの子としてActorへ付ける"
   - label: "コンポーネントを組み合わせる"
     note: "メッシュ・コリジョン・ライトなどを、組み合わせる"
   - label: "Blueprintで振る舞いを書く"
@@ -64,10 +64,13 @@ visual:
   steps:
     - reveal:
         - actor
+        - root
       short: 配置
+      state:
+        root: root
       values:
         actor: (0, 0, 0)
-      verdict: Actorは位置・回転・スケールを持つ入れ物で、まだ見た目はない
+      verdict: 位置・回転・スケールはルートのSceneComponentが持ち、まだ見た目はない
     - reveal:
         - mesh
         - collision
@@ -83,10 +86,10 @@ visual:
         - root
       reveal:
         - root
-      short: ルート決定
+      short: ルート確認
       state:
         root: root
-      verdict: ルートがActorの位置の基準で、子は相対位置で追従する
+      verdict: 最初のSceneComponentがルートになり、子はその相対位置で追従する
     - reveal:
         - light
       short: 組み合わせ
@@ -114,11 +117,11 @@ tips:
 
 ## 概要
 
-Unreal Engineでは、ワールドに配置できるオブジェクトはすべて`Actor`(またはそのサブクラス)である。Actor自体は位置・回転・スケールといった基本情報を持つ「入れ物」で、実際の見た目や振る舞いは、Actorにアタッチされた`Component`(メッシュを表示するStaticMeshComponent、当たり判定を持つCollisionComponent等)が担う。
+Unreal Engineでは、ワールドに配置できるオブジェクトはすべて`Actor`(またはそのサブクラス)である。Actorの位置・回転・スケールはルートコンポーネント（SceneComponent）が担い、Actorは部品をまとめる「入れ物」で、実際の見た目や振る舞いは、Actorにアタッチされた`Component`(メッシュを表示するStaticMeshComponent、当たり判定を持つCollisionComponent等)が担う。
 
 ## 基礎文法
 
-- **Actor**: ワールドに配置できる基本単位。位置・回転・スケールを持つ
+- **Actor**: ワールドに配置できる基本単位。位置・回転・スケールはルートコンポーネントが持つ
 - **Component**: Actorにアタッチして機能を追加する部品(見た目、当たり判定、物理挙動、カメラなど)
 - **Pawn**: プレイヤーやAIが操作できるActorのサブクラス
 - **Character**: 二足歩行キャラクター向けの機能(移動・ジャンプ等)を最初から備えたPawnのサブクラス

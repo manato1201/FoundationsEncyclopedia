@@ -19,6 +19,8 @@ visual:
   language: cpp
   question: constを付けた関数は、どこまで変更できなくなる?
   code: |-
+    #include <iostream>
+
     class Player {
     public:
         int getHp() const { return hp_; }
@@ -32,8 +34,10 @@ visual:
         // player.takeDamage(10);  // エラー
     }
 
-    Player p;
-    printHp(p);
+    int main() {
+        Player p;
+        printHp(p);
+    }
   vars:
     - id: hp
       label: p.hp_
@@ -44,31 +48,35 @@ visual:
     - stack
     - output
   steps:
-    - short: const付与
-      line: 3
+    - short: 生成と呼び出し
+      line: 18
       set:
         hp: '100'
-      verdict: getHp() constは「hp_を変えない」という宣言。読むだけの関数に付ける
+      stack:
+        - fn: main
+      verdict: mainでPlayer pを作り、printHp(p)を呼ぶ。ここから実行が始まる
     - short: const参照
-      line: 9
+      line: 11
       stack:
         - fn: printHp
           note: const Player&で受ける
-      verdict: 大きなオブジェクトはconst参照で受ける。コピーせず、変更もできない
+        - fn: main
+      verdict: 定義側の宣言どおり、大きなオブジェクトはconst参照で受ける。コピーせず、変更もできない
     - short: constメソッド
-      line: 10
+      line: 12
       set:
         out: '100'
       output: '100'
-      verdict: const参照からはconstメソッドgetHp()だけ呼べる。hp_は100のまま
+      stack:
+        - fn: printHp
+        - fn: main
+      verdict: const参照からは、定義側でconstと宣言したgetHp()だけ呼べる。hp_は100のまま
     - short: 違反検出
-      line: 11
+      line: 13
       verdict: × takeDamage(10)を書くとコンパイルエラー。実行前に止まる
     - short: 意図が型に
-      line: 15
-      stack:
-        - fn: main
-      verdict: ○ 型を見れば変更されるかどうかが分かる。意図をコンパイラが保証する
+      line: 5
+      verdict: ○ 定義側の宣言(getHp() constやconst Player&)を見れば変更されるかどうかが分かる。意図をコンパイラが保証する
   summary: 変更しない値・引数・メソッドにconstを付けると、意図しない変更がコンパイルエラーになる。大きな引数はconst参照でコピーも避ける。
 tips:
   - まず全部にconstを付け、コンパイラに怒られた所だけ外すと付け忘れが減る

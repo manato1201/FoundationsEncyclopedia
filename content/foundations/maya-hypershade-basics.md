@@ -137,7 +137,10 @@ Hypershadeは、Mayaでマテリアル(質感)とテクスチャを管理・編�
 ```python
 import maya.cmds as cmds
 
-shader = cmds.shadingNode("lambert", asShader=True, name="wallMat")
+shader = cmds.shadingNode("aiStandardSurface", asShader=True, name="wallMat")
+cmds.setAttr(shader + ".specularRoughness", 0.8)
+tex = cmds.shadingNode("file", asTexture=True, name="wallTex")
+cmds.connectAttr(tex + ".outColor", shader + ".baseColor", force=True)
 sg = cmds.sets(renderable=True, noSurfaceShader=True, empty=True, name="wallMatSG")
 cmds.connectAttr(shader + ".outColor", sg + ".surfaceShader", force=True)
 cmds.sets("pCube1", edit=True, forceElement=sg)  # オブジェクトに割り当てる

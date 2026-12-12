@@ -14,78 +14,87 @@ operationSteps:
 visual:
   duration: 24
   events:
-    - id: write
-      label: crontab -e で登録
-      t: 0
-      track: backup
-    - hidden: true
-      id: run3
-      label: 3:00 起動
-      t: 3
-      track: backup
-    - hidden: true
-      id: done
-      label: 実行完了
-      t: 3.5
-      track: backup
-    - hidden: true
-      id: logged
-      label: '>> backup.log 2>&1'
-      t: 4
-      track: log
+  - hidden: true
+    id: run3
+    label: 起動
+    t: 3
+    track: backup
+  - hidden: true
+    id: done
+    label: 完了
+    t: 4.2
+    track: backup
+  - hidden: true
+    id: logged
+    label: ログへ
+    t: 4.2
+    track: log
   kind: timeline
   question: 「0 3 * * *」と書いたジョブは、1日のうちいつ動く?
   spans:
-    - from: 0
-      hidden: true
-      id: every5
-      label: 5分ごとに繰り返し(1日288回)
-      to: 24
-      tone: green
-      track: health
+  - from: 4.2
+    hidden: true
+    id: wait
+    label: 次は翌3:00まで待つ
+    to: 24
+    tone: gray
+    track: backup
+  - from: 0
+    hidden: true
+    id: every5
+    label: 5分ごと(288回/日)
+    to: 24
+    tone: green
+    track: health
   steps:
-    - keys:
-        backup:
-          - label: 0 3 * * *
-            t: 0
-      playhead: 0
-      short: 登録
-      verdict: 分・時・日・月・曜日の5欄で時刻を指定する。* は「すべて」
-    - focus:
-        - run3
-      playhead: 3
-      reveal:
-        - run3
-        - every5
-      short: 時刻一致
-      verdict: ○ 3時0分にパターンが一致し、cronデーモンが backup.sh を起動する
-    - focus:
-        - done
-        - every5
-      playhead: 3.5
-      reveal:
-        - done
-      short: 実行
-      verdict: 対話シェルと違い限定された環境変数で動く。PATH の違いで失敗しやすい
-    - focus:
-        - logged
-      playhead: 4
-      reveal:
-        - logged
-      short: ログ記録
-      verdict: ○ >> /var/log/backup.log 2>&1 で出力とエラーを残せば失敗に気づける
+  - focus:
+    - crontab
+    keys:
+      crontab:
+      - label: 0 3 * * *
+        t: 0
+    playhead: 0
+    short: 登録
+    verdict: 分・時・日・月・曜日の5欄で時刻を指定する。* は「すべて」
+  - focus:
+    - run3
+    playhead: 3
+    reveal:
+    - run3
+    - every5
+    short: 時刻一致
+    verdict: ○ 3時0分にパターンが一致し、cronデーモンが backup.sh を起動する
+  - focus:
+    - done
+    - every5
+    playhead: 4.2
+    reveal:
+    - done
+    short: 実行
+    verdict: 対話シェルと違い限定された環境変数で動く。PATH の違いで失敗しやすい
+  - focus:
+    - logged
+    playhead: 4.2
+    reveal:
+    - logged
+    - wait
+    short: ログ記録
+    verdict: ○ >> /var/log/backup.log 2>&1 で実行中に出力とエラーがログへ書かれ、失敗に気づける
   summary: cron は時刻パターンが一致した瞬間にコマンドを起動する。環境変数が限定される点と、ログを残さないと失敗が見えない点に注意する。
   tick: 3
   tracks:
-    - id: backup
-      label: backup.sh(0 3 * * *)
-      tone: blue
-    - id: health
-      label: healthcheck.sh(*/5 * * * *)
-      tone: green
-    - id: log
-      label: backup.log
-      tone: amber
+  - id: crontab
+    label: crontab
+    tone: violet
+  - id: backup
+    label: backup.sh
+    tone: blue
+  - id: health
+    label: healthcheck
+    tone: green
+  - id: log
+    label: backup.log
+    tone: amber
   unit: 時
 tips:
   - 登録直後に、数分後の時刻で試し実行を仕掛けて、ログが出るか確かめるとよい

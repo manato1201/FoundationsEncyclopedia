@@ -5,8 +5,8 @@ subcategory: データベース
 masteryBadge: review
 summary: SQLを直接書かず、プログラミング言語のオブジェクトとしてデータベースを操作できるようにするライブラリ。
 operationSteps:
-  - label: モデル(クラス)を定義する
-    note: テーブルの構造に対応するクラスを用意する
+  - label: モデルを定義する
+    note: テーブルの行に対応するモデルを定義する(Prismaではschema.prismaのスキーマに定義する)
   - label: ORMのAPIでデータを操作する
     menuPath: "prisma.user.findFirst({ where: {...} })"
   - label: 内部でSQLが自動生成される
@@ -40,7 +40,7 @@ visual:
       line: 1
       set:
         model: foundationsEntry ↔ 表
-      verdict: テーブルの行に対応するクラス(モデル)を用意する
+      verdict: テーブルの行に対応するモデルを定義する(Prismaではスキーマに定義する)
     - short: APIで操作
       line: 2
       set:
@@ -57,8 +57,8 @@ visual:
       set:
         sql: INSERT INTO ... (name, category) VALUES (?, ?)
         result: 1行追加。回数も確認
-      output: INSERT INTO foundations_entry (name, category) VALUES ('新しいエントリ', 'IT知識')
-      verdict: ○ ログで実際のSQLと回数を確認し、N+1のような非効率が無いか検証する
+      output: "INSERT INTO \"FoundationsEntry\" (name, category) VALUES ('新しいエントリ', 'IT知識')"
+      verdict: ○ ログで実際のSQLと回数を確認し、N+1のような非効率が無いか検証する(テーブル名はモデル名のまま。snake_caseは@@mapで指定)
   summary: 行をオブジェクトとして扱えるが、裏ではSQLが生成される。生成SQLの確認と、スキーマとの同期が運用の要点になる。
 tips:
   - 開発中は生成SQLのログを出し、画面ごとに発行回数が想定通りか数える

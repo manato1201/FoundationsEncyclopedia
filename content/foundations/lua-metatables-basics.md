@@ -10,8 +10,8 @@ operationSteps:
     note: "setmetatable で、別のテーブルを紐づける"
   - label: "特別なキーで動きを決める"
     note: "__index・__add など、メタメソッドを定義する"
-  - label: "存在しないキーはメタテーブルを探す"
-    note: "__index で、見つからないキーの扱いを決める"
+  - label: "存在しないキーは__indexに従う"
+    note: "__indexがテーブルならその先を探し、関数なら呼び出す"
   - label: "演算子などをカスタマイズする"
     note: "足し算や比較に、独自の動きを与えられる"
 visual:

@@ -97,11 +97,14 @@ visual:
     - highlight:
         - m4
       place:
+        m2: null
+        m3: null
         m4: dlq
       short: 再試行
       state:
+        m3: done
         m4: fail
-      verdict: × 宛先が不正で失敗が続くDは、デッドレターキューへ移して調べる
+      verdict: × B・Cを順に終えた後、Dは再試行しても失敗が続くためデッドレターキューへ移して調べる
       zoneFocus:
         - dlq
   summary: 送る側と受け取る側の速さの差をキューが吸収する。同じメッセージが複数回届く前提で、処理は冪等にし、キューの長さを監視する。

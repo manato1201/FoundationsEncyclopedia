@@ -129,7 +129,7 @@ TypeScript(JavaScript)には、[C#のchar型](/foundations/csharp-strings-basics
 ```typescript
 const name: string = "Player";
 const firstChar: string = name[0]; // "P" (これもstring型)
-// name[0] = "X"; // エラーにはならないが、実際には変更されない(文字列はイミュータブル)
+// name[0] = "X"; // TypeScriptではコンパイルエラー。JS実行時も文字列は不変(非strictでは無視、strictでは例外)
 
 const chars: string[] = name.split(""); // 1文字ずつの配列に変換
 chars[0] = "X";
@@ -140,7 +140,7 @@ const length: number = name.length;
 
 ## つまずきやすい点
 
-- 文字列はイミュータブルなため、`name[0] = "X"`はエラーにならずに黙って無視される(strictモードでない環境依存の挙動もある)。C#のようにコンパイルエラーで教えてくれるわけではないため、「書き換えたつもりが変わっていない」というバグに気づきにくい
+- 文字列はイミュータブルで、TypeScriptでは`name[0] = "X"`はコンパイルエラーになる。JavaScriptに変換後の実行時も文字列は書き換わらず、非strictでは代入が無視され、strictモードでは例外になる。新しい文字列を作る必要がある
 - `.length`が返す値は、絵文字のような一部の文字(サロゲートペアを使う文字)では「見た目の文字数」と一致しないことがある。[C#の文字列とchar配列の基礎](/foundations/csharp-strings-basics)で触れたのと同種の問題が、JavaScriptのUTF-16ベースの文字列表現にも存在する
 - テンプレートリテラル(バッククォート`` ` ``で囲む書き方)を使うと、変数の埋め込みや複数行文字列を簡潔に書ける。旧来の`+`による文字列連結よりも可読性が高く、現在のTypeScript/JavaScriptコードでは基本的にこちらが推奨される
 

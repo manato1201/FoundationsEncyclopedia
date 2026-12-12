@@ -67,10 +67,11 @@ visual:
         i: '4'
         score: 90 → 80 → 70
       output: |-
+        3
         90
         80
         70
-      verdict: ○ i=2はcontinueで飛ばしi=4でbreak。出力は0,1だけ。拡張forは90,80,70を順に出す
+      verdict: ○ 本体は5回入り、i=2はcontinue、i=4でbreak。出力は0,1,3。拡張forは90,80,70を順に出す
   summary: forは初期化・条件・更新で回り、continueは次の回へ、breakは脱出。拡張forは要素を順に処理する。
 tips:
   - 拡張forの走査中に要素を増減すると例外になるので、削除はIteratorのremoveで行う

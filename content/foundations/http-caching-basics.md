@@ -46,10 +46,17 @@ visual:
       hidden: true
     - id: stale
       from: 60
-      to: 120
+      to: 61
       label: 期限切れ(確認が要る)
       track: cache
       tone: amber
+      hidden: true
+    - id: fresh2
+      from: 61
+      to: 120
+      label: 304後・再び使い回せる
+      track: cache
+      tone: green
       hidden: true
   events:
     - id: first
@@ -109,10 +116,11 @@ visual:
       focus:
         - reval
     - short: 304で使い回す
-      verdict: ○ 変わっていなければ304。本文を送り直さず保存分を使う
+      verdict: ○ 変わっていなければ304。本文を送り直さず保存分を使い、再び使い回せる状態に戻る
       playhead: 61
       reveal:
         - notmod
+        - fresh2
       focus:
         - notmod
       callout:

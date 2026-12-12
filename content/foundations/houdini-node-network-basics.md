@@ -47,14 +47,24 @@ visual:
       outputs:
         - pts
       tag: 点100
+      row: 0
+    - id: tree
+      label: 木
+      col: 1
+      row: 1
+      inputs: []
+      outputs:
+        - geo
+      tag: 複製元
     - id: copy
       label: Copy
       col: 2
       inputs:
+        - geo
         - pts
       outputs:
         - geo
-      tag: 木を配置
+      tag: 配置
     - id: out
       label: 'Null'
       col: 3
@@ -72,25 +82,30 @@ visual:
     - id: e3
       from: copy.geo
       to: out.geo
+    - id: e4
+      from: tree.geo
+      to: copy.geo
   steps:
     - short: 入力を作る
       verdict: ○ Boxが最初のジオメトリを作る
       show:
         - box
       values:
-        box.geo: 1×1の箱
+        box.geo: 箱1
       focus:
         - box
     - short: つないで処理
       verdict: ○ データは上流から下流へ一方向に流れる
       show:
         - scatter
+        - tree
         - copy
         - out
       connect:
         - e1
         - e2
         - e3
+        - e4
       state:
         scatter: flow
         copy: flow
@@ -98,6 +113,7 @@ visual:
         - e1
         - e2
         - e3
+        - e4
     - short: パラメーター調整
       verdict: ○ Scatterの点数を100から200へ変える
       values:
@@ -116,8 +132,8 @@ visual:
     - short: 上流を変更
       verdict: △ Boxを2倍にすると下流全部が再計算され、木の範囲も広がる
       values:
-        box.geo: 2×2の箱
-        copy.geo: 広い範囲に配置
+        box.geo: 箱2
+        copy.geo: 広く配置
       state:
         box: changed
         out: result

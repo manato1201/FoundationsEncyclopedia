@@ -65,9 +65,9 @@ visual:
         speed: scene
         target: scene
       short: 保存
-      verdict: × 変えた8はコードではなくシーンや Prefab のファイルに保存される
+      verdict: ○ 変えた8はコードではなくシーンや Prefab のファイルに保存される
     - short: 属性で整える
-      verdict: '[Header]・[Range(0,10)]・[Tooltip] で見出しとスライダーを付ける'
+      verdict: '[Header]で見出し、[Range(0,10)]でスライダー、[Tooltip]で説明を付ける'
       zoneFocus:
         - inspector
   summary: SerializeField は private のまま表示と保存の対象にする。値はシーン側に残る。

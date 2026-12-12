@@ -12,7 +12,7 @@ operationSteps:
   - label: "いっぱいの場所を特定する"
     note: "使用率が高いディスク(マウント先)を見つける"
   - label: "duで大きいフォルダを探す"
-    note: "`du -h --max-depth=1` で、フォルダごとの使用量を比べ、大きいものを順にたどる"
+    note: "`du -h --max-depth=1 /` で、フォルダごとの使用量を比べ、大きいものを順にたどる(権限のない場所はエラーになる)"
   - label: "不要なものを整理する"
     note: "古いログや一時ファイルなど、安全に消せるものだけを整理する"
 quiz:
@@ -110,7 +110,7 @@ visual:
         usr: 10
         varlib: 20
         varlog: 55
-      verdict: ○ du -h --max-depth=1 で比べると、/var/log の55GBが突出している
+      verdict: ○ du -h --max-depth=1 / で比べると、/var/log の55GBが突出している
     - focus:
         - root
         - varlog

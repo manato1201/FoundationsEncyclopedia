@@ -12,7 +12,7 @@ operationSteps:
   - label: ステート間にトランジション(遷移)を繋ぐ
     note: どのステートからどのステートへ遷移できるかを線で結ぶ
   - label: パラメータで遷移条件を設定する
-    note: 速度(float)、ジャンプフラグ(bool)などのパラメータで、いつ遷移するかを制御する
+    note: 速度(float)、ジャンプ用Trigger、接地判定IsGrounded(bool)などのパラメータで、いつ遷移するかを制御する
 visual:
   kind: graph
   directed: true
@@ -84,7 +84,7 @@ visual:
         - walk
         - jump
         - fall
-      verdict: Idle・Walk・Jump・Fallの4ステートを置く。最初はIdleが再生中
+      verdict: Idle・Walk・Jump・Fallの4ステートを置く。IdleをDefault Stateにすると最初はIdleが再生中
     - short: 遷移を繋ぐ
       edges:
         idle>walk: trans

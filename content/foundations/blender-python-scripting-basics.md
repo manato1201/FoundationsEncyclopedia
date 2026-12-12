@@ -24,49 +24,57 @@ visual:
   code: |-
     import bpy
 
-    bpy.ops.mesh.primitive_cube_add(size=2, location=(0, 0, 0))
+    bpy.ops.mesh.primitive_cube_add(
+        size=2, location=(0, 0, 0))
     cube = bpy.context.active_object
     print(cube.name, cube.location.z)
     cube.location.z = 5
     for obj in bpy.data.objects:
         print(obj.name, obj.type)
   vars:
-    - id: cube
-      label: cube
-    - id: z
-      label: cube.location.z
-    - id: objs
-      label: bpy.data.objects
+  - id: cube
+    label: cube
+  - id: z
+    label: location.z
+  - id: objs
+    label: objects
   panes:
-    - vars
-    - output
+  - vars
+  - output
   steps:
-    - short: 画面を開く
-      line: 1
-      verdict: テキストエディターと Python コンソールで、コードと結果を見ながら書く
-    - short: import
-      line: 1
-      set:
-        objs: '[Camera, Light, Cube…]'
-      verdict: import bpy で、シーンのデータと操作の両方へアクセスできる
-    - short: データを読む
-      line: 3
-      set:
-        cube: Cube
-      verdict: primitive_cube_add で立方体を作り、active_object でその実体を受け取る
-    - short: プロパティ変更
-      line: 6
-      set:
-        z: '5'
-      output: Cube 0.0
-      verdict: cube.location.z = 5 と書くだけで、立方体が上に5移動する
-    - short: オペレーター
-      line: 3
-      verdict: △ bpy.ops はメニュー操作と同じ処理だが、UIの状態(モード等)に依存することがある
-    - short: 自動化
-      line: 7
-      output: Cube MESH
-      verdict: ○ bpy.data.objects をループすれば、全オブジェクトに同じ処理を一括でかけられる
+  - short: 画面を開く
+    line: 1
+    verdict: テキストエディターと Python コンソールで、コードと結果を見ながら書く
+  - short: import
+    line: 1
+    set:
+      objs: Camera, Light, Cube
+    verdict: import bpy で、シーンのデータと操作の両方へアクセスできる
+  - short: データを読む
+    line: 3
+    set:
+      cube: Cube.001
+      objs: …+ Cube.001
+    verdict: primitive_cube_add で立方体を作り、active_object でその実体を受け取る
+  - short: プロパティ変更
+    line: 7
+    set:
+      z: '5'
+    output: Cube.001 0.0
+    verdict: cube.location.z = 5 と書くだけで、立方体が上に5移動する
+  - short: オペレーター
+    line: 3
+    verdict: △ bpy.ops はメニュー操作と同じ処理だが、UIの状態(モード等)に依存することがある
+  - short: 自動化
+    line: 8
+    output: 'Camera CAMERA
+
+      Light LIGHT
+
+      Cube MESH
+
+      Cube.001 MESH'
+    verdict: ○ bpy.data.objects をループすれば、全オブジェクトに同じ処理を一括でかけられる
   summary: bpy.data はデータへ直接、bpy.ops はメニュー操作へ。繰り返し作業はループで自動化する。
 tips:
   - バックグラウンド実行で動かす処理は、UI依存のbpy.opsではなくbpy.data系で書くと壊れにくい。

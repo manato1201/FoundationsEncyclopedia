@@ -150,14 +150,24 @@ visual:
         3,2: collider
         3,3: collider
         3,4: collider
+        4,0: collider
+        4,1: collider
+        4,2: collider
+        4,3: collider
+        4,4: collider
+        4,5: collider
+        4,6: collider
+        4,7: collider
       focus:
         - 3,2
         - 3,3
         - 3,4
         - 2,5
         - 2,6
+        - 4,0
+        - 4,7
       short: コライダー
-      verdict: Tilemap Colliderを付けると壁タイルに当たり判定が付く。背景とは別のTilemapに分けると管理しやすい
+      verdict: Tilemap Colliderを付けると、Collider TypeがNoneでない壁・地面タイルに当たり判定が付く。背景とは別のTilemapに分けると管理しやすい
   summary: Gridの下のTilemapに、パレットのタイルを繰り返し塗ってマップを作る。当たり判定はTilemap Colliderで付ける。
 tips:
   - 継ぎ目がずれて見えたら、タイル画像の大きさが全部そろっているか確かめる

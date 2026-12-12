@@ -11,8 +11,8 @@ operationSteps:
     note: "SQLの前にEXPLAINを付けて、どう実行されるかの計画を出す"
   - label: "テーブルの読み方を確認する"
     note: "全件を読んでいる(全表スキャン)か、インデックスを使っているかを見る"
-  - label: "読む行数の見積もりを確認する"
-    note: "多くの行を読んでいないか、想定とずれていないかを見る"
+  - label: "返す行数の見積もりを確認する"
+    note: "条件に合って返る行数の見積もりが、想定とずれていないかを見る"
   - label: "インデックスなどを直して再確認する"
     note: "改善したら、もう一度EXPLAINで、計画が変わったことを確かめる"
 quiz:
@@ -31,6 +31,10 @@ visual:
       label: 読んだが合わない
       tone: gray
       mark: ・
+    - key: unread
+      label: 読んでいない
+      tone: gray
+      mark: −
     - key: hit
       label: 条件に合う行
       tone: green
@@ -107,20 +111,20 @@ visual:
       cells:
         2,2: plan
       values:
-        2,2: rows=8
+        2,2: rows=3
       focus:
         - 2,2
-      verdict: 見積もり行数rows=8が想定の3行とずれている。読む量の多さが遅さの正体
+      verdict: rows=3は条件に合って返る行数の見積もり。全8行を読むかどうかはSeq Scanという読み方で見る
     - short: 直して再確認
       cells:
         0,1: hit
         3,1: hit
         5,1: hit
-        1,1: scan
-        2,1: scan
-        4,1: scan
-        6,1: scan
-        7,1: scan
+        1,1: unread
+        2,1: unread
+        4,1: unread
+        6,1: unread
+        7,1: unread
         0,2: plan
         1,2: plan
         2,2: plan
@@ -134,7 +138,7 @@ visual:
       callout:
         value: 3行
         label: 読む行(改善後)
-      verdict: ○ インデックスを足して再度EXPLAIN。Index Scan・rows=3に変わったことを確かめる
+      verdict: ○ 行数が多く合う行が少ない表では、インデックスでIndex Scanに変わることがある。再度EXPLAINで確かめる（この図は変わった場合の例）
   summary: EXPLAINで読み方(全表スキャンか索引か)と見積もり行数を見て、直したら計画が変わったことを再確認する。
 tips:
   - 計画はデータ量や偏りで変わるため、開発の少量データではなく本番に近い量で確かめる
@@ -152,7 +156,7 @@ tips:
 | --- | --- |
 | 全表スキャン | テーブルの全行を読んでいる(遅くなりやすい) |
 | インデックスの使用 | インデックスで絞り込んでいる |
-| 見積もりの行数 | 処理する行数の見込み |
+| 見積もりの行数 | 条件に合って返る行数の見込み（読む行数とは別） |
 
 ## つまずきやすい点
 

@@ -81,7 +81,7 @@ visual:
         win: editor
       highlight:
         - win
-      verdict: EditorWindowで独自ツールの画面を作る。描画は即時モード(IMGUI)の流儀
+      verdict: EditorWindowで独自ツールの画面を作る。描画はIMGUI(OnGUI)かUI Toolkit(CreateGUI)で書く
     - short: ビルドに含めない
       place:
         game: build
@@ -137,7 +137,7 @@ public class EnemyStatsEditor : Editor
 ## つまずきやすい点
 
 - エディタ拡張のコードは、`Editor`フォルダという特別な名前のフォルダに配置しないと、ビルド時にゲーム本体のコードとして扱われようとしてコンパイルエラーになる(`UnityEditor`名前空間は実機ビルドには含まれないため)
-- エディタ拡張のGUIコードは、即座に画面へ描画結果を反映する即時モード(IMGUI)という独特のパラダイムで書かれる。通常のUIプログラミング(状態を持つコンポーネント)とは異なる発想が必要で、複雑なツールを作る際は特に癖を感じやすい
+- エディタ拡張のGUIは、即時モード(IMGUI、`OnGUI`)か、UI Toolkit(`CreateGUI`でVisualElementを構築する方式)で書く。IMGUIは通常のUIプログラミング(状態を持つコンポーネント)とは異なる発想が必要で、複雑なツールを作る際は特に癖を感じやすい
 - 大規模なエディタ拡張ツールを自作する前に、Unity標準の機能やアセットストアの既存ツールで解決できないかを確認する価値がある。車輪の再発明にコストをかけすぎないバランス感覚が実務的
 
 ## 実装例(コード)

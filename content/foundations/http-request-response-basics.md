@@ -14,34 +14,99 @@ operationSteps:
   - label: クライアントが結果を受け取る
     note: ステータスコードとボディを解釈して画面に反映する
 visual:
-  kind: sequence
-  question: "Web ページを開くとき、1 往復では何がやり取りされる?"
+  kind: zones
+  question: Web ページを開くとき、1 往復では何がやり取りされる?
   legend:
-    - { key: "req", label: "リクエスト", tone: "blue", mark: "Q" }
-    - { key: "res", label: "レスポンス", tone: "green", mark: "A" }
-    - { key: "local", label: "手元の処理", tone: "gray", mark: "・" }
-  actors:
-    - { id: "client", label: "クライアント", note: "ブラウザなど" }
-    - { id: "server", label: "サーバー", note: "Web サーバー" }
-  messages:
-    - { id: "req", from: "client", to: "server", label: "GET /foundations/xxx", note: "開始行(メソッド・パス・HTTP/1.1)+ Host などのヘッダー", key: "req" }
-    - { id: "parse", from: "server", to: "server", label: "リクエストを読む", note: "メソッド・パス・ヘッダーの内容を取り出す", key: "local" }
-    - { id: "res", from: "server", to: "client", label: "200 OK", note: "開始行(ステータスコード)+ Content-Type などのヘッダー + ボディ", key: "res" }
-    - { id: "render", from: "client", to: "client", label: "結果を解釈して表示", note: "ステータスコードとボディから、画面に反映する", key: "local" }
+    - key: req
+      label: リクエスト
+      tone: blue
+      mark: Q
+    - key: res
+      label: レスポンス
+      tone: green
+      mark: A
+    - key: local
+      label: 手元の処理
+      tone: gray
+      mark: ・
+  zones:
+    - id: client
+      label: クライアント
+      note: ブラウザ等・要求する側
+    - id: server
+      label: サーバー
+      note: 応答する側
+  items:
+    - id: reqLine
+      label: 開始行 GET /xxx
+    - id: reqHead
+      label: ヘッダー
+    - id: resLine
+      label: 開始行 200 OK
+    - id: resBody
+      label: ヘッダー+ボディ
+    - id: view
+      label: 画面への表示
   steps:
-    - short: "リクエスト"
-      send: ["req"]
-      verdict: "クライアントが、メソッド・パス・ヘッダーを添えて要求する"
-    - short: "解析"
-      send: ["parse"]
-      verdict: "サーバーが、リクエストの中身を読み取る"
-    - short: "レスポンス"
-      send: ["res"]
-      verdict: "○ ステータスコードとヘッダー、ボディを返す"
-    - short: "受け取る"
-      send: ["render"]
-      verdict: "クライアントが結果を解釈する。1 往復はここで終わる"
-  summary: "リクエストとレスポンスは、どちらも「開始行・ヘッダー・ボディ(任意)」の同じ構造。HTTP は 1 往復ごとの状態を覚えない(ステートレス)。"
+    - short: リクエスト
+      place:
+        reqLine: client
+        reqHead: client
+        resLine: null
+        resBody: null
+        view: null
+      state:
+        reqLine: req
+        reqHead: req
+      highlight:
+        - reqLine
+        - reqHead
+      zoneFocus:
+        - client
+      verdict: クライアントが、メソッド・パス・ヘッダーを添えて要求する
+    - short: 解析
+      place:
+        reqLine: server
+        reqHead: server
+      state:
+        reqLine: local
+        reqHead: local
+      highlight:
+        - reqLine
+        - reqHead
+      zoneFocus:
+        - server
+      verdict: サーバーが、リクエストの中身を読み取る
+    - short: レスポンス
+      place:
+        reqLine: null
+        reqHead: null
+        resLine: server
+        resBody: server
+      state:
+        resLine: res
+        resBody: res
+      highlight:
+        - resLine
+        - resBody
+      zoneFocus:
+        - server
+      verdict: ○ ステータスコードとヘッダー、ボディを返す
+    - short: 受け取る
+      place:
+        resLine: client
+        resBody: client
+        view: client
+      state:
+        view: local
+      highlight:
+        - resLine
+        - resBody
+        - view
+      zoneFocus:
+        - client
+      verdict: クライアントが結果を解釈する。1 往復はここで終わる
+  summary: リクエストとレスポンスは、どちらも「開始行・ヘッダー・ボディ(任意)」の同じ構造。HTTP は 1 往復ごとの状態を覚えない(ステートレス)。
 tips:
   - 不具合の切り分けではcurl -vで、開始行・ヘッダ・ボディのどこで想定と違うか確かめる
   - ログインが切れる問題は、Cookieやセッションが次のリクエストに引き継がれているか確かめるとよい

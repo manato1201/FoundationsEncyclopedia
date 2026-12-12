@@ -24,9 +24,9 @@ visual:
       tone: blue
       mark: →
     - key: wait
-      label: 待ち(制御を返す)
+      label: 制御を返す(スレッドは空く)
       tone: amber
-      mark: 待
+      mark: 返
     - key: done
       label: 完了・再開
       tone: green
@@ -54,7 +54,7 @@ visual:
     - id: call
       from: ui
       to: fetch
-      label: await FetchDataAsync()
+      label: await FetchDataAsync(url)
       note: 戻り値は Task<string>
       key: call
     - id: req
@@ -98,8 +98,6 @@ visual:
       send:
         - req
         - ret
-      state:
-        ui: wait
       verdict: ○ await で制御が呼び出し元に戻り、UIスレッドは他の仕事を続けられる
     - short: 再開する
       send:
@@ -118,7 +116,7 @@ visual:
 tips:
   - async void はイベントハンドラ以外では使わず、Task を返して例外を受け取れる形にするとよい。
   - await を書き忘れた Task がないか、呼び出し箇所を検索して確かめるとよい。
-  - 複数の待ちは Task.WhenAll でまとめて待つと、順番に待つより早く終わるか確かめるとよい。
+  - 複数の処理は先に開始してTaskを受け取り、Task.WhenAll でまとめて待つと、1つずつ await するより早く終わるか確かめるとよい。
 ---
 
 ## 概要
@@ -128,16 +126,16 @@ tips:
 ## 基礎文法
 
 ```csharp
-async Task<string> FetchDataAsync()
+async Task<string> FetchDataAsync(string url)
 {
     using var client = new HttpClient();
-    string result = await client.GetStringAsync("https://example.com");
+    string result = await client.GetStringAsync(url);
     return result;
 }
 
 async void OnButtonClick()
 {
-    string data = await FetchDataAsync();
+    string data = await FetchDataAsync("https://example.com");
     Debug.Log(data); // FetchDataAsyncの完了後にここが実行される
 }
 ```
@@ -157,7 +155,7 @@ async void OnButtonClick()
 ```csharp
 async Task LoadAllAsync(IEnumerable<string> urls)
 {
-    var tasks = urls.Select(url => FetchDataAsync());
+    var tasks = urls.Select(url => FetchDataAsync(url));
     string[] results = await Task.WhenAll(tasks); // 複数の非同期処理を並行して待つ
 }
 ```

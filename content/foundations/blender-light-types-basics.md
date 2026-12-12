@@ -9,7 +9,7 @@ operationSteps:
   - label: "位置と向きを決める"
     note: "光を当てたい位置と、向きに配置する"
   - label: "強さと色を設定する"
-    note: "強さ(パワー)と色を調整する"
+    note: "パワー(サンは強さ)と色を調整する"
   - label: "影の柔らかさを調整する"
     note: "ライトの大きさで、影の柔らかさが変わる"
   - label: "レンダリングして確認する"
@@ -108,7 +108,7 @@ visual:
           lit: 6
           order: row
           text: 強さと色を設定
-      verdict: どの種類も強さ(パワー)と色で明るさと雰囲気を調整する
+      verdict: ポイント・スポット・エリアはパワー、サンは強さ(Strength)で明るさを調整し、どの種類も色で雰囲気を変えられる
     - short: 影の柔らかさ
       cells:
         point:
@@ -120,12 +120,12 @@ visual:
           lit: 8
           order: row
           mark: fair
-          text: 影の輪郭がはっきり
+          text: 角度が小さいと影の輪郭がはっきり
         spot:
           lit: 3
           order: diagonal
           mark: fair
-          text: 円の縁が目立つ
+          text: ブレンドが小さいと円の縁が目立つ
         area:
           lit: 6
           order: row
@@ -171,8 +171,8 @@ visual:
       - label: 影
         cells:
           - △ 硬くなりやすい
-          - △ 輪郭がはっきり
-          - △ 縁が目立つ
+          - △ 角度が小さいと輪郭がはっきり
+          - △ ブレンドが小さいと縁が目立つ
           - ○ 柔らかい
       - label: 向く場面
         cells:

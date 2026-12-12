@@ -52,13 +52,13 @@ visual:
       verdict: 先に現在の動きを確かめる。100×10×1.1=1100が期待値
     - short: 小さく直す
       line: 4
-      verdict: まず1.1をTAX_RATEという名前の定数に切り出すだけにする
+      verdict: 1.1をTAX_RATEという名前の定数に切り出し、名前も意味の分かるものに変える
     - short: テストを実行
       line: 9
       set:
-        result: '1100'
-      output: '1100'
-      verdict: ○ 名前を変えても結果は1100のまま。動きが変わっていない
+        result: '1100.0'
+      output: '1100.0'
+      verdict: ○ 名前を変えても結果は1100.0のまま（== 1100 のassertは通る）。動きが変わっていない
     - short: コミット
       line: 6
       verdict: 通ったら小さな単位でコミットし、戻しやすくしておく

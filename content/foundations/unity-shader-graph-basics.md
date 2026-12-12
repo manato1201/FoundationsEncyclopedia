@@ -3,21 +3,21 @@ name: Shader Graphの基礎
 category: ツール別
 subcategory: Unity
 masteryBadge: next
-summary: コードを書かずにノードを繋いでシェーダーを構築できる、UnityのビジュアルシェーダーエディタツールDrop。
+summary: コードを書かずにノードを繋いでシェーダーを構築できる、Unityのビジュアルシェーダーエディタツール。
 operationSteps:
   - label: "Shader Graphを作る"
     note: "対応するレンダーパイプラインで、アセットを作る"
   - label: "ノードを追加する"
     note: "テクスチャ・色・計算のノードを、追加する"
   - label: "ノードをつなぐ"
-    note: "出力を、マスターの入力(色・粗さなど)へつなぐ"
+    note: "出力を、Fragment スタックの入力（Base Color など）へつなぐ"
   - label: "プロパティを公開する"
     note: "色などを、プロパティとして、公開する"
   - label: "マテリアルに割り当てて確認する"
     note: "マテリアルを作り、見た目を確認する"
 visual:
   edges:
-    - from: tex.Color
+    - from: tex.RGBA
       id: e1
       to: mul.A
     - from: tint.Out
@@ -35,9 +35,9 @@ visual:
   nodes:
     - col: 0
       id: tex
-      label: Texture 2D
+      label: Sample Texture 2D
       outputs:
-        - Color
+        - RGBA
       row: 0
       tag: TEXTURE
       tone: cyan
@@ -79,7 +79,7 @@ visual:
         - tex
         - tint
         - mul
-      verdict: Texture 2D・Tint・Multiply のノードを追加する
+      verdict: Sample Texture 2D・Tint・Multiply のノードを追加する
     - connect:
         - e1
         - e2
@@ -121,7 +121,7 @@ Shader Graphは、[頂点シェーダー/フラグメントシェーダーの役
 典型的なノード構成:
 
 ```
-[Texture 2D] --Color--> [Multiply] --> [Fragment(Base Color)]
+[Sample Texture 2D] --RGBA--> [Multiply] --> [Fragment(Base Color)]
 [Vector 1: Tint] ---------^
 ```
 

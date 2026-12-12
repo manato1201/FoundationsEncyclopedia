@@ -34,15 +34,15 @@ visual:
       tone: cyan
       hidden: true
     - id: run
-      from: 48
-      to: 72
+      from: 30
+      to: 54
       label: 走るクリップ
       track: main
       tone: amber
       hidden: true
     - id: mix
       from: 30
-      to: 54
+      to: 36
       label: 重ねてブレンド
       track: blend
       tone: violet
@@ -56,22 +56,22 @@ visual:
     - short: トラックに並べる
       reveal:
         - run
-      playhead: 48
-      verdict: 走るクリップを後ろに並べるが、間に隙間がある
+      playhead: 30
+      verdict: 走るクリップを30フレームから並べ、歩くクリップと30〜36で重なる
     - short: 位置を調整
       playhead: 36
       focus:
         - run
-      verdict: 開始位置をずらし、速さも調整できる
+      verdict: 開始30・終了54に合わせ、重なりを30〜36の6フレームにする
     - short: 重ねてブレンド
       reveal:
         - mix
-      playhead: 42
+      playhead: 33
       focus:
         - mix
-      verdict: ○ 30〜54フレームで重ね、動きを滑らかにつなぐ
+      verdict: ○ 重なり区間30〜36フレームでブレンドし、動きを滑らかにつなぐ
     - short: 再生して確認
-      playhead: 72
+      playhead: 54
       verdict: ○ 全体を再生し、つなぎ目の不自然さがないか確かめる
   summary: クリップを並べ、重なりでブレンドすることで、別々の動きを1つの流れにできる。
 tips:

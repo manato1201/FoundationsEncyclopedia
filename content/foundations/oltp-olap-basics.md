@@ -32,63 +32,63 @@ visual:
       tag: 取引処理
       tone: blue
       units:
-        count: 12
-        cols: 4
+        count: 24
+        cols: 6
         label: 小さな読み書きの件数
     - id: olap
       label: OLAP
       tag: 分析処理
       tone: violet
       units:
-        count: 12
-        cols: 4
-        label: 集計で読むデータ量
+        count: 6
+        cols: 2
+        label: 大きな集計の塊
   steps:
     - short: 用途を分ける
       cells:
         oltp:
-          lit: 3
+          lit: 6
           order: row
           text: 注文・決済を記録する
         olap:
-          lit: 3
-          order: row
+          lit: 2
+          order: all
           text: 売上を集計・分析する
       verdict: 取引を記録したいのか、集めて分析したいのかを先に分ける
     - short: OLTPの仕事
       cells:
         oltp:
-          lit: 12
-          order: all
+          lit: 24
+          order: row
           mark: good
           text: 少量の更新を大量に
           note: 在庫を1件ずつ減らす
         olap:
           lit: 0
-          order: row
+          order: all
           text: ここでは受けない
       verdict: ○ OLTPは小さな読み書きを素早く大量にこなす
     - short: データを移す
       cells:
         oltp:
-          lit: 12
-          order: all
+          lit: 24
+          order: row
           text: 日々の取引がたまる
         olap:
-          lit: 6
-          order: row
+          lit: 3
+          order: all
           text: 定期的に集めて取り込む
           note: 形式と時点をそろえる
       verdict: OLTPのデータを、分析用の場所へ定期的に集める
     - short: OLAPの仕事
       cells:
         oltp:
-          lit: 3
+          lit: 6
           order: row
           mark: poor
           text: 重い集計は日々の処理を遅くする
         olap:
-          lit: 12
+          lit: 6
           order: all
           mark: good
           text: 大量データをまとめて集計
@@ -97,12 +97,12 @@ visual:
     - short: 構成を選ぶ
       cells:
         oltp:
-          lit: 12
-          order: all
+          lit: 24
+          order: row
           mark: good
           text: 取引専用に用意
         olap:
-          lit: 12
+          lit: 6
           order: all
           mark: good
           text: 分析専用に用意

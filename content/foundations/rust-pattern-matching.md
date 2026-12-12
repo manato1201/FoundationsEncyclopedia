@@ -26,7 +26,7 @@ visual:
       units:
         count: 2
         cols: 2
-        label: 持つ値
+        label: 値の枠
     - id: error
       label: Error(String)
       tag: FETCHSTATE
@@ -34,15 +34,15 @@ visual:
       units:
         count: 2
         cols: 2
-        label: 持つ値
+        label: 値の枠
     - id: ready
-      label: Ready(Vec)
+      label: Ready(Vec<String>)
       tag: FETCHSTATE
       tone: green
       units:
         count: 2
         cols: 2
-        label: 持つ値
+        label: 値の枠
   steps:
     - short: matchで調べる
       cells:

@@ -8,7 +8,7 @@ operationSteps:
   - label: レンダリング中に例外が発生する
     note: ページやコンポーネントの描画処理中にエラーが投げられる
   - label: 最も近いerror.tsxが捕捉する
-    note: そのルート配下に配置されたerror.tsxがError Boundaryとして機能する
+    note: そのセグメントと配下の例外は最も近いerror.tsxが受ける。同階層のlayout.tsxの例外は親セグメントのerror.tsxが受ける(同階層のerror.tsxは捕捉しない)
   - label: フォールバックUIが表示される
     note: 通常の画面の代わりに、エラー内容とresetボタンを含む画面が表示される
   - label: resetで再試行できる
@@ -106,8 +106,8 @@ visual:
         label: イベント内の例外
       - cells:
           - △ global-error.tsx
-          - 最上位用の別ファイル
-        label: layout自体の例外
+          - 同階層のlayoutは親のerror.tsxが受ける
+        label: ルートlayout自体の例外
       - cells:
           - △ not-found.tsx
           - 404相当の別仕組み
@@ -158,7 +158,7 @@ export default function Error({
 
 ```tsx
 // ルートレベルの最上位エラーハンドラ(global-error.tsx)
-// レイアウト自体のエラーも捕捉したい場合に使う特別なファイル
+// ルートlayout(app/layout.tsx)自体のエラーも捕捉したい場合に使う特別なファイル
 "use client";
 export default function GlobalError({ error }: { error: Error }) {
   return (

@@ -112,9 +112,11 @@ using UnityEngine;
 
 public class Shooter : MonoBehaviour
 {
+    [SerializeField] private LayerMask targetLayers;  // 自分のレイヤーを除いた対象レイヤー
+
     private void Update()
     {
-        if (Physics.Raycast(transform.position, transform.forward, out RaycastHit hit, 20f))
+        if (Physics.Raycast(transform.position, transform.forward, out RaycastHit hit, 20f, targetLayers))
         {
             Debug.Log(hit.collider.name);  // 当たったオブジェクトの名前
         }

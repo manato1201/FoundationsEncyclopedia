@@ -2,7 +2,7 @@
 name: "OBJレベルとSOPレベルの違い(Houdini)"
 category: DCC
 subcategory: "Houdini"
-summary: "Houdiniは、シーン全体を扱うOBJ(オブジェクト)レベルと、1つのジオメトリの中身を作るSOPレベルの二層でできている。"
+summary: "Houdiniで最初に覚える2つの階層が、シーン全体を扱うOBJ(オブジェクト)レベルと、1つのジオメトリの中身を作るSOPレベル。"
 claim: "OBJは「物の置き場」、SOPは「物の中身を作る場所」。Transformがどちらにあるかで、動く範囲が変わる。"
 operationSteps:
   - label: "OBJレベルでシーンを見る"

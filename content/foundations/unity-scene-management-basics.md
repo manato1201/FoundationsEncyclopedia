@@ -43,7 +43,7 @@ visual:
         game: waiting
         title: waiting
         ui: waiting
-      verdict: Title・Game・UI をビルド設定へ登録する。未登録のシーンは読み込めない
+      verdict: Title・Game・UI をビルド設定へ登録する。未登録のシーンは名前指定では読み込めない
     - place:
         title: loaded
       short: 読み込み
@@ -57,7 +57,7 @@ visual:
       state:
         game: active
         title: waiting
-      verdict: LoadSceneAsync なら画面を止めずに裏で Game を読み込める
+      verdict: LoadSceneAsync で裏で Game を読み込み終えると、Title から置き換わる(読み込み中は Title が表示され続ける)
     - highlight:
         - game
         - ui
@@ -101,7 +101,7 @@ Unityでは、ゲームの画面や面を**シーン**として分ける。**Sce
 
 ## つまずきやすい点
 
-- ビルド設定に登録されていないシーンは、読み込めない
+- ビルド設定に登録されていないシーンは、SceneManagerで名前/番号指定では読み込めない(読み込み済みAssetBundle内のシーンなど、登録なしで読み込める経路もある)
 - 同期の読み込みは、重いと画面が止まる。大きなシーンは、非同期で読み込む
 - 名前や場所は、バージョンによって異なる場合がある。
 

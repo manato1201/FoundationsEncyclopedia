@@ -86,7 +86,7 @@ visual:
       values:
         mirror: 左右がそろった形
         subdiv: 継ぎ目も滑らか
-      verdict: ○ 順序を戻してから確定する。Applyすると非破壊性が失われるので、調整は確定前に済ませる
+      verdict: ○ 順序を戻し、確定する場合は上のMirrorから順にApplyする。Applyすると非破壊性が失われるので、調整は確定前に済ませる
   summary: スタックは上から順に計算される。Mirror→Subdivisionの順で継ぎ目が滑らかになる。
 tips:
   - 形が崩れたら、モディファイアの値より先にスタックの並び順を疑う

@@ -6,7 +6,7 @@ masteryBadge: done
 summary: JavaはC#と同様、関数はクラス内の「メソッド」として定義する。全ての引数は値渡しである点が特徴。
 operationSteps:
   - label: "メソッドを定義する"
-    note: "修飾子・戻り値の型・名前・引数を書く"
+    note: "修飾子(省略可)・戻り値の型・名前・引数を書く"
   - label: "本体を書いて値を返す"
     note: "処理を書き、return で返す"
   - label: "呼び出して引数を渡す"
@@ -46,7 +46,7 @@ visual:
       line: 1
       stack:
         - fn: main
-      verdict: 修飾子・戻り値の型・名前・引数でメソッドを定義する
+      verdict: 修飾子(省略可)・戻り値の型・名前・引数でメソッドを定義する
     - short: return
       line: 1
       set:
@@ -64,11 +64,11 @@ visual:
     - short: オーバーロード
       line: 8
       set:
-        list: '[90, 100]（再代入では変わらない）'
+        list: '[90, 100]（reassignを呼んでも再代入では変わらない）'
         call: takeDamage(10) → (10, false)
       stack:
         - fn: main
-      verdict: △ 変数への再代入は元に届かない。デフォルト引数の代わりは引数の数違いのオーバーロード
+      verdict: △ reassign内の再代入は元に届かない。デフォルト引数の代わりは引数の数違いのオーバーロード
     - short: static
       line: 10
       set:
