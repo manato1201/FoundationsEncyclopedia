@@ -15,6 +15,18 @@ export type UpdateItem = {
  */
 export const UPDATES: UpdateItem[] = [
   {
+    id: "2026-12-14-expansion-240",
+    date: "2026-12-14",
+    title: "章を240章追加(545件→785件)。全章に図と3つの「覚えておくと得する点」付き",
+    description:
+      "5カテゴリにまたがって240章を足した。IT知識96章、プログラミング言語70章、DCC30章、ツール別20章、Framework24章。どの章にも、その章の中身を描く図(手順に合わせて動く)と、手順、使うときの注意、覚えておくと得する点を付けている。",
+    entryIds: [
+      "port-number-basics",
+      "lua-error-handling-basics",
+      "unity-terrain-basics",
+    ],
+  },
+  {
     id: "2026-11-20-expansion-50",
     date: "2026-11-20",
     title: "実務で必要なのに抜けていた基礎を50章追加(495件→545件)",
