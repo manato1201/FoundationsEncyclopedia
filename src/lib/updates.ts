@@ -15,6 +15,14 @@ export type UpdateItem = {
  */
 export const UPDATES: UpdateItem[] = [
   {
+    id: "2026-12-18-expansion-215",
+    date: "2026-12-18",
+    title: "章を215章追加(785件→1000件)。どの章にも図と手順つき",
+    description:
+      "ネットワーク・OS・データベース・セキュリティなどのIT知識から、各プログラミング言語、Unity・Unreal・Blender・Maya・Houdiniの使い方、フロントエンドやインフラの話題まで、215章を足して全体で1000章にした。追加した章にも、中身を描く図、手順、使うときの注意、覚えておくと得する点を付けている。",
+    entryIds: ["tcp-handshake-basics", "raft-consensus-basics", "react-usereducer-basics"],
+  },
+  {
     id: "2026-12-14-expansion-240",
     date: "2026-12-14",
     title: "章を240章追加(545件→785件)。全章に図と3つの「覚えておくと得する点」付き",
