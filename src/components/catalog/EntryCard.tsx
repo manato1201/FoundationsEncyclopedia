@@ -23,6 +23,8 @@ type EntryCardProps = {
   enter?: boolean;
   /** 検索語。名前と一言の中の一致した語を強調する */
   query?: string;
+  /** 「まずはここから」の読む順(1 から)。あると、図の左上に番号の丸を付ける */
+  order?: number;
 };
 
 /** 検索語(空白区切りの AND)に一致した部分を <mark> で囲む。一致が無ければ元の文字列のまま。 */
@@ -61,13 +63,13 @@ function highlight(text: string, query: string) {
 
 /**
  * 一覧の 1 件。グリッド表示は「プレビュー枠 → 名前 → 一言 → 習得バッジ・アニメ対応の印」のカード。
- * プレビュー(StepPreview)は、画面(上下 240px)に入っている間だけマウントする。545 件を一度に描かない。
+ * プレビュー(StepPreview)は、画面(上下 240px)に入っている間だけマウントする。1000 件を一度に描かない。
  * 枠の高さは固定なので、マウント/アンマウントでレイアウトは動かない。
  * 静止している間は最初の段階が点灯し、カードのホバー/フォーカス(または「プレビューを動かす」ON)でループ再生する。
  * 図(frontmatter の visual)のある章は、StepPreview の代わりに図の最後の段の縮小静止コマ(VisualThumb)を出す。
  * 動きを減らす設定では StepPreview 側が再生しない。リスト表示はプレビューを出さない(密度を優先)。
  */
-export function EntryCard({ entry, view, showCategory = false, style, enter = false, query = "" }: EntryCardProps) {
+export function EntryCard({ entry, view, showCategory = false, style, enter = false, query = "", order }: EntryCardProps) {
   const [mediaRef, inView] = useInView<HTMLDivElement>();
   const isGrid = view === "grid";
   const animated = isAnimated(entry);
@@ -87,6 +89,11 @@ export function EntryCard({ entry, view, showCategory = false, style, enter = fa
             ) : (
               <StepPreview steps={entry.operationSteps} bespoke={entry.hasVisualizer} variant="tile" />
             )
+          ) : null}
+          {order !== undefined ? (
+            <span className={`${styles.order} bp-balloon`} data-tabular aria-label={`${order}番目`}>
+              {String(order).padStart(2, "0")}
+            </span>
           ) : null}
         </div>
       ) : null}

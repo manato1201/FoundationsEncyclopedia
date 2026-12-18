@@ -19,6 +19,14 @@
   }
 }
 
+/* 「まずはここから」の読む順(図の左上) */
+.order {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 1;
+}
+
 .card {
   position: relative;
   display: flex;
@@ -43,6 +51,7 @@
 
 /* プレビュー枠: 高さ固定。中身が入る前(未マウント)も同じ高さなので、スクロール中に一覧が跳ねない */
 .media {
+  position: relative;
   flex: none;
   height: 6.25rem;
   margin: var(--space-2) var(--space-2) 0;

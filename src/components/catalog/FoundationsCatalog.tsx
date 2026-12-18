@@ -7,7 +7,6 @@ import { MasteryBadgeChip } from "@/components/badge/MasteryBadgeChip";
 import { AnimatedBadge } from "@/components/badge/AnimatedBadge";
 import { FOUNDATIONS_CATEGORY_ORDER, FOUNDATIONS_SUBCATEGORIES_BY_CATEGORY } from "@/lib/foundations-categories";
 import { Icon } from "@/components/icons/Icon";
-import { StepPreview } from "@/components/visual/StepPreview";
 import { HeroTrack } from "@/components/visual/HeroTrack";
 import { AsciiCrystal } from "@/components/visual/AsciiCrystal";
 import { CategorySidebar, type SidebarCategory } from "./CategorySidebar";
@@ -433,23 +432,7 @@ export function FoundationsCatalog({ entries, featuredId }: FoundationsCatalogPr
                   <h2 id="start-heading" className={styles.sectionLabel}>
                     ■ START この順に読むと、基礎が積み上がります
                   </h2>
-                  <ol className={styles.startList}>
-                    {starterEntries.map((entry, index) => (
-                      <li key={entry.id} className={styles.startItem} data-step-preview-host>
-                        <span className={`${styles.startNumber} bp-balloon`} data-tabular>
-                          {String(index + 1).padStart(2, "0")}
-                        </span>
-                        <div className={styles.startBody}>
-                          <Link href={`/foundations/${entry.id}`} className={styles.startName}>
-                            {entry.name}
-                            {isAnimated(entry) ? <AnimatedBadge /> : null}
-                          </Link>
-                          <p className={styles.listSummary}>{entry.summary}</p>
-                          <StepPreview steps={entry.operationSteps} bespoke={entry.hasVisualizer} />
-                        </div>
-                      </li>
-                    ))}
-                  </ol>
+                  <EntryGrid entries={starterEntries} view="grid" showCategory numbered />
                 </section>
               ) : null}
 
@@ -546,11 +529,14 @@ function EntryGrid({
   view,
   showCategory = false,
   query = "",
+  numbered = false,
 }: {
   entries: FoundationsMeta[];
   view: EntryView;
   showCategory?: boolean;
   query?: string;
+  /** 読む順の番号(01, 02, …)を図の左上に付ける(まずはここから) */
+  numbered?: boolean;
 }) {
   return (
     <ul className={view === "grid" ? styles.listItems : styles.listRows}>
@@ -561,6 +547,7 @@ function EntryGrid({
           view={view}
           showCategory={showCategory}
           query={query}
+          order={numbered ? index + 1 : undefined}
           style={{ "--row-i": Math.min(index, 4) } as CSSProperties}
           enter={index < ROW_ENTER_COUNT}
         />
