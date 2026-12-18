@@ -137,7 +137,18 @@
 }
 
 /* 緑=正解 / アンバー=注意(不正解の選択) / それ以外は薄くする */
+/* 正解の選択肢が、少し大きく出て締まる(1 回だけ) */
+@keyframes choice-tighten {
+  from {
+    transform: scale(1.04);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
 .choiceCorrect {
+  animation: choice-tighten 0.45s ease both;
   border-color: var(--color-accent-green);
 }
 

@@ -1,5 +1,24 @@
 /* 一覧のカード(グリッド)と行(リスト)。色・間隔は globals.css のトークンだけを使う */
 /* カード = 1 枚の図面(図版+表題欄)。細線の枠の中に、図版の枠と罫線で区切った欄 */
+/* 検索語の一致(下線と薄い地。色だけに頼らない) */
+.hit {
+  background: linear-gradient(var(--bp-accent-soft, transparent), var(--bp-accent-soft, transparent)) no-repeat 0 0 / 100% 100%;
+  color: inherit;
+  /* 一致した語の地が、左から 1 回だけ引かれる(動きを減らす設定では globals が止める) */
+  animation: hit-draw 0.5s ease both;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@keyframes hit-draw {
+  from {
+    background-size: 0 100%;
+  }
+  to {
+    background-size: 100% 100%;
+  }
+}
+
 .card {
   position: relative;
   display: flex;

@@ -370,7 +370,7 @@ export function FoundationsCatalog({ entries, featuredId }: FoundationsCatalogPr
             <section id="catalog-list" className={styles.results} aria-labelledby="results-heading">
               <div className={styles.resultsHeader}>
                 <h2 id="results-heading" className={styles.sectionLabel}>
-                  ■ RESULTS {filterLabel}の絞り込み結果 — {filteredResults.length}件
+                  ■ RESULTS {filterLabel}の絞り込み結果 — {filteredResults.length}件(全 {entries.length}件中)
                 </h2>
                 <div className={styles.controls}>
                   {viewToggle}
@@ -395,7 +395,7 @@ export function FoundationsCatalog({ entries, featuredId }: FoundationsCatalogPr
                   </button>
                 </div>
               ) : (
-                <EntryGrid entries={filteredResults} view={view} showCategory />
+                <EntryGrid entries={filteredResults} view={view} showCategory query={query} />
               )}
             </section>
           ) : (
@@ -545,10 +545,12 @@ function EntryGrid({
   entries,
   view,
   showCategory = false,
+  query = "",
 }: {
   entries: FoundationsMeta[];
   view: EntryView;
   showCategory?: boolean;
+  query?: string;
 }) {
   return (
     <ul className={view === "grid" ? styles.listItems : styles.listRows}>
@@ -558,6 +560,7 @@ function EntryGrid({
           entry={entry}
           view={view}
           showCategory={showCategory}
+          query={query}
           style={{ "--row-i": Math.min(index, 4) } as CSSProperties}
           enter={index < ROW_ENTER_COUNT}
         />

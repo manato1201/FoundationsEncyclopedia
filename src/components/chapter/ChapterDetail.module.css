@@ -61,6 +61,20 @@
   }
 }
 
+/* 広く、背も高い画面では、図(ステップで見る)を左の列の上に留め、本文を読み進めても図が画面から消えないようにする。
+   背の低い画面では図が画面より高くなり下が見えなくなるので、留めない。スマホ(1 列)でも留めない。 */
+@container (min-width: 66rem) {
+  @media (min-height: 56rem) {
+    .stage > :first-child {
+      position: sticky;
+      top: var(--space-3);
+      z-index: 2;
+      background: var(--color-bg-void);
+      padding-bottom: var(--space-3);
+    }
+  }
+}
+
 /* ---- パネル ---- */
 .panel {
   min-width: 0;
