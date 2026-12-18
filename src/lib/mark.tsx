@@ -1,15 +1,15 @@
-// サイトのマーク(「F」+ HUD のコーナーブラケット(青))。icon.svg と同じ図形を、ImageResponse(apple-icon・PWA・OGP)でも使う。
+// サイトのマーク(製図の図面枠 + 表題欄に「F」。琥珀・橙の線が表題欄の記入)。icon.svg と同じ図形を、ImageResponse(apple-icon・PWA・OGP)でも使う。
 // 図形を変えるときは icon.svg も同じにする(DESIGN.md「アイコン」)。
 
-export const MARK_COLORS = { tile: "#05070c", ink: "#eaf0f7", accent: "#3ba7ff" } as const;
+export const MARK_COLORS = { tile: "#0b2240", ink: "#ecf5ff", accent: "#ffd27a" } as const;
 
 /**
- * 32x32 の格子で描いたマーク。`rx` はタイルの角丸。
+ * 32x32 の格子で描いたマーク。`rx` はタイルの角丸(図面なので既定は 0)。
  * `inset` は、全面を塗るアイコン(iOS・maskable)で、マークを内側へ縮める割合(0〜0.3)。
  */
 export function MarkSvg({
   size,
-  rx = 7,
+  rx = 0,
   inset = 0,
   colors = MARK_COLORS,
 }: {
@@ -24,9 +24,10 @@ export function MarkSvg({
     <svg width={size} height={size} viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
       <rect width="32" height="32" rx={rx} fill={colors.tile} />
       <g transform={`translate(${t} ${t}) scale(${s})`}>
-        <path d="M12 24V9h9M12 16h6.5" fill="none" stroke={colors.ink} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M5 11V5h6" fill="none" stroke={colors.accent} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M27 21v6h-6" fill="none" stroke={colors.accent} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        <rect x="2.5" y="2.5" width="27" height="27" fill="none" stroke={colors.ink} strokeWidth="1.2" />
+        <path d="M20.5 2.5v27M20.5 11.5h9M20.5 20.5h9" fill="none" stroke={colors.ink} strokeWidth="1.2" />
+        <path d="M8.5 23.5v-13h8M8.5 16.5h6" fill="none" stroke={colors.ink} strokeWidth="2.2" strokeLinecap="square" />
+        <path d="M23 7h4M23 16h4M23 25.5h4" fill="none" stroke={colors.accent} strokeWidth="1.2" />
       </g>
     </svg>
   );
