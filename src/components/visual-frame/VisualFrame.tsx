@@ -179,8 +179,8 @@ function SummaryBlock({ summary }: { summary: VisualSummary }) {
             </tr>
           </thead>
           <tbody>
-            {summary.rows.map((row) => (
-              <tr key={row.label}>
+            {summary.rows.map((row, rowIndex) => (
+              <tr key={rowIndex}>
                 <th scope="row">{row.label}</th>
                 {row.cells.map((cell, index) => (
                   <td key={index} data-label={summary.columns[index]}>

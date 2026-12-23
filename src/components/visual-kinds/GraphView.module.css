@@ -16,13 +16,16 @@
   opacity: 0;
 }
 
-.edge line {
+.edge line,
+.edge .loop {
+  fill: none;
   stroke: var(--color-text-muted);
   stroke-width: 1.5;
   stroke-opacity: 0.55;
 }
 
-.edge[data-on] line {
+.edge[data-on] line,
+.edge[data-on] .loop {
   stroke: var(--t-ink);
   stroke-width: 3;
   stroke-opacity: 1;
@@ -41,6 +44,11 @@
 }
 
 .edgeLabel {
+  /* 線の上に重なっても読めるように、文字の周りを地の色で抜く */
+  paint-order: stroke;
+  stroke: var(--vz-panel);
+  stroke-width: 4px;
+  stroke-linejoin: round;
   font-family: var(--font-mono);
   font-size: 11px;
   fill: var(--color-text-muted);
@@ -96,6 +104,11 @@
 }
 
 .note {
+  /* 線の上に重なっても読めるように、文字の周りを地の色で抜く */
+  paint-order: stroke;
+  stroke: var(--vz-panel);
+  stroke-width: 4px;
+  stroke-linejoin: round;
   font-family: var(--font-mono);
   font-size: 12px;
   fill: var(--color-text);

@@ -9,18 +9,21 @@ import styles from "./NodesView.module.css";
 type NodesViewProps = { spec: NodesSpec; step: number; still?: boolean };
 type NodeDef = NodesSpec["nodes"][number];
 
-const COL_W = 224;
-const NODE_W = 176;
 const HEAD = 30;
 const PORT = 22;
-const GAP_Y = 26;
-const PAD = 28;
 /** 流れる点の出発のずれ(秒) */
 const DOT_DELAYS = [0, 0.5];
 
 /** ポートの中心の高さ(ノードの上端から) */
 function portY(index: number): number {
   return HEAD + index * PORT + PORT / 2 + 2;
+}
+
+/** 文字の幅の見積もり(全角 = 文字の大きさ、半角 = 0.62 倍) */
+function textWidth(text: string, size: number): number {
+  let width = 0;
+  for (const char of text) width += (char.codePointAt(0) ?? 0) > 0x2e7f ? size : size * 0.62;
+  return width;
 }
 
 /**
@@ -33,32 +36,61 @@ function startMotion(element: SVGAnimateMotionElement | null) {
 }
 
 /** 列ごとに row の順で上から積み、各ノードの位置と高さ・全体の大きさを決める */
-function layoutNodes(nodes: NodeDef[]) {
+/** 同じ行の入力と出力の文字が重なるノード(どの段かの値で 1 行に収まらないもの) */
+function crowdedNodes(spec: NodesSpec, nodeW: number): Set<string> {
+  const found = new Set<string>();
+  spec.steps.forEach((_, step) => {
+    const { values } = nodesState(spec, step);
+    for (const node of spec.nodes) {
+      const rows = Math.min(node.inputs?.length ?? 0, node.outputs?.length ?? 0);
+      for (let i = 0; i < rows; i += 1) {
+        const input = node.inputs![i];
+        const output = node.outputs![i];
+        const inValue = values[`${node.id}.${input}`];
+        const outValue = values[`${node.id}.${output}`];
+        const width =
+          textWidth(inValue ? `${input} = ${inValue}` : input, 11) + textWidth(outValue ? `${outValue} = ${output}` : output, 11);
+        if (width > nodeW - 26) found.add(node.id);
+      }
+    }
+  });
+  return found;
+}
+
+function layoutNodes(spec: NodesSpec) {
+  const nodes = spec.nodes;
+  const cols = Math.max(...nodes.map((node) => node.col)) + 1;
+  // 列が多い図は図全体が縮んで文字が小さくなるので、列の間とノードの幅を詰める
+  const COL_W = cols >= 4 ? 188 : 224;
+  const NODE_W = cols >= 4 ? 160 : 176;
+  // 見出しと状態の文字が 1 行に並びきらないノードがある図は、2 行分の余白を取る
+  const stacked = nodes.some((node) => node.tag && textWidth(node.tag, 11) > NODE_W * 0.36);
+  const GAP_Y = stacked ? 40 : 26;
+  const PAD = stacked ? 38 : 28;
   const byCol = new Map<number, (NodeDef & { order: number })[]>();
   nodes.forEach((node, index) => {
     const list = byCol.get(node.col) ?? [];
     list.push({ ...node, order: node.row ?? index });
     byCol.set(node.col, list);
   });
-  const layout = new Map<string, { x: number; y: number; h: number }>();
+  const crowded = crowdedNodes(spec, NODE_W);
+  const layout = new Map<string, { x: number; y: number; h: number; outRow: number }>();
   let height = 0;
   for (const [col, list] of byCol) {
     list.sort((a, b) => a.order - b.order);
     let y = PAD;
     for (const node of list) {
-      const ports = Math.max(
-        node.inputs?.length ?? 0,
-        node.outputs?.length ?? 0,
-        1,
-      );
-      const h = HEAD + ports * PORT + 8;
-      layout.set(node.id, { x: PAD + col * COL_W, y, h });
+      const inputs = node.inputs?.length ?? 0;
+      const outputs = node.outputs?.length ?? 0;
+      // 重なるノードは、出力を入力の下の行へ送る
+      const outRow = crowded.has(node.id) ? inputs : 0;
+      const h = HEAD + Math.max(inputs, outRow + outputs, 1) * PORT + 8;
+      layout.set(node.id, { x: PAD + col * COL_W, y, h, outRow });
       y += h + GAP_Y;
     }
     height = Math.max(height, y - GAP_Y + PAD);
   }
-  const cols = Math.max(...nodes.map((node) => node.col)) + 1;
-  return { layout, width: PAD * 2 + (cols - 1) * COL_W + NODE_W, height };
+  return { layout, width: PAD * 2 + (cols - 1) * COL_W + NODE_W, height, nodeW: NODE_W };
 }
 
 /**
@@ -75,7 +107,7 @@ export function NodesView({ spec, step, still = false }: NodesViewProps) {
   const legend = legendMap(spec);
   const reduced = useReducedMotion();
   const motion = !still && !reduced;
-  const { layout, width: W, height } = layoutNodes(spec.nodes);
+  const { layout, width: W, height, nodeW: NODE_W } = layoutNodes(spec);
   const byId = new Map(spec.nodes.map((node) => [node.id, node]));
 
   const portPos = (ref: string, side: "in" | "out") => {
@@ -87,7 +119,7 @@ export function NodesView({ spec, step, still = false }: NodesViewProps) {
     return {
       node: port[0],
       x: side === "in" ? p.x : p.x + NODE_W,
-      y: p.y + portY(Math.max(0, list.indexOf(port[1]))),
+      y: p.y + portY(Math.max(0, list.indexOf(port[1])) + (side === "out" ? p.outRow : 0)),
     };
   };
 
@@ -95,9 +127,12 @@ export function NodesView({ spec, step, still = false }: NodesViewProps) {
   const renderPorts = (node: NodeDef, side: "in" | "out") =>
     (side === "in" ? (node.inputs ?? []) : (node.outputs ?? [])).map(
       (port, index) => {
-        const y = portY(index);
-        const value = values[`${node.id}.${port}`];
         const out = side === "out";
+        const y = portY(index + (out ? (layout.get(node.id)?.outRow ?? 0) : 0));
+        const value = values[`${node.id}.${port}`];
+        // 値が長くてノードからはみ出すときは、字間と字幅を詰めて収める
+        const full = value ? (out ? `${value} = ${port}` : `${port} = ${value}`) : port;
+        const squeeze = textWidth(full, 11) > NODE_W - 18;
         return (
           <g key={`${side}-${port}`}>
             <circle
@@ -112,6 +147,8 @@ export function NodesView({ spec, step, still = false }: NodesViewProps) {
               x={out ? NODE_W - 10 : 10}
               y={y + 4}
               textAnchor={out ? "end" : undefined}
+              textLength={squeeze ? NODE_W - 18 : undefined}
+              lengthAdjust={squeeze ? "spacingAndGlyphs" : undefined}
             >
               {out && value ? (
                 <tspan className={styles.value}>{value} = </tspan>
@@ -208,12 +245,16 @@ export function NodesView({ spec, step, still = false }: NodesViewProps) {
                 {node.label}
               </text>
               {node.tag ? (
-                <text className={styles.tag} x={0} y={-6}>
+                <text
+                  className={styles.tag}
+                  x={0}
+                  y={entry && textWidth(node.tag, 11) + textWidth(`${entry.mark} ${entry.label}`, 11) > NODE_W - 8 ? -23 : -10}
+                >
                   {node.tag}
                 </text>
               ) : null}
               {entry ? (
-                <text className={styles.state} x={NODE_W - 6} y={-6}>
+                <text className={styles.state} x={NODE_W - 2} y={-10}>
                   {entry.mark} {entry.label}
                 </text>
               ) : null}

@@ -128,7 +128,9 @@
     flex-direction: column;
   }
 
+  /* 縦に積むときは、高さを中身に合わせる(flex: 1 1 0 のままだと中身が枠からはみ出す) */
   .zone {
+    flex: none;
     min-height: 4.5rem;
   }
 

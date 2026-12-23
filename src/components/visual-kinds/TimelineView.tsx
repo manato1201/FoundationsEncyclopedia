@@ -7,7 +7,7 @@ type Span = NonNullable<TimelineSpec["spans"]>[number];
 type TimelineEvent = NonNullable<TimelineSpec["events"]>[number];
 
 const W = 600;
-const LABEL_W = 116;
+const MIN_LABEL_W = 116;
 const PAD_R = 22;
 const AXIS_H = 34;
 const ROW_H = 60;
@@ -19,6 +19,13 @@ const INTERP_LABEL: Record<Interp, string> = {
   step: "一定(ステップ)",
   ease: "ゆっくり出入り",
 };
+
+/** 文字の幅の見積もり(全角 = 文字の大きさ、半角 = 0.62 倍) */
+function textWidth(text: string, size: number): number {
+  let width = 0;
+  for (const char of text) width += (char.codePointAt(0) ?? 0) > 0x2e7f ? size : size * 0.62;
+  return width;
+}
 
 /** 区間の帯(模様の塗り+凡例の線種の枠)と名前。top・h は帯の縦の位置 */
 function SpanBar({
@@ -87,6 +94,11 @@ function EventMark({
 export function TimelineView({ spec, step }: TimelineViewProps) {
   const { keys, interp, revealed, playhead, focus } = timelineState(spec, step);
   const tick = spec.tick ?? spec.duration / 4;
+  // 行の名前が長い図は、名前の欄を広げる
+  const LABEL_W = Math.min(
+    190,
+    Math.max(MIN_LABEL_W, ...spec.tracks.map((track) => textWidth(track.label, 12) + 16)),
+  );
   const x = (t: number) =>
     LABEL_W + ((W - LABEL_W - PAD_R) * t) / spec.duration;
   const visible = (m: { id: string; hidden?: boolean }) =>
@@ -234,10 +246,13 @@ export function TimelineView({ spec, step }: TimelineViewProps) {
                   />
                   {key.label ? (
                     <text
-                      x={track.curve ? 0 : 10}
+                      // 左右の端のキーは、目盛りや再生位置の線に重ならないように内側へ寄せる
+                      x={track.curve ? (x(key.t) - LABEL_W < 24 ? 7 : W - PAD_R - x(key.t) < 24 ? -7 : 0) : 10}
                       y={track.curve ? -11 : 4}
                       className={styles.keyLabel}
-                      textAnchor={track.curve ? "middle" : "start"}
+                      textAnchor={
+                        !track.curve || x(key.t) - LABEL_W < 24 ? "start" : W - PAD_R - x(key.t) < 24 ? "end" : "middle"
+                      }
                     >
                       {key.label}
                     </text>
