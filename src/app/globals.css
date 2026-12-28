@@ -124,6 +124,20 @@ time,
   --ease-move: cubic-bezier(0.4, 0, 0.2, 1); /* 動く */
 }
 
+/* 検索・戻る・ページ送り(components/nav)の見た目。部品は 3 つの図鑑で同じで、ここだけがサイトごとに違う */
+:root {
+  --nv-font: var(--font-mono);
+  --nv-body-font: var(--font-body);
+  --nv-bg: var(--color-bg-void);
+  --nv-surface: var(--color-bg-surface);
+  --nv-text: var(--color-text);
+  --nv-muted: var(--color-text-muted);
+  --nv-accent: var(--color-accent-blue);
+  --nv-on-accent: var(--color-accent-ink);
+  --nv-border: 1px solid var(--color-line-strong);
+  --nv-radius: 0;
+}
+
 html {
   height: 100%;
   color-scheme: dark;

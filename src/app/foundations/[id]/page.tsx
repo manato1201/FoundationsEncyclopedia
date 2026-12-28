@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { CSSProperties } from "react";
@@ -5,7 +6,6 @@ import { StickyFit } from "@/components/ui/StickyFit";
 import styles from "./page.module.css";
 import d from "@/components/chapter/ChapterDetail.module.css";
 import body from "@/components/chapter/ChapterBody.module.css";
-import { Icon } from "@/components/icons/Icon";
 import { MasteryBadgeChip } from "@/components/badge/MasteryBadgeChip";
 import { FoundationsAnimation } from "@/components/animation/FoundationsAnimation";
 import { VisualPlayer } from "@/components/visual-frame/VisualPlayer";
@@ -16,7 +16,8 @@ import { eyebrowFor } from "@/lib/visual/eyebrow";
 import { ChapterQuiz } from "@/components/quiz/ChapterQuiz";
 import { ChapterRail } from "@/components/chapter/ChapterRail";
 import { ChapterMap } from "@/components/chapter/ChapterMap";
-import { ChapterNav } from "@/components/chapter/ChapterNav";
+import { ChapterNav, ChapterPager, type WholeOrder } from "@/components/chapter/ChapterNav";
+import { BackBar } from "@/components/nav/BackBar";
 import { MethodsBody } from "@/components/chapter/MethodsBody";
 import { getChapterLinks } from "@/lib/chapter-links";
 import { ScrollSpyOutline, type OutlineItem } from "@/components/chapter/ScrollSpyOutline";
@@ -32,6 +33,13 @@ type FoundationsDetailPageProps = {
 
 export function generateStaticParams() {
   return foundationsLoader.getAllIds().map((id) => ({ id }));
+}
+
+/** ブラウザのタブ・履歴・ブックマークで、どの章か分かるようにする */
+export async function generateMetadata({ params }: FoundationsDetailPageProps): Promise<Metadata> {
+  const { id } = await params;
+  const meta = foundationsLoader.getAllMeta().find((m) => m.id === id);
+  return meta ? { title: `${meta.name} | 基礎学習図鑑`, description: meta.summary } : {};
 }
 
 /** 全章をカテゴリ順(分類表のカテゴリ → サブカテゴリの順、同じ分類の中は id 順)に並べる。前後の章の移動に使う */
@@ -131,6 +139,13 @@ export default async function FoundationsDetailPage({ params }: FoundationsDetai
   );
   const previous = sequence[(seqIndex - 1 + sequence.length) % sequence.length];
   const next = sequence[(seqIndex + 1) % sequence.length];
+  const whole: WholeOrder = {
+    previous: { id: previous.id, name: previous.name },
+    next: { id: next.id, name: next.name },
+    index: seqIndex + 1,
+    total: sequence.length,
+  };
+  const categoryHref = `/?category=${encodeURIComponent(entry.category)}`;
 
   // 表題欄の値(すべて分類表と frontmatter から決まる)。DWG = カテゴリ番号.サブカテゴリ番号-章番号
   const categoryNo = FOUNDATIONS_TAXONOMY.findIndex((group) => group.category === entry.category) + 1;
@@ -151,6 +166,14 @@ export default async function FoundationsDetailPage({ params }: FoundationsDetai
   return (
     <div className={styles.page}>
       <ChapterRail />
+      <BackBar
+        crumbs={[
+          { label: "図面一覧", href: "/" },
+          { label: entry.category, href: categoryHref },
+          { label: entry.subcategory, href: `${categoryHref}&sub=${encodeURIComponent(entry.subcategory)}` },
+          { label: entry.name },
+        ]}
+      />
 
       <div className={styles.layout}>
         <StickyFit as="aside" className={styles.toc} aria-label="同じ分類の章">
@@ -192,9 +215,7 @@ export default async function FoundationsDetailPage({ params }: FoundationsDetai
                 <ChapterNav
                   id={id}
                   name={entry.name}
-                  previous={{ id: previous.id, name: previous.name }}
-                  next={{ id: next.id, name: next.name }}
-                  position={{ index: seqIndex + 1, total: sequence.length }}
+                  whole={whole}
                 />
                 <p className={d.eyebrow}>
                   {entry.category} · {entry.subcategory}
@@ -390,16 +411,7 @@ export default async function FoundationsDetailPage({ params }: FoundationsDetai
             </div>
           </div>
 
-          <nav className={styles.pager} aria-label="前後の章(カテゴリ順)">
-            <Link href={`/foundations/${previous.id}`} className={styles.pagerLink}>
-              <Icon name="arrow-left" size={14} />
-              <span>{previous.name}</span>
-            </Link>
-            <Link href={`/foundations/${next.id}`} className={`${styles.pagerLink} ${styles.pagerNext}`}>
-              <span>{next.name}</span>
-              <Icon name="arrow-right" size={14} />
-            </Link>
-          </nav>
+          <ChapterPager id={id} whole={whole} classNames={{ pager: styles.pager, link: styles.pagerLink, next: styles.pagerNext }} />
         </article>
       </div>
     </div>

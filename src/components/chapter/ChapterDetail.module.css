@@ -165,8 +165,18 @@
   color: var(--color-text-muted);
 }
 
+.navButtonOff {
+  opacity: 0.4;
+}
+
 .navGrow {
   flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .navBackText {

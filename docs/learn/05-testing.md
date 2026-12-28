@@ -19,7 +19,7 @@ python -m pytest -q tests/test_docs.py
 | コードの書き方 | `npm run lint` |
 | 章のデータ(分類・クイズの答え・手順のラベル) | 講義 第 1 回の検査(自分で回す) |
 | 図の型の規則 | 全章に `resolveScene` を当て、前後で比べる(学習資料 4 のレシピ C) |
-| 純粋関数(`guess`・`ascii-crystal`・`chapter-sections`・`foundations-search`・`step-scene`) | Node で直接動かせる(この資料の実行例) |
+| 純粋関数(`guess`・`ascii-crystal`・`chapter-sections`・`nav/search-core`・`step-scene`) | Node で直接動かせる(この資料の実行例) |
 | 復習(`review-store`) | **Node では動かない**(`localStorage`・`window` を直接呼ぶ) |
 | 章のつながり(`chapter-links`) | **Node では動かない**(`@/` のパス別名・`fs`) |
 | 画面・操作・立体の見た目 | `npm run dev` で、目で確かめる |

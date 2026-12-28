@@ -39,21 +39,22 @@
 - 「実装例」の節の見出しには **id を付けない**(目次に出さない)。
 - 本文は**リポジトリの中の信頼できる Markdown** を HTML にしたもので、ここでは**切り分けと id の付与だけ**を行う(サニタイズはしない)。
 
-## 2. AND 検索(`foundations-search.ts`)
+## 2. AND 検索(`nav/search-core.ts`)
 
-カタログの自由テキスト検索。**空白で区切った複数の語を、すべて含む**ものだけを残す(AND)。対象は、名前・カテゴリ・サブカテゴリ・要約を**つなげた文字列**。大文字小文字は区別しない。
+カタログの自由テキスト検索。**空白で区切った複数の語を、すべて含む**ものだけを残す(AND)。対象は、名前・カテゴリ・サブカテゴリ・要約。比べる前に文字を**そろえる**ので、大文字小文字・全角半角・ひらがなとカタカナ・長音の違いは区別しない。残ったものは、**名前に近い順**に並べる。
 
 ```javascript
 // 実行できる
 (async () => {
-  const { matchesSearchQuery: match } = await import("./src/lib/foundations-search.ts");
-  const entry = { name: "Git の基本", category: "ツール", subcategory: "バージョン管理", summary: "履歴を管理する" };
+  const { matches: match, normalize } = await import("./src/lib/nav/search-core.ts");
+  const entry = { id: "git-basics", name: "Git の基本", category: "ツール", subcategory: "バージョン管理", summary: "履歴を管理する" };
 
   console.log("git 履歴        →", match(entry, "git 履歴"));
   console.log("git docker      →", match(entry, "git docker"));
   console.log("GIT(大文字)    →", match(entry, "GIT"));
   console.log("空白だけ        →", match(entry, "   "));
-  console.log("バージョン 管理 →", match(entry, "バージョン 管理"));
+  console.log("ばーじょん 管理 →", match(entry, "ばーじょん 管理"));
+  console.log("そろえた文字    →", normalize("バージョン 管理"));
 })();
 ```
 
@@ -63,10 +64,12 @@ git 履歴        → true
 git docker      → false
 GIT(大文字)    → true
 空白だけ        → true
-バージョン 管理 → true
+ばーじょん 管理 → true
+そろえた文字    → ばじょん管理
 ```
 
 - 空の検索は、**全部を通す**。**1 語でも含まれなければ、落とす**(AND)。
+- 短い英字(`git`・`sql` など 3 文字まで)は、**単語の頭**にだけ当てる(`digital` の中の `git` には当てない)。
 
 ## 3. 本文のリンクから、地図を作る(`chapter-links.ts`)
 

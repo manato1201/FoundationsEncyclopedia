@@ -9,7 +9,7 @@
 | 3 | `src/lib/content/createContentLoader.ts`(76 行) | メタと詳細の分離 |
 | 4 | `src/lib/step-scene.ts` | **規則表**(図の型・グリフ)。純粋関数 |
 | 5 | `src/lib/guess.ts`・`ascii-crystal.ts` | 決定論的な生成 |
-| 6 | `src/lib/chapter-sections.ts`・`chapter-links.ts`・`foundations-search.ts` | 本文・地図・検索 |
+| 6 | `src/lib/chapter-sections.ts`・`chapter-links.ts`・`nav/search-core.ts` | 本文・地図・検索 |
 | 7 | `src/lib/review-store.ts` | 復習(localStorage と一体) |
 | 8 | `src/app/foundations/[id]/page.tsx` | 章ページの組み立て |
 | 9 | `src/components/visual-frame/VisualPlayer.tsx` → `VisualFrame.tsx` / `VisualStage.tsx` / `StepTrack.tsx` | 手順の図(共通の枠+型の図 / 手順トラック) |

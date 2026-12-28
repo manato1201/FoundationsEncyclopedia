@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import styles from "./page.module.css";
 import { MasteryBadgeChip } from "@/components/badge/MasteryBadgeChip";
 import { FOUNDATIONS_TAXONOMY } from "@/lib/foundations-categories";
 import { MASTERY_BADGE_ORDER } from "@/lib/mastery-badge";
+
+export const metadata: Metadata = { title: "基礎とは? | 基礎学習図鑑" };
 
 /**
  * 「基礎学習図鑑とは?」ページ。The-Algorithm-Illustratedの/basicsと同じ静的ページの型を踏襲しつつ、

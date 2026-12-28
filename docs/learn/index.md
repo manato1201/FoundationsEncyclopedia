@@ -32,7 +32,7 @@
 | `src/lib/review-store.ts` | 復習(固定間隔・localStorage) |
 | `src/lib/guess.ts`・`guess-pref.ts`・`scene-pref.ts` | 先に予想・好みの保存 |
 | `src/lib/chapter-links.ts`・`chapter-sections.ts` | 章の地図・本文の分割 |
-| `src/lib/foundations-categories.ts`・`foundations-search.ts`・`catalog-entry-points.ts` | 分類表・検索・入口の段分け |
+| `src/lib/foundations-categories.ts`・`nav/search-core.ts`・`catalog-entry-points.ts` | 分類表・検索・入口の段分け |
 | `src/lib/ascii-crystal.ts` | ASCII の結晶(決定論的) |
 | `src/components/` | 画面の部品(`animation`・`chapter`・`quiz`・`scene`・`catalog`・`hud`・`icons`・`theme`・`badge`) |
 | `src/app/` | ページ(`foundations/[id]`・`about`・`basics`・`updates`) |

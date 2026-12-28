@@ -1,7 +1,10 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import styles from "./page.module.css";
 import { UpdatesFeed } from "@/components/updates/UpdatesFeed";
 import { UPDATES } from "@/lib/updates";
+
+export const metadata: Metadata = { title: "更新情報 | 基礎学習図鑑" };
 
 /**
  * 更新情報画面。The-Algorithm-Illustratedの/updatesは外部Qiitaフィードを中継表示するが、

@@ -112,7 +112,7 @@ console.log("作った回数:", calls);
 | **最初に当たった規則を採る** | `resolveScene` | 規則表を上から順に当て、最初に当たったものを採る | O(規則数)。**順序が結果を決める** |
 | **等間隔に選ぶ** | `guessTransitions` | n 個から、最大 3 か所を等間隔に選ぶ | O(1)(3 か所) |
 | **剰余でずらす(決定論的な「ばらけ」)** | `guessChoices` | `(stepIndex + stepCount) % 個数` で並びをずらす | O(個数) |
-| **AND 検索** | `matchesSearchQuery` | 全部の語を含むものだけ | O(語数 × 文字数) |
+| **AND 検索** | `matches`・`rank`(`nav/search-core.ts`) | 全部の語を含むものだけを、近い順に | O(語数 × 文字数) |
 | **文字列の分割** | `splitChapterBody` | `<h2>` の手前で切って、節に分ける | O(文字数) |
 | **固定間隔の復習** | `review-store.ts` | 間違えたら 1・3・7 日後 | O(1) / 回答 |
 | **距離による濃淡(ASCII)** | `asciiCrystal` | 中心からの距離と角度で、文字を選ぶ | O(行 × 列) |

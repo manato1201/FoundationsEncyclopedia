@@ -13,12 +13,26 @@ import { CategorySidebar, type SidebarCategory } from "./CategorySidebar";
 import { EntryCard, type EntryView } from "./EntryCard";
 import { isAnimated } from "@/lib/is-animated";
 import { useFavorites } from "@/lib/favorites-store";
-import { matchesSearchQuery } from "@/lib/foundations-search";
+import { Pager, pageSlice } from "@/components/nav/Pager";
+import { closest, matches, rank } from "@/lib/nav/search-core";
+import { useListMemory, useListUrl, useQueryText, useRevealResults } from "@/lib/nav/use-list-url";
 import { PURPOSE_GROUPS, STARTER_IDS, type EntryMode } from "@/lib/catalog-entry-points";
 import { MASTERY_BADGE_META, MASTERY_BADGE_ORDER, type MasteryBadge } from "@/lib/mastery-badge";
 import type { FoundationsMeta } from "@/lib/content/foundations";
 
-type SortOrder = "category" | "name";
+/** near = 検索語に近い順(検索しているときの既定) */
+type SortOrder = "near" | "category" | "name";
+
+const MODES: readonly EntryMode[] = ["start", "purpose", "all"];
+const NO_FILTERS = { q: null, category: null, sub: null, anim: null, fav: null, badge: null };
+
+/** 一覧が画面の上へ外れているときだけ、一覧の頭を見せる(選び直したら、結果の途中から始まらないように) */
+function showListTop() {
+  requestAnimationFrame(() => {
+    const list = document.getElementById("catalog-list");
+    if (list && list.getBoundingClientRect().top < 0) list.scrollIntoView({ block: "start", behavior: "instant" });
+  });
+}
 
 /** 「用途から」で最初に見せる章数(残りは「すべて見る」で展開) */
 const PURPOSE_PREVIEW_COUNT = 6;
@@ -32,23 +46,32 @@ type FoundationsCatalogProps = {
  * カタログ画面。左のサイドバー(CategorySidebar: 5 カテゴリ → サブカテゴリ・件数つき、習得度とアニメ対応のみは折りたたみの「絞り込み」)と、
  * 右の一覧(プレビューつきカードのグリッド/リスト切り替え)でできている。
  * 絞り込みの有無で、「入口の段分け(まずはここから/用途から/すべて)」と「絞り込み結果の一覧」を切り替える。
+ * 条件(検索・分類・入口のタブ・並び替え・ページ)は URL に置く。章を開いて戻っても、同じ一覧の同じ位置になる(lib/nav)。
  * ロジックは移植元(The-Algorithm-Illustrated の AlgorithmCatalog)と互換のまま、語彙を5カテゴリ・masteryBadgeに差し替えている。
  */
 export function FoundationsCatalog({ entries, featuredId }: FoundationsCatalogProps) {
-  const [query, setQuery] = useState("");
-  const [activeCategory, setActiveCategory] = useState<string | null>(null);
-  const [activeSubcategory, setActiveSubcategory] = useState<string | null>(null);
-  const [animatedOnly, setAnimatedOnly] = useState(false);
-  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const url = useListUrl("/");
+  const { params, set: setParams } = url;
+  const search = params.toString();
+  const { text: query, setText: setQuery, flush: flushQuery } = useQueryText(url);
+  const categoryParam = params.get("category");
+  const activeCategory = FOUNDATIONS_CATEGORY_ORDER.find((name) => name === categoryParam) ?? null;
+  const activeSubcategory =
+    (activeCategory && FOUNDATIONS_SUBCATEGORIES_BY_CATEGORY[activeCategory]?.find((name) => name === params.get("sub"))) || null;
+  const animatedOnly = params.get("anim") === "1";
+  const favoritesOnly = params.get("fav") === "1";
   const favorites = useFavorites();
-  const [activeBadge, setActiveBadge] = useState<MasteryBadge | null>(null);
-  const [sortOrder, setSortOrder] = useState<SortOrder>("category");
-  const [mode, setMode] = useState<EntryMode>("start");
+  const activeBadge = MASTERY_BADGE_ORDER.find((badge) => badge === params.get("badge")) ?? null;
+  const mode = MODES.find((key) => key === params.get("tab")) ?? "start";
+  const view: EntryView = params.get("view") === "list" ? "list" : "grid";
   const [livePreview, setLivePreview] = useState(false);
-  const [view, setView] = useState<EntryView>("grid");
-  const [expandedPurposes, setExpandedPurposes] = useState<Set<string>>(new Set());
-  const trimmedQuery = query.trim().toLowerCase();
-  const isSearching = trimmedQuery.length > 0;
+  const expandedPurposes = new Set((params.get("open") ?? "").split(","));
+  const isSearching = query.trim().length > 0;
+  const sortParam = params.get("sort");
+  const sortOrder: SortOrder =
+    sortParam === "name" || (sortParam === "category" && isSearching) ? sortParam : isSearching ? "near" : "category";
+  const setSortOrder = (order: string) => setParams({ sort: order === (isSearching ? "near" : "category") ? null : order }, "replace");
+  useRevealResults(search, "catalog-list");
   const isFiltering = isSearching || activeCategory !== null || animatedOnly || favoritesOnly || activeBadge !== null;
 
   const animatedCount = useMemo(
@@ -85,7 +108,7 @@ export function FoundationsCatalog({ entries, featuredId }: FoundationsCatalogPr
         if (animatedOnly && !isAnimated(entry)) return false;
         if (favoritesOnly && !favorites.has(entry.id)) return false;
         if (activeBadge && entry.masteryBadge !== activeBadge) return false;
-        if (isSearching && !matchesSearchQuery(entry, query)) return false;
+        if (isSearching && !matches(entry, query)) return false;
         return true;
       }),
     [entries, animatedOnly, favoritesOnly, favorites, activeBadge, query, isSearching],
@@ -112,21 +135,16 @@ export function FoundationsCatalog({ entries, featuredId }: FoundationsCatalogPr
   }, [baseMatches]);
 
   const handleSidebarSelect = (category: string | null, subcategory: string | null) => {
-    setActiveCategory(category);
-    setActiveSubcategory(subcategory);
+    setParams({ category, sub: subcategory });
+    showListTop();
   };
 
   const handleBadgeClick = (badge: MasteryBadge) => {
-    setActiveBadge((current) => (current === badge ? null : badge));
+    setParams({ badge: activeBadge === badge ? null : badge });
   };
 
   const resetAll = () => {
-    setQuery("");
-    setActiveCategory(null);
-    setActiveSubcategory(null);
-    setAnimatedOnly(false);
-    setFavoritesOnly(false);
-    setActiveBadge(null);
+    setParams(NO_FILTERS);
   };
 
   const filteredResults = useMemo(() => {
@@ -139,8 +157,19 @@ export function FoundationsCatalog({ entries, featuredId }: FoundationsCatalogPr
     if (sortOrder === "name") {
       return [...results].sort((a, b) => a.name.localeCompare(b.name, "ja"));
     }
-    return results;
-  }, [baseMatches, activeCategory, activeSubcategory, isFiltering, sortOrder]);
+    return sortOrder === "near" ? rank(results, query) : results;
+  }, [baseMatches, activeCategory, activeSubcategory, isFiltering, sortOrder, query]);
+  // 1 件も無いときに出す、つづりの近い章
+  const nearMisses = useMemo(
+    () => (isSearching && filteredResults.length === 0 ? closest(entries, query) : []),
+    [entries, filteredResults.length, isSearching, query],
+  );
+  const pageParam = Number(params.get("p")) || 1;
+  const results = pageSlice(filteredResults, pageParam);
+  const goToPage = (next: number) => {
+    setParams({ p: next > 1 ? String(next) : null });
+    showListTop();
+  };
 
   const filterLabelParts: string[] = [];
   if (activeCategory) {
@@ -151,11 +180,16 @@ export function FoundationsCatalog({ entries, featuredId }: FoundationsCatalogPr
   if (activeBadge) filterLabelParts.push(`${MASTERY_BADGE_META[activeBadge].emoji} ${MASTERY_BADGE_META[activeBadge].label}のみ`);
   if (isSearching) filterLabelParts.push(`「${query}」`);
   const filterLabel = filterLabelParts.join(" ／ ");
+  // 章ページの「戻る」と「前の章・次の章」が、この一覧をたどれるように控える
+  const memory = useMemo(
+    () => (isFiltering ? filteredResults.map((entry): [string, string] => [entry.id, entry.name]) : null),
+    [filteredResults, isFiltering],
+  );
+  useListMemory("/", search, isFiltering ? `${filterLabel}の一覧` : "図面一覧", memory);
 
   const groupedByCategory = useMemo(() => {
-    const rest = entries.filter((entry) => entry.id !== featured.id);
     const groups = new Map<string, FoundationsMeta[]>();
-    for (const entry of rest) {
+    for (const entry of entries) {
       const list = groups.get(entry.category) ?? [];
       list.push(entry);
       groups.set(entry.category, list);
@@ -164,7 +198,7 @@ export function FoundationsCatalog({ entries, featuredId }: FoundationsCatalogPr
       category,
       items: groups.get(category)!,
     }));
-  }, [entries, featured.id]);
+  }, [entries]);
 
   const starterEntries = useMemo(() => {
     const byId = new Map(entries.map((entry) => [entry.id, entry]));
@@ -179,18 +213,21 @@ export function FoundationsCatalog({ entries, featuredId }: FoundationsCatalogPr
     [entries],
   );
 
-  const sortedAll = useMemo(
-    () => (sortOrder === "name" ? [...entries].sort((a, b) => a.name.localeCompare(b.name, "ja")) : entries),
-    [entries, sortOrder],
+  // 「すべて」のタブ。1000 章を 1 画面に積まず、48 章ずつ
+  const allSorted = useMemo(
+    () =>
+      sortOrder === "name"
+        ? [...entries].sort((a, b) => a.name.localeCompare(b.name, "ja"))
+        : groupedByCategory.flatMap(({ items }) => items),
+    [entries, groupedByCategory, sortOrder],
   );
+  const all = pageSlice(allSorted, pageParam);
 
   const togglePurpose = (key: string) => {
-    setExpandedPurposes((current) => {
-      const next = new Set(current);
-      if (next.has(key)) next.delete(key);
-      else next.add(key);
-      return next;
-    });
+    const next = new Set(expandedPurposes);
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
+    setParams({ open: [...next].filter(Boolean).join(",") || null }, "replace");
   };
 
   const activeFilterCount = (animatedOnly ? 1 : 0) + (favoritesOnly ? 1 : 0) + (activeBadge ? 1 : 0);
@@ -229,7 +266,7 @@ export function FoundationsCatalog({ entries, featuredId }: FoundationsCatalogPr
           type="button"
           className={`${styles.viewButton} ${view === item.key ? styles.viewButtonActive : ""}`}
           aria-pressed={view === item.key}
-          onClick={() => setView(item.key)}
+          onClick={() => setParams({ view: item.key === "grid" ? null : item.key, p: params.get("p") }, "replace")}
         >
           {item.label}
         </button>
@@ -268,7 +305,7 @@ export function FoundationsCatalog({ entries, featuredId }: FoundationsCatalogPr
             type="button"
             className={`${styles.chip} ${styles.chipAnimated} ${animatedOnly ? styles.chipActive : ""}`}
             aria-pressed={animatedOnly}
-            onClick={() => setAnimatedOnly((current) => !current)}
+            onClick={() => setParams({ anim: animatedOnly ? null : "1" })}
           >
             <span className={styles.chipAnimatedDot} aria-hidden="true" />
             アニメーション対応のみ
@@ -286,7 +323,7 @@ export function FoundationsCatalog({ entries, featuredId }: FoundationsCatalogPr
               type="button"
               className={`${styles.chip} ${favoritesOnly ? styles.chipActive : ""}`}
               aria-pressed={favoritesOnly}
-              onClick={() => setFavoritesOnly((current) => !current)}
+              onClick={() => setParams({ fav: favoritesOnly ? null : "1" })}
             >
               <Icon name="star" size={12} fill={favoritesOnly ? "currentColor" : "none"} />
               お気に入りのみ
@@ -343,6 +380,7 @@ export function FoundationsCatalog({ entries, featuredId }: FoundationsCatalogPr
             name="q"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
+            onBlur={flushQuery}
             placeholder="名前・カテゴリで検索(例: C#、Git、Blender)"
             aria-label="基礎知識を検索"
           />
@@ -377,7 +415,8 @@ export function FoundationsCatalog({ entries, featuredId }: FoundationsCatalogPr
                   {filteredResults.length > 1 ? (
                     <label className={styles.sortControl}>
                       並び替え
-                      <select value={sortOrder} onChange={(event) => setSortOrder(event.target.value as SortOrder)}>
+                      <select value={sortOrder} onChange={(event) => setSortOrder(event.target.value)}>
+                        {isSearching ? <option value="near">近い順</option> : null}
                         <option value="category">カテゴリ順</option>
                         <option value="name">名前順</option>
                       </select>
@@ -389,12 +428,25 @@ export function FoundationsCatalog({ entries, featuredId }: FoundationsCatalogPr
                 <div className={styles.emptyState}>
                   <AsciiCrystal cols={29} rows={15} />
                   <p>該当する基礎知識が見つかりませんでした。別のキーワードやカテゴリでお試しください。</p>
+                  {nearMisses.length > 0 ? (
+                    <p className={styles.nearMisses}>
+                      もしかして:
+                      {nearMisses.map((entry) => (
+                        <Link key={entry.id} href={`/foundations/${entry.id}`} className={styles.chip}>
+                          {entry.name}
+                        </Link>
+                      ))}
+                    </p>
+                  ) : null}
                   <button type="button" className={styles.moreButton} onClick={resetAll}>
                     条件をクリア
                   </button>
                 </div>
               ) : (
-                <EntryGrid entries={filteredResults} view={view} showCategory query={query} />
+                <>
+                  <EntryGrid entries={results.rows} view={view} showCategory query={query} />
+                  <Pager page={results.page} pages={results.pages} total={filteredResults.length} onPage={goToPage} />
+                </>
               )}
             </section>
           ) : (
@@ -414,7 +466,7 @@ export function FoundationsCatalog({ entries, featuredId }: FoundationsCatalogPr
                       role="tab"
                       aria-selected={mode === item.key}
                       className={`${styles.entryTab} ${mode === item.key ? styles.entryTabActive : ""}`}
-                      onClick={() => setMode(item.key)}
+                      onClick={() => setParams({ tab: item.key === "start" ? null : item.key })}
                     >
                       {item.label}
                       {item.count !== undefined ? <span className={styles.chipCount}>{item.count}</span> : null}
@@ -490,25 +542,33 @@ export function FoundationsCatalog({ entries, featuredId }: FoundationsCatalogPr
                       </h2>
                       <label className={styles.sortControl}>
                         並べ替え
-                        <select value={sortOrder} onChange={(event) => setSortOrder(event.target.value as SortOrder)}>
+                        <select value={sortOrder} onChange={(event) => setSortOrder(event.target.value)}>
                           <option value="category">カテゴリ順</option>
                           <option value="name">名前順</option>
                         </select>
                       </label>
                     </div>
                     {sortOrder === "name" ? (
-                      <EntryGrid entries={sortedAll} view={view} showCategory />
+                      <EntryGrid entries={all.rows} view={view} showCategory />
                     ) : (
-                      groupedByCategory.map(({ category, items }) => (
-                        <div key={category} className={styles.categoryGroup}>
-                          <h3 className={styles.categoryHeading}>
-                            {category}
-                            <span className={styles.categoryCount}>{items.length}</span>
-                          </h3>
-                          <EntryGrid entries={items} view={view} />
-                        </div>
-                      ))
+                      groupedByCategory
+                        .map(({ category, items }) => ({
+                          category,
+                          count: items.length,
+                          rows: all.rows.filter((entry) => entry.category === category),
+                        }))
+                        .filter(({ rows }) => rows.length > 0)
+                        .map(({ category, count, rows }) => (
+                          <div key={category} className={styles.categoryGroup}>
+                            <h3 className={styles.categoryHeading}>
+                              {category}
+                              <span className={styles.categoryCount}>{count}</span>
+                            </h3>
+                            <EntryGrid entries={rows} view={view} />
+                          </div>
+                        ))
                     )}
+                    <Pager page={all.page} pages={all.pages} total={allSorted.length} onPage={goToPage} />
                   </section>
                 </>
               ) : null}

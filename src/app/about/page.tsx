@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import styles from "./page.module.css";
 
@@ -7,6 +8,8 @@ const STACK_ITEMS: { label: string; value: string }[] = [
   { label: "コンテンツ", value: "Markdown + フロントマター(content/foundations/、gray-matter + marked)" },
   { label: "可視化", value: "CSSステップアニメーション(data-step属性 + CSS custom property、Canvas/pixi.jsは不使用)" },
 ];
+
+export const metadata: Metadata = { title: "About | 基礎学習図鑑" };
 
 /**
  * Aboutページ。The-Algorithm-Illustrated/ColorEncyclopediaのAboutページと同じ静的ページの型を踏襲する。
